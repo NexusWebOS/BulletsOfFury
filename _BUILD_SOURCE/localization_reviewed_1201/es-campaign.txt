@@ -1,0 +1,111 @@
+B101|Uno menos. Díganme que alguien oyó eso.
+POST1-02|Te oí. Y hay algo más que está respondiendo.
+POST1-03|¿Dónde?
+POST1-04|En el cinturón volcánico. Las mismas órdenes, una y otra vez.
+POST1-05|Entonces ya sabemos por dónde empezar.
+POST2-02|¡Ahí estás! Pensé que te habíamos perdido.
+POST2-03|Podrás gritarme cuando vuelva. ¿Qué es esta cosa?
+POST2-04|Un puerto de servicio. Conecta la grabadora y mantenla fuera de la red.
+POST2-05|Entendido. El siguiente repetidor está en el campo de hielo.
+POST2-06|Tengo listo un equipo incendiario. A esos tanques de hielo no les va a gustar.
+POST2-07|Bien. Ya me hacía falta algo a mi favor.
+POST2-08|Sal de ahí. El suelo se está moviendo.
+B301|Bien, estamos en casa. ¿Qué trajimos?
+POST3-02|La grabadora del repetidor. Todas las máquinas oyeron la misma voz.
+POST3-03|¿De quién?
+POST3-04|Todavía no lo sé. Hay un registro de lanzamiento aquí. La misma señal salió de la base aérea al este de nuestra posición.
+POST3-05|Entonces vamos a la base aérea.
+POST3-06|También necesito su celda de energía de respaldo. Sin ella no saldremos de la atmósfera.
+POST3-07|Yo voy al frente.
+POST3-08|Entonces yo te cubro la cola.
+POST3-09|Traten de dejar algo para los demás.
+POST3-10|Todos volvemos a casa. Ese es el trato.
+POST3-11|Ese es el trato.
+POST3-12|El núcleo de hielo está a salvo. Veré qué podemos aprovechar antes de que salgan.
+POST3-13|Unos minutos después, en el taller de Decker.
+POST3-14|Moviste la bobina.
+POST3-15|Sabía que te ibas a dar cuenta. Mira esto.
+POST3-17|¿Ese es tu cañón de fotones?
+POST3-18|Nuestro. Tú enrollaste la mitad de las bobinas.
+POST3-19|Ven acá, loco.
+POST3-20|¡Con cuidado! Todavía necesito esas costillas.
+POST3-21|¿Cuándo puedo volar con él?
+POST3-22|Cuando deje de derretir el soporte. Tráeme esa celda de energía.
+POST3-23|Cuenta con ello.
+A401|Ahí está la base aérea. La plataforma de lanzamiento sigue iluminada.
+ARRIVAL4-02|Por los registros y la celda. Luego, directo a casa.
+B401|Traje tu celda de energía. Y la grabadora de la cámara de lanzamiento.
+POST4-02|Bien. Muéstrame qué pasó.
+POST4-04|Se metió en el satélite.
+POST4-05|Código del simbionte. Usó el enlace descendente para llegar a todo lo que hay aquí abajo.
+POST4-06|Entonces lo cortamos.
+POST4-07|Sus equipos espaciales están listos. No me hagan ir a rescatarlos.
+POST4-08|Hicimos volar el bombardero del abuelo. Podemos con esto.
+POST4-09|Fuera del bombardero del abuelo sí había aire.
+POST4-10|Una última revisión. Luego despegamos.
+W5901|Esa puerta no aparece en nuestras cartas.
+WARP59-02|¿Podemos atravesarla?
+WARP59-03|Ya pasamos el último marcador. ¡Mantén el rumbo!
+W5903|Agárrense todos.
+A901|¿Siguen todos de una pieza?
+ARRIVAL9-02|Vuelve a preguntarme cuando me dejen de temblar las manos.
+ARRIVAL9-03|Busquemos la forma de volver.
+Q01|Ahí está el camino de regreso. Crúcenlo mientras siga abierto.
+POST9-02|Con gusto.
+POST9-03|La grabadora captó algo útil. Veré qué puedo sacar de ahí.
+POST9-04|Primero llévanos de vuelta.
+B501|Cuartel general, abran las puertas. Estamos de regreso.
+POST5-02|Oigan, ¿regresamos todos?
+POST5-03|Todos. Ayúdame con esta cosa.
+B503|De verdad trajiste la ametralladora.
+POST5-05|Casi nos mata. Me pareció que nos debía algo.
+POST5-06|¿Me la puedo quedar?
+POST5-07|No.
+POST5-08|Tenía que preguntar.
+POST5-09|Más tarde esa noche.
+POST5-10|Funciona. Puedo equipar al escuadrón con estas armas.
+POST5-11|Deja mi equipo como está. Prepara al resto.
+POST5-12|Eso sí es metal pesado.
+B505|Cole. Ven a ver esto.
+POST5-14|¿Cuántos?
+POST5-15|Demasiados. Están descendiendo sobre la ciudad.
+B507|Vuelo a tu lado.
+POST6-02|Respondan todos. Necesito oír sus voces.
+POST6-03|Sigo aquí.
+POST6-04|Pero las órdenes siguen llegando.
+POST6-05|Derribamos al portaaviones.
+POST6-06|Solo las retransmitía. Algo debajo de la ciudad sigue emitiendo.
+POST6-07|¿Debajo de ese puente?
+POST6-08|En los desagües. Mira.
+POST6-09|Marca los otros contactos. Nos ocuparemos de ellos si hace falta.
+POST6-10|Revisa el equipo antes de bajar. No me gusta lo estrecho que se ve.
+POST6-11|Sigue hablándome. Durante todo el descenso.
+A701|Vuela bajo el puente. Ahí está la entrada.
+ARRIVAL7-02|Ya la veo. Voy a entrar.
+B701|Está abriendo algo.
+POST7-02|Retírate. No veo qué hay del otro lado.
+POST7-03|De ahí vienen las órdenes.
+POST7-04|Entonces llévame contigo. Mantén este canal abierto.
+POST7-05|No dejes de hablarme.
+ENDING-02|Aquí estoy.
+ENDING-03|¿Se acabó?
+ENDING-04|Las máquinas pararon. Todas.
+ENDING-05|Entonces vamos a casa.
+ENDING-06|Escuadrón Fury, repórtense.
+ENDING-10|Diles que lo hiciste bien.
+ENDING-11|Mamá va a tener preguntas.
+ENDING-12|Respóndele tú. Yo me voy a dormir.
+ENDING-15|Sobreviviré.
+ENDING-17|¿Tiene control de volumen?
+ENDING-18|No uno que yo use.
+STING-01|Lejos de la Tierra, un receptor despierta.
+COLE-B507|Todos. En marcha.
+NORMAL-B505|Cole. Hay gente llamando desde la ciudad.
+NORMAL-STANDBY|Estaremos listos. Primero atiendan a todos.
+NORMAL-B507|Un minuto de calma. Es todo lo que pido.
+MAVERICK-2|Tus láseres guiados están aguantando bien. Los dejaré como están.
+MAVERICK-3|El núcleo de hielo está a salvo. Trabajaré en los equipos del escuadrón. El tuyo se queda como está.
+MAVERICK-4|Tu equipo espacial está listo. Son las mismas armas, selladas para la órbita. No me hagas ir a rescatarte.
+MAVERICK-5|Funciona. Puedo equipar al escuadrón con estas armas. Maverick, las tuyas las dejo como están.
+MAVERICK-6|Revisa el equipo antes de bajar. Tus láseres guiados siguen como los dejaste.
+MAVERICK-9|La grabadora captó algo útil. Tu equipo guiado se queda como está.

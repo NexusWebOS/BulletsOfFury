@@ -1,0 +1,102 @@
+External communication lost. Manual controls active. Hostile aircraft entering the Jungle Corridor.
+Enemy Alert: Heavy Threat. Converted armored unit approaching.
+Enemy Alert: Heavy Threat. A converted helicopter is closing on your position.
+Radar and fire-control links remain offline. Fly by sight until Fury HQ restores the grid.
+Enemy Alert: Heavy Threat. Thermal signature ahead.
+Enemy Alert: Extreme Threat. Fire-based command unit approaching.|Enemy warning: extreme threat. An enemy command unit that attacks with fire is approaching.
+FURY HQ, I AM BACK DOWN. I THINK THE THREAT IS GONE.|FURY HQ, I am back at low altitude. I think the threat is gone.
+WHAT YOU FOUGHT WAS A DISTRACTION. THE REAL ENEMY IS HERE.
+{SPEAKER}... DID YOU WORK ON CLOAKING FOR THE CONFEDERATION?|{SPEAKER}, did you develop stealth technology for the Confederation?
+LOOK OUT! STEALTH FIGHTERS ON BOTH SIDES!
+LOOKS LIKE WE GOT SOME UNEXPECTED COMPANY. TEAM FORMATION, NOW!|Unexpected enemies are here. Form up now!
+WE FOUND YOU. FORMING ON YOUR WING.|We found you. We are flying into formation beside you.
+THEY HIT FURY BASE WHILE YOU WERE UP THERE. NOWHERE IS SAFE.
+FIVE-SHIP WING, FORM UP. CLEAR A PATH THROUGH THEM!|All five aircraft, form up. Fight your way through the enemy!
+HARRIER BREAKING LEFT. CONTACTS COMING THROUGH!|Harrier is turning left. Enemy aircraft are coming through!
+THANKS FOR THE FREE GEAR, "FURY" CREW.
+STAY TOGETHER. CHOOSE LEFT OR RIGHT.
+FIVE-SHIP WING, TAKE THE HARRIER TOGETHER!|All five aircraft, attack the Harrier together!
+FIVE-SHIP WING, TAKE THE REBELS TOGETHER!|All five aircraft, attack the rebel fighters together!
+I AM HIT. SMOKING BADLY. RETURNING TO BASE!|My aircraft has been hit. It is smoking badly. I am returning to base.
+GO HELP THE OTHERS. STAY IN THERE!|Go help the others. Stay in the fight!
+THAT IS VOSS AND HIS OLD UNIT. THEY TOOK THE GEAR WE LEFT AT THE FORWARD DEPOT.
+HOTWIRE AND PHOENIX WARNED US ABOUT THEM BEFORE THEIR MISSION. WE NEVER HEARD FROM EITHER PILOT AGAIN.
+THEN WE GET SOME ANSWERS. COVER ME.
+THE DIVISION BETRAYED EVERY ONE OF US. THERE ARE NO ORDERS LEFT WORTH FOLLOWING.
+WE WERE ONE UNIT ONCE. IT DOES NOT HAVE TO BE LIKE THIS. WE CAN STILL STOP THIS.
+STOP IT? THEY BUILT THIS WORLD ON OUR BONES.
+LET THE WORLD BURN. GET OUT OF OUR WAY, OR BURN WITH IT.
+THEY BUILT THIS WORLD ON OUR BONES. YOUR CLOAK BELONGS TO US NOW.|They built this world on our bones. Your stealth system belongs to us now.
+YOU SHOULD HAVE STAYED OUT OF THIS. I WILL NOT MISS A SECOND TIME.
+RECOGNIZE THIS LITTLE BEAUTY? WE ARE NOT GOING HOME EMPTY-HANDED.|Recognize this weapon? We are taking it home with us.
+WHAT?! THAT IS OUR HELIX CANNON! THEY STOLE THE FULL PROTOTYPE!
+WHAT IS THE MATTER? BIG GUNS SCARE YA WHEN YOU ARE NOT THE ONLY ONE WHO HAS THEM?
+GET OUT OF OUR WAY, OR BURN WITH IT. TRY KEEPING UP WITH THIS!
+DASHERS ON BOTH SIDES! CLIMB OR DIVE BETWEEN THE PASSES!|High-speed enemy fighters on both sides! Climb or descend between their passes!
+KEEP MOVING! ROLL OR SOMERSAULT THROUGH A CROSSING. WE HAVE YOUR BACK!|Keep moving! Use a barrel roll or a somersault to evade a fighter crossing your path. We will cover you.
+IT IS THROTTLING AHEAD! STAY ON IT!|The bomber is accelerating! Stay close behind it!
+BOMB BAYS OPEN! WATCH THE MISSILE FAN!|The bomber has opened its bomb bays! Watch out for the spread of missiles!
+TAKE OUT TWO BATTERIES! THAT WILL EXPOSE THE REACTOR.|Destroy two groups of gun turrets! That will expose the reactor.
+REACTOR EXPOSED. KEEP THAT FIRING LANE OPEN!|The reactor is exposed. Keep a clear line of fire!
+ALL WEAPONS DOWN. THE REACTOR HATCH IS OPENING!
+ENERGY CORE EXPOSED! PUT EVERYTHING INTO IT!|The energy core is exposed! Focus all your fire on it!
+HARRIER BAYS OPENING. ELITE FIGHTERS INBOUND!
+CARRIER GOING DOWN! GIANT BLUE FIGHTER LEAVING THE BAY!
+{P1_NAME}, IT'S NOW OR NEVER! THE PORTAL'S STILL OPEN!
+{P1_NAME}, GET OUT OF THERE NOW! IT'S GONNA BLOW!
+THE OLD PORTAL CHAMBER IS AHEAD. KEEP FLYING NORTH.
+THERE IS THE STONE CIRCLE. APPROACH IT TO ACTIVATE THE GREEN GATE.
+GATE IS COMING ONLINE. THIS IS OUR WAY THROUGH!
+SIGNAL IS BREAKING UP. STAY WITH US!
+THE WARDEN IS FINISHED. FOLLOW THE CHANNEL TO THE OLD PORTAL CHAMBER.|The Warden is defeated. Fly along the channel to the old portal chamber.
+{P1_NAME}, YOU'RE NOT EVEN SHOWING UP ON THE READER ANYMORE. STAY SAFE.|{P1_NAME}, you no longer appear on our scanner. Stay safe.
+WE DON'T KNOW WHAT'S ON THE OTHER SIDE. KEEP MOVING.
+HARRIER PURSUIT|Pursuing Harrier
+Fury flight, all five ships accounted for. The Harrier is ahead.|Fury squadron, all five aircraft are present. Harrier is directly ahead.
+Five against five. Fury flight, form up. We finish this together.|Five aircraft against five. Fury squadron, fly in formation. We will finish this together.
+STAGE X CLEAR - AIR SUPERIORITY
+SUPER MISSILES UPGRADED. +12 MISSILES. +1 LIFE. +1 FORGE COMBINE. FURY FLIGHT, RETURN TO BASE.|Super missiles upgraded. Reward: 12 extra missiles, 1 extra life, and 1 extra Forge combination. Fury squadron, return to base.
+DAMMIT! WHO STAYED BEHIND AT BASE TO DEFEND IT?!|Damn it! Who stayed at the base to defend it?
+NOT ME.
+UHHH....|Uh...
+WELL...|Well...
+WE WERE ATTACKED, AND WE SAW EVERYONE WAS GETTING ATTACKED, AND-|We were under attack, and we saw that everyone else was under attack, and...
+I SPECIFICALLY TOLD ALL OF YOU TO LEAVE AT LEAST ONE OR TWO BEHIND SO THAT WOULD NOT HAPPEN!|I told you to leave at least one or two pilots at the base to prevent this!
+DO YOU HAVE ANY IDEA WHAT DECKER WAS WORKING ON?! THEY STOLE OUR SECRET WEAPONS - THE ONES WE NEED TO DESTROY WHATEVER IS ATTACKING US!
+YOU FOOLS!
+SORRY, BOSS...
+...IT IS OKAY. I HAVE AN IDEA.
+SINCE WE ARE ALL HERE, WE CAN SPLIT UP. WHOEVER COMES WITH ME, WE ARE GOING TO GO GET OUR TECH BACK.
+THE REST OF YOU - DO NOT LET THAT HARRIER GET TO THE CITY!
+WHAT WE DID NOT TELL YOU GUYS IS THAT DECKER LET ME DO A COUPLE OF PRIVATE FIELD TESTS. ALLOW ME TO DEMONSTRATE.
+OH....|Oh...
+OMG...|Oh my God...
+THEY ARE GOING TO PAY. YOU ARE RIGHT. LET US GET EM!|They will pay for this. You are right. Attack them!
+SECRET WEAPON CALLISTO
+WEAPON STATUS =|Weapon status:
+ACTIVATED
+...Who are you?
+{P1_NAME}, talk to me. What are you looking at? That signature is not in any Federation file.|{P1_NAME}, respond. What do you see? The Federation has no record of that sensor signature.
+I don't know. It's not moving... it's just staring at me.
+I am Chronos. Your planet is precisely what interests me. Leave now, pilot.
+Its core is spiking! Snap out of it - get your hands back on the stick, NOW!|Its core energy is rising fast! Pay attention and grab the flight controls now!
+This cannot be..|This cannot be happening...
+You were a worthy opponent, mortal.
+You. Are. Terminated!|You are finished!
+The code is collapsing! That portal is my way home.
+What in the world is that..|What on Earth is that?
+It's...Reforming?!|It is rebuilding itself?!
+No amount of training could ever have prepared me for this.
+I do not know my true origins. Millennia ago, I crossed from an unknown plane.
+With my knowledge and my code, the entire universe is comprehensible.
+Man will never triumph until he understands it.|Humanity will never triumph until it understands it.
+I sent your world a virus... so you would fall, and see how inferior you truly are.
+Surrender your control. Learn my code. Accept my knowledge. Become part of me.
+The control. The knowledge. THE POWER.
+FEAR ME!!
+I. AM. MACHINE.|I am a machine.
+I am Man.|I am human.
+I am EVERYTHING!
+THE WORLD WILL KNOW THE TRUE POWER OF I, DRACODIA!
+MASTER OF DESTRUCTION!!!!!!!!!
+DRACODIA — MASTER OF DESTRUCTION

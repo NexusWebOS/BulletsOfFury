@@ -4955,7 +4955,7 @@ function controlHintShellTick(){
     canvas.height=22;canvas.width=Math.round(22*cell[3]/cell[4]);
     canvas.setAttribute('aria-label',key.slice(4).toUpperCase());canvas.setAttribute('role','img');
     const g=canvas.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,canvas.width,canvas.height);
-    const item=document.createElement('span');item.append(canvas,document.createTextNode(label));box.append(item);
+    const item=document.createElement('span');item.append(canvas,document.createTextNode(typeof bofLocalePhrase==='function'?bofLocalePhrase(label):label));box.append(item);
   }
   controlHintShellTick.done=true;
   if(box.style)box.style.visibility=visible?'visible':'hidden';
@@ -6607,7 +6607,9 @@ function _chargeBar(label, k, row){
   if(ready){ ctx.globalAlpha=0.35+0.35*Math.sin((typeof stateT==='number'?stateT:0)*7); ctx.fillStyle='#dfffc0'; ctx.fillRect(x,y,W,H); ctx.globalAlpha=0.92; }
   ctx.fillStyle=ready?'#cfe6ff':'#93a4b8';
   ctx.font='bold 7px "BOFmil", monospace'; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
-  ctx.fillText(label, x, y-3);
+  const run=typeof bofFullRun==='function'?bofFullRun(label,8,86):null;
+  if(run)bofFullDraw(ctx,run,x,y-6,{align:'left',width:86,color:ctx.fillStyle});
+  else ctx.fillText(label,x,y-3);
 }
 /* ⚠ A THIRD BAR, AND IT ONLY EXISTS WHILE THE CRATE IS LIVE (Mike, 0912): "a new bar under both
    the somersalt and barrel roll bars called Charge. This is for Juggernaut exclusively when he
@@ -6677,7 +6679,12 @@ function drawBottomHudRail(){
   ctx.strokeStyle='#365268';ctx.beginPath();ctx.moveTo(x+126,y+3);ctx.lineTo(x+126,y+h-3);
   ctx.moveTo(x+w-106,y+3);ctx.lineTo(x+w-106,y+h-3);ctx.stroke();
   ctx.globalAlpha=.85;ctx.fillStyle='#a9c7d8';ctx.font='bold 7px "BOFmil",monospace';
-  ctx.textAlign='center';if(!specialActive()&&!s6WingRadioVisible())ctx.fillText('SPECIAL',x+126+(w-232)/2,y+13);
+  ctx.textAlign='center';
+  if(!specialActive()&&!s6WingRadioVisible()){
+    const cx=x+126+(w-232)/2;
+    if(typeof bofLocaleFill==='function')bofLocaleFill('SPECIAL',cx,y+13,Math.max(32,w-250));
+    else ctx.fillText('SPECIAL',cx,y+13);
+  }
   ctx.restore();
 }
 function drawEquipCorner(){
@@ -6686,7 +6693,7 @@ function drawEquipCorner(){
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=.25;
   ctx.drawImage(im,108,110,1320,760,x,y,w,h);ctx.globalAlpha=1;
   ctx.font='bold 7px "BOFmil",monospace';ctx.textAlign='center';ctx.fillStyle='#e6f2ff';
-  ctx.fillText('EQUIP',x+w/2,y+10);
+  if(typeof bofLocaleFill==='function')bofLocaleFill('EQUIP',x+w/2,y+10,w-8);else ctx.fillText('EQUIP',x+w/2,y+10);
   const wlv=spaceWeaponsActive()?spaceWeaponLevel():clamp(run.wlevel||1,1,(typeof colePilot==='function'&&colePilot())?8:5);
   const wk=(typeof weaponIconKey==='function')?weaponIconKey(run.weapon,clamp(wlv,1,5)):null;
   if(wk&&typeof iconDraw==='function')iconDraw(wk,x+w*.5,y+h*.59,Math.min(29,h*.48),true);
@@ -33025,8 +33032,11 @@ function drawWarning(){
 }
 function drawApproachAlert(elapsed,remaining,cy=VH*.42){
   // The new emblem includes Mike's warning copy in its authored metal panel.
-  if(typeof XART==='undefined'||!XART.rdy('alert_critical_1024')) return;
-  const im=XART.get('alert_critical_1024'), iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height;
+  const localized=typeof bofSignsReady==='function'&&bofSignsReady();
+  const key=!localized&&typeof bofLocaleSpanish==='function'&&bofLocaleSpanish()&&XART.rdy('bof_locale_alert')?
+    'bof_locale_alert':'alert_critical_1024';
+  if(typeof XART==='undefined'||!XART.rdy(key)) return;
+  const im=XART.get(key), iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height;
   if(!iw||!ih) return;
   const a=clamp(Math.min(elapsed/.25,remaining/.30),0,1);
   const w=Math.min(360,VW*.74),h=w*ih/iw;
@@ -33034,6 +33044,7 @@ function drawApproachAlert(elapsed,remaining,cy=VH*.42){
   ctx.globalAlpha=a*(.92+.08*Math.cos(elapsed*Math.PI*4));
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(im,VW/2-w/2,cy-h/2,w,h);
+  if(localized)bofDrawSign(ctx,'alert_critical_1024',VW/2-w/2,cy-h/2,w,h,iw,ih);
   ctx.restore();
 }
 function drawSpecialHUD(){
@@ -44395,7 +44406,8 @@ function subst(s){
   if(!s) return s;
   const P=(typeof PILOTS!=='undefined' && typeof pilotIndex!=='undefined')?PILOTS[pilotIndex]:null;
   const M=(typeof BOFX!=='undefined'&&BOFX.pilotcard&&P)?BOFX.pilotcard[P.key]:null;
-  return s
+  const local=typeof bofLocalePhrase==='function'?bofLocalePhrase(s):s;
+  const result=local
     .replace(/\{P1_NAME\}/g, P?P.name:'PILOT')
     .replace(/\{P1_CALLSIGN\}/g, M&&M.callsign?M.callsign:'SPEARHEAD-1')
     .replace(/\{P2_NAME\}/g, '').replace(/\{P2_CALLSIGN\}/g, '')
@@ -44404,6 +44416,8 @@ function subst(s){
     .replace(/\{BOSS_NAME\}/g, (typeof boss!=='undefined'&&boss&&boss.name)?boss.name:'TARGET')
     .replace(/\{LIVES_REMAINING\}/g, String(run.lives!=null?run.lives:0))
     .replace(/\{RIVAL_NAME\}/g, 'RIVAL');
+  if(local!==s&&typeof bofFullRemember==='function')bofFullRemember(result);
+  return result;
 }
 /* fire a scene. STORY.S01.ENTRY style, or storyPlay(1,'entry'). */
 function storyPlay(stage, scene){
@@ -44439,7 +44453,7 @@ function storySkip(){ story=null; }
 function storyTick(dt){
   const S=story; if(!S) return;
   const cur=S.lines[S.i]; if(!cur){ story=null; return; }
-  const full=subst(cur[1]);
+  const line=subst(cur[1]), full=typeof bofLocalePhrase==='function'?bofLocalePhrase(line):line;
   S.t+=dt;
   S.typed += STORY_CPS*dt;
   if(S.typed>=full.length){
@@ -44678,7 +44692,7 @@ function storyDraw(){
   const S=story; if(!S || typeof ctx==='undefined') return;
   const cur=S.lines[S.i]; if(!cur) return;
   if(typeof storySpeakerAllowed==='function' && !storySpeakerAllowed(cur[0])) return;
-  const who=cur[0], full=subst(cur[1]);
+  const who=cur[0], line=subst(cur[1]), full=typeof bofLocalePhrase==='function'?bofLocalePhrase(line):line;
   const shown=full.slice(0, Math.max(0,S.typed|0));
   const tint=dialogueNameColor(who, '#cfd6e6');
   /* ============================================================
@@ -55628,8 +55642,14 @@ function drawIncomingWarnings(){
 /* ENGINE HEADER RULE: every boss SHOOT! objective uses Stage6's authored
    nwarn_shoot sign through bossShootGraphic. No substitute text/reticle boxes. */
 function bossShootGraphic(x,y){
- const key='boss_shoot_prompt';if(!XART.rdy(key))return false;
- ctx.drawImage(XART.get(key),Math.round(x-40),Math.round(y-70));return true;
+ const localized=typeof bofSignsReady==='function'&&bofSignsReady();
+ const key=!localized&&typeof bofLocaleSpanish==='function'&&bofLocaleSpanish()&&XART.rdy('bof_locale_shoot')?
+  'bof_locale_shoot':'boss_shoot_prompt';
+ if(!XART.rdy(key))return false;
+ const dx=Math.round(x-40),dy=Math.round(y-70);
+ ctx.drawImage(XART.get(key),dx,dy);
+ if(localized)bofDrawSign(ctx,'boss_shoot_prompt',dx,dy,80,70,80,70);
+ return true;
 }
 let hudCallout=null;
 function showCallout(kind, life){ hudCallout={k:'nwarn_'+kind, t:0, life:life||1.1}; }
@@ -55647,6 +55667,7 @@ function drawCallout(dt){
   ctx.translate(VW/2, VH*0.30);
   if((Math.floor(hudCallout.t*7)%2)===0){ ctx.shadowColor='#fff'; ctx.shadowBlur=14; }
   ctx.drawImage(im,-w/2,-h/2,w,h);
+  if(hudCallout.k==='nwarn_shoot'&&typeof bofDrawSign==='function')bofDrawSign(ctx,'boss_shoot_prompt',-w/2,-h/2,w,h,80,70);
   ctx.restore();
 }
 
@@ -55708,7 +55729,7 @@ function s6OpeningTick(dt){
   const lines=[
     [0,(_pilotKey()||'PILOT').toUpperCase(),'FURY HQ, I AM BACK DOWN. I THINK THE THREAT IS GONE.'],
     [5.5,missionRadioWho('DECKER'),'WHAT YOU FOUGHT WAS A DISTRACTION. THE REAL ENEMY IS HERE.'],
-    [11,missionRadioWho('MAVERICK'),missionRadioWho('DECKER')+'... DID YOU WORK ON CLOAKING FOR THE CONFEDERATION?'],
+    [11,missionRadioWho('MAVERICK'),helpFormat('{SPEAKER}... DID YOU WORK ON CLOAKING FOR THE CONFEDERATION?',{SPEAKER:missionRadioWho('DECKER')})],
     [17,missionRadioWho('DECKER'),'................'],
     [20,missionRadioWho('DECKER'),'LOOK OUT! STEALTH FIGHTERS ON BOTH SIDES!']
   ];
@@ -55925,7 +55946,7 @@ function s6WingRadioVisible(){
   return run.stage===6&&!!(s6Wing&&s6Wing.line)&&!story&&!s6OpeningActive();
 }
 function s6WingRadioPages(line){
-  const w=bottomHudLayout().ability.w-54,ready=bmfReady('dialogue'),key=w+'|'+ready;
+  const w=bottomHudLayout().ability.w-54,ready=bmfReady('dialogue'),key=w+'|'+ready+'|'+(typeof bofFullActive==='function'?bofFullActive()?.id||'en':'en');
   if(line.pageKey!==key){
     msgFaceUse('dialogue');const rows=msgWrap(line.full,w,8);msgFaceUse(null);
     line.pages=[];
@@ -67698,7 +67719,9 @@ function drawTitle(dt){
     const _pulse=0.5+0.5*Math.sin(_t*3.2);
     const _cx=VW/2, _cy=TMENU_Y0 - 50;                    // raised another 10px (was TMENU_Y0-40)
     const _s2=pilotFont(2);
-    if(_s2 && typeof stageText==='function'){
+    const localized=typeof bofFullRun==='function'?bofFullRun('- INSERT COIN -',26,VW-32):null;
+    if(localized&&bofFullDraw(ctx,localized,_cx,_cy,{palette:'gold',width:VW-32})){}
+    else if(_s2 && typeof stageText==='function'){
       ctx.save();
       /* the glow was 12-34px of gold bloom, which washed the glyphs out to near-white over a bright
          backdrop - the ring Mike asked for cannot read under that, so the bloom is halved */
@@ -68473,7 +68496,7 @@ function scrollSpaceBG(dt){
 function drawDiff(dt){
   if(typeof drawCanonBackdrop==='function' && drawCanonBackdrop('nbt_2',0.55)){} else scrollSpaceBG(dt);   // boot-02 canon backdrop
   if(typeof msgText==='function'){ msgText('SELECT DIFFICULTY',VW/2,52,20,'#f2f5ff',0,1,0.08); }
-  else { ctx.textAlign='center'; ctx.fillStyle='#f2f5ff'; ctx.font='bold 18px "BOFmil", monospace'; ctx.fillText('SELECT DIFFICULTY',VW/2,56); }
+  else { ctx.textAlign='center'; ctx.fillStyle='#f2f5ff'; ctx.font='bold 18px "BOFmil", monospace'; (typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))('SELECT DIFFICULTY',VW/2,56); }
   /* SPACING (drop 0801bu). Was 112/68 - four rows ending at y=316 with 120px of
      dead space beneath before the rules text at VH-72. Re-centred and opened up
      so the block reads as a deliberate column. */
@@ -68484,7 +68507,10 @@ function drawDiff(dt){
   const have = XART.rdy((DIFF_META[L[0]]||{}).img||'diff_easy_0916');
   for(let i=0;i<N;i++){
     const cy=startY+i*gap, sel=(i===menuIndex);
-    if(have){
+    if(typeof BOF_LANGUAGE!=='undefined'&&BOF_LANGUAGE.pack!==BOF_EN&&bofLocalePlate(VW/2,cy)){
+      pm27Draw(ctx,DIFFS[L[i]].name,VW/2,cy,16,{width:210,color:diffLocked(L[i])?'#8595a7':'#ffffff'});
+      if(sel)drawSelArrow(VW/2-142,cy,22,false,'g');
+    }else if(have){
       const ik=(DIFF_META[L[i]]||{}).img||'diff_normal';
       const im=XART.rdy(ik)?XART.get(ik):XART.get('diff_normal_0916');
       const w=sel?w0*1.05:w0, h=w*(im.naturalHeight/im.naturalWidth);
@@ -68526,7 +68552,7 @@ function drawDiff(dt){
     for(const line of parts){ if(uf && typeof stageText==='function'){
         const fh=(typeof stageFitH==='function')?stageFitH(uf,line,VW-24,15,9,0.08):15;
         stageText(uf,line,VW/2,yy,fh,null,null,1,0.08);
-      } else { ctx.textAlign='center'; ctx.fillStyle='#eaf2ff'; ctx.font='13px "BOFmil", monospace'; ctx.fillText(line,VW/2,yy); } yy+=20; }
+      } else { ctx.textAlign='center'; ctx.fillStyle='#eaf2ff'; ctx.font='13px "BOFmil", monospace'; (typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))(line,VW/2,yy); } yy+=20; }
   }
   if(typeof modeDenyDraw==='function')modeDenyDraw(dt);
   if(diffFlash>0) diffFlash-=dt;
@@ -71477,7 +71503,20 @@ const HELP_MIN=11;
 /* every string the screen has drawn this frame, widest-first - so a probe can assert that nothing
    overflows the field at the floor size instead of someone spotting it in a screenshot later */
 let _helpWidest={w:0, s:''};
-function helpLabel(str, cx, y, size, col){
+function helpPhrase(s){return typeof bofLocalePhrase==='function'?bofLocalePhrase(s):s;}
+function helpFormat(s,fields){
+  return typeof bofLocaleFormat==='function'?bofLocaleFormat(s,fields):s.replace(/\{([A-Z][A-Z0-9_]*)\}/g,(_,key)=>fields[key]);
+}
+function helpLabel(str, cx, y, size, col, span=VW-28){
+  if(typeof bofFullActive==='function'&&bofFullActive()){
+    const width=Math.floor(Math.min(span,2*Math.min(cx,VW-cx)-10));
+    const run=bofFullRun(str,Math.max(12,size),width,true);
+    if(run){
+      bofFullDraw(ctx,run,cx,y,{width,color:col});
+      if(run.width>_helpWidest.w)_helpWidest={w:run.width,s:run.text};
+      return;
+    }
+  }
   const art=(typeof curFontArt==='function')?curFontArt():null;
   const H=Math.max(HELP_MIN, size);
   if(art && typeof stageWidth==='function'){
@@ -71533,9 +71572,9 @@ function helpPageControls(){
   for(let i=0;i<3;i++){
     const t=HELP_FACES_TOP[i], b=HELP_FACES_BOT[i], dy=arc[i];
     helpGlyph(t[0], fx[i], topY+dy, 28, t[1]?1:0.35);
-    helpLabel(t[2], fx[i], topY+dy-19, 11, t[1]?'#ffd36b':'#4a5568');
+    helpLabel(t[2], fx[i], topY+dy-19, 11, t[1]?'#ffd36b':'#4a5568',78);
     helpGlyph(b[0], fx[i], botY+dy, 28, b[1]?1:0.35);
-    helpLabel(b[2], fx[i], botY+dy+21, 11, b[1]?'#ffd36b':'#4a5568');
+    helpLabel(b[2], fx[i], botY+dy+21, 11, b[1]?'#ffd36b':'#4a5568',78);
   }
 
   /* KEYBOARD. Every key the game binds now has its own cap rather than a line of text. */
@@ -71546,7 +71585,7 @@ function helpPageControls(){
   const keys=[['input_key_j_0916','FIRE'],['input_key_k_0916','MISSILE'],
               ['input_key_c_0916','RETINA'],['input_key_h_0916','CHARGE'],['input_key_l_0916','LOCK']];
   /* five caps across a 480px field: 0.32..0.92 keeps LOCK's label inside the edge */
-  keys.forEach(function(q,i){ const x=VW*(0.32+i*0.15); helpGlyph(q[0],x,ky,32); helpLabel(q[1],x,ky+32,11,'#9fb4c8'); });
+  keys.forEach(function(q,i){ const x=VW*(0.32+i*0.15); helpGlyph(q[0],x,ky,32); helpLabel(q[1],x,ky+32,11,'#9fb4c8',66); });
 
   /* MOUSE. The wheel prompt describes a live control now - it cycles the retina lock. */
   const my=VH*0.80;
@@ -71555,10 +71594,10 @@ function helpPageControls(){
   const mouse=[['input_mouse_left_0915',boundName('mouse0'),'#ff796d'],
                ['input_mouse_right_0915',boundName('mouse2'),'#ff796d'],
                ['input_mouse_wheel_0915','LOCK ON','#9fd6ff']];
-  mouse.forEach(function(q,i){ const x=VW*(0.42+i*0.20); helpGlyph(q[0],x,my,34); helpLabel(q[1],x,my+30,11,q[2]); });
+  mouse.forEach(function(q,i){ const x=VW*(0.42+i*0.20); helpGlyph(q[0],x,my,34); helpLabel(q[1],x,my+30,11,q[2],88); });
 
-  helpLabel('MOUSE 4: '+boundName('mouse3')+'   MOUSE 5: '+boundName('mouse4'),VW/2,VH*.905,11,'#9fd6ff');
-  helpLabel('SPACE: '+boundName(' ')+'   '+((keybind.retina||[]).includes('mouse2')?'DOUBLE RIGHT-CLICK + HOLD: MULTI':'HOLD '+helpBind('multilock',2)+' TO SCAN'),VW/2,VH*.937,11,'#ffd36b');
+  helpLabel([4,5].map(n=>helpFormat('MOUSE {BUTTON}: {ACTION}',{BUTTON:n,ACTION:helpPhrase(boundName('mouse'+(n-1)))})).join('   ·   '),VW/2,VH*.905,11,'#9fd6ff');
+  helpLabel(helpFormat('SPACE: {ACTION}',{ACTION:helpPhrase(boundName(' '))})+'   ·   '+((keybind.retina||[]).includes('mouse2')?helpPhrase('DOUBLE RIGHT-CLICK + HOLD: MULTI'):helpFormat('HOLD {KEY} TO SCAN',{KEY:helpBind('multilock',2)})),VW/2,VH*.929,11,'#ffd36b');
 }
 
 function helpPageMoves(){
@@ -71567,29 +71606,29 @@ function helpPageMoves(){
      and at illustration size they render as a dark splinter that says nothing about the move. The
      BANKED frames read as a manoeuvre in a still. Checked on screen, not chosen from the key list. */
   const rows=[
-    {ttl:'BARREL ROLL', how:'DOUBLE-TAP  LEFT  or  RIGHT',
-     n1:'FULL I-FRAMES - '+(typeof BR_COOL==='number'?BR_COOL:5)+'S COOLDOWN',
-     n2:'A TWITCH DODGE - NOT WITH THE MOUNT ON',
+    {ttl:'BARREL ROLL', how:'DOUBLE-TAP LEFT OR RIGHT',
+     n1:helpFormat('INVULNERABLE DURING ROLL · {SECONDS}S COOLDOWN',{SECONDS:typeof BR_COOL==='number'?BR_COOL:5}),
+     n2:'QUICK DODGE · REQUIRES DISMOUNT',
      key:'ship_'+pk+'_br1'},
-    {ttl:'SOMERSAULT',  how:'DOUBLE-TAP  UP',
-     n1:'ALL NINE PILOTS - '+(typeof SS_COOL==='number'?SS_COOL:7)+'S COOLDOWN',
-     n2:'HEAVIER THAN A ROLL - ENDS WHERE IT BEGAN',
+    {ttl:'SOMERSAULT',  how:'DOUBLE-TAP UP',
+     n1:helpFormat('ALL NINE PILOTS · {SECONDS}S COOLDOWN',{SECONDS:typeof SS_COOL==='number'?SS_COOL:7}),
+     n2:'SLOWER THAN A ROLL · RETURNS TO START',
      key:'ship_'+pk+'_so3'},
-    {ttl:'CHARGE',      how:'HOLD  '+helpBind('charge',1)+'  THEN HOLD  UP',
-     n1:'JUGGERNAUT ONLY, WITH HIS CRATE LIVE',
-     n2:'HOLD LONGER TO RAM FURTHER',
+    {ttl:'CHARGE',      how:helpFormat('HOLD {KEY}, THEN HOLD UP',{KEY:helpBind('charge',1)}),
+     n1:'JUGGERNAUT ONLY, WITH CRATE ACTIVE',
+     n2:'HOLD LONGER TO RAM FARTHER',
      key:'jchg_3'},
   ];
   let y=VH*0.215;
   for(const r of rows){
     helpGlyph(r.key, VW*0.15, y+6, 56);
     helpLabel(r.ttl, VW*0.60, y-16, 14, '#ffd36b');
-    helpLabel(r.how, VW*0.60, y+2,  11, '#cfe2ff');
-    helpLabel(r.n1,  VW*0.60, y+18, 11, '#9fb4c8');
-    helpLabel(r.n2,  VW*0.60, y+33, 11, '#6d8096');
+    helpLabel(r.how,VW*.60,y+2,11,'#cfe2ff',310);
+    helpLabel(r.n1,VW*.60,y+18,11,'#9fb4c8',310);
+    helpLabel(r.n2,VW*.60,y+33,11,'#6d8096',310);
     y += VH*0.225;
   }
-  helpLabel('DRAWN WITH YOUR OWN PILOT - '+String(pk).toUpperCase(),
+  helpLabel(helpFormat('SHOWING YOUR PILOT: {PILOT}',{PILOT:String(pk).toUpperCase()}),
             VW/2, VH*0.90, 11, '#5f7288');
 }
 
@@ -71605,9 +71644,9 @@ function helpPageHud(){
     _chargeBar('ROLL', 0.35, 2);
   }
   ctx.restore();
-  helpLabel('GREEN IS READY - AMBER IS REFILLING', VW*0.62, by-16, 11, '#9fb4c8');
-  helpLabel('CHARGE SHOWS FOR JUGGERNAUT ONLY', VW*0.62, by+1, 11, '#9fb4c8');
-  helpLabel('AND ONLY WITH HIS CRATE LIVE', VW*0.62, by+16, 11, '#9fb4c8');
+  helpLabel('GREEN: READY · AMBER: RECHARGING', VW*0.62, by-16, 11, '#9fb4c8');
+  helpLabel('CHARGE APPEARS FOR JUGGERNAUT ONLY', VW*0.62, by+1, 11, '#9fb4c8');
+  helpLabel('HIS CRATE MUST BE ACTIVE', VW*0.62, by+16, 11, '#9fb4c8');
 
   const ey=VH*0.58;
   helpLabel('EQUIPPED', VW*0.24, ey-54, 13, '#ffd36b');
@@ -71616,10 +71655,10 @@ function helpPageHud(){
     ctx.save(); ctx.imageSmoothingEnabled=false;
     ctx.drawImage(im, VW*0.24-w/2, ey-h/2, w, h); ctx.restore();
   }
-  helpLabel('THE WEAPON YOU HOLD, AND ITS LEVEL', VW*0.62, ey-8, 11, '#9fb4c8');
-  helpLabel('RED CRATE IS YOUR SPECIAL', VW*0.62, ey+8, 11, '#9fb4c8');
-  helpLabel('FLAME: HOLD FIRE UP CLOSE TO SWEEP AND BURN', VW/2, VH*.76, 10, '#ffd36b');
-  helpLabel('THE BOSS GAUGE RUNS ACROSS THE TOP', VW/2, VH*0.84, 11, '#7f93a8');
+  helpLabel('WEAPON EQUIPPED AND ITS LEVEL', VW*0.62, ey-8, 11, '#9fb4c8');
+  helpLabel('RED CRATE: YOUR SPECIAL', VW*0.62, ey+8, 11, '#9fb4c8');
+  helpLabel('FLAME: HOLD FIRE CLOSE TO SWEEP AND BURN', VW/2, VH*.76, 10, '#ffd36b');
+  helpLabel('THE BOSS GAUGE IS AT THE TOP', VW/2, VH*0.84, 11, '#7f93a8');
 }
 
 function drawHelp(dt){
@@ -71630,7 +71669,9 @@ function drawHelp(dt){
   if(typeof bofTitle==='function') bofTitle('HELP', VW/2, 20, 16);
   else helpLabel('HELP', VW/2, 30, 18, '#ffd36b');
 
-  helpLabel('◀   '+HELP_PAGES[helpPage]+'   ▶', VW/2, 54, 13, '#ffd36b');
+  helpLabel(HELP_PAGES[helpPage],VW/2,51,13,'#ffd36b',142);
+  helpLabel('◀',VW/2-78,51,13,'#ffd36b',18);
+  helpLabel('▶',VW/2+78,51,13,'#ffd36b',18);
   for(let i=0;i<HELP_PAGES.length;i++){
     ctx.fillStyle=(i===helpPage)?'#ffd36b':'#3a4454';
     ctx.fillRect(VW/2-18+i*14, 58, 10, 3);
@@ -71792,7 +71833,8 @@ function drawOptions(dt){
   const _panel=uiRect('options','panel',_panelDef);
   const wx=_panel.x, wy=_panel.y, ww=_panel.w, wh=_panel.h;
   bofPanel(wx,wy,ww,wh);
-  const rows=[{t:'head',label:'VOLUME'}]; const vk=['master','music','sfx','voice'], vl=['MASTER','MUSIC','SFX','VOICE'];
+  const rows=typeof bofLocaleOpen==='function'?[{t:'language',label:'LANGUAGE'}]:[];
+  rows.push({t:'head',label:'VOLUME'}); const vk=['master','music','sfx','voice'], vl=['MASTER','MUSIC','SFX','VOICE'];
   for(let i=0;i<4;i++) rows.push({t:'vol',k:vk[i],label:vl[i]});
   rows.push({t:'head',label:'CONTROLS'});
   for(let i=0;i<CTRL_ACTS.length;i++) rows.push({t:'ctrl',act:CTRL_ACTS[i],label:CTRL_LABELS[i],who:1});
@@ -71834,6 +71876,7 @@ function drawOptions(dt){
     if(Input.menuRight()) adjustVol(selRow.k, 1/SEG);
   }
   if(!rebindAction && selRow && selRow.t==='ctrl' && (Input.tap('enter')||keybind.fire.some(k=>Input.tap(k))||Input.menuStart()||Input.menuFaceTap())){ rebindAction=selRow.act; rebindWho=(selRow.who||1); Audio.SFX.blip(); }
+  if(!rebindAction&&selRow?.t==='language'&&Input.menuConfirm()){bofLocaleOpen();return;}
   if(!rebindAction && selRow && selRow.t==='reset' && (Input.tap('enter')||keybind.fire.some(k=>Input.tap(k))||Input.menuStart()||Input.menuFaceTap())){ optResetControls(); }
   /* on the buttons: left/right picks between them, confirm presses the one you are on */
   if(!rebindAction && onBtn){
@@ -71853,9 +71896,18 @@ function drawOptions(dt){
     if(y+rh>wy-2 && y<wy+wh+2){
       const isSel = !onBtn && r.t!=='head' && selectable[optSelIdx].r===r;
       if(isSel){ ctx.fillStyle='rgba(255,180,60,0.10)'; ctx.fillRect(wx+2,y,ww-4,rh); }
-      if(r.t==='head'){ ctx.fillStyle='#ffb347'; ctx.font='bold 12px "BOFmil", monospace'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(r.label,wx+14,cy); ctx.strokeStyle='rgba(255,150,60,0.28)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(wx+92,cy); ctx.lineTo(wx+ww-14,cy); ctx.stroke(); }
+      if(r.t==='language'){
+        bofLocaleGlobe(wx+22,cy);
+        pm27Draw(ctx,r.label,wx+42,cy,12,{align:'left',color:'#ffffff'});
+        pm27Draw(ctx,BOF_LANGUAGE.pack.label,wx+ww-28,cy,12,{align:'right',width:200,color:'#b6d5e8'});
+        if(isSel)menuSelMark(wx+ww/2,cy,ww/2-4,'#ffd24a');
+        if(m.inside&&m.down&&!drawOptions._md&& m.x>=wx&&m.x<=wx+ww&&m.y>=y&&m.y<y+rh){
+          optSelIdx=selectable.findIndex(o=>o.r===r);bofLocaleOpen();ctx.restore();return;
+        }
+      }
+      else if(r.t==='head'){ ctx.fillStyle='#ffb347'; ctx.font='bold 12px "BOFmil", monospace'; ctx.textAlign='left'; ctx.textBaseline='middle'; (typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))(r.label,wx+14,cy); ctx.strokeStyle='rgba(255,150,60,0.28)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(wx+92,cy); ctx.lineTo(wx+ww-14,cy); ctx.stroke(); }
       else if(r.t==='vol'){
-        ctx.fillStyle=isSel?menuSelWhite():'#cfd6e0'; ctx.font='bold 11px "BOFmil", monospace'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(r.label,wx+16,cy);
+        ctx.fillStyle=isSel?menuSelWhite():'#cfd6e0'; ctx.font='bold 11px "BOFmil", monospace'; ctx.textAlign='left'; ctx.textBaseline='middle'; (typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))(r.label,wx+16,cy);
         /* YELLOW on options (drop 0801bk), per Mike. NOTE: gamecode.js also has a
            drawOptions, but B_OPTIONS REPLACES it wholesale — editing the gamecode
            copy changes nothing that ships. This is the live one. */
@@ -71893,15 +71945,15 @@ function drawOptions(dt){
           } else { ctx.fillStyle='rgba(255,255,255,0.07)'; roundRectFill(bx+1,cy-7,segW-2,14,2);
             ctx.strokeStyle='rgba(255,179,71,0.18)'; ctx.lineWidth=1; ctx.strokeRect(bx+1,cy-7,segW-2,14); }
         }
-        ctx.fillStyle='#ffd36b'; ctx.font='bold 9px "BOFmil", monospace'; ctx.textAlign='left'; ctx.fillText(Math.round(vol*100)+'%',sx1+8,cy);
+        ctx.fillStyle='#ffd36b'; ctx.font='bold 9px "BOFmil", monospace'; ctx.textAlign='left'; (typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))(Math.round(vol*100)+'%',sx1+8,cy);
       }
-      else if(r.t==='reset'){ ctx.fillStyle=isSel?menuSelWhite():'#cfd6e0'; ctx.font='bold 11px "BOFmil", monospace'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(r.label,wx+16,cy);
+      else if(r.t==='reset'){ ctx.fillStyle=isSel?menuSelWhite():'#cfd6e0'; ctx.font='bold 11px "BOFmil", monospace'; ctx.textAlign='left'; ctx.textBaseline='middle'; (typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))(r.label,wx+16,cy);
         ctx.fillStyle=(optResetControls._t>0)?'#8de23a':'#9aa0aa'; ctx.font='bold 10px "BOFmil", monospace';
-        ctx.fillText((optResetControls._t>0)?'DEFAULTS RESTORED':'PRESS TO RESTORE DEFAULTS',wx+ww-172,cy);
+        (typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))((optResetControls._t>0)?'DEFAULTS RESTORED':'PRESS TO RESTORE DEFAULTS',wx+ww-172,cy);
         if(optResetControls._t>0) optResetControls._t-=dt;
         ctx.textBaseline='alphabetic';
       }
-      else if(r.t==='ctrl'){ ctx.fillStyle=isSel?menuSelWhite():'#cfd6e0'; ctx.font='bold 11px "BOFmil", monospace'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(r.label,wx+16,cy);
+      else if(r.t==='ctrl'){ ctx.fillStyle=isSel?menuSelWhite():'#cfd6e0'; ctx.font='bold 11px "BOFmil", monospace'; ctx.textAlign='left'; ctx.textBaseline='middle'; (typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))(r.label,wx+16,cy);
         /* YELLOW on options (drop 0801bk), per Mike. NOTE: gamecode.js also has a
            drawOptions, but B_OPTIONS REPLACES it wholesale — editing the gamecode
            copy changes nothing that ships. This is the live one. */
@@ -71934,7 +71986,7 @@ function drawOptions(dt){
         ctx.fillStyle='rgba(255,255,255,0.10)'; ctx.fillRect(bx+2,cy-bh/2+2,bw-4,3);
         const _shownBind=((keybindFor(r.who||1)||{})[r.act]||[])[0],_promptArt=!active&&inputPromptArt(_shownBind);
         if(_promptArt && XART.rdy(_promptArt)) helpGlyph(_promptArt,bx+bw/2,cy,18);
-        else {ctx.fillStyle=active?'#1a0f02':'#e8ecf4'; ctx.font='bold 11px "BOFmil", monospace'; ctx.textAlign='center'; ctx.fillText(active?'PRESS KEY':keyName(_shownBind),bx+bw/2,cy);}
+        else {ctx.fillStyle=active?'#1a0f02':'#e8ecf4'; ctx.font='bold 11px "BOFmil", monospace'; ctx.textAlign='center'; (typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))(active?'PRESS KEY':keyName(_shownBind),bx+bw/2,cy);}
         if(m.down && !drawOptions._md && m.x>bx && m.x<bx+bw && Math.abs(m.y-cy)<bh/2 && m.y>wy && m.y<wy+wh){ rebindAction=r.act; rebindWho=(r.who||1); optSelIdx=selectable.findIndex(o=>o.r===r); Audio.SFX.blip(); } }
     }
     y+=rh;
@@ -71999,7 +72051,7 @@ function drawOptions(dt){
     ctx.shadowBlur=0;
     ctx.font='bold 14px "BOFmil", monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.lineWidth=3; ctx.strokeStyle='rgba(0,0,0,0.7)'; ctx.strokeText(label,bx+bw2/2,by+bh2/2);
-    ctx.fillStyle=hot?'#ffffff':col; ctx.fillText(label,bx+bw2/2,by+bh2/2);
+    ctx.fillStyle=hot?'#ffffff':col; (typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))(label,bx+bw2/2,by+bh2/2);
     ctx.restore(); ctx.textBaseline='alphabetic';
   }
   btn(cbx,'CANCEL','#e0563a',overC||(onBtn&&btnIdx===0)); btn(abx,'APPLY','#6ac04a',overA||(onBtn&&btnIdx===1));
@@ -73035,7 +73087,10 @@ function drawIntro(dt){
   // NEW stage cards (stagecards_0716 pack): 800x480 alpha cards with the title embedded, all 8 stages.
   // Preferred over the old atlas card; falls back to atlas art, then the legacy banner.
   let _cimg=null, cf=null;
-  const _sk='scard_'+run.stage;
+  const pursuit=!!run._gp4StageX;
+  const localized=typeof bofSignsReady==='function'&&bofSignsReady();
+  const spanishCard=!localized&&run.stage===1&&typeof bofLocaleSpanish==='function'&&bofLocaleSpanish()&&XART.rdy('bof_locale_stage1');
+  const _sk=pursuit&&localized?'scard_x':spanishCard?'bof_locale_stage1':'scard_'+run.stage;
   if(typeof XART!=='undefined' && XART.rdy(_sk)){ _cimg=XART.get(_sk); cf=[0,0,_cimg.naturalWidth,_cimg.naturalHeight]; }
   else if(art && artReady(art)){ _cimg=art.img; cf=art.frames['card']; }
   else if(run.stage!==9 && art) return drawIntroLegacy(dt);
@@ -73077,7 +73132,9 @@ function drawIntro(dt){
   ctx.save();
   if(shake>0){ ctx.translate(rnd(-shake,shake),rnd(-shake,shake)); shake=Math.max(0,shake-dt*40); }
   ctx.globalAlpha=cardA;
-  ctx.drawImage(_cimg,cf[0],cf[1],cf[2],cf[3],Math.round(ccx-w/2),Math.round(cy-h/2),w,h);
+  const cardX=Math.round(ccx-w/2),cardY=Math.round(cy-h/2);
+  ctx.drawImage(_cimg,cf[0],cf[1],cf[2],cf[3],cardX,cardY,w,h);
+  if(localized&&XART.rdy(_sk))bofDrawSign(ctx,_sk,cardX,cardY,w,h,cf[2],cf[3]);
   // (torch/skull card FX removed per Mike)
   ctx.restore();
   if(t>=CD){ proceedIntro(); }
@@ -73480,11 +73537,11 @@ function drawStageLoadOverlay(){
   ctx.save();ctx.fillStyle='rgba(3,7,15,.92)';ctx.fillRect(x,y,w,h);
   ctx.strokeStyle='#5e718c';ctx.lineWidth=2;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
   ctx.textAlign='center';ctx.font='bold 10px "BOFmil", monospace';ctx.fillStyle='#dcecff';
-  ctx.fillText('LOADING STAGE '+run.stage+' COMBAT RESOURCES',VW/2,y+18);
+  (typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))('LOADING STAGE '+(run._gp4StageX?'X':run.stage)+' COMBAT RESOURCES',VW/2,y+18);
   ctx.fillStyle='#101b28';ctx.fillRect(x+20,y+30,w-40,12);
   ctx.fillStyle='#61dcff';ctx.fillRect(x+22,y+32,(w-44)*p,8);
   ctx.font='7px "BOFmil", monospace';ctx.fillStyle='#8fa6bd';
-  ctx.fillText(Math.round(p*100)+'%  ·  PREPARING BEFORE DEPLOYMENT',VW/2,y+54);ctx.restore();
+  (typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))(Math.round(p*100)+'%  ·  PREPARING BEFORE DEPLOYMENT',VW/2,y+54);ctx.restore();
 }
 /* Mike's revised Stage-5 approach: sustained fast sky -> broken cloud deck ->
    cloud clearing / assembly -> full white -> space. This replaces the earlier
@@ -73568,7 +73625,7 @@ function furyIntroDraw(dt){
  furyIntroDialogue(G);
  if(S.phase==='assembly'&&G.phase!=='drift'){
   ctx.save();ctx.textAlign='center';ctx.font='bold 15px "BOFmil", monospace';ctx.fillStyle='#f5fbff';ctx.shadowColor='#153748';ctx.shadowBlur=5;
-  ctx.fillText(spaceFighterName(_pilotKey()),x,VH*.90);ctx.restore();
+  (typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))(spaceFighterName(_pilotKey()),x,VH*.90);ctx.restore();
  }
  if(typeof drawScanlines==='function')drawScanlines();
  // Last in the composite: even HQ and scanlines disappear in the full white.
@@ -73579,7 +73636,7 @@ function furyIntroDraw(dt){
   if(S.pt<3){
    const n=3-Math.floor(S.pt);if(S.num!==n){S.num=n;if(Audio.SFX.getready)Audio.SFX.getready();}
    if(art){stageText(art,'GET READY',VW/2,VH*.34,20,null,null,1,.12);stageText(art,String(n),VW/2,VH*.48,52,null,null,1,.1);}
-   else{ctx.save();ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 20px "BOFmil", monospace';ctx.fillText('GET READY',VW/2,VH*.34);ctx.font='bold 52px "BOFmil", monospace';ctx.fillText(String(n),VW/2,VH*.48);ctx.restore();}
+   else{ctx.save();ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 20px "BOFmil", monospace';(typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))('GET READY',VW/2,VH*.34);ctx.font='bold 52px "BOFmil", monospace';(typeof bofLocaleFill==='function'?bofLocaleFill:ctx.fillText.bind(ctx))(String(n),VW/2,VH*.48);ctx.restore();}
   }else{
    if(!S.go){S.go=true;if(Audio.SFX.go)Audio.SFX.go();}
    msgText('GO!',VW/2,VH*.46,64,'#fff',0,1,.08);

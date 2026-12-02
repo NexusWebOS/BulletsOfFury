@@ -5,6 +5,7 @@ const CC21={base:{bg:stageXArenaDraw,ready:stageXArenaReady,src:stageXArenaSrcY,
  begin:beginStage,update:updatePlay,world:drawWorld},t:0,card:0,owner:null,draws:0};
 XART._src[CC21_ART.key]=CC21_ART.path;
 XART._src.cc21_card=CC21_ART.card;XART._src.r24_card=CC21_ART.card;
+XART._src.scard_x="assets/game/levels/stage_x/stage/coastal_city_1021/stage-x-seabreak-card.webp";
 function cc21Live(){return typeof stageXArenaActive==='function'&&stageXArenaActive();}
 stageXArenaReady=function(){return cc21Live()?XART.rdy(CC21_ART.key)&&XART.rdy(S1W20_ART.key):CC21.base.ready.apply(this,arguments);};
 function cc21Water(W,top,h){const A=S1W20_ART;if(!XART.rdy(A.key))return;const f=Math.floor(CC21.t*12)%A.frames,c=A.cells[f],im=XART.get(A.key),size=224,phase=(CC21.t*15)%size;
@@ -31,7 +32,13 @@ updatePlay=function(dt){if(cc21Live()&&!Rival24.active&&run._gp4StageX){const ow
  if(CC21.card<3){CC21.card+=Math.min(.05,dt);return;}}
  return CC21.base.update.apply(this,arguments);};
 function cc21Card(){const u=CC21.card;if(!(u>0&&u<3))return;const fade=Math.min(1,u/.25,(3-u)/.35),w=Math.min(viewW()*.92,600),h=w*.5,x=VW/2,y=PLAY.y+viewH()*.38;
- if(XART.rdy('cc21_card')){ctx.save();ctx.globalAlpha*=fade;ctx.imageSmoothingEnabled=false;ctx.drawImage(XART.get('cc21_card'),x-w/2,y-h/2,w,h);ctx.restore();return;}
+ const localized=typeof bofSignsReady==='function'&&bofSignsReady()&&XART.rdy('scard_x');
+ const key=localized?'scard_x':'cc21_card';
+ if(XART.rdy(key)){const im=XART.get(key);
+  ctx.save();ctx.globalAlpha*=fade;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,x-w/2,y-h/2,w,h);
+  if(localized)bofDrawSign(ctx,key,x-w/2,y-h/2,w,h,im.naturalWidth,im.naturalHeight);
+  ctx.restore();return;
+ }
  ctx.save();ctx.globalAlpha*=fade;ctx.fillStyle='rgba(1,5,12,.94)';ctx.fillRect(x-w/2-6,y-h/2-6,w+12,h+12);
  if(XART.rdy('r24_panel')){const im=XART.get('r24_panel');ctx.drawImage(im,x-w/2,y-h/2,w,h);}
  const text=(s,dy,size,color)=>{const f=window.BOF_UI_FACE||'game';bmfDrawOn(ctx,f,s,x,y+dy,size,'center',color);};

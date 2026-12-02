@@ -1,0 +1,73 @@
+Fury központ, újra lent vagyok. A veszély talán elmúlt.
+Mind az öt gép, alakzatba! Törjetek át!
+A Harrier balra fordul! Ellenséges gépek törnek át!
+Kösz az ingyen felszerelést, Fury-legénység.
+Eltaláltak! Erősen füstölök. Visszatérek a bázisra!
+Segíts a többieknek. Maradj harcban!
+Voss az a régi egységével. Elvitték az előretolt raktárban hagyott felszerelést.
+Hotwire és Phoenix figyelmeztetett róluk a bevetésük előtt. Egyikükről sem hallottunk többé.
+Akkor válaszokat szerzünk. Fedezz.
+A Hadosztály mindannyiunkat elárult. Nincs több parancs, amit érdemes követni.
+Valaha egy egység voltunk. Ennek nem kell így végződnie. Még megállíthatjuk.
+Megállítani? A csontjainkra építették ezt a világot.
+Égjen a világ. Tűnjetek az útból, vagy égjetek vele.
+A csontjainkra építették a világot. Az álcázótok most a miénk.
+Jobb lett volna kimaradnod. Másodszor nem hibázom.
+Ismerős ez a kis szépség? Nem megyünk haza üres kézzel.
+Mi?! Ez a mi Helix ágyúnk! Ellopták az egész prototípust!
+Mi az? A nagy ágyú félelmetes, ha nem csak neked van?
+Tűnjetek az útból, vagy égjetek ezzel a világgal. Próbáljatok lépést tartani!
+Gyors vadászok mindkét oldalon! A támadások között emelkedjetek vagy bukjatok le!
+Maradjatok mozgásban! Orsóval vagy bukfenccel térjetek ki. Fedezünk!
+Gyorsít! Ragadjatok rá!
+Bombatér nyitva! Figyeljetek a szétterülő rakétákra!
+A reaktor szabad. A tűzvonalat tartsátok nyitva!
+Nyílnak a Harrier rekeszei. Elit vadászok közelednek!
+Zuhan a hordozó! Óriási kék vadász indul a hangárból!
+Nem tudjuk, mi van túloldalt. Tovább!
+X. pálya teljesítve: légi fölény
+Szuperrakéták fejlesztve. +12 rakéta. +1 élet. +1 Forge-kombináció. Fury kötelék, vissza a bázisra.
+A fenébe! Ki maradt a bázist védeni?!
+Én nem.
+Ööö…
+Hát…
+Megtámadtak minket, láttuk, hogy mindenkit támadnak, és…
+Külön mondtam, hogy legalább egy-két pilóta maradjon ott, hogy ez ne történjen meg!
+Tudjátok, min dolgozott Decker?! Ellopták a titkos fegyvereinket, amikkel az ellenünk támadót elpusztíthatnánk!
+Ostobák!
+Bocsánat, főnök…
+Jól van. Van egy ötletem.
+Ha már mind itt vagyunk, kettéválunk. Akik velem jönnek, visszaszerzik a technológiánkat.
+A többiek ne engedjék a Harriert a városig!
+Arról nem beszéltünk, hogy Decker megengedett pár zárt terepi próbát. Most megmutatom.
+Ó…
+Te jó ég…
+Megfizetnek érte. Igazad van. Kapjuk el őket!
+Callisto titkos fegyver
+Fegyverállapot =
+Aktiválva
+… Ki vagy?
+{P1_NAME}, válaszolj. Mit látsz? Ilyen jel nincs a Föderáció egyetlen aktájában sem.
+Nem tudom. Meg se mozdul… csak bámul rám.
+Chronos vagyok. Pont a bolygótok érdekel. Távozz, pilóta.
+A mag energiája kilőtt! Térj magadhoz és fogd a botkormányt, most!
+Ez nem lehet…
+Méltó ellenfelem voltál, halandó.
+Véged van!
+A kód összeomlik! Az a portál az utam haza.
+Mi a csuda az…?
+Újra… összeáll?!
+Semmilyen kiképzés nem készíthetett volna fel erre.
+Nem ismerem a valódi eredetemet. Évezredekkel ezelőtt egy ismeretlen síkról érkeztem.
+Tudásommal és kódommal az egész világegyetem megérthető.
+Az emberiség nem győzhet, amíg ezt meg nem érti.
+Vírust küldtem a világotokba, hogy elbukjatok és lássátok, mennyire alacsonyabb rendűek vagytok.
+Adjátok át az irányítást. Tanuljátok meg a kódomat. Fogadjátok el a tudásom. Legyetek részeim.
+Az irányítás. A tudás. A HATALOM.
+FÉLJETEK TŐLEM!
+GÉP VAGYOK.
+Ember vagyok.
+Én vagyok MINDEN!
+A világ megismeri Dracodia igazi hatalmát!
+A PUSZTÍTÁS URA!
+Dracodia — a pusztítás ura

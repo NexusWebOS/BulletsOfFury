@@ -1,0 +1,30 @@
+STAGE COMPLETION|ENCOUNTER|MINIBOSS|BOSS|MISSILES|WEAPON|READY|RECHARGING|LEVEL|EQUIP|CREW|HIGH|READ|NEXT|SKIP|CHOOSE
+es-419|Tiempo de etapa|Encuentro|Minijefe|Jefe|Misiles|Arma|Listo|Recargando|Nivel|Equipo|Tripulación|Récord|Leer|Siguiente|Omitir|Elegir
+fr|Temps de niveau|Affrontement|Mini-boss|Boss|Missiles|Arme|Prêt|Recharge|Niveau|Équip.|Équipage|Record|Lire|Suivant|Passer|Choisir
+de|Abschnittszeit|Gefecht|Miniboss|Boss|Raketen|Waffe|Bereit|Lädt|Stufe|Ausrüst.|Besatzung|Rekord|Lesen|Weiter|Überspringen|Wählen
+it|Tempo livello|Scontro|Miniboss|Boss|Missili|Arma|Pronto|Ricarica|Livello|Equip.|Equipaggio|Record|Leggi|Avanti|Salta|Scegli
+pt-BR|Tempo da fase|Confronto|Minichefe|Chefe|Mísseis|Arma|Pronto|Recarregando|Nível|Equip.|Tripulação|Recorde|Ler|Próximo|Pular|Escolher
+nl|Leveltijd|Gevecht|Minibaas|Eindbaas|Raketten|Wapen|Klaar|Laadt op|Niveau|Uitrusting|Bemanning|Record|Lezen|Volgende|Overslaan|Kies
+pl|Czas etapu|Starcie|Miniboss|Boss|Pociski|Broń|Gotowe|Ładowanie|Poziom|Sprzęt|Załoga|Rekord|Czytaj|Dalej|Pomiń|Wybierz
+ru|Время этапа|Бой|Мини-босс|Босс|Ракеты|Оружие|Готово|Зарядка|Уровень|Снаряж.|Экипаж|Рекорд|Читать|Далее|Пропустить|Выбор
+uk|Час етапу|Бій|Мінібос|Бос|Ракети|Зброя|Готово|Зарядка|Рівень|Спорядж.|Екіпаж|Рекорд|Читати|Далі|Пропустити|Вибрати
+cs|Čas etapy|Střet|Miniboss|Boss|Rakety|Zbraň|Připraveno|Dobíjí se|Úroveň|Výbava|Posádka|Rekord|Číst|Dál|Přeskočit|Vybrat
+sk|Čas etapy|Stret|Miniboss|Boss|Rakety|Zbraň|Pripravené|Dobíja sa|Úroveň|Výbava|Posádka|Rekord|Čítať|Ďalej|Preskočiť|Vybrať
+hu|Pályaidő|Ütközet|Minifőnök|Főnök|Rakéták|Fegyver|Kész|Töltődik|Szint|Felszerelés|Legénység|Rekord|Olvasás|Tovább|Kihagyás|Választás
+ro|Timpul etapei|Confruntare|Șef secundar|Șef|Rachete|Armă|Gata|Se încarcă|Nivel|Echipament|Echipaj|Record|Citește|Următorul|Sari|Alege
+tr|Bölüm süresi|Çatışma|Mini boss|Boss|Füzeler|Silah|Hazır|Doluyor|Seviye|Donanım|Mürettebat|Rekor|Oku|İleri|Atla|Seç
+el|Χρόνος πίστας|Αναμέτρηση|Μίνι αρχηγός|Αρχηγός|Πύραυλοι|Όπλο|Έτοιμο|Φόρτιση|Επίπεδο|Εξοπλισμός|Πλήρωμα|Ρεκόρ|Ανάγνωση|Επόμενο|Παράλειψη|Επιλογή
+sv|Bantid|Strid|Miniboss|Boss|Missiler|Vapen|Redo|Laddar|Nivå|Utrustning|Besättning|Rekord|Läs|Nästa|Hoppa över|Välj
+da|Banetid|Kamp|Miniboss|Boss|Missiler|Våben|Klar|Oplader|Niveau|Udstyr|Besætning|Rekord|Læs|Næste|Spring over|Vælg
+nb|Banetid|Kamp|Miniboss|Boss|Missiler|Våpen|Klar|Lader|Nivå|Utstyr|Mannskap|Rekord|Les|Neste|Hopp over|Velg
+fi|Kentän aika|Taistelu|Minipomo|Pomo|Ohjukset|Ase|Valmis|Latautuu|Taso|Varustus|Miehistö|Ennätys|Lue|Seuraava|Ohita|Valitse
+ja|ステージ時間|交戦|中ボス|ボス|ミサイル|武器|準備完了|充電中|レベル|装備|乗員|最高記録|読む|次へ|スキップ|選ぶ
+ko|스테이지 시간|교전|중간 보스|보스|미사일|무기|준비|충전 중|레벨|장비|승무원|최고 기록|읽기|다음|건너뛰기|선택
+zh-Hans|关卡用时|交战|小头目|头目|导弹|武器|就绪|充能中|等级|装备|机组|最高纪录|阅读|下一句|跳过|选择
+zh-Hant|關卡用時|交戰|小頭目|頭目|飛彈|武器|就緒|充能中|等級|裝備|機組|最高紀錄|閱讀|下一句|跳過|選擇
+ar|وقت المرحلة|المواجهة|زعيم فرعي|الزعيم|الصواريخ|السلاح|جاهز|قيد الشحن|المستوى|العتاد|الطاقم|الرقم القياسي|اقرأ|التالي|تخطَّ|اختر
+he|זמן שלב|עימות|מיני־בוס|בוס|טילים|נשק|מוכן|בטעינה|רמה|ציוד|צוות|שיא|קרא|הבא|דלג|בחר
+th|เวลาด่าน|การต่อสู้|มินิบอส|บอส|มิสไซล์|อาวุธ|พร้อม|กำลังชาร์จ|ระดับ|อุปกรณ์|ลูกเรือ|สถิติ|อ่าน|ถัดไป|ข้าม|เลือก
+vi|Thời gian màn|Giao chiến|Trùm phụ|Trùm|Tên lửa|Vũ khí|Sẵn sàng|Đang hồi|Cấp|Trang bị|Phi hành đoàn|Kỷ lục|Đọc|Tiếp|Bỏ qua|Chọn
+id|Waktu tahap|Pertempuran|Minibos|Bos|Rudal|Senjata|Siap|Mengisi|Level|Perlengkapan|Kru|Rekor|Baca|Lanjut|Lewati|Pilih
+hi|मंच का समय|मुठभेड़|मिनी बॉस|बॉस|मिसाइलें|हथियार|तैयार|रिचार्ज हो रहा है|स्तर|उपकरण|दल|कीर्तिमान|पढ़ें|आगे|छोड़ें|चुनें

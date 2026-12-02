@@ -1,0 +1,4657 @@
+{
+  "es-419": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Asalto en la",
+          "selva"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "¡Qué calor hace",
+          "aquí!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Hielo y visibilidad",
+          "cero"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Misiles al",
+          "acecho,",
+          "muerte oculta"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Todos para uno,",
+          "ninguno para",
+          "todos"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Fuertes",
+          "turbulencias"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "¡Otro nivel de",
+          "alcantarillas,",
+          "no!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Muerte furiosa"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Etapa de bonificación"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ciudad de",
+          "Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Alerta crítica",
+          "Se acerca un enemigo"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 11,
+        "text": [
+          "¡DISPARA!"
+        ]
+      }
+    ]
+  },
+  "fr": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "NIVEAU 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Grabuge",
+          "dans la",
+          "jungle"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "NIVEAU 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ça chauffe ici !"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "NIVEAU 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Brouillard de",
+          "glace"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "NIVEAU 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Missiles tapis,",
+          "mort cachée"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "NIVEAU 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Tous pour un,",
+          "aucun pour tous"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "NIVEAU 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Fortes",
+          "turbulences"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "NIVEAU 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Pas encore des",
+          "égouts !"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "NIVEAU 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Mort furieuse"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Niveau bonus"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "NIVEAU X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ville de Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Alerte critique",
+          "Ennemi en approche"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 17,
+        "text": [
+          "TIREZ !"
+        ]
+      }
+    ]
+  },
+  "de": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Aufruhr im",
+          "Dschungel"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Hier wird’s heiß!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Eis, keine Sicht"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Lauernde",
+          "Raketen,",
+          "lauernder Tod"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Alle für einen,",
+          "keiner für alle"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Starke",
+          "Turbulenzen"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Nicht schon",
+          "wieder ein",
+          "Kanal-Level!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Rasender Tod"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Bonuslevel"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Seabreak City"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Kritischer Alarm",
+          "Feind im Anflug"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 18,
+        "text": [
+          "FEUER!"
+        ]
+      }
+    ]
+  },
+  "it": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "LIVELLO 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Scontro",
+          "nella",
+          "giungla"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "LIVELLO 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Qui fa caldo!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "LIVELLO 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ghiaccio a",
+          "visibilità zero"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "LIVELLO 4"
+        ]
+      },
+      {
+        "px": 51,
+        "text": [
+          "Missili in",
+          "agguato,",
+          "morte nascosta"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "LIVELLO 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Tutti per uno,",
+          "nessuno per tutti"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "LIVELLO 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Forti",
+          "turbolenze"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "LIVELLO 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Non un altro",
+          "livello nelle",
+          "fogne!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "LIVELLO 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Morte furiosa"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Livello bonus"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "LIVELLO X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Città di Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Allarme critico",
+          "Nemico in avvicinamento"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 16,
+        "text": [
+          "SPARA!"
+        ]
+      }
+    ]
+  },
+  "pt-BR": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "FASE 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Confronto",
+          "na selva"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "FASE 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Tá quente aqui!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "FASE 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Gelo e",
+          "visibilidade zero"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "FASE 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Mísseis à",
+          "espreita,",
+          "morte oculta"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "FASE 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Todos por um,",
+          "ninguém por",
+          "todos"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "FASE 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Turbulência",
+          "intensa"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "FASE 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Outro nível no",
+          "esgoto, não!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "FASE 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Morte furiosa"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Fase bônus"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "FASE X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Cidade de",
+          "Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Alerta crítico",
+          "Inimigo se aproximando"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 18,
+        "text": [
+          "ATIRE!"
+        ]
+      }
+    ]
+  },
+  "nl": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Gevecht in",
+          "de jungle"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Het wordt hier",
+          "heet!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "IJs en nul zicht"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 4"
+        ]
+      },
+      {
+        "px": 51,
+        "text": [
+          "Raketten op de",
+          "loer, dood in",
+          "het verborgene"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Allen voor één,",
+          "niemand voor",
+          "allen"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Zware",
+          "turbulentie"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Niet weer een",
+          "rioollevel!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Razende dood"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Bonuslevel"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "LEVEL X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Stad Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Kritiek alarm",
+          "Vijand in aantocht"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 19,
+        "text": [
+          "VUUR!"
+        ]
+      }
+    ]
+  },
+  "pl": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "ETAP 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Starcie w",
+          "dżungli"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "ETAP 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ale tu gorąco!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "ETAP 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Lód i zerowa",
+          "widoczność"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "ETAP 4"
+        ]
+      },
+      {
+        "px": 47,
+        "text": [
+          "Rakiety w",
+          "zasadzce, śmierć",
+          "w ukryciu"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "ETAP 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Wszyscy za",
+          "jednego, nikt za",
+          "wszystkich"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "ETAP 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Silne",
+          "turbulencje"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "ETAP 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Tylko nie",
+          "kolejny etap w",
+          "kanałach!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "ETAP 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Wściekła",
+          "śmierć"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Etap bonusowy"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "ETAP X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Miasto Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Alarm krytyczny",
+          "Wróg się zbliża"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 11,
+        "text": [
+          "STRZELAJ!"
+        ]
+      }
+    ]
+  },
+  "ru": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "ЭТАП 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Битва в",
+          "джунглях"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "ЭТАП 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Здесь жарко!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "ЭТАП 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Лёд и нулевая",
+          "видимость"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "ЭТАП 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ракеты в",
+          "засаде,",
+          "смерть в тени"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "ЭТАП 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Все за одного, ни",
+          "один за всех"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "ЭТАП 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Сильная тур",
+          "булентность"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "ЭТАП 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Только не",
+          "снова",
+          "канализация!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "ЭТАП 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Яростная",
+          "смерть"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Бонусный этап"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "ЭТАП X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Город Сибрейк"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Критическая тревога",
+          "Приближается враг"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 15,
+        "text": [
+          "ОГОНЬ!"
+        ]
+      }
+    ]
+  },
+  "uk": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "ЕТАП 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Битва в",
+          "джунглях"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "ЕТАП 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Тут спекотно!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "ЕТАП 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Крига й нульова",
+          "видимість"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "ЕТАП 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ракети в",
+          "засідці,",
+          "смерть у тіні"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "ЕТАП 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Усі за одного,",
+          "жоден за всіх"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "ЕТАП 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Сильна турб",
+          "улентність"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "ЕТАП 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Тільки не",
+          "знову",
+          "каналізація!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "ЕТАП 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Люта смерть"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Бонусний етап"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "ЕТАП X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Місто Сібрейк"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Критична тривога",
+          "Наближається ворог"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 13,
+        "text": [
+          "ВОГОНЬ!"
+        ]
+      }
+    ]
+  },
+  "cs": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Bitva v",
+          "džungli"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Tady je ale",
+          "horko!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Led a nulová",
+          "viditelnost"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Číhající rakety",
+          ", skrytá smrt"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Všichni za",
+          "jednoho, nikdo za",
+          "všechny"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Silná",
+          "turbulence"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Zase úroveň v",
+          "kanálech?!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Zuřivá smrt"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Bonusová etapa"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Město Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Kritický poplach",
+          "Blíží se nepřítel"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 17,
+        "text": [
+          "PALTE!"
+        ]
+      }
+    ]
+  },
+  "sk": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Bitka v",
+          "džungli"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Tu je ale horúco!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ľad a nulová",
+          "viditeľnosť"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Číhajúce",
+          "rakety, skrytá",
+          "smrť"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Všetci za jedného,",
+          "nikto za všetkých"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Silná",
+          "turbulencia"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Zasa úroveň v",
+          "kanáloch?!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Zúrivá smrť"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Bonusová etapa"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPA X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Mesto Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Kritický poplach",
+          "Blíži sa nepriateľ"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 16,
+        "text": [
+          "PAĽBA!"
+        ]
+      }
+    ]
+  },
+  "hu": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "PÁLYA 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Csata a dzs",
+          "ungelben"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "PÁLYA 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Itt aztán meleg",
+          "van!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "PÁLYA 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Jég és nulla",
+          "látótávolság"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "PÁLYA 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Lesben álló",
+          "rakéták,",
+          "rejtőző halál"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "PÁLYA 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Mindenki egyért,",
+          "senki mindenkiért"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "PÁLYA 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Erős",
+          "turbulencia"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "PÁLYA 7"
+        ]
+      },
+      {
+        "px": 53,
+        "text": [
+          "Már megint",
+          "egy",
+          "csatornapálya?!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "PÁLYA 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Dühöngő halál"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Bónuszpálya"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "PÁLYA X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Seabreak városa"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Kritikus riasztás",
+          "Ellenség közeledik"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 19,
+        "text": [
+          "TŰZ!"
+        ]
+      }
+    ]
+  },
+  "ro": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPĂ 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Luptă în",
+          "junglă"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPĂ 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ce cald e aici!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPĂ 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Gheață și",
+          "vizibilitate zero"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPĂ 4"
+        ]
+      },
+      {
+        "px": 53,
+        "text": [
+          "Rachete la",
+          "pândă, moarte",
+          "ascunsă"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPĂ 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Toți pentru unul,",
+          "nimeni pentru toți"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPĂ 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Turbulență",
+          "severă"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPĂ 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Nu încă un",
+          "nivel în",
+          "canalizare!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPĂ 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Moarte",
+          "furioasă"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Etapă bonus"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "ETAPĂ X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Orașul Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Alertă critică",
+          "Inamic în apropiere"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 16,
+        "text": [
+          "TRAGE!"
+        ]
+      }
+    ]
+  },
+  "tr": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "BÖLÜM 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ormanda",
+          "Çatışma"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "BÖLÜM 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Burası Çok Sıcak",
+          "!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "BÖLÜM 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Buz ve Sıfır Görüş"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "BÖLÜM 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Pusuda",
+          "Füzeler, Gizli",
+          "Ölüm"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "BÖLÜM 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Herkes Bir Kişi",
+          "İçin, Kimse Herkes",
+          "İçin Değil"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "BÖLÜM 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Şiddetli",
+          "Türbülans"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "BÖLÜM 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Yine mi",
+          "Kanalizasyon",
+          "Bölümü!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "BÖLÜM 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Öfkeli Ölüm"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Bonus Bölüm"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "BÖLÜM X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Seabreak Şehri"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Kritik Alarm",
+          "Düşman Yaklaşıyor"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 14,
+        "text": [
+          "ATEŞ ET!"
+        ]
+      }
+    ]
+  },
+  "el": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "ΠΙΣΤΑ 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Μάχη στη",
+          "ζούγκλα"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "ΠΙΣΤΑ 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Εδώ έχει",
+          "καύσωνα!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "ΠΙΣΤΑ 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Πάγος και",
+          "μηδενική",
+          "ορατότητα"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "ΠΙΣΤΑ 4"
+        ]
+      },
+      {
+        "px": 46,
+        "text": [
+          "Πύραυλοι σε",
+          "ενέδρα, θάνατος",
+          "κρυμμένος"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "ΠΙΣΤΑ 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Όλοι για έναν,",
+          "κανείς για όλους"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "ΠΙΣΤΑ 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Σφοδρές",
+          "αναταράξεις"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "ΠΙΣΤΑ 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Όχι πάλι",
+          "πίστα στους",
+          "υπονόμους!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "ΠΙΣΤΑ 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Μανιασμένος",
+          "θάνατος"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Πίστα μπόνους"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "ΠΙΣΤΑ X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Πόλη Σίμπρεϊκ"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Κρίσιμος συναγερμός",
+          "Ο εχθρός πλησιάζει"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 20,
+        "text": [
+          "ΠΥΡ!"
+        ]
+      }
+    ]
+  },
+  "sv": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "BANA 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Strid i",
+          "djungeln"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "BANA 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Här blir det hett!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "BANA 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Is och noll sikt"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "BANA 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Missiler i",
+          "bakhåll, dold",
+          "död"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "BANA 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Alla för en, ingen",
+          "för alla"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "BANA 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Kraftig",
+          "turbulens"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "BANA 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Inte en",
+          "kloakbana till!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "BANA 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Rasande död"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Bonusbana"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "BANA X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Staden Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Kritiskt larm",
+          "Fiende på väg"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 17,
+        "text": [
+          "SKJUT!"
+        ]
+      }
+    ]
+  },
+  "da": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Kamp i",
+          "junglen"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Her er godt nok",
+          "varmt!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Is og nul",
+          "sigtbarhed"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Missiler i",
+          "baghold,",
+          "skjult død"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Alle for én, ingen",
+          "for alle"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Kraftig",
+          "turbulens"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ikke endnu en",
+          "kloakbane!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Rasende død"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Bonusbane"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "BANE X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Byen Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Kritisk alarm",
+          "Fjenden nærmer sig"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 20,
+        "text": [
+          "SKYD!"
+        ]
+      }
+    ]
+  },
+  "nb": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Kamp i",
+          "jungelen"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Her er det hett!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Is og null sikt"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Missiler i",
+          "bakhold,",
+          "skjult død"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Alle for én, ingen",
+          "for alle"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Kraftig",
+          "turbulens"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ikke enda en",
+          "kloakkbane!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "BANE 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Rasende død"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Bonusbane"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "BANE X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Byen Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Kritisk alarm",
+          "Fienden nærmer seg"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 20,
+        "text": [
+          "SKYT!"
+        ]
+      }
+    ]
+  },
+  "fi": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "KENTTÄ 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Taistelu",
+          "viidakossa"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "KENTTÄ 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Täälläpä on",
+          "kuuma!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "KENTTÄ 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Jäätä ja",
+          "nollanäkyvyys"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "KENTTÄ 4"
+        ]
+      },
+      {
+        "px": 49,
+        "text": [
+          "Väijyvät",
+          "ohjukset,",
+          "piilevä kuolema"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "KENTTÄ 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Kaikki yhden, ei",
+          "kukaan kaikkien",
+          "puolesta"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "KENTTÄ 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Voimakas",
+          "turbulenssi"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "KENTTÄ 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ei taas",
+          "viemärikenttää",
+          "!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "KENTTÄ 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Raivoisa",
+          "kuolema"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Bonuskenttä"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "KENTTÄ X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Seabreakin",
+          "kaupunki"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Kriittinen hälytys",
+          "Vihollinen lähestyy"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 16,
+        "text": [
+          "AMMU!"
+        ]
+      }
+    ]
+  },
+  "ja": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "ステージ 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "密林の大乱戦"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "ステージ 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "ここは暑すぎる！"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "ステージ 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "氷原、視界ゼロ"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "ステージ 4"
+        ]
+      },
+      {
+        "px": 52,
+        "text": [
+          "忍び寄るミサイル、",
+          "潜む死"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "ステージ 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "みんなは一人のため、",
+          "誰もみんなのために戦",
+          "わない"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "ステージ 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "激しい乱気流"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "ステージ 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "また下水道",
+          "ステージか！"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "ステージ 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "怒れる死"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "ボーナスステージ"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "ステージ X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "シーブレイク市"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "緊急警報",
+          "敵が接近中"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 19,
+        "text": [
+          "撃て！"
+        ]
+      }
+    ]
+  },
+  "ko": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "스테이지 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "정글 격전"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "스테이지 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "여기 너무 뜨거워!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "스테이지 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "얼음 속 시야 제로"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "스테이지 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "매복 미사일,",
+          "숨은 죽음"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "스테이지 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "모두는 하나를 위해,",
+          "누구도 모두를",
+          "위해서는 아니다"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "스테이지 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "강한 난기류"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "스테이지 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "또 하수도",
+          "스테이지라니!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "스테이지 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "격노의 죽음"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "보너스 스테이지"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "스테이지 X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "시브레이크 시"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "긴급 경보",
+          "적 접근 중"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 20,
+        "text": [
+          "쏴라!"
+        ]
+      }
+    ]
+  },
+  "zh-Hans": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "关卡 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "丛林激战"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "关卡 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "这里热炸了！"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "关卡 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "冰天雪地，能见度",
+          "为零"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "关卡 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "导弹潜伏，杀机",
+          "暗藏"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "关卡 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "众人为一，却无人为",
+          "众"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "关卡 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "剧烈颠簸"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "关卡 7"
+        ]
+      },
+      {
+        "px": 51,
+        "text": [
+          "怎么又是下水道！"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "关卡 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "狂怒之死"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "奖励关卡"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "关卡 X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "破浪城"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "紧急警报",
+          "敌人正在接近"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 18,
+        "text": [
+          "开火！"
+        ]
+      }
+    ]
+  },
+  "zh-Hant": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "關卡 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "叢林激戰"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "關卡 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "這裡熱炸了！"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "關卡 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "冰天雪地，能見度",
+          "為零"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "關卡 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "飛彈潛伏，殺機",
+          "暗藏"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "關卡 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "眾人為一，卻無人為",
+          "眾"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "關卡 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "劇烈顛簸"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "關卡 7"
+        ]
+      },
+      {
+        "px": 51,
+        "text": [
+          "怎麼又是下水道！"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "關卡 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "狂怒之死"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "獎勵關卡"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "關卡 X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "破浪城"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "緊急警報",
+          "敵人正在接近"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 19,
+        "text": [
+          "開火！"
+        ]
+      }
+    ]
+  },
+  "ar": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "المرحلة 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "معركة في الأدغال"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "المرحلة 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "الجو حار هنا!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "المرحلة 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "جليد وانعدام الرؤية"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "المرحلة 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "صواريخ تتربص",
+          "وموت يتوارى"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "المرحلة 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "الكل من أجل واحد ولا أحد",
+          "من أجل الكل"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "المرحلة 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "اضطراب جوي شديد"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "المرحلة 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "ليس في المجاري",
+          "مجدداً!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "المرحلة 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "الموت الغاضب"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "مرحلة إضافية"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "المرحلة X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "مدينة سيبريك"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "إنذار حرج",
+          "عدو يقترب"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 17,
+        "text": [
+          "أطلق النار!"
+        ]
+      }
+    ]
+  },
+  "he": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "שלב 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "קרב בג׳ונגל"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "שלב 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "חם פה!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "שלב 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "קרח ואפס ראות"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "שלב 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "טילים במארב, מוות",
+          "נסתר"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "שלב 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "כולם בשביל אחד, אף",
+          "אחד בשביל כולם"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "שלב 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "מערבולות אוויר",
+          "קשות"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "שלב 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "רק לא עוד שלב",
+          "בביוב!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "שלב 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "מוות זועם"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "שלב בונוס"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "שלב X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "העיר סיברייק"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "התראה חמורה",
+          "אויב מתקרב"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 20,
+        "text": [
+          "אש!"
+        ]
+      }
+    ]
+  },
+  "th": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "ด่าน 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "ศึกเดือดกลาง",
+          "ป่า"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "ด่าน 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "ที่นี่ร้อนจริง ๆ!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "ด่าน 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "น้ำแข็งบดบัง",
+          "ทัศนวิสัย"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "ด่าน 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "ขีปนาวุธซุ่ม",
+          "โจมตี ความตาย",
+          "ซ่อนอยู่"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "ด่าน 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "ทุกคนเพื่อหนึ่งเดียว",
+          "แต่ไม่มีใครเพื่อทุกคน"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "ด่าน 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "กระแสอากาศ",
+          "ปั่นป่วนรุนแรง"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "ด่าน 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "ด่านท่อระบายน้ำ",
+          "อีกแล้วเหรอ!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "ด่าน 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "ความตายอัน",
+          "เกรี้ยวกราด"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "ด่านโบนัส"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "ด่าน X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "เมืองซีเบรก"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "แจ้งเตือนฉุกเฉิน",
+          "ศัตรูกำลังเข้ามา"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 20,
+        "text": [
+          "ยิง!"
+        ]
+      }
+    ]
+  },
+  "vi": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "MÀN 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Đại chiến",
+          "trong rừng"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "MÀN 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Ở đây nóng quá!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "MÀN 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Băng giá, chẳng",
+          "thấy đường"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "MÀN 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Tên lửa mai",
+          "phục, tử thần",
+          "ẩn mình"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "MÀN 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Tất cả vì một",
+          "người, chẳng ai vì",
+          "tất cả"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "MÀN 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Nhiễu động",
+          "mạnh"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "MÀN 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Lại là màn",
+          "cống ngầm à!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "MÀN 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Cái chết cuồng",
+          "nộ"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Màn thưởng"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "MÀN X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Thành phố",
+          "Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Báo động khẩn cấp",
+          "Địch đang áp sát"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 17,
+        "text": [
+          "BẮN!"
+        ]
+      }
+    ]
+  },
+  "id": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "TAHAP 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Pertempura",
+          "n di Rimba"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "TAHAP 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Panas Sekali di",
+          "Sini!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "TAHAP 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Es dan Jarak",
+          "Pandang Nol"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "TAHAP 4"
+        ]
+      },
+      {
+        "px": 47,
+        "text": [
+          "Rudal Mengintai",
+          ", Maut",
+          "Tersembunyi"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "TAHAP 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Semua untuk Satu",
+          ", Tak Ada untuk",
+          "Semua"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "TAHAP 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Turbulensi",
+          "Berat"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "TAHAP 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Jangan Saluran",
+          "Pembuangan",
+          "Lagi!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "TAHAP 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Maut",
+          "Mengamuk"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "Tahap Bonus"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "TAHAP X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "Kota Seabreak"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "Peringatan Kritis",
+          "Musuh Mendekat"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 13,
+        "text": [
+          "TEMBAK!"
+        ]
+      }
+    ]
+  },
+  "hi": {
+    "scard_1": [
+      {
+        "px": 24,
+        "text": [
+          "स्तर 1"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "जंगल में",
+          "घमासान"
+        ]
+      }
+    ],
+    "scard_2": [
+      {
+        "px": 24,
+        "text": [
+          "स्तर 2"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "यहाँ बहुत गर्मी है!"
+        ]
+      }
+    ],
+    "scard_3": [
+      {
+        "px": 24,
+        "text": [
+          "स्तर 3"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "बर्फ़ में कुछ नहीं",
+          "दिखता"
+        ]
+      }
+    ],
+    "scard_4": [
+      {
+        "px": 24,
+        "text": [
+          "स्तर 4"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "घात में मिसाइलें,",
+          "छिपी मौत"
+        ]
+      }
+    ],
+    "scard_5": [
+      {
+        "px": 24,
+        "text": [
+          "स्तर 5"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "सब एक के लिए, कोई",
+          "सबके लिए नहीं"
+        ]
+      }
+    ],
+    "scard_6": [
+      {
+        "px": 24,
+        "text": [
+          "स्तर 6"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "तेज़ हवाई झटके"
+        ]
+      }
+    ],
+    "scard_7": [
+      {
+        "px": 24,
+        "text": [
+          "स्तर 7"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "फिर से सीवर",
+          "वाला स्तर नहीं!"
+        ]
+      }
+    ],
+    "scard_8": [
+      {
+        "px": 24,
+        "text": [
+          "स्तर 8"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "प्रचंड मौत"
+        ]
+      }
+    ],
+    "scard_9": [
+      {
+        "px": 66,
+        "text": [
+          "बोनस स्तर"
+        ]
+      }
+    ],
+    "scard_x": [
+      {
+        "px": 24,
+        "text": [
+          "स्तर X"
+        ]
+      },
+      {
+        "px": 54,
+        "text": [
+          "सीब्रेक शहर"
+        ]
+      }
+    ],
+    "alert_critical_1024": [
+      {
+        "px": 45,
+        "text": [
+          "गंभीर चेतावनी",
+          "दुश्मन पास आ रहा है"
+        ]
+      }
+    ],
+    "boss_shoot_prompt": [
+      {
+        "px": 12,
+        "text": [
+          "गोली चलाएँ!"
+        ]
+      }
+    ]
+  }
+}

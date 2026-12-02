@@ -157,7 +157,9 @@ function fb2HammerIntroScript(lead,disp,campaign){
  const out=[
   L(P,'...Who are you?','pilot'),
   L('???','.........','boss'),
-  L(D,P+', talk to me. What are you looking at? That signature is not in any Federation file.','hq'),
+  L(D,typeof bofLocaleFormat==='function'
+    ?bofLocaleFormat('{P1_NAME}, talk to me. What are you looking at? That signature is not in any Federation file.',{P1_NAME:P})
+    :P+', talk to me. What are you looking at? That signature is not in any Federation file.','hq'),
   L(P,'I don’t know. It’s not moving... it’s just staring at me.','pilot')];
  if(campaign)out.push(L(B,'I am Chronos. Your planet is precisely what interests me. Leave now, pilot.','boss'));
  else out.push(L('???','.........','boss'));
@@ -580,6 +582,22 @@ function fb2CallistoTick(S,B,dt){
 function fb2CallistoDraw(S){
  const art=typeof uiFontArt==='function'?uiFontArt():null;if(!art||!artReady(art))return;
  const cps=26,t=S.t,[a,b,c]=FB2_CALLISTO,l1=a.length/cps,t2=t-l1-.25;
+ if(typeof bofFullActive==='function'&&bofFullActive()){
+  const first=bofLocalePhrase(a),status=bofLocalePhrase(b)+' '+bofLocalePhrase(c);
+  if(first!==a){
+   bofFullRemember(status);
+   const start=Math.min(1,t*cps/a.length),progress=Math.min(1,Math.max(0,t2*cps/(b.length+c.length)));
+   const since=t2-(b.length+c.length)/cps;
+   ctx.save();worldXformEscape();
+   const top=Math.round(VH*.30),space=VW-32;
+   msgDrawBlock({text:first,budget:first.length*start,x:16,y:top,w:space,h:32,maxH:22,minH:12,align:'center',valign:'middle'});
+   if(progress>0&&(progress<1||since<.15||Math.floor((since-.15)/.12)%2===0)){
+    msgDrawBlock({text:status,budget:status.length*progress,x:16,y:top+36,w:space,h:36,maxH:19,minH:12,
+      align:'center',valign:'middle',color:'#39ff5a'});
+   }
+   ctx.restore();return;
+  }
+ }
  const eq=stageGlyph(art,'=')?b:b.replace('= ',': ');
  let H=Math.max(15,Math.round(VH*.047));while(H>11&&stageWidth(art,eq+c,H,.07)>VW-26)H--;
  ctx.save();worldXformEscape();

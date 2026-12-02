@@ -1,0 +1,29 @@
+es-419|UN JUEGO DE
+fr|UN JEU DE
+de|EIN SPIEL VON
+it|UN GIOCO DI
+pt-BR|UM JOGO DE
+nl|EEN SPEL VAN
+pl|GRA AUTORSTWA
+ru|ИГРА ОТ
+uk|ГРА ВІД
+cs|HRU VYTVOŘIL
+sk|HRU VYTVORIL
+hu|A JÁTÉK KÉSZÍTŐJE
+ro|UN JOC DE
+tr|OYUNUN YAPIMCISI
+el|ΕΝΑ ΠΑΙΧΝΙΔΙ ΤΟΥ
+sv|ETT SPEL AV
+da|ET SPIL AF
+nb|ET SPILL AV
+fi|PELIN TEKIJÄ
+ja|ゲーム制作
+ko|게임 제작
+zh-Hans|游戏制作
+zh-Hant|遊戲製作
+ar|لعبة من صنع
+he|משחק מאת
+th|เกมโดย
+vi|TRÒ CHƠI CỦA
+id|GAME KARYA
+hi|गेम निर्माता

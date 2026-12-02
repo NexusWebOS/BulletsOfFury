@@ -1,0 +1,111 @@
+B101|Et d'un. J'espère que quelqu'un a entendu ça.
+POST1-02|Je t'ai entendu. Et quelque chose d'autre te répond.
+POST1-03|Où ça ?
+POST1-04|Dans la ceinture volcanique. Les mêmes ordres, en boucle.
+POST1-05|Alors on sait par où commencer.
+POST2-02|Te voilà ! Je croyais qu'on t'avait perdu.
+POST2-03|Tu me passeras un savon à mon retour. C'est quoi, ce truc ?
+POST2-04|Une prise de maintenance. Branche l'enregistreur et garde-le hors réseau.
+POST2-05|Compris. Le prochain relais est dans le champ de glace.
+POST2-06|J'ai préparé un module incendiaire. Ces chars de glace vont détester ça.
+POST2-07|Tant mieux. J'avais besoin d'un avantage.
+POST2-08|Sors de là. Le sol bouge.
+B301|Bon, nous voilà de retour. Qu'est-ce qu'on a rapporté ?
+POST3-02|L'enregistreur du relais. Toutes les machines ont entendu la même voix.
+POST3-03|À qui était-elle ?
+POST3-04|Je ne sais pas encore. Il y a un relevé de lancement. Même signal. Il vient de la base aérienne à l'est.
+POST3-05|Alors, direction la base aérienne.
+POST3-06|Il me faut aussi sa cellule d'alimentation de secours. Sans elle, on ne sortira pas de l'atmosphère.
+POST3-07|Je passe en tête.
+POST3-08|Alors je couvre tes arrières.
+POST3-09|Essayez de nous en laisser un peu.
+POST3-10|Tout le monde rentre. C'est le pacte.
+POST3-11|C'est le pacte.
+POST3-12|Le noyau de glace est en lieu sûr. Je verrai ce qu'on peut en tirer avant votre départ.
+POST3-13|Quelques minutes plus tard, dans l'atelier de Decker.
+POST3-14|Tu as déplacé la bobine.
+POST3-15|Je me doutais que tu le remarquerais. Regarde ça.
+POST3-17|C'est ton canon à photons ?
+POST3-18|Le nôtre. Tu as enroulé la moitié des bobines.
+POST3-19|Viens ici, espèce de dingue.
+POST3-20|Doucement ! J'ai encore besoin de mes côtes.
+POST3-21|Quand est-ce que je peux voler avec ?
+POST3-22|Quand il arrêtera de faire fondre le support. Rapporte-moi cette cellule d'alimentation.
+POST3-23|Compte sur moi.
+A401|Voilà la base aérienne. Le pas de tir est encore éclairé.
+ARRIVAL4-02|On prend les relevés et la cellule. Puis on rentre.
+B401|J'ai ta cellule d'alimentation. Et l'enregistreur de la caméra de lancement.
+POST4-02|D'accord. Montre-moi ce qui s'est passé.
+POST4-04|Ça s'est introduit dans le satellite.
+POST4-05|Le code du symbiote. Il a utilisé la liaison descendante pour atteindre tout ce qu'il y a ici-bas.
+POST4-06|Alors on coupe la liaison.
+POST4-07|Vos équipements spatiaux sont prêts. Ne m'obligez pas à venir vous chercher.
+POST4-08|On a fait voler le bombardier de grand-père. On peut y arriver.
+POST4-09|Il y avait de l'air autour du bombardier de grand-père.
+POST4-10|Un dernier contrôle. Ensuite, on monte.
+W5901|Ce portail ne figure pas sur nos cartes.
+WARP59-02|On peut le franchir ?
+WARP59-03|On a déjà dépassé le dernier repère. Garde le cap !
+W5903|Accrochez-vous tous.
+A901|Tout le monde est encore entier ?
+ARRIVAL9-02|Redemande-moi quand mes mains auront arrêté de trembler.
+ARRIVAL9-03|Trouvons un moyen de rentrer.
+Q01|Voilà notre chemin de retour. Passez tant que c'est ouvert.
+POST9-02|Avec plaisir.
+POST9-03|L'enregistreur a capté quelque chose d'utile. Je verrai ce que je peux en tirer.
+POST9-04|D'abord, ramène-nous.
+B501|QG, ouvrez les portes. On rentre.
+POST5-02|Hé, on s'en est tous sortis, hein ?
+POST5-03|Oui. Donne-moi un coup de main avec ce truc.
+B503|Tu as vraiment rapporté la mitrailleuse.
+POST5-05|Elle a failli nous tuer. J'ai pensé qu'elle nous devait bien ça.
+POST5-06|Je peux la garder ?
+POST5-07|Non.
+POST5-08|J'aurai essayé.
+POST5-09|Plus tard dans la soirée.
+POST5-10|Ça fonctionne. Je peux équiper l'escadrille avec ces armes.
+POST5-11|Laisse mon équipement tel quel. Prépare celui des autres.
+POST5-12|Ça, c'est du métal lourd.
+B505|Cole. Viens voir ça.
+POST5-14|Combien ?
+POST5-15|Trop. Ils descendent sur la ville.
+B507|Je suis à tes côtés.
+POST6-02|Répondez tous. J'ai besoin d'entendre vos voix.
+POST6-03|Toujours là.
+POST6-04|Mais les ordres continuent d'arriver.
+POST6-05|On a abattu le porte-aéronefs.
+POST6-06|Il relayait les ordres. Quelque chose émet encore sous la ville.
+POST6-07|Sous ce pont ?
+POST6-08|Dans les égouts. Regarde.
+POST6-09|Repère les autres contacts. On s'en occupera s'il le faut.
+POST6-10|Vérifie ton équipement avant de descendre. Ça m'a l'air bien étroit.
+POST6-11|Continue à me parler. Pendant toute la descente.
+A701|Passe bas sous le pont. L'entrée est là.
+ARRIVAL7-02|Je la vois. J'entre.
+B701|Ça ouvre quelque chose.
+POST7-02|Recule. Je ne vois pas ce qu'il y a de l'autre côté.
+POST7-03|Les ordres viennent de là.
+POST7-04|Alors emmène-moi avec toi. Garde cette liaison ouverte.
+POST7-05|Ne me laisse pas sans nouvelles.
+ENDING-02|Je suis là.
+ENDING-03|C'est fini ?
+ENDING-04|Les machines se sont arrêtées. Toutes.
+ENDING-05|Alors rentrons.
+ENDING-06|Escadrille Fury, répondez.
+ENDING-10|Dis-leur que tu t'en es bien sorti.
+ENDING-11|Maman va poser des questions.
+ENDING-12|Tu lui répondras. Moi, je vais dormir.
+ENDING-15|Je m'en remettrai.
+ENDING-17|Il y a un bouton pour le volume ?
+ENDING-18|Pas un dont je me sers.
+STING-01|Loin de la Terre, un récepteur s'éveille.
+COLE-B507|Tout le monde. On y va.
+NORMAL-B505|Cole. Des gens nous appellent depuis la ville.
+NORMAL-STANDBY|On sera prêts. D'abord, soignez tout le monde.
+NORMAL-B507|Une minute de calme. C'est tout ce que je demande.
+MAVERICK-2|Tes lasers à tête chercheuse tiennent le coup. Je les laisse tels quels.
+MAVERICK-3|Le noyau de glace est en lieu sûr. Je vais m'occuper de l'équipement de l'escadrille. Le tien reste tel quel.
+MAVERICK-4|Ton équipement spatial est prêt. Les mêmes armes, isolées pour l'orbite. Ne m'oblige pas à venir te chercher.
+MAVERICK-5|Ça marche. Je peux équiper l'escadrille avec ces armes. Maverick, je ne touche pas aux tiennes.
+MAVERICK-6|Vérifie ton équipement avant de descendre. Tes lasers à tête chercheuse sont comme tu les as laissés.
+MAVERICK-9|L'enregistreur a capté quelque chose d'utile. Ton système de guidage reste tel quel.

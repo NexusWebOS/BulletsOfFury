@@ -1,0 +1,73 @@
+Fury-Zentrale, ich bin wieder unten. Die Gefahr ist wohl vorbei.
+Alle fünf Maschinen, in Formation! Bahnt euch einen Weg!
+Harrier zieht nach links! Feindkontakte kommen durch!
+Danke für die Gratis-Ausrüstung, Fury-Truppe.
+Ich bin getroffen! Starker Rauch. Kehre zur Basis zurück!
+Hilf den anderen. Bleib im Kampf!
+Das ist Voss mit seiner alten Einheit. Sie haben die Ausrüstung aus unserem vorgeschobenen Depot gestohlen.
+Hotwire und Phoenix haben uns vor ihrer Mission vor ihnen gewarnt. Wir haben von beiden nie wieder gehört.
+Dann holen wir uns Antworten. Deck mich.
+Die Division hat uns alle verraten. Es gibt keine Befehle mehr, die es zu befolgen lohnt.
+Wir waren mal eine Einheit. Das muss nicht so enden. Wir können es noch aufhalten.
+Aufhalten? Sie haben diese Welt auf unseren Knochen errichtet.
+Soll die Welt brennen. Aus dem Weg, oder brennt mit ihr.
+Sie haben die Welt auf unseren Knochen errichtet. Euer Tarnsystem gehört jetzt uns.
+Du hättest dich raushalten sollen. Beim zweiten Mal verfehle ich dich nicht.
+Erkennt ihr dieses Schmuckstück? Wir fliegen nicht mit leeren Händen heim.
+Was?! Das ist unsere Helixkanone! Sie haben den ganzen Prototyp gestohlen!
+Was ist los? Machen große Kanonen Angst, wenn du nicht der Einzige bist, der welche hat?
+Aus dem Weg, oder brennt mit dieser Welt. Versucht doch, mitzuhalten!
+Schnelle Jäger auf beiden Seiten! Zwischen den Angriffen steigen oder sinken!
+In Bewegung bleiben! Rollt oder überschlagt euch, um auszuweichen. Wir decken euch!
+Er beschleunigt! Bleibt dran!
+Bombenschächte offen! Passt auf den Raketenfächer auf!
+Reaktor liegt frei. Haltet die Schussbahn frei!
+Die Harrier-Schächte öffnen sich. Elitejäger im Anflug!
+Der Träger stürzt ab! Ein riesiger blauer Jäger verlässt den Hangar!
+Wir wissen nicht, was auf der anderen Seite ist. Weiterfliegen.
+Abschnitt X geschafft: Lufthoheit
+Superraketen verbessert. +12 Raketen. +1 Leben. +1 Forge-Kombination. Fury-Staffel, zurück zur Basis.
+Verdammt! Wer ist zur Verteidigung der Basis zurückgeblieben?
+Ich nicht.
+Äh …
+Tja …
+Wir wurden angegriffen und sahen, dass alle anderen angegriffen wurden, und …
+Ich hab euch ausdrücklich gesagt, ihr sollt mindestens einen oder zwei zurücklassen, damit das nicht passiert!
+Wisst ihr, woran Decker gearbeitet hat? Sie haben unsere Geheimwaffen gestohlen, die wir gegen unsere Angreifer brauchen!
+Ihr Narren!
+Tut mir leid, Boss …
+Schon gut. Ich habe eine Idee.
+Jetzt sind wir alle hier. Wir teilen uns auf. Wer mitkommt, holt mit mir unsere Technik zurück.
+Ihr anderen lasst den Harrier auf keinen Fall zur Stadt durch!
+Wir haben euch verschwiegen, dass Decker mich ein paar private Feldtests machen ließ. Ich zeig’s euch.
+Oh …
+Mein Gott …
+Dafür werden sie bezahlen. Du hast recht. Auf sie!
+Geheimwaffe Callisto
+Waffenstatus =
+Aktiviert
+… Wer bist du?
+{P1_NAME}, melde dich. Was siehst du? Die Föderation hat diese Signatur in keiner Datei.
+Keine Ahnung. Es bewegt sich nicht … es starrt mich nur an.
+Ich bin Chronos. Euer Planet ist es, der mich interessiert. Verschwinde, Pilot.
+Die Energie seines Kerns schießt hoch! Komm zu dir und pack den Steuerknüppel, jetzt!
+Das kann nicht sein …
+Du warst ein würdiger Gegner, Sterblicher.
+Du bist erledigt!
+Der Code zerfällt! Das Portal ist mein Weg nach Hause.
+Was um alles in der Welt ist das …?
+Es … setzt sich wieder zusammen?!
+Darauf hätte mich kein Training vorbereiten können.
+Meine wahre Herkunft kenne ich nicht. Vor Jahrtausenden kam ich aus einer unbekannten Ebene.
+Mit meinem Wissen und meinem Code lässt sich das ganze Universum begreifen.
+Die Menschheit wird nie triumphieren, bis sie es begreift.
+Ich schickte einen Virus in eure Welt, damit ihr fallt und begreift, wie unterlegen ihr seid.
+Gebt die Kontrolle auf. Lernt meinen Code. Nehmt mein Wissen an. Werdet ein Teil von mir.
+Die Kontrolle. Das Wissen. DIE MACHT.
+FÜRCHTET MICH!
+ICH BIN EINE MASCHINE.
+Ich bin Mensch.
+Ich bin ALLES!
+Die Welt wird die wahre Macht von Dracodia kennenlernen!
+HERR DER ZERSTÖRUNG!
+Dracodia — Herr der Zerstörung

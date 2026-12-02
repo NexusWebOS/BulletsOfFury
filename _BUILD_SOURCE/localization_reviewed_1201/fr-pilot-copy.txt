@@ -1,0 +1,9 @@
+axel|Commandant|Forces aériennes|Un chasseur rapide et agressif, conçu pour les affrontements à grande vitesse et les frappes de précision. Il excelle dans les attaques éclair et l'art de déjouer les manœuvres ennemies.
+cole|Maître du vol|Le bras droit|Stratège et pilote d'élite, Cole commande au sol comme dans les airs. Il se distingue par sa discipline, son sens tactique et sa détermination. Il ne suit pas les ordres. Il arrache la victoire.
+decker|Expert en technologie|Ordre de la Matrice|Le cerveau de chaque mission. Ses renseignements et sa technologie font basculer le combat avant le premier tir. Les données sont son arme la plus redoutable. Information. Précision. Victoire.
+falva|La pionnière|Princesses du ciel|La première femme pilote de Bullets of Fury. Intrépide. Inarrêtable. Légendaire. Elle a ouvert la voie aux pilotes qui lui ont succédé. Tout a commencé avec elle.
+freezer|Morsure du givre|Forces aériennes|Un pilote de chasseur lourdement blindé qui a de la glace dans les veines. Il encaisse les conditions extrêmes et frappe fort. Il maîtrise le froid et ne laisse que givre et ruines dans son sillage.
+juggernaut|Inarrêtable|Confrérie de Fury|Une arme de destruction massive vivante. Juggernaut s'épanouit dans le chaos et frappe comme un marteau. Il perce toutes les défenses et ne laisse derrière lui que des ruines et des victoires. Rien ne l'arrête. Rien ne l'a jamais arrêté.
+lizzie|La bombe|Princesses du ciel|Des courbes pour armes, de l'assurance pour armure. Lizzie frappe fort et laisse des traces. Une beauté naturelle au pied lourd et au cœur d'or. Le ciel lui appartient.
+maverick|Frappe venimeuse|Indépendant|Un chasseur polyvalent qui frappe à coups de rafales toxiques. Son équilibre lui permet de s'adapter à toutes les situations.
+yuri|Frappe éclair|Indépendant|Un chasseur équilibré, conçu pour la vitesse et la précision. Il excelle dans les combats à courte et moyenne portée.

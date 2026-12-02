@@ -1,0 +1,73 @@
+QG de Fury, je suis redescendu. Je crois que la menace est écartée.
+Cinq appareils, en formation. Frayez-vous un passage !
+Le Harrier vire à gauche ! Contacts en approche !
+Merci pour le matériel gratuit, escadrille Fury.
+On m’a touché ! Je dégage beaucoup de fumée. Je rentre à la base !
+Va aider les autres. Reste dans le combat !
+C’est Voss et son ancienne unité. Ils ont pris le matériel laissé au dépôt avancé.
+Hotwire et Phoenix nous avaient mis en garde avant leur mission. On n’a plus jamais eu de nouvelles d’eux.
+Alors allons chercher des réponses. Couvre-moi.
+La Division nous a tous trahis. Plus aucun ordre ne mérite qu’on lui obéisse.
+On formait une seule unité autrefois. On n’est pas obligés d’en arriver là. On peut encore arrêter ça.
+Arrêter ça ? Ils ont bâti ce monde sur nos os.
+Que le monde brûle. Écartez-vous ou brûlez avec lui.
+Ils ont bâti ce monde sur nos os. Votre système de camouflage est à nous.
+Tu aurais dû rester en dehors de ça. Je ne te raterai pas deux fois.
+Vous reconnaissez ce bijou ? On ne repartira pas les mains vides.
+Quoi ? C’est notre canon Helix ! Ils ont volé le prototype complet !
+Alors ? Les gros canons te font peur quand tu n’es pas le seul à en avoir ?
+Écartez-vous ou brûlez avec ce monde. Essayez de nous suivre !
+Chasseurs rapides des deux côtés ! Montez ou plongez entre leurs passages !
+Bougez ! Faites un tonneau ou une cabriole pour éviter le croisement. On vous couvre !
+Il accélère ! Ne le lâchez pas !
+Soutes à bombes ouvertes ! Attention au tir en éventail !
+Réacteur exposé. Dégagez la ligne de tir !
+Les soutes du Harrier s’ouvrent. Chasseurs d’élite en approche !
+Le porte-avions tombe ! Un chasseur géant bleu sort du hangar !
+On ignore ce qu’il y a de l’autre côté. Continuez.
+Niveau X terminé : supériorité aérienne
+Super missiles améliorés. +12 missiles. +1 vie. +1 combinaison Forge. Escadrille Fury, retour à la base.
+Bon sang ! Qui est resté défendre la base ?
+Pas moi.
+Euh…
+Eh bien…
+On nous a attaqués. On a vu que tout le monde était attaqué, et…
+Je vous avais dit de laisser au moins un ou deux pilotes pour empêcher ça !
+Vous savez sur quoi Decker travaillait ? Ils ont volé nos armes secrètes, celles dont on a besoin pour détruire ce qui nous attaque !
+Imbéciles !
+Désolé, chef…
+Ça va. J’ai une idée.
+Puisqu’on est tous là, on se sépare. Ceux qui me suivent vont récupérer notre technologie.
+Les autres, empêchez le Harrier d’atteindre la ville !
+On ne vous a pas dit que Decker m’avait laissé faire quelques essais sur le terrain en privé. Regardez bien.
+Oh…
+Mon Dieu…
+Ils vont payer. Tu as raison. On les attaque !
+Arme secrète Callisto
+État de l’arme =
+Activée
+… Qui es-tu ?
+{P1_NAME}, réponds-moi. Qu’est-ce que tu vois ? Cette signature ne figure dans aucun fichier de la Fédération.
+Je ne sais pas. Ça ne bouge pas… ça me fixe.
+Je suis Chronos. C’est votre planète qui m’intéresse. Va-t’en, pilote.
+L’énergie de son noyau grimpe ! Reprends-toi, remets les mains sur les commandes, vite !
+Ça ne peut pas être…
+Tu étais un adversaire digne, mortel.
+Tu es fini !
+Le code s’effondre ! Ce portail est mon chemin de retour.
+Qu’est-ce que c’est que ça… ?
+Il… se reconstitue ?!
+Aucun entraînement n’aurait pu me préparer à ça.
+J’ignore mes véritables origines. Il y a des millénaires, je suis venu d’un plan inconnu.
+Avec mon savoir et mon code, tout l’univers est compréhensible.
+L’humanité ne triomphera jamais tant qu’elle ne le comprendra pas.
+J’ai envoyé un virus dans votre monde pour vous faire tomber et vous montrer à quel point vous êtes inférieurs.
+Abandonnez le contrôle. Apprenez mon code. Acceptez mon savoir. Faites partie de moi.
+Le contrôle. Le savoir. LE POUVOIR.
+CRAIGNEZ-MOI !
+JE SUIS UNE MACHINE.
+Je suis humain.
+Je suis TOUT !
+Le monde connaîtra la véritable puissance de Dracodia !
+MAÎTRE DE LA DESTRUCTION !
+Dracodia — Maître de la destruction

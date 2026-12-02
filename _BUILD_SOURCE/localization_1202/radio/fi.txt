@@ -1,0 +1,73 @@
+Furyn päämaja, olen taas alhaalla. Uhka taisi mennä ohi.
+Kaikki viisi muodostelmaan. Raivatkaa tie läpi!
+Harrier kaartaa vasemmalle! Vihollisia tulee läpi!
+Kiitos ilmaisista varusteista, Fury-väki.
+Minuun osui! Savua tulee paljon. Palaan tukikohtaan!
+Auta muita. Pysy taistelussa!
+Se on Voss vanhan yksikkönsä kanssa. He veivät etuvarastoon jättämämme varusteet.
+Hotwire ja Phoenix varoittivat meitä heistä ennen tehtäväänsä. Kummastakaan ei sen jälkeen kuultu mitään.
+Sitten haetaan vastauksia. Suojaa minua.
+Divisioona petti meidät kaikki. Yhtäkään käskyä ei enää kannata totella.
+Olimme kerran samaa yksikköä. Tämän ei tarvitse päättyä näin. Vielä voidaan estää se.
+Estää? He rakensivat tämän maailman luidemme päälle.
+Antaa maailman palaa. Väistykää tai palakaa sen mukana.
+He rakensivat maailman luidemme päälle. Häivejärjestelmänne kuuluu nyt meille.
+Olisi pitänyt pysyä sivussa. En osu ohi toiste.
+Tunnistatteko tämän kaunottaren? Emme palaa tyhjin käsin.
+Mitä?! Sehän on Helix-tykkimme! He varastivat koko prototyypin!
+Mikä hätänä? Pelottavatko isot tykit, kun et ole ainoa jolla niitä on?
+Väistykää tai palakaa tämän maailman mukana. Yrittäkää pysyä perässä!
+Nopeita hävittäjiä molemmin puolin! Noustkaa tai syöksykää hyökkäysten välissä!
+Pysykää liikkeessä! Väistäkää kierteellä tai voltilla. Me suojaamme!
+Se kiihdyttää! Pysykää kannoilla!
+Pommiluukut auki! Varokaa ohjusviuhkaa!
+Reaktori on avoinna. Pitäkää tulilinja vapaana!
+Harrierin luukut aukeavat. Eliittihävittäjiä tulossa!
+Tukialus putoaa! Jättimäinen sininen hävittäjä lähtee hallista!
+Emme tiedä, mitä toisella puolella on. Jatkakaa matkaa.
+Kenttä X läpäisty: ilmaherruus
+Superohjukset päivitetty. +12 ohjusta. +1 elämä. +1 Forge-yhdistelmä. Fury-laivue, palatkaa tukikohtaan.
+Hitto! Kuka jäi puolustamaan tukikohtaa?!
+En minä.
+Öö…
+No…
+Meitä vastaan hyökättiin, näimme että kaikkien kimppuun käytiin, ja…
+Sanoin erityisesti, että ainakin yksi tai kaksi jää estämään tämän!
+Tiedättekö, mitä Decker teki?! He veivät salaiset aseemme, joita tarvitsemme hyökkääjämme tuhoamiseen!
+Senkin typerykset!
+Anteeksi, pomo…
+Ei se mitään. Minulla on idea.
+Kun kaikki kerran ovat täällä, jakaudutaan. Minun mukaani lähtevät hakevat tekniikkamme takaisin.
+Muut, älkää päästäkö Harrieria kaupunkiin!
+Emme kertoneet, että Decker antoi minun tehdä pari yksityistä kenttäkoetta. Näytän teille.
+Voi…
+Voi luoja…
+He saavat maksaa. Olet oikeassa. Käydään kimppuun!
+Salainen ase Callisto
+Aseen tila =
+Käytössä
+… Kuka olet?
+{P1_NAME}, vastaa. Mitä oikein katsot? Tuota tunnistetta ei ole Federaation tiedoissa.
+En tiedä. Se ei liiku… tuijottaa vain minua.
+Olen Chronos. Juuri teidän planeettanne kiinnostaa minua. Lähde, lentäjä.
+Ytimen energia nousee rajusti! Ryhdistäydy ja tartu ohjaimiin, nyt!
+Ei voi olla totta…
+Olit arvoiseni vastustaja, kuolevainen.
+Tiesi päättyy tähän!
+Koodi hajoaa! Portaalin kautta pääsen kotiin.
+Mikä ihme tuo on…?
+Se… kokoaa itsensä uudelleen?!
+Mikään koulutus ei olisi valmistanut minua tähän.
+En tunne todellista alkuperääni. Vuosituhansia sitten saavuin tuntemattomalta tasolta.
+Tiedollani ja koodillani koko maailmankaikkeus on ymmärrettävissä.
+Ihmiskunta ei voita, ennen kuin ymmärtää sen.
+Lähetin maailmanne viruksen, jotta kaatuisitte ja näkisitte, kuinka alhaisia olette.
+Luopukaa ohjauksesta. Oppikaa koodini. Hyväksykää tietoni. Tulkaa osaksi minua.
+Hallinta. Tieto. VALTA.
+PELÄTKÄÄ MINUA!
+OLEN KONE.
+Olen ihminen.
+Olen KAIKKI!
+Maailma oppii tuntemaan Dracodian todellisen voiman!
+TUHON MESTARI!
+Dracodia — Tuhon mestari

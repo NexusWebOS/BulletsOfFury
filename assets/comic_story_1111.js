@@ -6,7 +6,13 @@ const C16={version:1,revision:2,last:null,base:{post:d1110Post,clone:d1110Clone,
 for(const a of Object.values(C16_ART.banks))XART._src[a.key]=a.path+'?v='+a.sha256.slice(0,12);
 Snd.prepare(['blip','stage3AtomicSiren','av3_cole_laser6','av3_cole_laser7','warpCharge','warpBurst','jetDash']);
 function c16Name(pk){return pk==='juggernaut'?'Juggernaut':pk.charAt(0).toUpperCase()+pk.slice(1);}
-function c16Resolve(text,p,route){return String(text||'').replaceAll('$techName',c16Name(d1110Tech(p))).replace('[Guard names]',d1110Crew(p).guards.map(c16Name).join(' and ')).replace('$routeReport',route==='left'?"Harrier's down. But the other contacts are still out there.":"The formation's down. Harrier's still out there.");}
+function c16Resolve(text,p,route){
+ const source=String(text||'');
+ const local=typeof bofLocalePhrase==='function'?bofLocalePhrase(source):source;
+ const filled=local.replaceAll('$techName',c16Name(d1110Tech(p))).replace('[Guard names]',(typeof bofFullGuardNames==='function'?bofFullGuardNames(d1110Crew(p).guards.map(c16Name)):d1110Crew(p).guards.map(c16Name).join(' and '))).replace('$routeReport',route==='left'?"Harrier's down. But the other contacts are still out there.":"The formation's down. Harrier's still out there.");
+ if(filled!==local&&local!==source&&typeof bofFullRemember==='function')bofFullRemember(filled);
+ return filled;
+}
 function c16Rows(id,p=run.pilot,route=s113Route()){
  const source=C16_STORY.scenes[id];if(!source)return [];
  let rows=source.map(raw=>{
@@ -20,6 +26,7 @@ function c16Rows(id,p=run.pilot,route=s113Route()){
   if(id==='opening'&&b.id==='OPENING-16'&&p==='cole')b.text='Fury flight. Get those people clear.';
   if(id==='post-5'&&b.id==='B507'&&p==='cole')b.text='Everyone. Go.';
   if(p==='maverick'&&raw.upgrade){const lines={2:"Your homing lasers are holding up. I'm leaving them alone.",3:"The ice core's safe. I'll work on the squad's rigs. Yours stays as it is.",4:"Your space kit's ready. Same guns, sealed for orbit. Don't make me come get you.",5:"It works. I can fit the squad with these. Maverick, I'm leaving your guns alone.",6:"Check your gear before you go under. Your homing lasers are still as you left them.",9:"The recorder caught something useful. Your homing rig stays as it is."};b.text=lines[raw.upgrade]||b.text;}
+  if(typeof bofLocalePhrase==='function')b.text=bofLocalePhrase(b.text);
   b.duration=Math.max(raw.duration||0,b.text.length*.055+.75);b.speechEnd=b.text.length*.055+.12;
   b.page=b.kind==='dialogue'?(b.style%2):b.bank==='hq-conference'||b.id==='OPENING-01'?2:b.kind==='wide'?0:3;
   if(b.bank==='satellite-takeover')b.page=0;
@@ -35,7 +42,7 @@ function c16Rows(id,p=run.pilot,route=s113Route()){
    {id:'B505',who:'DECKER',text:"Cole. We've got people calling from the city.",people:['cole','decker']},
    {id:'POST5-STANDBY',who:'COLE',text:"We'll be ready. First, get everybody patched up.",people:['cole','decker']},
    {id:'B507',who:p.toUpperCase(),text:"One quiet minute. That's all I'm asking.",people:[p,d1110Tech(p)]}
-  ].map((b,i)=>({...b,c16:true,d1110:true,kind:'dialogue',layout:'duo',art:'comic',page:i%2,duration:Math.max(2,b.text.length*.055+.75),speechEnd:b.text.length*.055+.12,readings:[],_cueSet:new Set()})));
+  ].map(b=>typeof bofLocalePhrase==='function'?{...b,text:bofLocalePhrase(b.text)}:b).map((b,i)=>({...b,c16:true,d1110:true,kind:'dialogue',layout:'duo',art:'comic',page:i%2,duration:Math.max(2,b.text.length*.055+.75),speechEnd:b.text.length*.055+.12,readings:[],_cueSet:new Set()})));
  }
  return rows;
 }

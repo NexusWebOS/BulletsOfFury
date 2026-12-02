@@ -254,9 +254,15 @@ forgePreviewTick=function(P,VWp,VHp,dt){const out=PR118.base.previewTick.apply(t
 
 /* ---- NOV 9 LIST ---- */
 /* Approach alert: half size, three on/off flashes across its own duration. */
-drawApproachAlert=function(elapsed,remaining,cy=VH*.42){if(!XART.rdy('alert_critical_1024'))return;const im=XART.get('alert_critical_1024'),iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(!iw||!ih)return;
+drawApproachAlert=function(elapsed,remaining,cy=VH*.42){const localized=typeof bofSignsReady==='function'&&bofSignsReady();
+ const key=!localized&&typeof bofLocaleSpanish==='function'&&bofLocaleSpanish()&&XART.rdy('bof_locale_alert')?
+ 'bof_locale_alert':'alert_critical_1024';
+ if(!XART.rdy(key))return;const im=XART.get(key),iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(!iw||!ih)return;
  const period=Math.max(.05,(elapsed+remaining)/6);if(Math.floor(elapsed/period)%2)return;
- const w=Math.min(360,VW*.74)*.5,h=w*ih/iw;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,Math.round(VW/2-w/2),Math.round(cy-h/2),w,h);ctx.restore();};
+ const w=Math.min(360,VW*.74)*.5,h=w*ih/iw,x=Math.round(VW/2-w/2),y=Math.round(cy-h/2);
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,x,y,w,h);
+ if(localized)bofDrawSign(ctx,'alert_critical_1024',x,y,w,h,iw,ih);
+ ctx.restore();};
 /* One avatar for every pilot's onboard computer. */
 XART._src.system_avatar_1109='assets/game/shared/ui/system_avatar_1109/system.png';XART.rdy('system_avatar_1109');
 PR118.base.dlgSys=dlgBox;
