@@ -47,7 +47,7 @@ function fb112Create(model,sub){
  b._s4MiniSafe=sub;continueRewardMark(b);stageLoadBegin(6,fb112Keys());fb112Log(b,'spawn',{hp:total,parts:q.parts.map(p=>({id:p.id,hp:p.hp})),core:q.core.hp});return b;
 }
 spawnSubBoss__inner=function(kind){if(run.stage===6&&fb112Rank()&&['siegefortress17','siegebomber','razorwake'].includes(kind)){subBoss=fb112Create('razor',true);subBossActive=subBossTriggered=true;subBossDone=false;return subBoss;}return FB112.base.sub.apply(this,arguments);};
-spawnBoss=function(kind){if(run.stage===6&&fb112Rank()&&['warhive','thunderhead'].includes(kind)){boss=fb112Create('thunder',false);bossActive=true;bossDefeated=false;return boss;}return FB112.base.spawn.apply(this,arguments);};
+spawnBoss=function(kind){if(run.stage===6&&fb112Rank()&&['warhive','thunderhead'].includes(kind)){er28WingReady('left');boss=fb112Create('thunder',false);bossActive=true;bossDefeated=false;return boss;}return FB112.base.spawn.apply(this,arguments);};
 debugFightList=function(){return FB112.base.list.apply(this,arguments).map(e=>fb112Rank()&&e.stage===6?{...e,kind:e.role==='mini'?'razorwake':'thunderhead',name:e.role==='mini'?'RAZORWAKE':'THUNDERHEAD'}:e);};
 target17Ready=function(b){return fb112Own(b)?false:FB112.base.ready.apply(this,arguments);};
 encounterDamageOverlay=function(b){return fb112Own(b)?undefined:FB112.base.overlay.apply(this,arguments);};

@@ -12,9 +12,14 @@ function i31Live(e){return !!e&&!e.dead&&e.hp>0&&e._dyingT==null;}
 function i31M(e){return I31_ART.models[e._i31.model];}
 function i31Size(e){return Math.max(e.w,e.h)*160/140;}
 function i31Head(e){const A=e._i31;if(A.model==='shard')return Math.PI/2;return Math.PI/2+s1aDir(A.head,8)*TAU/8;}
-function i31Blit(B,f,a,x,y,size,tint=null,alpha=1){if(!B||!XART.rdy(B.key))return false;
- const c=B.cell,d=s1aDir(a,B.dirs),cols=B.cols||B.dirs,im=tint?xartTint(B.key,tint,1):XART.get(B.key);
- ctx.save();ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,d%cols*c,(Math.min(B.frames-1,f|0)*(B.dirRows||1)+Math.floor(d/cols))*c,c,c,x-size/2,y-size/2,size,size);ctx.restore();return true;}
+function i31Blit(B,f,a,x,y,size,tint=null,alpha=1){
+ if(!B)return false;
+ const c=B.cell,d=s1aDir(a,B.dirs),cols=B.cols||B.dirs,col=d%cols,row=Math.min(B.frames-1,f|0)*(B.dirRows||1)+Math.floor(d/cols);
+ const cell=!tint&&v31PageCell(B,col,row);
+ if(!cell&&!XART.rdy(B.key))return false;
+ const [im,sx,sy]=cell||[tint?xartTint(B.key,tint,1):XART.get(B.key),col*c,row*c];
+ ctx.save();ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,sx,sy,c,c,x-size/2,y-size/2,size,size);ctx.restore();return true;
+}
 function i31Point(e,p){const a=i31Head(e)-Math.PI/2,c=Math.cos(a),s=Math.sin(a),k=i31Size(e)/160,x=(p[0]-80)*k,y=(p[1]-80)*k;
  return{x:e.x+x*c-y*s,y:e.y+x*s+y*c,angle:a+Math.PI/2};}
 function i31Gun(e,n=0){const M=i31M(e),d=s1aDir(e._i31.head,8),p=M.gunPoses?.[d]?.[n];
@@ -119,7 +124,12 @@ drawCombatFinalProjectile=function(b){if(!b?._i31Kind)return I31.base.shot.apply
 ovSonicProjectileDraw=function(b){if(b?._i31Kind)return drawCombatFinalProjectile(b);return I31.base.earlyShot.apply(this,arguments);};
 updateEffects=function(dt){const r=I31.base.effects.apply(this,arguments);for(const f of I31.fx)f.t+=dt;I31.fx=I31.fx.filter(f=>f.t<f.life&&i31Live(f.owner));return r;};
 drawNavalFlashes=function(){const r=I31.base.flashes.apply(this,arguments);for(const f of I31.fx)i31Blit(I31_ART.banks.muzzle,Math.floor(f.t/f.life*4),f.p.angle,f.p.x+f.owner.x-f.anchor.x,f.p.y+f.owner.y-f.anchor.y,f.size);return r;};
-stageLoadBegin=function(n,keys){if(n===3)keys=[...(keys||[]),...Object.values(I31_ART.banks).map(b=>b.key),'overhaul_ground_base_3',...['green','yellow','red'].map(c=>'bmfx_fov_'+c+'_tall')];return I31.base.load.call(this,n,keys);};
+stageLoadBegin=function(n,keys){
+ if(n===3)keys=[...(keys||[]),...Object.values(I31_ART.banks).flatMap(b=>b===I31_ART.banks.laser?
+  v31BankPages(b)?.keys||[b.key]:[...(v31BankPages(b)?.keys||[]),b.key]),
+  'overhaul_ground_base_3',...['green','yellow','red'].map(c=>'bmfx_fov_'+c+'_tall')];
+ return I31.base.load.call(this,n,keys);
+};
 beginStage=function(){I31.events=[];I31.fx=[];return I31.base.begin.apply(this,arguments);};
 killEnemy=function(e){if(e?._i31){e._i31.beams=[];e._i31.lanes=[];I31.fx=I31.fx.filter(f=>f.owner!==e);i31Log(e,'destroyed');}return I31.base.kill.apply(this,arguments);};
 globalThis.BOF_ICE_REFIT={state:I31,art:I31_ART};

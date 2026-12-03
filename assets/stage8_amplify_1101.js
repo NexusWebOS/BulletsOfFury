@@ -141,7 +141,24 @@ function s811Visual(e){const A=e._s811,M=s811M(e),k=M.span/256*(A.depth||1),list
 function s811Alpha(q){const B=q.B,d=v31Dir(q.angle,B.dirs),f=clamp(q.f|0,0,B.frames-1),key=B.key+':'+f+':'+d;let a=S811.alpha.get(key);if(a)return a;if(!XART.rdy(B.key))return null;
  const c=document.createElement('canvas');c.width=c.height=B.cell;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(XART.get(B.key),d%B.cols*B.cell,(f*B.dirRows+Math.floor(d/B.cols))*B.cell,B.cell,B.cell,0,0,B.cell,B.cell);a=g.getImageData(0,0,B.cell,B.cell).data;S811.alpha.set(key,a);if(S811.alpha.size>160)S811.alpha.delete(S811.alpha.keys().next().value);return a;
 }
-function s811AlphaContact(q,x,y,radius=0){const c=q.B.cell,s=q.scale,u=(x-q.p.x)/s+c/2,v=(y-q.p.y)/s+c/2,r=Math.ceil(radius/s);if(u+r<0||v+r<0||u-r>=c||v-r>=c)return false;const a=s811Alpha(q);if(!a)return false;for(let yy=Math.max(0,Math.floor(v-r));yy<=Math.min(c-1,Math.ceil(v+r));yy++)for(let xx=Math.max(0,Math.floor(u-r));xx<=Math.min(c-1,Math.ceil(u+r));xx++)if(a[(yy*c+xx)*4+3]>80)return true;return false;}
+function s811AlphaContact(q,x,y,radius=0){
+ const B=q.B,c=B.cell,s=q.scale,u=(x-q.p.x)/s+c/2,v=(y-q.p.y)/s+c/2,r=Math.ceil(radius/s);
+ if(u+r<0||v+r<0||u-r>=c||v-r>=c)return false;
+ const left=Math.max(0,Math.floor(u-r)),right=Math.min(c-1,Math.ceil(u+r));
+ const top=Math.max(0,Math.floor(v-r)),bottom=Math.min(c-1,Math.ceil(v+r));
+ const packed=typeof BOF_CONTACT_MASKS!=='undefined'&&BOF_CONTACT_MASKS.get(B.key);
+ if(packed&&packed.width===c&&packed.height===c&&packed.frames===B.frames&&packed.directions===B.dirs){
+  if(!XART.rdy(B.key))return false;
+  const frame=clamp(q.f|0,0,B.frames-1),direction=v31Dir(q.angle,B.dirs);
+  for(let yy=top;yy<=bottom;yy++)for(let xx=left;xx<=right;xx++){
+   if(bofContactMaskPixel(packed,frame,direction,yy*c+xx))return true;
+  }
+  return false;
+ }
+ const alpha=s811Alpha(q);if(!alpha)return false;
+ for(let yy=top;yy<=bottom;yy++)for(let xx=left;xx<=right;xx++)if(alpha[(yy*c+xx)*4+3]>80)return true;
+ return false;
+}
 function s811OpaqueAt(e,x,y,radius=0){return s811Visual(e).some(q=>s811AlphaContact(q,x,y,radius));}
 carrierAssaultShotPass111=function(e,b){if(!e?._s811)return S811.base.shotPass.apply(this,arguments);return !s811OpaqueAt(e,b.x,b.y,Math.max(b.w||2,b.h||2)*.5);};
 function s811Draw(e){const A=e._s811,M=s811M(e),tint=e.flash>0?hitFlashColor(e):null,dying=e._dyingT!=null,k=M.span/256;

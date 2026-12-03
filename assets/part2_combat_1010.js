@@ -90,7 +90,7 @@ function p2Hull(pk){if(P2.hulls.has(pk))return P2.hulls.get(pk);const key='ship_
 const P2_HUD_ICONS=new Map();
 function p2HudWeaponIcon(g,key,x,y,height){
  if(!key)return;let im=P2_HUD_ICONS.get(key);
- if(!im){const c=document.createElement('canvas');c.width=c.height=160;const q=c.getContext('2d');
+ if(!im){const c=document.createElement('canvas');c.width=c.height=160;const q=c.getContext('2d',{willReadFrequently:true});
   if(!iconBlit(q,key,80,80,80,true))return;
   let d;try{d=q.getImageData(0,0,160,160).data;}catch(_){return ph8Icon(g,key,x,y,height);}
   let l=160,t=160,r=0,b=0;for(let yy=0;yy<160;yy++)for(let xx=0;xx<160;xx++)if(d[(yy*160+xx)*4+3]>80){l=Math.min(l,xx);r=Math.max(r,xx+1);t=Math.min(t,yy);b=Math.max(b,yy+1);}
@@ -169,8 +169,9 @@ arcStageCard=function(n,which){if(n===6&&which==='boss_warning'){
 const P2_STEALTH=new Map(P2_ART.stealth.map(a=>[a.role+'|'+a.pose,a]));
 ap10StealthDraw=function(e){
  if(run.stage!==6||e.dead||e._dyingT!=null||!AP10_AIR_TYPES.has(e.type)&&!e._mission29&&!e._fb2Stealth&&!e._s6Strike)return false;
- if(on5Bomber(e)){e._fb2Stealth??={};
-  if(!['blue','red','green','orange'].includes(e._fb2Stealth.role))e._fb2Stealth.role=(e._mission29?fb2MissionRole(e._mission29):null)||((e._side??e._dir??1)>0?'red':'green');
+ // Intro assaults already own a flight controller. A palette choice must not switch it on draw.
+ if(on5Bomber(e)&&!e._mission29){e._fb2Stealth??={};
+  if(!['blue','red','green','orange'].includes(e._fb2Stealth.role))e._fb2Stealth.role=(e._side??e._dir??1)>0?'red':'green';
   e._fb2Stealth.direction=e._fb2Stealth.direction||e._s6Strike?.direction||'south';}
  const A=e._fb2Stealth||e._mission29||e._s6Strike||{},dir=A.direction||'south';
  const role=e._fb2Stealth?.role||(e._mission29?fb2MissionRole(A):null)||'blue';

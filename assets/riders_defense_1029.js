@@ -1,10 +1,9 @@
 'use strict';
-/* Rough Riders: physical airspace, directional passes, gold shield counter and intro roller. */
+/* Rough Riders: physical airspace, directional passes and intro roller. */
 const RR45={base:{tick:rebelSquadTick,act:rg4AttackTick,phase:vs41Phase,draw:rebelSquadDraw,
  intro:h3RebelTick,lines:h3RebelLines,demo:rs1004DemoTick,demoDraw:rs1004DemoDraw,
- helix:ra4Helix,rescue:rg4RescueStart,deploy:rr26Deploy,wall:rr26DrawWall,contact:rr26WallContact,safe:vs41Safe,
- beam:playerBeamRange,load:stageLoadBegin,wingNavigate:s6WingNavigate,wingArsenal:s6WingArsenal,wallRect:rr26WallRect},events:[],separations:0};
-const RR45_BANKS={decker_charge:[128,128,8,16],shield_seed:[64,64,8,16],gold_wall:[480,64,8,40],entry_arrows:[40,40,4,4],entry_star:[40,40,1,1]};
+ helix:ra4Helix,safe:vs41Safe,load:stageLoadBegin},events:[],separations:0};
+const RR45_BANKS={entry_arrows:[40,40,4,4],entry_star:[40,40,1,1]};
 for(const k of Object.keys(RR45_BANKS))XART._src['rr45_'+k]='assets/game/levels/stage_06/boss/riders_defense_1029/'+k+'.png';
 stageLoadBegin=function(n,keys){return RR45.base.load.call(this,n,n===6?[...(keys||[]),...Object.keys(RR45_BANKS).map(k=>'rr45_'+k)]:keys);};
 function rr45Scope(b=boss){return rr33Group(b)&&!b?.dead;}
@@ -89,26 +88,6 @@ rs1004DemoTick=function(R,I,dt){const r=RR45.base.demo.apply(this,arguments),S=I
 rs1004DemoDraw=function(R){const r=RR45.base.demoDraw.apply(this,arguments);if(!rr45Scope())return r;const S=R.h3Intro?.showcase,D=S?.current;
  if(D?.kind==='rr45roller'&&D.q&&!D.released)rr35RollerDraw(D.q.x,D.q.y+48,48,D.t,0,.7);
  for(const f of S?.fx||[])if(f.kind==='rr45roller')rr35RollerDraw(f.x,f.y,48,f.t,0,.8);return r;};
-rg4RescueStart=function(b,G){if(!rr45Scope(b))return RR45.base.rescue.apply(this,arguments);if(G.rescueDone||b.dead||!s6Wing?.ships.some(q=>q.key==='decker'&&q.hp>0)&&_pilotKey()!=='decker')return false;G.rescueDone=true;G.scene=null;rr26State(G).queue.push(['decker','COVER ME. GOLDEN AEGIS IS CHARGING!']);rr26Deploy(G);return true;};
-rr26Deploy=function(G){if(!rr45Scope())return RR45.base.deploy.apply(this,arguments);const S=rr26State(G);if(S.wall)return;
- const caster=s6Wing?.ships.find(q=>q.key==='decker'&&q.hp>0)||(_pilotKey()==='decker'?player:null);if(!caster){G.rescueDone=false;return;}
- S.wall={_rr45:true,t:0,cast:2.35,build:.67,hold:10,fade:.5,dur:13.52,hits:0,caster,origin:{x:caster.x,y:caster.y-24},pulse:0};
- S.queue.push(['decker','GOLDEN AEGIS! LET THEIR OWN WEAPONS DO THE WORK.']);Audio.SFX.bossWeaponCharge?.();rr45Log('gold-shield-charge');
-};
-rr26WallRect=function(){const r=RR45.base.wallRect.apply(this,arguments);if(rg4State()?.rr26?.wall?._rr45)return{...r,y:VH*.62-r.h/2};return r;};
-rr26DrawWall=function(W){if(!W._rr45)return RR45.base.wall.apply(this,arguments);const r=rr26WallRect(),q=W.caster;if(W.t<1.6){if(q&&!q.dead)rr45Blit('decker_charge',Math.floor(W.t*24),q.x,q.y);return;}
- if(W.t<W.cast){const u=clamp((W.t-1.6)/(W.cast-1.6),0,1),v=u*u*(3-2*u),p=q&&!q.dead?{x:q.x,y:q.y-30}:W.origin;
-  rr45Blit('shield_seed',Math.floor(W.t*24),lerp(p.x,r.x+r.w/2,v),lerp(p.y,r.y+r.h/2,v));return;}
- let f=W.t<W.cast+W.build?Math.min(15,Math.floor((W.t-W.cast)/W.build*16)):W.t>W.dur-W.fade?32+Math.min(7,Math.floor((W.t-(W.dur-W.fade))/W.fade*8)):16+Math.floor(W.t*24)%16;
- rr45Blit('gold_wall',f,r.x+r.w/2,r.y+r.h/2);
-};
-s6WingNavigate=function(q,W,dt){const wall=rg4State()?.rr26?.wall;if(rr45Scope()&&wall?._rr45&&wall.caster===q&&wall.t<wall.cast){q.x=wall.origin.x;q.y=wall.origin.y+24;q.vx=q.vy=0;q.dodgeT=0;return;}return RR45.base.wingNavigate.apply(this,arguments);};
-s6WingArsenal=function(q){const wall=rg4State()?.rr26?.wall;if(rr45Scope()&&wall?._rr45&&wall.caster===q&&wall.t<wall.cast)return;return RR45.base.wingArsenal.apply(this,arguments);};
-// Native contact owns enemy reflection and damage. Friendly rounds pass the new wall.
-rr26WallContact=function(G,dt){if(!G.rr26?.wall?._rr45)return RR45.base.contact.apply(this,arguments);const old=pBullets;pBullets=[];try{return RR45.base.contact.apply(this,arguments);}finally{pBullets=old;}};
-playerBeamRange=function(p){if(rg4State()?.rr26?.wall?._rr45)return rr26BeamBase.apply(this,arguments);return RR45.base.beam.apply(this,arguments);};
-const rr45Reflect=rr26Reflect;
-rr26Reflect=function(G,o){const first=G.rr26?.wall?._rr45&&G.rr26.wall.hits===0,r=rr45Reflect.apply(this,arguments);if(first){const S=rr26State(G);S.queue=S.queue.filter(row=>!['OUR SHOTS ARE COMING BACK! BREAK FORMATION!','HA! YOU BUILT THAT AND NEVER TOLD US?','I WAS SAVING IT FOR A GOOD FIRST IMPRESSION.','NICK OF TIME, DECKER. NICK OF TIME!'].includes(row[1]));S.queue.push(['voss','YOU THINK YOU CAN TURN OUR FIRE AGAINST US?!'],['rook','DECKER! I AM GOING TO TEAR THAT SHIELD APART!'],['decker','BE MY GUEST. EVERY SHOT COMES WITH A RETURN ADDRESS.']);rr45Log('riders-angry-reflection');}return r;};
 h3RebelTick=function(b,dt){const r=RR45.base.intro.apply(this,arguments);if(rr45Scope(b))rr45Separate(b);return r;};
 rebelSquadTick=function(b,dt){const r=RR45.base.tick.apply(this,arguments);if(rr45Scope(b)&&b._rebels.frIntro?.done)rr45Separate(b);return r;};
 rebelSquadDraw=function(b){const r=RR45.base.draw.apply(this,arguments);if(rr45Scope(b))for(const q of b._rebels.ships)if(q.key==='voss'&&!q.dead)rr45EntryDraw(q);return r;};

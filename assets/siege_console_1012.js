@@ -8,6 +8,9 @@ const SC12 = (() => {
  const api={art,base,mode:null,layout:null,last:[],draws:0,contacts:[],clock:0,previousState:null,previousT:0};
  const panels=[0,1].map(i=>{const c=document.createElement('canvas');c.id=i?'siege-right':'siege-left';c.className='siege-side';c.width=512;c.height=1536;room.append(c);return c;});
  const compact=document.createElement('canvas');compact.id='siege-compact';compact.className='siege-compact';compact.width=960;compact.height=352;room.append(compact);
+ // These text-heavy presentation buffers have small, discrete updates. Keep
+ // their raster work separate from the playfield's GPU canvas.
+ for(const c of [...panels,compact])c.getContext('2d',{willReadFrequently:true});
  api.panels=panels;api.compact=compact;
  XART._src[art.key]=art.path;
  stageLoadBegin=function(n,keys){return base.load.call(this,n,[...new Set([...(keys||[]),art.key])]);};
@@ -198,7 +201,10 @@ const SC12 = (() => {
   const paused=state==='paused',filter=paused?'grayscale(.8) brightness(.88)':'';
   for(const c of [...panels,compact])if(c.style.filter!==filter)c.style.filter=filter;
  }
- setState=function(){const r=base.state.apply(this,arguments);if(window.__bofFit)window.__bofFit();refresh();return r;};
+ setState=function(){const r=base.state.apply(this,arguments);if(window.__bofFit)window.__bofFit();
+  // The normal frame tail refreshes the rails before the next paint. Stage
+  // handoffs would otherwise raster the same console inside beginStage/drawLaunch.
+  if(![GS.INTRO,GS.LAUNCH,GS.PLAY,GS.WARPENTRY].includes(state))refresh();return r;};
  debugRecFrame=function(){refresh();return base.rec.apply(this,arguments);};
  Object.assign(api,{fit,active:isActive,refresh,invalidate:()=>{for(const c of columnState)c.source=null;}});return api;
 })();

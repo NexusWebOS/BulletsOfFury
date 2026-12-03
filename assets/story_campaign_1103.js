@@ -92,7 +92,8 @@ function s113Keys(beats){const names=new Set(['fade']),portraits=new Set(['dlg_w
  if(b.actor){names.add(['command-bay','alarm'].includes(b.s113)?'decker-room':'decker-shock');names.add('actor-'+run.pilot);}
  if(b.flight)for(const p of b.crew||[run.pilot]){names.add('launch-'+p);names.add('return-'+p);names.add('flight-'+p);}
  if(b.battle){for(const p of s113Crew().flying)names.add('flight-'+p);for(const p of ['voss','nyx','rook','kaia','jace'])names.add('rebel-'+p);names.add('harrier');}}
- return [...names].map(n=>S113_ART.banks[n]?.key).concat([...portraits],beats.some(b=>b.battle)?[C22_ART.banks.data_blast.key]:[]).filter(Boolean);}
+ const blasts=beats.some(b=>b.battle)?['nxp_dense','nxp_barrage'].flatMap(f=>Array.from({length:8},(_,i)=>f+'_'+i)):[];
+ return [...names].map(n=>S113_ART.banks[n]?.key).concat([...portraits],blasts).filter(Boolean);}
 function s113Warm(keys){let ok=true;for(const k of keys)if(!XART.rdy(k))ok=false;return ok;}
 function s113Viewport(){if(CINEMA_VW!==912||cv.width!==912*SS||cv.height!==VH*SS){CINEMA_VW=912;cv.width=912*SS;cv.height=VH*SS;ctx.setTransform(SS,0,0,SS,0,0);window.__bofFit?.();}}
 function s113Play(id,beats,done){const keys=s113Keys(beats);s113Warm(keys);const ok=BOFCinematicDirector.play(id,beats,done);
@@ -121,12 +122,23 @@ function s113Group(kind,t,omit){for(let i=0;i<S113.casts.length;i++){const p=S11
 function s113Battle(kind,t){const allies=s113Crew().flying;
  for(let i=0;i<5;i++){const u=clamp(t/6,0,1),x=100+i*168+Math.sin(t*1.3+i)*65,y=380-u*200+Math.sin(t*1.7+i)*32;
  s113Bank('flight-'+allies[i],t<2?1:t<4?2:3,x,y);}
- if(kind==='harrier'){s113Bank('harrier',0,456,130+t*19);if(t>1.1)s113Explosions(t,[[390,170],[500,215],[440,100]]);}
+ if(kind==='harrier'){
+  const x=456+Math.sin(t*4)*Math.max(0,t-1.1)*9,y=130+t*19+Math.max(0,t-1.1)**2*18;
+  if(t<2.43)s113Bank('harrier',0,x,y);
+  s113Explosions(t-1.1,[[x-65,y+18],[x+48,y+40],[x,y-28]]);
+  s113Explosions(t-2.18,[[x,y],[x-82,y+30],[x+76,y-18]]);
+ }
  else for(let i=0;i<5;i++){const fall=Math.max(0,t-2-i*.52),x=100+i*168+Math.sin(t+i)*40,y=95+fall*fall*60;
  if(fall<1.8)s113Bank('rebel-'+['voss','nyx','rook','kaia','jace'][i],fall?72+Math.floor(fall*9)%16:48+Math.floor(t*24)%8,x,y);
- if(fall>.5&&fall<2.4)s113Explosions(fall-.5,[[x,y]]);}}
-function s113Explosions(t,points){const a=C22_ART.banks.data_blast;if(!a||!XART.rdy(a.key))return;
- const f=clamp(Math.floor(t*12)%a.frames,0,a.frames-1);for(const [x,y]of points)ctx.drawImage(XART.get(a.key),f%a.columns*a.w,Math.floor(f/a.columns)*a.h,a.w,a.h,Math.round(x-a.pivot[0]),Math.round(y-a.pivot[1]),a.w,a.h);}
+ if(fall>.5&&fall<2.4){s113Explosions(fall-.5,[[x,y]]);s113Explosions(fall-1.55,[[x,y]]);}}}
+function s113Explosions(t,points){
+ for(let i=0;i<points.length;i++){
+  const age=t-i*.18,frame=Math.floor(age*16);if(frame<0||frame>=8)continue;
+  const key=(i%2?'nxp_barrage_':'nxp_dense_')+frame;if(!XART.rdy(key))continue;
+  const [x,y]=points[i],im=XART.get(key),w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+  ctx.drawImage(im,Math.round(x-w/2),Math.round(y-h/2));
+ }
+}
 function s113PortraitFrame(side,b,t,active,talking){
  const inward=side==='left'?8:4,clips=S113_ART.headsetMotion.clips;
  if(active&&b.portraitClip&&clips[b.portraitClip]){const c=clips[b.portraitClip];return c.frames[Math.floor(t*1000/c.ms)%c.frames.length];}
@@ -162,7 +174,7 @@ BOFCinematicDirector.tick=function(dt){const s=this.current,b=s?.beats[s.i];if(!
  if(!s113Warm(s.s113Keys)&&s.s113Loading<12){if(s.age>.15&&Input.menuStart()){this.finish();return;}s.age+=dt;return;}
  if(!b._s113Cue){b._s113Cue=true;if(b.cue)Snd.play(b.cue);S113.events.push({event:'beat',id:s.id,index:s.i,shot:b.s113});}
  if(b.radar){const n=Math.min(35,Math.floor((Math.exp(Math.min(s.t,5)*.65)-1)*2));if(n>(b._beeps||0)){b._beeps=n;Snd.play('blip');}}
- if(b.battle){const n=b.battle==='harrier'?(s.t>1.1?1:0):clamp(Math.floor((s.t-2.5)/.52)+1,0,5);if(n>(b._s113Blasts||0)){b._s113Blasts=n;Snd.play('expBig');}}
+ if(b.battle){const n=b.battle==='harrier'?(s.t>2.18?2:s.t>1.1?1:0):clamp(Math.floor((s.t-2.5)/.52)+1,0,5);if(n>(b._s113Blasts||0)){b._s113Blasts=n;Snd.play('expBig');}}
  const out=S113.base.tick.call(this,dt);if(this.current===s&&s.beats[s.i]===b&&(b.s113Action||b.portraitClip)&&s.t>=b.duration){s.shown=b.text.length;this.advance();}return out;};
 BOFCinematicDirector.draw=function(){const s=this.current,b=s?.beats[s.i];if(!b?.s113||s.live)return S113.base.draw.apply(this,arguments);
  s113Viewport();ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#000';ctx.fillRect(0,0,912,512);s113Visual(b,s.t);

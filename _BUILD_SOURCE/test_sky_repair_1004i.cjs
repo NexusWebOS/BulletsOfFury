@@ -10,7 +10,7 @@ module.exports=function(vm,c,ok){
   diffKey=diff;DIFF=DIFFS[diff]||DIFFS.furious;beginStage(6);setState(GS.PLAY);s6Opening=null;
   const jets=['red','green','orange'].map(role=>fb2FlightSpawn({direction:'south',role,x:240,y:130}));
   const bomb=missionJetSpawn({kind:'bomb',direction:'south',x:240,y:130},{n:fr27Difficulty()});
-  const lane=missionJetSpawn({kind:'lane',direction:'east',x:240,y:130,attack:2},{n:fr27Difficulty()});
+  const lane=missionJetSpawn({kind:'lane',direction:'south',x:240,fast:true},{n:fr27Difficulty()});
   out[diff+' planned and opening bombers share six HP']=jets.concat(bomb,lane).every(e=>e.hp===6&&e.maxhp===6);
   const heavy=fb2FlightSpawn({direction:'south',role:'green',x:240,y:130});heavy._noHit=false;_dmgBullet=null;hitEnemy(heavy,20);
   out[diff+' heavy hits kill a bomber on the first impact']=heavy.hp<=0&&(heavy.dead||heavy._dyingT!=null);

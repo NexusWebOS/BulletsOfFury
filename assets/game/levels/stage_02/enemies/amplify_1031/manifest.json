@@ -853,100 +853,100 @@
         "heading": {
           "key": "v31_thunder_heading",
           "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_heading.webp",
-          "cell": 160,
+          "cell": 208,
           "pivot": [
-            80,
-            80
+            104,
+            104
           ],
           "dirs": 32,
           "cols": 32,
           "dirRows": 1,
           "frames": 1,
-          "sha256": "57a5e3aa50e6971a6c4c30de6715339dc9b167112f29e3765b400554dde221f8"
+          "sha256": "e9b54c236abfb4f08ed6690e4b6214537473b5e3bf3170be961c4442cf5c576d"
         },
         "idle": {
           "key": "v31_thunder_idle",
           "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_idle.webp",
-          "cell": 160,
+          "cell": 208,
           "pivot": [
-            80,
-            80
+            104,
+            104
           ],
           "dirs": 1,
           "cols": 1,
           "dirRows": 1,
           "frames": 1,
-          "sha256": "ef5d50e5ebcdb09b31a5c383d6b8130ad0141d119aa4faf42880ca587cebb7f8"
+          "sha256": "f5cf5668f683fa483ac4bc2312221e0f9a1f75e30bb993fd7bc926e8d9f850e5"
         },
         "attack": {
           "key": "v31_thunder_attack",
           "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_attack.webp",
-          "cell": 160,
+          "cell": 208,
           "pivot": [
-            80,
-            80
+            104,
+            104
           ],
           "dirs": 32,
           "cols": 32,
           "dirRows": 1,
           "frames": 5,
-          "sha256": "20ff2274eec3e5eaf4ca43c3947906abc64bef96f826e8f98bab3556e717e782"
+          "sha256": "ed379171e646f5c16467149686a01827043d9f91a9b47144b5955d1de8ed1516"
         },
         "drift": {
           "key": "v31_thunder_drift",
           "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_drift.webp",
-          "cell": 160,
+          "cell": 208,
           "pivot": [
-            80,
-            80
+            104,
+            104
           ],
           "dirs": 32,
           "cols": 32,
           "dirRows": 1,
           "frames": 2,
-          "sha256": "90ab05ffb4e21c15f39b5895f035573ac9e5ee591fa79b8092127dcf08e0c304"
+          "sha256": "ca9fa3892d542c3bf5495e04ccab022c208ec4f04f03d689c899b09e19692716"
         },
         "roll": {
           "key": "v31_thunder_roll",
           "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_roll.webp",
-          "cell": 160,
+          "cell": 208,
           "pivot": [
-            80,
-            80
+            104,
+            104
           ],
           "dirs": 32,
           "cols": 32,
           "dirRows": 1,
           "frames": 4,
-          "sha256": "d636e3d4ca664aa9f6afea730eee75ef34fb8b012e9dc0b01fe14663c9736d42"
+          "sha256": "959a330798e9fafa85ad46ba5b0ef3e394f5135ae305567fc8c6b01899339e73"
         },
         "somer": {
           "key": "v31_thunder_somer",
           "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_somer.webp",
-          "cell": 160,
+          "cell": 208,
           "pivot": [
-            80,
-            80
+            104,
+            104
           ],
           "dirs": 32,
           "cols": 32,
           "dirRows": 1,
           "frames": 4,
-          "sha256": "91627d05248901cb836b337c4cd6858bc74a17ea7b9d643d2bbdb7a53df87a4e"
+          "sha256": "4cc0ffde9735dc89cd36a23041cd5724e04052dcb42cd495ba52a723274b43a0"
         },
         "charge": {
           "key": "v31_thunder_charge",
           "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_charge.webp",
-          "cell": 160,
+          "cell": 208,
           "pivot": [
-            80,
-            80
+            104,
+            104
           ],
           "dirs": 32,
           "cols": 32,
           "dirRows": 1,
           "frames": 4,
-          "sha256": "536638566827ee5fb3fa632c8dd4c209ccf4bd33ba9a74f74730d26c661d4334"
+          "sha256": "46596707e61b701d78833dedbcc08f089f3cdb520544c59ad573ded646dd3779"
         }
       },
       "source": {
@@ -960,22 +960,22 @@
       },
       "guns": [
         [
-          66.69,
-          125.48
+          90.69,
+          149.48
         ],
         [
-          96.64,
-          125.48
+          120.64,
+          149.48
         ]
       ],
       "tails": [
         [
-          70.02,
-          22.87
+          94.02,
+          46.87
         ],
         [
-          99.41,
-          22.87
+          123.41,
+          46.87
         ]
       ],
       "sourceScale": 0.5546875
@@ -5219,100 +5219,100 @@
     "thunder_heading": {
       "key": "v31_thunder_heading",
       "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_heading.webp",
-      "cell": 160,
+      "cell": 208,
       "pivot": [
-        80,
-        80
+        104,
+        104
       ],
       "dirs": 32,
       "cols": 32,
       "dirRows": 1,
       "frames": 1,
-      "sha256": "57a5e3aa50e6971a6c4c30de6715339dc9b167112f29e3765b400554dde221f8"
+      "sha256": "e9b54c236abfb4f08ed6690e4b6214537473b5e3bf3170be961c4442cf5c576d"
     },
     "thunder_idle": {
       "key": "v31_thunder_idle",
       "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_idle.webp",
-      "cell": 160,
+      "cell": 208,
       "pivot": [
-        80,
-        80
+        104,
+        104
       ],
       "dirs": 1,
       "cols": 1,
       "dirRows": 1,
       "frames": 1,
-      "sha256": "ef5d50e5ebcdb09b31a5c383d6b8130ad0141d119aa4faf42880ca587cebb7f8"
+      "sha256": "f5cf5668f683fa483ac4bc2312221e0f9a1f75e30bb993fd7bc926e8d9f850e5"
     },
     "thunder_attack": {
       "key": "v31_thunder_attack",
       "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_attack.webp",
-      "cell": 160,
+      "cell": 208,
       "pivot": [
-        80,
-        80
+        104,
+        104
       ],
       "dirs": 32,
       "cols": 32,
       "dirRows": 1,
       "frames": 5,
-      "sha256": "20ff2274eec3e5eaf4ca43c3947906abc64bef96f826e8f98bab3556e717e782"
+      "sha256": "ed379171e646f5c16467149686a01827043d9f91a9b47144b5955d1de8ed1516"
     },
     "thunder_drift": {
       "key": "v31_thunder_drift",
       "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_drift.webp",
-      "cell": 160,
+      "cell": 208,
       "pivot": [
-        80,
-        80
+        104,
+        104
       ],
       "dirs": 32,
       "cols": 32,
       "dirRows": 1,
       "frames": 2,
-      "sha256": "90ab05ffb4e21c15f39b5895f035573ac9e5ee591fa79b8092127dcf08e0c304"
+      "sha256": "ca9fa3892d542c3bf5495e04ccab022c208ec4f04f03d689c899b09e19692716"
     },
     "thunder_roll": {
       "key": "v31_thunder_roll",
       "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_roll.webp",
-      "cell": 160,
+      "cell": 208,
       "pivot": [
-        80,
-        80
+        104,
+        104
       ],
       "dirs": 32,
       "cols": 32,
       "dirRows": 1,
       "frames": 4,
-      "sha256": "d636e3d4ca664aa9f6afea730eee75ef34fb8b012e9dc0b01fe14663c9736d42"
+      "sha256": "959a330798e9fafa85ad46ba5b0ef3e394f5135ae305567fc8c6b01899339e73"
     },
     "thunder_somer": {
       "key": "v31_thunder_somer",
       "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_somer.webp",
-      "cell": 160,
+      "cell": 208,
       "pivot": [
-        80,
-        80
+        104,
+        104
       ],
       "dirs": 32,
       "cols": 32,
       "dirRows": 1,
       "frames": 4,
-      "sha256": "91627d05248901cb836b337c4cd6858bc74a17ea7b9d643d2bbdb7a53df87a4e"
+      "sha256": "4cc0ffde9735dc89cd36a23041cd5724e04052dcb42cd495ba52a723274b43a0"
     },
     "thunder_charge": {
       "key": "v31_thunder_charge",
       "path": "assets/game/levels/stage_02/enemies/amplify_1031/thunder_charge.webp",
-      "cell": 160,
+      "cell": 208,
       "pivot": [
-        80,
-        80
+        104,
+        104
       ],
       "dirs": 32,
       "cols": 32,
       "dirRows": 1,
       "frames": 4,
-      "sha256": "536638566827ee5fb3fa632c8dd4c209ccf4bd33ba9a74f74730d26c661d4334"
+      "sha256": "46596707e61b701d78833dedbcc08f089f3cdb520544c59ad573ded646dd3779"
     },
     "crucible_heading": {
       "key": "v31_crucible_heading",

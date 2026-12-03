@@ -18,6 +18,12 @@ FILES={'interceptor':'exec-b56e1f38-b469-4a20-98f0-1ab5db8af5ba.png','skimmer':'
 META={'owner':'_BUILD_SOURCE/build_stage2_amplify_1031.py','tool':'built-in image_gen; existing approved PixelLab BF22 banks for Ash/Basalt','models':{},'banks':{},'sources':{}}
 ORIGINS={}
 OLD=json.loads((O/'manifest.json').read_text(encoding='utf-8'))if (O/'manifest.json').is_file()else{}
+THUNDER_ONLY='--thunder-only' in sys.argv
+if THUNDER_ONLY:
+ META.update(OLD)
+def write_outputs():
+ (O/'manifest.json').write_text(json.dumps(META,indent=2)+'\n',encoding='utf-8')
+ (R/'assets/stage2_amplify_art_1031.js').write_text('"use strict";\nconst V31_ART='+json.dumps(META,separators=(',',':'))+';\n',encoding='utf-8',newline='\n')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def data(p,n):return json.JSONDecoder().raw_decode((R/p).read_text(encoding='utf-8').split('const '+n+'=',1)[1])[0]
 def clean(im):
@@ -70,21 +76,26 @@ def bank(n,frames,cell=160,dirs=1,headings=False):
  a=dict(key='v31_'+n,path=p.relative_to(R).as_posix(),cell=cell,pivot=[cell//2]*2,dirs=cols if headings else dirs,cols=cols,dirRows=1 if headings else dirrows,frames=1 if headings else len(frames),sha256=sha(p));META['banks'][n]=a;return a
 def point(x,y,scale,src=256,c=160):return [round(c/2+(x-src/2)*scale,2),round(c/2+(y-src/2)*scale,2)]
 SOCKETS={'interceptor':([[43,145],[110,187],[145,187],[211,145]],[[110,29],[155,29]]),'skimmer':([[110,220],[153,220]],[[88,38],[174,38]]),'wasp':([[103,190],[151,190]],[[97,57],[175,57]]),'thunder':([[104,210],[158,210]],[[110,25],[163,25]]),'crucible':([[113,196],[164,196]],[[99,33],[164,33]]),'minelayer':([[128,176]],[[48,66],[203,66]]),'carrier':([[123,187]],[[39,77],[219,77]]),'elite':([[109,200],[143,200]],[[106,27],[152,27]])}
-for n in ['interceptor','skimmer','wasp','thunder','crucible','minelayer','carrier','elite']:
- raw=read(n,6);frames,scale=padframes(raw)
+for n in (['thunder'] if THUNDER_ONLY else ['interceptor','skimmer','wasp','thunder','crucible','minelayer','carrier','elite']):
+ cell=208 if n=='thunder' else 160
+ raw=read(n,6);frames,scale=padframes(raw,cell)
  # Correct generated diagonals that disagree with their requested direction.
  # Preserve four actually drawn cardinal views; bake8 subheadings per view.
  cardinal=[0,6,4,10]if n in ['wasp','minelayer']else[0,10,4,6];heading=[]
  for d in range(32):
   view=round(d/8)%4;delta=(d-round(d/8)*8)*360/32;t=frames[cardinal[view]]
-  pad=Image.new('RGBA',(480,480));pad.alpha_composite(t,(160,160));heading.append(pad.rotate(-delta,Image.Resampling.NEAREST,center=(240,240)).crop((160,160,320,320)))
- M={'span':142,'banks':{'heading':bank(n+'_heading',heading,headings=True),'idle':bank(n+'_idle',[frames[0]]),'attack':bank(n+'_attack',[frames[1],*frames[20:24]],dirs=32),'drift':bank(n+'_drift',[frames[2],frames[3]],dirs=32),'roll':bank(n+'_roll',frames[12:16],dirs=32),'somer':bank(n+'_somer',frames[16:20],dirs=32),'charge':bank(n+'_charge',frames[20:24],dirs=32)},'source':META['sources'][n]}
- ss,dx,dy=ORIGINS.get(n,[256,0,0]);M['guns']=[point(x+dx,y+dy,scale,ss)for x,y in SOCKETS[n][0]];M['tails']=[point(x+dx,y+dy,scale,ss)for x,y in SOCKETS[n][1]];M['sourceScale']=scale
+  pad=Image.new('RGBA',(cell*3,cell*3));pad.alpha_composite(t,(cell,cell));heading.append(pad.rotate(-delta,Image.Resampling.NEAREST,center=(cell*1.5,cell*1.5)).crop((cell,cell,cell*2,cell*2)))
+ M={'span':142,'banks':{'heading':bank(n+'_heading',heading,cell,headings=True),'idle':bank(n+'_idle',[frames[0]],cell),'attack':bank(n+'_attack',[frames[1],*frames[20:24]],cell,dirs=32),'drift':bank(n+'_drift',[frames[2],frames[3]],cell,dirs=32),'roll':bank(n+'_roll',frames[12:16],cell,dirs=32),'somer':bank(n+'_somer',frames[16:20],cell,dirs=32),'charge':bank(n+'_charge',frames[20:24],cell,dirs=32)},'source':META['sources'][n]}
+ ss,dx,dy=ORIGINS.get(n,[256,0,0]);M['guns']=[point(x+dx,y+dy,scale,ss,cell)for x,y in SOCKETS[n][0]];M['tails']=[point(x+dx,y+dy,scale,ss,cell)for x,y in SOCKETS[n][1]];M['sourceScale']=scale
  META['models'][n]=M
  # Each source frame rendered over a neutral contact sheet, no source alpha lost.
- contact=Image.new('RGB',(160*4,184*6),(8,20,28));draw=ImageDraw.Draw(contact)
- for i,t in enumerate(frames):contact.paste(t,(i%4*160,i//4*184+20),t);draw.text((i%4*160+4,i//4*184+3),str(i),fill='white')
+ contact=Image.new('RGB',(cell*4,(cell+24)*6),(8,20,28));draw=ImageDraw.Draw(contact)
+ for i,t in enumerate(frames):contact.paste(t,(i%4*cell,i//4*(cell+24)+20),t);draw.text((i%4*cell+4,i//4*(cell+24)+3),str(i),fill='white')
  contact.save(Q/(n+'-contact.jpg'),quality=90)
+
+if THUNDER_ONLY:
+ write_outputs()
+ sys.exit(0)
 
 BF=data('assets/biome_fleet_art_1022.js','BF22_ART')
 for n,model in [('ash','magma_dart'),('basalt','magma_forge')]:
@@ -145,6 +156,5 @@ pf,_=padframes(flames,256,220);bank('flamethrower',pf,256,32)
 for weapon in ['laser','mg','missile']:
  p=R/('assets/game/shared/combat/enemy_overhaul_0925/sprites/ground_head_'+weapon+'.png');im=Image.open(p).convert('RGBA');fs,sc=padframes([im],192,166);bank('turret_'+weapon,fs,192,64)
 
-(O/'manifest.json').write_text(json.dumps(META,indent=2)+'\n',encoding='utf-8')
-(R/'assets/stage2_amplify_art_1031.js').write_text('"use strict";\nconst V31_ART='+json.dumps(META,separators=(',',':'))+';\n',encoding='utf-8',newline='\n')
+write_outputs()
 print('Exported',len(META['models']),'models,',len(META['banks']),'fixed banks; generator sources retained')

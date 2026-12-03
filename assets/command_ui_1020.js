@@ -26,13 +26,15 @@ function ui20Fill(g,r,f,color){const q=clamp(Number(f)||0,0,1);if(!q)return;cons
  const grad=g.createLinearGradient(0,y,0,y+h);grad.addColorStop(0,'#f2ffe5');grad.addColorStop(.2,color);grad.addColorStop(.75,color);grad.addColorStop(1,'#13201b');g.fillStyle=grad;g.fillRect(x,y,Math.floor(w*q),h);g.fillStyle='#ffffff70';g.fillRect(x,y,Math.floor(w*q),Math.max(1,h*.12));}
 function ui20Lines(g,s,x,y,h,w,step){let words=String(s).split(/\s+/),rows=[],line='';for(const word of words){const next=line?line+' '+word:word;if(line&&bmfMeasure(window.BOF_UI_FACE||'game',next,h)>w){rows.push(line);line=word;}else line=next;}if(line)rows.push(line);rows.forEach((v,i)=>ui20Text(g,v,x,y+i*step,h,w));return rows.length;}
 function ui20Radio(){if(state!==GS.PLAY)return null;
- // Use the director's current beat and clock, including the trap intro, pilot
- // replies and tactical announcements. Both HUD layouts stay outside the field.
  const s=BOFCinematicDirector.current,b=s?.beats[s.i];
- if(s?.live&&s.combatLive&&b)return {who:b.who,text:b.text,age:s.t,duration:Math.max(b.text.length/38+2.7,b.duration||0)};
+ if(s?.live&&s.combatLive&&b)return {who:b.who,text:b.text,age:s.t,duration:Math.max(b.text.length/38+2.7,b.duration||0),shown:s.shown};
  if(fb2IntroActive()){const I=fb2Intro,L=I.lines[I.i];if(L)return {who:L.who,text:L.text,age:I.t,duration:L.text.length/38+(L.text.replace(/\./g,'').length?1.7:1.25)};}
- if(run.stage===6&&s6WingRadioVisible()&&s6Wing?.line){const L=s6Wing.line,pages=s6r18Pages(L);let age=L.t,i=0;while(i<pages.length-1&&age>=pages[i].dur)age-=pages[i++].dur;return {who:L.who,text:pages[i].rows.join(' '),age,duration:pages[i].dur};}if(sa14Storm(boss)&&bossActive&&boss?._st18?.radio){const q=boss._st18.radio;return {who:q.who,text:q.text,age:q.t,duration:q.duration};}return null;}
-function ui20RadioRows(q,width,size,count){const words=(q.who.toUpperCase()+': '+q.text).toUpperCase().split(/\s+/),rows=[];let row='';for(const word of words){const next=row?row+' '+word:word;if(row&&bmfMeasure(window.BOF_UI_FACE||'game',next,size)>width){rows.push(row);row=word;}else row=next;}if(row)rows.push(row);const pages=Math.max(1,Math.ceil(rows.length/count)),page=clamp(Math.floor((q.age||0)/Math.max(.01,q.duration/pages)),0,pages-1);return rows.slice(page*count,page*count+count);}
+ if(sa14Storm(boss)&&bossActive&&boss?._st18?.radio){const q=boss._st18.radio;return {who:q.who,text:q.text,age:q.t,duration:q.duration};}return null;}
+function ui20CombatRadioDraw(){
+ if(state!==GS.PLAY||story||fb2TalkActive()||h3RebelIntro()||s6Opening?.radio)return;
+ const q=ui20Radio();if(!q||run.stage===5&&typeof c113Who==='function'&&c113Who(q.who))return;
+ h3Radio(q.who,q.text,Math.min(q.text.length,q.shown??Math.floor((q.age||0)*38)),VH*.76);
+}
 function ui20Seat(seat){return withSeat(seat,()=>{
  const v=ph8Values(),active=specialActive()&&special.pilot===v.pilot;v.ship='ship_'+v.pilot;
  v.color=UI20.color(v.pilot);v.portrait=commPortrait(v.pilot,v.dead?'crash':'idle');v.weapon.label=v.weapon.label||(spaceWeaponsActive()?spaceWeaponName():(WVAR_NAME[heldVariant(run.weapon)]||WEAPONS[run.weapon]||'WEAPON'));
@@ -49,8 +51,7 @@ function ui20Rail(g,side,v){const source=XART.get(side?'hud28_right':'ui20_hud-a
   for(const [label,y,key,available] of [['ROLL',108,'roll',v.rollAvailable],['SOMERSAULT',268,'somer',v.somerAvailable]]){T(label,188,y,29);ui20Fill(g,[75,y+31,234,21],available?v[key]:0,'#35f837');T(v.dead?'SHIP LOST':!available?'LOCKED':v[key]>=.999?'READY':Math.round(v[key]*100)+'%',188,y+87,30,230,'center',v.dead?'#ff7864':v.color);}
   T('LIVES',107,433,25,126);T('MISSILES',263,433,24,120);ui20Icon(g,v.ship,104,503,74);I('nmi_'+pk,261,503,68);T('X '+Math.max(0,v.lives),108,555,40,119);T('X '+Math.max(0,v.missiles),269,555,40,130);
   T('SPECIAL ABILITY',188,640,25);I(specialArtKey('spicon_'+v.pilot),100,727,78);ui20Lines(g,v.primary,239,690,24,171,27);ui20Fill(g,[170,735,139,21],v.primaryFrac,'#ffb01e');T(v.primaryDetail,210,786,19,216,'center',v.primaryFrac?'#ffd26c':'#9ca8b5');
-  if(UI20.radio){T(v.secondary+' '+v.secondaryValue,188,854,15,260);const rows=ui20RadioRows(UI20.radio,260,15,4);rows.forEach((s,i)=>T(s,188,886+i*18,15,260,'center',i?'#eef2f8':UI20.color(UI20.radio.who)));}
-  else{T(v.secondary,188,859,21,260);I(v.pilot==='cole'?'special_icon_cole_nuclear_warheads':v.pilot==='lizzie'?'nsw_icon_lizzie':v.pilot==='decker'?'nsw_icon_decker':'retm_0',96,912,58);T(v.secondaryValue,235,914,30,171,'center',v.color);}
+  T(v.secondary,188,859,21,260);I(v.pilot==='cole'?'special_icon_cole_nuclear_warheads':v.pilot==='lizzie'?'nsw_icon_lizzie':v.pilot==='decker'?'nsw_icon_decker':'retm_0',96,912,58);T(v.secondaryValue,235,914,30,171,'center',v.color);
  }else{
   ui20Portrait(g,v.portrait,{x:70,y:74,w:228,h:228});
   g.fillStyle=v.color+'35';g.fillRect(82,329,216,39);T((seatList().length>1?'P'+v.seat+' ':'')+v.pilot,190,351,36,198,'center',v.color);
@@ -67,16 +68,32 @@ function ui20Compact(values){const c=SC12.compact,w=960,h=392;if(c.width!==w||c.
  for(const [label,x,key,a] of [['ROLL',160,'roll',v.rollAvailable],['SOMERSAULT',480,'somer',v.somerAvailable]]){T(label,x,36);ui20Fill(g,[x-128,58,256,17],a?v[key]:0,'#35f837');T(v.dead?'SHIP LOST':!a?'LOCKED':v[key]>=.999?'READY':Math.round(v[key]*100)+'%',x,98,23,270,v.color);}
  T(v.primary,800,36,22);ui20Fill(g,[672,58,256,17],v.primaryFrac,'#ffb01e');T(v.primaryDetail,800,98,20);
  ui20Icon(g,v.ship,55,163,48);T('LIVES X '+v.lives,190,163,26,230);ph8Icon(g,'nmi_'+pk,365,163,48);T('MISSILES X '+v.missiles,510,163,26,230);T(v.secondary,800,144,20);T(v.secondaryValue,800,178,24,260,v.color);
- if(XART.rdy(v.portrait))g.drawImage(XART.get(v.portrait),26,225,106,106);T(v.pilot,80,354,24,112,v.color);T('SCORE '+ph8Score(v.score),298,245,UI20.radio?20:30,290);if(UI20.radio){ui20RadioRows(UI20.radio,280,17,3).forEach((s,j)=>T(s,298,278+j*24,17,280));T('HIGH '+ph8Score(Math.max(highScore,v.score)),298,364,17,290);}else T('HIGH '+ph8Score(Math.max(highScore,v.score)),298,291,24,310);
+ if(XART.rdy(v.portrait))g.drawImage(XART.get(v.portrait),26,225,106,106);T(v.pilot,80,354,24,112,v.color);T('SCORE '+ph8Score(v.score),298,245,30,290);T('HIGH '+ph8Score(Math.max(highScore,v.score)),298,291,24,310);
  T(v.weapon.label,568,240,22,210);T('LEVEL '+v.weapon.lv,568,282,22,210);ph8Icon(g,v.weapon.key,568,335,50);
  for(const [label,y,k,col] of [['SPEED',249,'speed','#14bcff'],['ARMOR',326,'shield','#1cffe6']]){T(label+' '+v[k]+'/5',802,y,24,220);ui20Fill(g,[690,y+21,224,17],v[k]/5,col);}g.restore();}));}
 function ui20Render(values){UI20.warm();if(!UI20_KEYS.every(k=>XART.rdy(k)))return false;
- values=seatList().map(ui20Seat);UI20.last=values;UI20.radio=ui20Radio();const radioSignature=UI20.radio?JSON.stringify([UI20.radio.who,UI20.radio.text,Math.floor(UI20.radio.age*4)]):'';
+ values=seatList().map(ui20Seat);UI20.last=values;
  const stable=v=>({...v,roll:Math.round(v.roll*234),somer:Math.round(v.somer*234),resource:Math.round(v.resource*139),primaryFrac:Math.round(v.primaryFrac*139),loans:v.loans.map(q=>({...q,frac:Math.round(q.frac*139)}))});
- if(SC12.mode==='compact'){const sig=JSON.stringify(values.map(stable))+highScore+values.map(v=>XART.rdy(v.portrait))+values.map(v=>[v.ship,v.weapon.key,'spicon_'+v.pilot].filter(Boolean).map(ui20IconReady))+radioSignature;if(UI20.dirty||SC12.compact._ui20Signature!==sig){ui20Compact(values);SC12.compact._ui20Signature=sig;UI20.draws++;}UI20.dirty=false;return true;}
- for(const [side,c] of SC12.panels.entries()){if(c.width!==376||c.height!==1024*values.length){c.width=376;c.height=1024*values.length;UI20.dirty=true;}const g=c.getContext('2d');g.imageSmoothingEnabled=false;
- const sig=JSON.stringify(values.map(v=>[stable(v), XART.rdy(v.portrait),[v.ship,v.weapon.key,'spicon_'+v.pilot,'retm_0','nli_'+({yuri:0,falva:1,cole:2,maverick:3,axel:4,juggernaut:5,lizzie:6,decker:7,freezer:8}[v.pilot]??0),'nmi_'+({yuri:0,falva:1,cole:2,maverick:3,axel:4,juggernaut:5,lizzie:6,decker:7,freezer:8}[v.pilot]??0)].filter(Boolean).map(ui20IconReady),v.weapon.reel?Math.floor(CF1004.clock*12):0]))+highScore;
-  const finalSig=sig+radioSignature;if(!UI20.dirty&&c._ui20Signature===finalSig)continue;g.clearRect(0,0,c.width,c.height);values.forEach((v,i)=>withSeat(v.seat,()=>{g.save();g.translate(0,i*1024);ui20Rail(g,side,v);g.restore();}));c._ui20Signature=finalSig;}
+ if(SC12.mode==='compact'){const sig=JSON.stringify(values.map(stable))+highScore+values.map(v=>XART.rdy(v.portrait))+values.map(v=>[v.ship,v.weapon.key,'spicon_'+v.pilot].filter(Boolean).map(ui20IconReady));if(UI20.dirty||SC12.compact._ui20Signature!==sig){ui20Compact(values);SC12.compact._ui20Signature=sig;UI20.draws++;}UI20.dirty=false;return true;}
+ const left=values.map(v=>{
+  const pilotIndex={yuri:0,falva:1,cole:2,maverick:3,axel:4,juggernaut:5,lizzie:6,decker:7,freezer:8}[v.pilot]??0;
+  const secondaryIcon={cole:'special_icon_cole_nuclear_warheads',lizzie:'nsw_icon_lizzie',decker:'nsw_icon_decker'}[v.pilot]||'retm_0';
+  return [v.pilot,v.color,v.dead,v.rollAvailable,v.somerAvailable,Math.round(v.roll*234),Math.round(v.somer*234),
+   v.lives,v.missiles,v.primary,v.primaryDetail,Math.round(v.primaryFrac*139),v.secondary,v.secondaryValue,
+   [v.ship,'spicon_'+v.pilot,'nmi_'+pilotIndex,secondaryIcon].map(ui20IconReady)];
+ });
+ const right=values.map(v=>[v.seat,v.pilot,v.color,v.portrait,XART.rdy(v.portrait),v.score,v.weapon,
+  v.speed,v.shield,v.weapon.key?ui20IconReady(v.weapon.key):false,v.weapon.reel?Math.floor(CF1004.clock*12):0]);
+ const signatures=[JSON.stringify(left),JSON.stringify(right)+highScore];
+ // A score tick or weapon animation should only repaint the right rail.
+ for(const [side,c] of SC12.panels.entries()){
+  if(c.width!==376||c.height!==1024*values.length){c.width=376;c.height=1024*values.length;UI20.dirty=true;}
+  const signature=signatures[side];
+  if(!UI20.dirty&&c._ui20Signature===signature)continue;
+  const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,c.width,c.height);
+  values.forEach((v,i)=>withSeat(v.seat,()=>{g.save();g.translate(0,i*1024);ui20Rail(g,side,v);g.restore();}));
+  c._ui20Signature=signature;
+ }
  UI20.dirty=false;UI20.draws++;return true;}
 // The existing console remains the sole scheduled renderer and state reader.
 SC12.render=ui20Render;
@@ -121,7 +138,6 @@ inv20Text=function(who,text,W,H,shown=text.length,alpha=1){const w=Math.min(W*.9
  if(!r){msgFaceUse(null);ctx.restore();return;}const content=ui20PanelContents(who,text.toUpperCase(),shown,port,r,Math.min(27,H*.032),Math.min(25,H*.03));msgFaceUse(null);ctx.restore();INV20.caption={who,text,color:UI20.color(who),x,y,w,h,shown,...content};};
 // Keep the Stage 4/6 radio timings and pages, while drawing their dialogue in
 // the new frame rather than into coordinates belonging to the retired rail.
-UI20.base.radio4=st18RadioDraw;UI20.base.radio6=s6r18RadioDraw;
+UI20.base.radio4=st18RadioDraw;
 st18RadioDraw=function(){if(!UI20_KEYS.every(k=>XART.rdy(k)))return UI20.base.radio4.apply(this,arguments);};
-s6r18RadioDraw=function(){if(!UI20_KEYS.every(k=>XART.rdy(k)))return UI20.base.radio6.apply(this,arguments);};
 UI20.warm();window.__bofFit();

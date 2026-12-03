@@ -1,21 +1,20 @@
 "use strict";
 /* Stage6: Fortress reactor, carrier launch bays, attached turbine damage and
    the original continuous carrier -> Nightwing encounter. No Harrier reactor. */
-const S6R18={events:[],draws:{reactor:0,shutter:0,smoke:0,burst:0,radio:0},base:{
+const S6R18={events:[],draws:{reactor:0,shutter:0,smoke:0,burst:0},base:{
  tick:warhiveTick,draw:warhiveDraw,die:bossDie,open:sc13Open,
  core:sc13Core,carrierDraw:whvDrawCarrier,aceDraw:whvDrawAce,
- load:stageLoadBegin,radioTick:s6WingRadioTick,radioDraw:s6WingRadioDraw,
- rec:debugRecFrame,refresh:SC12.refresh,play:updatePlay,launch:whvLaunchJet}};
+ load:stageLoadBegin,radioTick:s6WingRadioTick,
+ play:updatePlay,launch:whvLaunchJet}};
 function s6r18Owns(b){return run.stage===6&&!run._gp4StageX&&!!(b?._cargo17Mini||b?._carrier17||b?._s6CarrierFall);}
 function s6r18State(b){return b._s6r18||(b._s6r18={open:0,opening:false,exposed:false,
  bay:{mode:'wait',t:0,open:0,launched:0,next:0},drift:{x:0,v:0},fanFx:new Map()});}
 function s6r18Log(event,b,data={}){S6R18.events.push({event,mini:!!b?._cargo17Mini,t:b?.t,...data});if(S6R18.events.length>280)S6R18.events.shift();}
 function s6r18PartsDown(b){return b?._cargo17Mini?b._cargo13.guns.every(g=>g.dead):b?._carrier17?.parts.every(p=>p.dead);}
-function s6r18Warm(){for(const k of ['whv_closed_w','whv_open_w','mr27_corefx','efx_burst_fire',
- 'xelite_hivewing_idle',...Array.from({length:8},(_,i)=>'nsd_chim_'+i),...Array.from({length:8},(_,i)=>'nxp_upward_'+i)])XART.rdy(k);
- gp4AceWarm();enc30Warm(6);}
-stageLoadBegin=function(n,keys){if(n===6){s6r18Warm();Snd.prepare?.(['bossShieldStatic','bossShieldTeleport','impactMetal','expBoss','launch']);}
- return S6R18.base.load.call(this,n,n===6?[...(keys||[]),'mr27_corefx','whv_closed_w','whv_open_w','efx_burst_fire']:keys);};
+const S6R18_LOAD=['whv_closed_w','whv_open_w','mr27_corefx','efx_burst_fire','xelite_hivewing_idle',
+ ...['nsd_chim_','nxp_upward_'].flatMap(prefix=>Array.from({length:8},(_,i)=>prefix+i))];
+stageLoadBegin=function(n,keys){if(n===6)Snd.prepare?.(['bossShieldStatic','bossShieldTeleport','impactMetal','expBoss','launch']);
+ return S6R18.base.load.call(this,n,n===6?[...S6R18_LOAD,...(keys||[])]:keys);};
 sc13Core=function(b){if(!b?._cargo17Mini)return S6R18.base.core.apply(this,arguments);
  // The actual cyan vent at source(512,251), rather than an invisible point on
  // the closed nose armour. Art, primary hits, beams and Retina share this point.
@@ -156,27 +155,6 @@ function s6r18Pages(L){const lines=s6r18Lines(L.full,314,24),pages=[];
 s6WingRadioTick=function(W,dt){if(run.stage!==6||!SC12.active())return S6R18.base.radioTick.apply(this,arguments);
  if(!W?.line||!s6WingRadioVisible())return;const pages=s6r18Pages(W.line);W.line.t+=dt;
  if(W.line.t>=pages.reduce((n,p)=>n+p.dur,0)){W.line=null;SC12.invalidate();}};
-s6WingRadioDraw=function(){if(run.stage===6&&SC12.active())return;return S6R18.base.radioDraw.apply(this,arguments);};
-function s6r18RadioDraw(){if(run.stage!==6||!SC12.active()||!s6WingRadioVisible()||!bmfReady('dialogue'))return;
- const L=s6Wing.line,pages=s6r18Pages(L);let age=L.t,i=0;while(i<pages.length-1&&age>=pages[i].dur)age-=pages[i++].dur;
- if(SC12.mode!=='sides')return s6r18CompactRadio(L,pages[i]);
- const r=SC12_ART.wells.pilot,g=SC12.panels[0].getContext('2d'),source=XART.get(SC12_ART.key);if(!source)return;
- for(let seat=0;seat<seatList().length;seat++){g.save();g.translate(0,seat*1536);g.imageSmoothingEnabled=false;g.clearRect(...r);g.drawImage(source,...r,...r);
-  g.beginPath();g.rect(r[0]+3,r[1]+3,r[2]-6,r[3]-6);g.clip();
-  const pilot=L.who.toLowerCase(),key=REBEL_KEYS.includes(pilot)?'rr_portrait_'+pilot:commPortrait(pilot,'talk');
-  if(XART.rdy(key)){const im=XART.get(key),k=Math.min(58/im.width,58/im.height);g.drawImage(im,r[0]+8,r[1]+4,im.width*k,im.height*k);}
-  bmfDrawOn(g,'dialogue',L.who.toUpperCase(),r[0]+80,r[1]+20,29,'left');bmfDrawOn(g,'dialogue','FURY COMMS',r[0]+80,r[1]+47,20,'left');
-  for(let j=0;j<pages[i].rows.length;j++)bmfDrawOn(g,'dialogue',pages[i].rows[j],r[0]+10,r[1]+78+j*28,24,'left');g.restore();
- }S6R18.draws.radio++;
-}
-function s6r18CompactRadio(L,page){const g=SC12.compact.getContext('2d');g.save();g.imageSmoothingEnabled=false;
- for(let seat=0;seat<seatList().length;seat++){const x=13,y=seat*SC12_ART.compactHeight*2+10,w=372;g.clearRect(x,y,w,132);g.fillStyle='#031421';g.fillRect(x,y,w,132);
-  bmfDrawOn(g,'dialogue',L.who.toUpperCase(),x+8,y+7,22,'left');const rows=s6r18Lines(page.rows.join(' '),w-16,21);
-  for(let i=0;i<Math.min(4,rows.length);i++)bmfDrawOn(g,'dialogue',rows[i],x+8,y+35+i*24,21,'left');}
- g.restore();S6R18.draws.radio++;
-}
-debugRecFrame=function(){const r=S6R18.base.rec.apply(this,arguments);s6r18RadioDraw();return r;};
-SC12.refresh=function(){const r=S6R18.base.refresh.apply(this,arguments);s6r18RadioDraw();return r;};
 updatePlay=function(dt){const W=s6Wing,L=W?.line,t=L?.t,out=S6R18.base.play.apply(this,arguments);
  if(run.stage===6&&W===s6Wing&&L&&W.line===L&&L.t===t)s6WingRadioTick(W,dt);return out;};
 window.BOF_STAGE6_REPAIR={state:S6R18,opening:s6r18Opening,bay:s6r18Bay};

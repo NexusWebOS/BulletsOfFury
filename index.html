@@ -231,7 +231,11 @@
     }catch(e){}
   };
   // redraw each frame so the icon follows weapon changes / death
-  function tick(){ if(window.__drawEquipDom) window.__drawEquipDom(); requestAnimationFrame(tick); }
+  function tick(){
+    if((!window.__bofSideHudOwnsLayout||(typeof debugRecActive==='function'&&debugRecActive()))&&window.__drawEquipDom)
+      window.__drawEquipDom();
+    requestAnimationFrame(tick);
+  }
   requestAnimationFrame(tick);
 })();
 </script>
@@ -370,14 +374,18 @@
 <script src="assets/game/levels/stage_05/enemies/stage5_runtime_atlas.js"></script>
 <script src="assets/audio_feedback_0927.js"></script>
 <script src="assets/difficulty_helpers_1114.js?v=1"></script>
-<script src="assets/game.js?v=localization-completion-1202"></script>
+<script src="assets/game.js?v=warbomb-overflight-1203"></script>
+<script src="assets/stage6_weather_pages_1202.js?v=1"></script>
+<script src="assets/hot_atlas_pages_1202.js?v=stage6-warbomb-pages-1203"></script>
+<script src="assets/crate_glow_pages_1202.js?v=1"></script>
+<script src="assets/contact_masks_1202.js?v=1"></script>
 <script src="assets/stage8_leech_recovery_1114.js?v=1"></script>
 <script src="assets/campaign_story_0924.js"></script>
 <script src="assets/vile_finale_0924.js"></script>
 <script src="assets/rival_fight_0924.js?v=ghostrider-1028"></script>
 <script src="assets/stage3_thermo.js"></script>
 <script src="assets/encounters_0926.js"></script>
-<script src="assets/weapon_muzzles_0926.js?v=machinegun-nose-1018"></script>
+<script src="assets/weapon_muzzles_0926.js?v=canvas-performance-1202"></script>
 <script src="assets/combat_ai_0927.js"></script>
 <script src="assets/late_encounters_0927.js"></script>
 <script src="assets/stage7_modular_0927.js"></script>
@@ -386,12 +394,12 @@
 <script src="assets/mr27_hull_mask_1017.js?v=frost-core-1017"></script>
 <script src="assets/modular_roster_0927.js?v=beta-priorities-1024"></script>
 <script src="assets/director_art_0927.js"></script>
-<script src="assets/combat_director_0927.js"></script>
+<script src="assets/combat_director_0927.js?v=canvas-performance-1202"></script>
 <script src="assets/pilot_feedback_art_0927.js"></script>
-<script src="assets/pilot_feedback_0927.js?v=1016"></script>
+<script src="assets/pilot_feedback_0927.js?v=contact-performance-1202"></script>
 <script src="assets/hammer_time_art_0927.js"></script>
 <script src="assets/hammer_time_0927.js?v=beta-priorities-1024"></script>
-<script src="assets/furious_review_0927.js"></script>
+<script src="assets/furious_review_0927.js?v=portrait-comms-1203"></script>
 <script src="assets/rebel_fury_0928.js"></script>
 <script src="assets/hama_art_0928.js"></script>
 <script src="assets/hama_0928.js"></script>
@@ -400,8 +408,8 @@
 <script src="assets/hama_vocals_art_1001.js"></script>
 <script src="assets/hama_vocals_1001.js"></script>
 <script src="assets/mission_art_0929.js"></script>
-<script src="assets/mission_repair_0929.js"></script>
-<script src="assets/stage67_review_0929.js"></script>
+<script src="assets/mission_repair_0929.js?v=stage6-top-entry-1203"></script>
+<script src="assets/stage67_review_0929.js?v=stage6-sorties-1203"></script>
 <script src="assets/fusion_art_0930.js"></script>
 <script src="assets/fusion_0930.js"></script>
 <script src="assets/repair_art_0930.js"></script>
@@ -422,10 +430,10 @@
 <script src="assets/feedback_1002.js?v=encounter-review-1024-1"></script>
 <script src="assets/s4_core_revival_1006.js"></script>
 <script src="assets/icon_ink_1002.js"></script>
-<script src="assets/feedback_claude_1003.js?v=localization-completion-1202"></script>
+<script src="assets/feedback_claude_1003.js?v=opening-flight-owner-1203"></script>
 <script src="assets/build_integration_1003.js?v=chronos-dialogue-armor-order-1024"></script>
 <script src="assets/stage8_art_1003.js"></script>
-<script src="assets/stage8_1003.js"></script>
+<script src="assets/stage8_1003.js?v=warning-queue-1202"></script>
 <script src="assets/mutator_art_1003.js"></script>
 <script src="assets/mutator_1003.js"></script>
 <script src="assets/primary_1003b.js"></script>
@@ -439,17 +447,17 @@
 <script src="assets/herald_art_1003f.js"></script>
 <script src="assets/herald_1003f.js"></script>
 <script src="assets/map_briefing_1003g.js"></script>
-<script src="assets/feedback_1003h.js?v=rebel-flight-audio-1013"></script>
+<script src="assets/feedback_1003h.js?v=portrait-comms-1203"></script>
 <script src="assets/combat_art_1003i.js"></script>
-<script src="assets/combat_1003i.js"></script>
+<script src="assets/combat_1003i.js?v=rebel-queue-1202"></script>
 <script src="assets/finale_structure_1003j.js"></script>
-<script src="assets/rebel_gang_1004.js?v=continuous-flight-solid-grid-1030"></script>
+<script src="assets/rebel_gang_1004.js?v=rider-combat-1202"></script>
 <script src="assets/sky_repair_art_1004i.js"></script>
-<script src="assets/gameplay_repair_1004.js?v=beta-priorities-1024"></script>
+<script src="assets/gameplay_repair_1004.js?v=stage6-top-entry-1203"></script>
 <script src="assets/finale_donors_1004.js"></script>
 <script src="assets/campaign_focus_1004b.js?v=beta-priorities-1024"></script>
 <script src="assets/rebel_arsenal_art_1004c.js"></script>
-<script src="assets/rebel_arsenal_1004c.js?v=continuous-flight-solid-grid-1030"></script>
+<script src="assets/rebel_arsenal_1004c.js?v=stage-art-queue-1202"></script>
 <script src="assets/stage3_combat_1004k.js?v=bullet-sonic-contract-1106b"></script>
 <script src="assets/cole_fusion_art_1004l.js"></script>
 <script src="assets/cole_fusion_1004l.js"></script>
@@ -471,7 +479,7 @@
 <script src="assets/finale_motion_art_1006.js"></script>
 <script src="assets/finale_ai_1006.js"></script>
 <script src="assets/engine_combat_1007.js?v=-local-fov-audio-1019"></script>
-<script src="assets/hardcorps_bosses_1007.js"></script>
+<script src="assets/hardcorps_bosses_1007.js?v=warning-queue-1202"></script>
 <script src="assets/lost_airbase_1007.js"></script>
 <script src="assets/rebel_air_1007.js"></script>
 <script src="assets/hardcorps_finale_patterns_1007.js"></script>
@@ -494,17 +502,17 @@
 <script src="assets/widescreen_hud_0918.js?v=score-readable-1008c"></script>
 <script src="assets/online-config.js"></script>
 <script src="assets/online.js"></script>
-<script src="assets/asset_memory_1007.js?v=performance-1012"></script>
+<script src="assets/asset_memory_1007.js?v=contact-performance-1202"></script>
 <script src="assets/maneuver_safety_1007.js"></script>
 <script src="assets/frame_pacing_1009.js"></script>
 <script src="assets/balance_recovery_1007b.js?v=boss-repairs-1016"></script>
 <script src="assets/enemy_hud_art_1007c.js"></script>
-<script src="assets/enemy_hud_1007c.js"></script>
+<script src="assets/enemy_hud_1007c.js?v=rider-meters-1202"></script>
 <script src="assets/player_hud_art_1008.js"></script>
 <script src="assets/player_hud_1008.js?v=lock-crosshair-1008e"></script>
 <script src="assets/boss_bars_1008.js"></script>
 <script src="assets/finale_forms_1008.js"></script>
-<script src="assets/feedback_1009.js?v=performance-1012"></script>
+<script src="assets/feedback_1009.js?v=contact-performance-1202"></script>
 <script src="assets/orbs_1010.js?v=elemental-contacts-1031"></script>
 <script src="assets/siege_tanks_art_1010.js"></script>
 <script src="assets/siege_tanks_1010.js?v=encounter-review-1024-1"></script>
@@ -536,10 +544,11 @@
 <script src="assets/hq_landing_1010.js"></script>
 <script src="assets/part2_art_1010.js"></script>
 <script src="assets/part2_fire_renderer_1011.js"></script>
-<script src="assets/part2_combat_1010.js?v=no-bullet-stars-1031"></script>
+<script src="assets/part2_combat_1010.js?v=opening-flight-owner-1203"></script>
 <script src="assets/part2_encounters_1010.js?v=-local-fov-audio-1019"></script>
 <script src="assets/part2_modes_1010.js"></script>
-<script src="assets/part2_motion_1011.js"></script>
+<script src="assets/opening_stealth_art_1203.js"></script>
+<script src="assets/part2_motion_1011.js?v=opening-nose-fire-1203"></script>
 <script src="assets/hammer_chromium_1011.js?v=1019-jump-escape"></script>
 <script src="assets/enemy_behaviour_1011.js"></script>
 <script src="assets/signature_specials_1011.js?v=no-opening-supply-1018"></script>
@@ -562,20 +571,20 @@
 <script src="assets/game/shared/audio/chip_1011/manifest.js"></script>
 <script src="assets/chip_audio_1011.js"></script>
 <script src="assets/siege_console_art_1012.js?v=1012"></script>
-<script src="assets/siege_console_1012.js?v=playthrough-fixes-1018"></script>
+<script src="assets/siege_console_1012.js?v=stage6-launch-1202"></script>
 <script src="assets/combat_pressure_1012.js?v=tactical-1023-1"></script>
 <script src="assets/flight_variants_art_1012.js?v=1"></script>
 <script src="assets/flight_variants_1012.js?v=stage34-1014"></script>
 <script src="assets/air_motion_art_1013.js?v=1"></script>
-<script src="assets/air_motion_1013.js?v=animation-audit-1023"></script>
-<script src="assets/formation_palettes_1013.js?v=1"></script>
+<script src="assets/air_motion_1013.js?v=opening-flight-owner-1203"></script>
+<script src="assets/formation_palettes_1013.js?v=prepared-liveries-1202"></script>
 <script src="assets/enemy_patterns_1013.js?v=weapon-identity-2"></script>
 <script src="assets/stage6_carrier_1013.js?v=eight-parts-red-core-1028"></script>
 <script src="assets/s4_core_access_1013.js?v=1"></script>
 <script src="assets/stage6_sequence_1013.js?v=harrier-wing-1018"></script>
 <script src="assets/stage34_assault_1014.js?v=storm-proof-1021"></script>
 <script src="assets/warden_last_stand_1017.js?v=warden-entry-safe-1017"></script>
-<script src="assets/targeting_1017.js?v=razorback-pulse-1021"></script>
+<script src="assets/targeting_1017.js?v=stage-owned-decode-1202"></script>
 <script src="assets/shield_fit_1018.js"></script>
 <script src="assets/shield_pixel_1018.js?v=pixel-shield-1018"></script>
 <script src="assets/player_shield_1018.js?v=pixel-shield-1018"></script>
@@ -608,7 +617,7 @@
 <script src="assets/missile_truck_1018.js?v=missile-truck-1018"></script>
 <script src="assets/storm_assault_art_1018.js?v=storm-assault-1018"></script>
 <script src="assets/storm_assault_1018.js?v=storm-proof-1021"></script>
-<script src="assets/stage6_reactor_1018.js?v=harrier-wing-1018"></script>
+<script src="assets/stage6_reactor_1018.js?v=portrait-comms-1203"></script>
 <script src="assets/legacy_legion_1018.js?v=legacy-legion-1018"></script>
 <script src="assets/stage8_pixellab_art_1018.js?v=stage8-pixellab-1018"></script>
 <script src="assets/stage8_pixellab_1018.js?v=beta-priorities-1024"></script>
@@ -666,7 +675,7 @@
 <script src="assets/cinematic_invasion_art_1020.js?v=invasion-42ebd40372"></script>
 <script src="assets/cinematic_invasion_1020.js?v=invasion-42ebd40372"></script>
 <script src="assets/dracodia_dialogue_portrait_1020.js?v=framed-portrait-1020"></script>
-<script src="assets/command_ui_1020.js?v=chronos-arrival-radio-1024"></script>
+<script src="assets/command_ui_1020.js?v=portrait-comms-1203"></script>
 <script src="assets/stormglass_water_art_1020.js?v=pixellab-water-1020"></script>
 <script src="assets/stormglass_tutorial_1020.js?v=pixellab-water-1020"></script>
 <script src="assets/stage1_water_art_1020.js?v=stage1-blue-water-1020"></script>
@@ -706,7 +715,7 @@
 <script src="assets/holoscan_dossier_1021.js?v=holoscan-1021-3"></script>
 <script src="assets/intro_repair_art_1021.js?v=intro-repair-1021"></script>
 <script src="assets/intro_repair_1021.js?v=intro-flight-thrust-1021"></script>
-<script src="assets/stage1_repair_1021.js?v=stage1-repair-1021"></script>
+<script src="assets/stage1_repair_1021.js?v=bow-warnings-1203"></script>
 <script src="assets/sonic_original_art_1021.js?v=sonic-original-1021"></script>
 <script src="assets/sonic_refine_art_1021.js?v=sonic-refine-1021"></script>
 <script src="assets/razorback_pulse_art_1021.js?v=razorback-pulse-1021"></script>
@@ -718,7 +727,7 @@
 <script src="assets/biome_fleet_art_1022.js?v=biome-fleet-1022-1"></script>
 <script src="assets/biome_fleet_1022.js?v=biome-fleet-1022-1"></script>
 <script src="assets/pressure_art_1022.js?v=pressure-1022-1"></script>
-<script src="assets/air_pressure_1022.js?v=pressure-1022-1"></script>
+<script src="assets/air_pressure_1022.js?v=continuous-flight-1203"></script>
 <script src="assets/sewer_pressure_1022.js?v=pressure-1022-1"></script>
 <script src="assets/herald_predator_1022.js?v=pressure-1022-1"></script>
 <script src="assets/helicopter_identity_1022.js?v=helicopter-identity-1022-1"></script>
@@ -812,7 +821,7 @@
 <script src="assets/orbital_takeover_art_1024.js?v=circle-purple-1024"></script>
 <script src="assets/orbital_takeover_1024.js?v=circle-purple-1024"></script>
 <script src="assets/storyboard_1024.js?v=storyroom-1024"></script>
-<script src="assets/rebel_revision_1026.js?v=riders-audible-warning-1029"></script>
+<script src="assets/rebel_revision_1026.js?v=rider-combat-1202"></script>
 <script src="assets/dracodia_forms_1026.js?v=final-life-code-fusions-1026"></script>
 <script src="assets/space_gravity_1026.js?v=foreground-float-1026"></script>
 <script src="assets/compact_dialogue_art_1026.js?v=uniform-compact-1026"></script>
@@ -820,11 +829,12 @@
 <script src="assets/ngplus_art_1027.js?v=elemental-ngplus-final-1027"></script>
 <script src="assets/ngplus_1027.js?v=elemental-ngplus-final-1027"></script>
 <script src="assets/encounter_revision_art_1027.js?v=aimed-parts-herald-1027"></script>
-<script src="assets/encounter_revision_1027.js?v=solo-mini-1028-aimed-parts-herald-1027"></script>
+<script src="assets/encounter_revision_1027.js?v=thunderhead-entry-1202"></script>
 <script src="assets/sewer_revision_1027.js?v=wreck-floor-anchor-1028"></script>
 <script src="assets/herald_revision_1027.js?v=red-code-specials-1027"></script>
 <script src="assets/pixelmap_ui_art_1027.js?v=solid-r-square-hud-1027d"></script>
-<script src="assets/pixelmap_ui_1027.js?v=locale-menus-opening-1201r2"></script>
+<script src="assets/console_font_pages_1202.js?v=5"></script>
+<script src="assets/pixelmap_ui_1027.js?v=launch-font-pages-1202"></script>
 <script src="assets/laser_muzzles_art_1027.js?v=focused-laser-1027"></script>
 <script src="assets/laser_muzzles_1027.js?v=focused-laser-1027"></script>
 <script src="assets/hud_timers_1027.js?v=solid-r-square-hud-1027d"></script>
@@ -865,7 +875,7 @@
 <script src="assets/nightwing_stability_1028.js?v=side-pass-facing-1030"></script>
 <script src="assets/rough_riders_steady_1028.js?v=original-gasline-1030"></script>
 <script src="assets/voss_orb_rows_1029.js?v=parallel-spin-glow-1"></script>
-<script src="assets/riders_defense_1029.js?v=continuous-flight-solid-grid-1030"></script>
+<script src="assets/riders_defense_1029.js?v=rider-combat-1202"></script>
 <script src="assets/nyx_retina_1029.js?v=retina-only-cloak-1"></script>
 <script src="assets/nyx_firing_sockets_1029.js?v=measured-1"></script>
 <script src="assets/nyx_firing_1029.js?v=visible-turret-fire-1"></script>
@@ -889,10 +899,10 @@
 <script src="assets/horizon_symbiote_art_1029.js?v=alien-rotation-lasers-1"></script>
 <script src="assets/horizon_symbiote_1029.js?v=burst-review-1-white-optics-no-bullet-stars-1031"></script>
 <script src="assets/tidal_sovereign_art_1029.js?v=stone-wall-warning-signs-1030"></script>
-<script src="assets/tidal_sovereign_1029.js?v=hard-balance-1031-stone-wall-warning-signs-1030"></script>
+<script src="assets/tidal_sovereign_1029.js?v=twin-keel-aft-pump-1202"></script>
 <script src="assets/riders_dialogue_art_1030.js?v=aligned-master-baseline-1030"></script>
 <script src="assets/riders_dialogue_1030.js?v=aligned-master-baseline-1030"></script>
-<script src="assets/riders_flight_grid_1030.js?v=continuous-flight-solid-grid-1030"></script>
+<script src="assets/riders_flight_grid_1030.js?v=rider-combat-1202"></script>
 <script src="assets/riders_allied_overflight_art_1030.js?v=visible-depth-flight-1030"></script>
 <script src="assets/riders_allied_overflight_1030.js?v=visible-depth-flight-1030"></script>
 <script src="assets/herald_claw_lasers_1030.js?v=red-dual-1030"></script>
@@ -952,34 +962,36 @@
 <script src="assets/stage1_amplify_art_1031.js?v=physical-sockets-2"></script>
 <script src="assets/stage1_amplify_1031.js?v=turning-strike-cadence-3"></script>
 <script src="assets/stage1_followup_art_1031.js?v=twin-sockets-1"></script>
-<script src="assets/stage1_followup_1031.js?v=physical-camo-2"></script>
+<script src="assets/stage1_followup_1031.js?v=bow-warnings-1203"></script>
 <script src="assets/kamikaze_orbit_art_1031.js?v=earth-roll-1"></script>
 <script src="assets/kamikaze_orbit_1031.js?v=orbit-pursuit-2"></script>
 <script src="assets/stage2_amplify_art_1031.js?v=volcanic-roster-1"></script>
-<script src="assets/stage2_amplify_1031.js?v=volcanic-roster-1"></script>
+<script src="assets/stage2_amplify_1031.js?v=shared-roster-pages-1203"></script>
 <script src="assets/stage3_amplify_art_1031.js?v=ice-refit-1031"></script>
-<script src="assets/stage3_amplify_1031.js?v=ice-refit-1031"></script>
+<script src="assets/stage3_amplify_1031.js?v=laser-pages-1203"></script>
 <script src="assets/enemy_flight_art_1031.js?v=flight-audit-1031"></script>
 <script src="assets/enemy_static_art_1031.js?v=flight-audit-1031"></script>
 <script src="assets/enemy_ordnance_art_1031.js?v=flight-audit-1031"></script>
 <script src="assets/enemy_feedback_art_1031.js?v=flight-audit-1031"></script>
-<script src="assets/enemy_flight_1031.js?v=flight-audit-1031"></script>
+<script src="assets/enemy_flight_1031.js?v=stage6-sorties-1203"></script>
 <script src="assets/enemy_module_contact_1031.js?v=flight-audit-1031"></script>
 <script src="assets/stage4_amplify_art_1101.js?v=highway-refit-1101"></script>
 <script src="assets/stage4_amplify_1101.js?v=highway-refit-1101"></script>
 <script src="assets/stage5_amplify_art_1101.js?v=orbital-refit-1101"></script>
 <script src="assets/stage5_amplify_1101.js?v=skimmer-strafe-1101b"></script>
 <script src="assets/stage6_airframe_art_1101.js?v=solid-hulls-1101"></script>
-<script src="assets/stage6_airframe_1101.js?v=solid-hulls-1101"></script>
-<script src="assets/cloud_carrier_art_1101.js?v=five-hatches-1101"></script>
-<script src="assets/cloud_carrier_1101.js?v=five-hatches-1101"></script>
+<script src="assets/stage6_airframe_1101.js?v=stage6-top-entry-1203"></script>
+<script src="assets/cloud_carrier_art_1101.js?v=cannon-pages-1202"></script>
+<script src="assets/cloud_carrier_1101.js?v=carrier-approach-1203"></script>
 <script src="assets/carrier_assault_art_1101.js?v=strategic-assault-1101"></script>
-<script src="assets/carrier_assault_1101.js?v=strategic-assault-1101"></script>
+<script src="assets/stage6_warbomb_art_1203.js"></script>
+<script src="assets/carrier_assault_1101.js?v=warbomb-overflight-1203"></script>
+<script src="assets/stage6_warbombs_1203.js?v=paged-1203"></script>
 <script src="assets/stage7_amplify_art_1101.js?v=toxic-modular-1101"></script>
 <script src="assets/stage7_amplify_1101.js?v=toxic-modular-1101"></script>
 <script src="assets/brood_sentinel_1101.js?v=brood-fans-1101"></script>
 <script src="assets/stage8_amplify_art_1101.js?v=alien-modular-1101"></script>
-<script src="assets/stage8_amplify_1101.js?v=alien-modular-1101"></script>
+<script src="assets/stage8_amplify_1101.js?v=contact-performance-1202"></script>
 <script src="assets/stage9_amplify_art_1101.js?v=water-front-1101"></script>
 <script src="assets/stage9_amplify_1101.js?v=water-front-1101"></script>
 <script src="assets/stage9_schedule_1101.js?v=current-entry-1101"></script>
@@ -987,7 +999,7 @@
 <script src="assets/current_flight_1101.js?v=authored-overhead-1101"></script>
 <script src="assets/furious_encounters_art_1102.js?v=storm-contacts-2"></script>
 <script src="assets/furious_perf_art_1104.js?v=prebuilt-shadow-mask-2"></script>
-<script src="assets/furious_encounters_1102.js?v=prebuilt-shadow-mask-1104-2"></script>
+<script src="assets/furious_encounters_1102.js?v=thunderhead-entry-1202"></script>
 <script src="assets/elemental_status_1101.js?v=elements-space-1101"></script>
 <script src="assets/difficulty_rules_1101.js?v=compound15-1114"></script>
 <script src="assets/current_breaker_art_1102.js?v=liquid-arsenal"></script>
@@ -999,15 +1011,18 @@
 <script src="assets/cast_performance_1102.js?v=performance-1102-1"></script>
 <script src="assets/audio_quality_1102.js?v=shared-headroom-1"></script>
 <script src="assets/layered_stages_art_1102.js?v=stage-layers-1"></script>
-<script src="assets/layered_stages_1102.js?v=stage-layers-1"></script>
+<script src="assets/layered_stages_1102.js?v=terrain-pages-1202"></script>
+<script src="assets/terrain_pages_art_1202.js?v=1"></script>
+<script src="assets/terrain_pages_1202.js?v=1"></script>
 <script src="assets/chronos_dialogue_art_1102.js?v=chronos-portraits-1"></script>
 <script src="assets/chronos_dialogue_1102.js?v=chronos-portraits-1"></script>
 <script src="assets/menu_sceneries_1103.js?v=solid-pilot-1106b"></script>
 <script src="assets/story_campaign_art_1103.js?v=campaign-1103-9"></script>
 <script src="assets/story_campaign_1103.js?v=campaign-1103-9"></script>
 <script src="assets/sewer_pages_art_1103.js?v=lossless-pages-1"></script>
-<script src="assets/sewer_pages_1103.js?v=bounded-cells-1"></script>
-<script src="assets/projectile_fx_1103.js?v=pixel-rounds-1"></script>
+<script src="assets/sewer_pages_1103.js?v=contact-performance-1202"></script>
+<script src="assets/projectile_cell_pixels_1202.js?v=1"></script>
+<script src="assets/projectile_fx_1103.js?v=worker-performance-1202"></script>
 <script src="assets/galaga_flight_1103.js?v=curved-squadrons-2"></script>
 <script src="assets/difficulty_assist_1103.js?v=normal-hard-1"></script>
 <script src="assets/readability_1103.js?v=pips-lanes-1"></script>
@@ -1028,18 +1043,19 @@
 <script src="assets/razorwake_modular_art_1104.js?v=wind-chains-1"></script>
 <script src="assets/razorwake_modular_1104.js?v=wind-chains-1"></script>
 <script src="assets/razorwake_tempest_art_1105.js?v=aggressive-wind-1"></script>
-<script src="assets/razorwake_tempest_1105.js?v=accelerating-zigzag-2"></script>
+<script src="assets/razorwake_tempest_1105.js?v=razorwake-combat-pace-1202"></script>
 <script src="assets/thunderhead_reactor_art_1105.js?v=reactor-depth-1"></script>
-<script src="assets/thunderhead_reactor_1105.js?v=reactor-depth-1"></script>
+<script src="assets/thunderhead_reactor_1105.js?v=stage6-art-readiness-1202"></script>
 <script src="assets/sumpjaw_tandem_art_1105.js?v=paired-jump-1"></script>
 <script src="assets/sumpjaw_tandem_1105.js?v=paired-jump-1"></script>
 <script src="assets/projectile_contract_1106.js?v=bullets-sonic-proof-1"></script>
 <script src="assets/locked_pilot_art_1106.js?v=gray-black-1"></script>
 <script src="assets/locked_pilot_1106.js?v=gray-black-1"></script>
 <script src="assets/space_pages_art_1106.js?v=lossless-pages-1"></script>
-<script src="assets/space_pages_1106.js?v=lossless-pages-1"></script>
+<script src="assets/highway_pages_art_1202.js?v=1"></script>
+<script src="assets/space_pages_1106.js?v=highway-performance-1202"></script>
 <script src="assets/audio_latency_1106.js?v=buffered-sfx-1"></script>
-<script src="assets/playtest_repairs_1108.js?v=localized-graphics-1201"></script>
+<script src="assets/playtest_repairs_1108.js?v=stage6-top-entry-1203"></script>
 <script src="assets/tutorial_showcase_1109.js?v=quick-water-1"></script>
 <!-- BOF planted hammer animation 1109 -->
 <script src="assets/boss_animation_art_1109.js?v=1"></script>
@@ -1052,7 +1068,7 @@
 <script src="assets/boss_animation_1109.js?v=whole-1110-2"></script>
 <script src="assets/dracodia_ball_1109.js?v=1"></script>
 <script src="assets/rage_palm_art_1110.js?v=1"></script>
-<script src="assets/rage_palm_1110.js?v=1"></script>
+<script src="assets/rage_palm_1110.js?v=loading-1202"></script>
 <script src="assets/rigid_hammer_1110.js?v=1"></script>
 <script src="assets/whole_hammer_1110.js?v=whole-1110-2"></script>
 <script src="assets/boss_preview_loading_1109.js?v=1"></script>
@@ -1080,7 +1096,7 @@
 <script src="assets/comic_motion_art_1111.js?v=2"></script>
 <script src="assets/comic_motion_1111.js?v=2"></script>
 <script src="assets/cinematic_dialogue_art_1111.js?v=2"></script>
-<script src="assets/cinematic_dialogue_1111.js?v=2"></script>
+<script src="assets/cinematic_dialogue_1111.js?v=portrait-comms-1203"></script>
 <script src="assets/front_pilots_art_1111.js?v=3"></script>
 <script src="assets/front_pilots_1111.js?v=2"></script>
 
@@ -1092,7 +1108,7 @@
 <script src="assets/boss_restore_1112.js?v=1"></script>
 <!-- Stage 8: No Safe Sky -->
 <script src="assets/stage8_finale_art_1112.js?v=3"></script>
-<script src="assets/stage8_finale_1112.js?v=3"></script>
+<script src="assets/stage8_finale_1112.js?v=full-frame-cut-1202"></script>
 <script src="assets/draconus_front_rage_1113.js?v=1"></script>
 <script src="assets/draconus_cinematic_rage_art_1113.js?v=1"></script>
 <script src="assets/draconus_cinematic_rage_1113.js?v=1"></script>

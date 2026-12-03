@@ -5,7 +5,8 @@ const MISSION29_BASE={opening:s6OpeningTick,openingDraw:s6OpeningDraw,strike:s6S
  fleet:furyFleetDraw,stage:beginStage,s7:s7mTick,portal:drawS7FinalPortalWorld,
  bg:drawBG,radar:drawCampaignRadar,radio:s7WardenRadioDraw,exit:fr27Exit,wingSay:s6WingSay};
 for(const A of Object.values(MISSION29_ART))XART._src[A.key]=A.path;
-function missionWarm(){for(const A of Object.values(MISSION29_ART))XART.rdy(A.key);l23FovWarm();s7mWarm();}
+function missionWarm(){for(const A of Object.values(MISSION29_ART))XART.rdy(A.key);
+ if(run.stage===6)XART.rdy('lz_bomb');l23FovWarm();s7mWarm();}
 function missionCell(name,frame,x,y,w,h){const A=MISSION29_ART[name];if(!A||!XART.rdy(A.key))return false;
  const r=A.frames[((frame|0)%A.frames.length+A.frames.length)%A.frames.length];
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(XART.get(A.key),...r,x,y,w,h);ctx.restore();return true;}
@@ -26,42 +27,53 @@ s6WingSay=function(who,text){return MISSION29_BASE.wingSay(missionRadioWho(who),
    and stage timer wait while controls, missiles, maneuvers, sky and collision stay live. */
 function missionAssaultStart(){
  const n=fr27Difficulty(),O=s6Opening={phase:'assault',t:0,allT:0,shots:[],jets:[],radio:null,
-  lanes:[],events:[],index:0,serial:0,n,finish:0,history:[],beeps:0};
- const L=camLeftX(),R=camRightX(),T=viewTopY()+65,B=VH-62,rows=n===0?4:5;
- const ys=Array.from({length:rows},(_,i)=>lerp(T,B,(i+.5)/rows));
+  lanes:[],events:[],index:0,serial:0,flight:0,n,finish:0,history:[],beeps:0};
+ const L=camLeftX()+44,R=camRightX()-44,cols=n===0?4:5;
+ const laneX=(i,count)=>lerp(L,R,(i+.5)/count);
  let at=.65;
- // Deliberately leave one complete row safe in each crossing set.
- for(const [direction,safe]of [['west',rows-1],['east',0]]){
-  for(let i=0;i<rows;i++)if(i!==safe){O.events.push({at,kind:'lane',direction,y:ys[i],x:0});at+=.50;}
+ // Sweep the top lanes from opposite ends and leave one column open on each pass.
+ for(const bank of [1,-1]){
+  for(let i=0;i<cols-1;i++){
+   const col=bank>0?cols-1-i:i;
+   O.events.push({at,kind:'lane',direction:'south',bank,fast:true,x:laneX(col,cols)});at+=.50;
+  }
   at+=4.1;
  }
  const bombSets=[2,3,4][n],concurrent=[1,2,3][n];
- for(const direction of ['east','west']){
+ for(const bank of [-1,1]){
   for(let wave=0;wave<bombSets;wave++){
-   for(let j=0;j<concurrent;j++)O.events.push({at:at+j*.14,kind:'bomb',direction,y:ys[(wave+j)%rows],rack:wave,targetOffset:(j-(concurrent-1)/2)*66});
+   for(let j=0;j<concurrent;j++){
+    const col=(wave+j)%cols;
+    O.events.push({at:at+j*.14,kind:'bomb',direction:'south',bank,fast:true,x:laneX(bank<0?col:cols-1-col,cols),targetOffset:(j-(concurrent-1)/2)*66});
+   }
    at+=1.6;
   }
   at+=3.1;
  }
  // Descending gates always leave a full lane open; Furious sends three at once.
- const cols=5,batches=[3,4,5][n],count=[1,2,3][n];
+ const batches=[3,4,5][n],count=[1,2,3][n];
  for(let wave=0;wave<batches;wave++){
-  for(let j=0;j<count;j++){const col=(wave*2+j)%cols;
-   O.events.push({at:at+j*.28,kind:'lane',direction:'south',x:lerp(L+48,R-48,(col+.5)/cols),y:0,
-    attack:n===2?(wave+j)%3:null});}
+  for(let j=0;j<count;j++){const col=(wave*2+j)%5;
+   O.events.push({at:at+j*.28,kind:'lane',direction:'south',x:laneX(col,5),
+    flight:wave%3});}
   at+=2.35;
  }
  O.finish=at+4.2;missionWarm();return O;
 }
 function missionJetSpawn(event,O){
- const dir=event.direction,side=dir!=='south',L=camLeftX(),R=camRightX();
- const x=side?(dir==='east'?L-85:R+85):event.x,y=side?event.y:viewTopY()-85;
+ const x=event.x,y=viewTopY()-85;
  const e=spawnEnemy('s1jetbomber_b',x,y,{route:'straight'});if(!e)return null;
- e.x=x;e.y=y;e.t=0;e.w=54;e.h=side?40:65;e.pattern='s6strike';e.shoots=false;e.fk=null;e._atk='none';e._esw=null;e._noSep=true;
- e._polishBomberCD=999;e._s6Strike={direction:dir,t:0,racks:0,cd:999};
- e._mission29={kind:event.kind,n:O.n,direction:dir,attack:event.attack,targetOffset:event.targetOffset||0,shot:false,bomb:false,t:0};
+ e.x=x;e.y=y;e.t=0;e.w=54;e.h=65;e._polishBomberCD=999;
+ e._mission29=s6FlightStart(e,event.flight??(O.flight++%3),O.n,event);
  // Standard hittable engine units: Retina/missiles/interception need no special path.
  e.hp=e.maxhp=[20,26,32][O.n];return e;
+}
+function s6FlightStart(e,profile,n,{kind='fighter',targetOffset=0,fast=false,bank=0}={}){
+ e.pattern='s6strike';e.shoots=false;e.fk=null;e._atk='none';e._esw=null;e._noSep=true;
+ e._frFlight=false;e._frArrival=false;e._s6Strike={direction:'south',t:0,racks:0,cd:999};
+ const heading=Math.PI/2,flank=e.x<(camLeftX()+camRightX())/2?1:-1;
+ return {kind,n,direction:'south',targetOffset,profile,fast,bank,flank,turn:-flank,
+  heading,startHeading:heading,phase:'approach',age:0,t:0,visible:0,speed:0};
 }
 function missionLane(event,O){
  const n=O.n,q={...event,t:0,warn:[1.7,1.5,1.35][n],released:false,id:'opening-'+O.serial++};
@@ -91,14 +103,82 @@ function missionBomb(e){const n=e._mission29.n,T=targetShip(e.x,e.y);
  q._mission29=true;q._jetBomb={x:e.x,y:e.y};
  (Audio.SFX.missile||Audio.SFX.enemyShoot||function(){})();
 }
-s6StrikeTick=function(e,dt){const A=e._mission29;if(!A)return MISSION29_BASE.strike(e,dt);
- A.t+=dt;e._s6Strike.t=A.t;const side=A.direction!=='south',speed=(side?[510,630,740]:[350,455,570])[A.n];
- e.x+=(A.direction==='east'?1:A.direction==='west'?-1:0)*speed*dt;e.y+=(side?0:speed)*dt;e.spin=0;e._polishBomberCD=999;
- const inside=e.x>camLeftX()+45&&e.x<camRightX()-45&&e.y>viewTopY()+30&&e.y<VH-45;
- if(inside&&!A.shot){A.shot=true;
-  if(side||A.kind==='bomb'||A.attack===2)missionBomb(e);
-  else if(A.n===2&&A.attack===1&&e.y<player.y-65){for(const off of [-.07,.07])eMG(e.x+off*50,e.y+20,Math.PI/2+off,3.7);}}
- if(A.t>5||e.x<camLeftX()-130||e.x>camRightX()+130||e.y>VH+110)e.dead=true;
+function missionJetNose(e){
+ if(typeof s611FlightNose==='function'&&s611M(e))return s611FlightNose(e);
+ if(typeof r46Model==='function'&&r46Model(e))return r46Point(e,'centre');
+ const a=e._mission29.heading,size=e._drawH||Math.max(e.w,e.h);
+ return{x:e.x+Math.cos(a)*size*.41,y:e.y+Math.sin(a)*size*.41,angle:a};
+}
+const S6_OPENING_GUN_LEAD=[.52,.46,.40];
+function s6OpeningGunPoint(j){return j._mission29||j._s611Run?missionJetNose(j):p2OpeningNose(j);}
+function s6OpeningGunTick(j,dt,rank){
+ if(j.dead||j._dyingT!=null)return;
+ const flight=j._mission29||j._s611Run;
+ const lead=S6_OPENING_GUN_LEAD[rank],G=j._openingGun||(j._openingGun={age:0,next:0,remaining:rank===2?3:2,flash:0});
+ G.flash=Math.max(0,G.flash-dt);
+ if(!G.remaining)return;
+ const p=s6OpeningGunPoint(j);
+ if(p.x<camLeftX()-6||p.x>camRightX()+6||p.y<viewTopY()+8||p.y>VH-9)return;
+ G.age+=dt;
+ if(G.age<lead){if(!G.fired)combatWarningTick(j,'opening-nose-gun',G.age,lead);return;}
+ if(G.age<G.next)return;
+ G.next=G.age+(flight?[.14,.12,.105][rank]:.11);
+ const shot=eShootT(p.x,p.y,p.angle,flight?[5.8,6.6,7.4][rank]:4.5,'mg',{owner:j,silent:true,noMuzzle:true});
+ if(!shot||shot.dead||shot._ai27Held)return;
+ G.flash=.11;G.fired=true;G.remaining--;
+ combatAudio0927(j,'enemyMachineGunLight',.10);
+}
+function s6OpeningGunDraw(j,rank){
+ const G=j._openingGun;if(!G||j.dead||j._dyingT!=null)return;
+ const p=s6OpeningGunPoint(j),a=p.angle;
+ if(G.flash>0&&typeof R46_FEEDBACK!=='undefined'){
+  const B=R46_FEEDBACK.banks.sky_muzzle,frame=Math.min(B.frames-1,Math.floor((1-G.flash/.11)*B.frames));
+  r46Blit(B,frame,a,p.x,p.y,27);
+ }else if(G.remaining>0&&G.age>0&&!G.fired){
+  const len=480;
+  combatWarningDraw(j,{x:p.x,y:p.y,ex:p.x+Math.cos(a)*len,ey:p.y+Math.sin(a)*len,len,
+   progress:G.age/S6_OPENING_GUN_LEAD[rank],width:17,fieldOnly:true});
+ }
+}
+function s6FlightEase(x){const u=clamp(x,0,1);return u*u*(3-2*u);}
+s6StrikeTick=function(e,dt){const A=e._mission29||e._s611Run;if(!A)return MISSION29_BASE.strike(e,dt);
+ A.t+=dt;A.age+=dt;e._s6Strike.t=A.t;
+ const L=camLeftX(),R=camRightX(),T=viewTopY(),n=A.n;
+ const visible=e.x>L+22&&e.x<R-22&&e.y>T+26&&e.y<VH-38;
+ const speedIn=(A.fast?[510,630,740]:[350,455,570])[n],speedFire=[235,275,315][n],speedOut=[480,560,670][n];
+ let speed=speedIn;
+ if(A.phase==='approach'){
+  if(visible)A.visible+=dt;
+  const p=targetShip(e.x,e.y);
+  if(!A.read&&visible)A.read={x:p.x,y:p.y};
+  if(A.kind==='bomb'&&visible&&A.visible>=.07&&!A.dropped){A.dropped=true;missionBomb(e);}
+  const u=s6FlightEase((A.visible-.025)/.235),v=s6FlightEase(A.visible/.26);
+  const bank=A.profile===1?-.44*Math.sin(Math.PI*u)+.42*v:A.profile===2?.21*u+.20*v:.57*u;
+  A.heading=A.startHeading+A.turn*bank;
+  if(A.read){
+   const leadX=n?clamp((p.x-A.read.x)*.85,-62,62):0,leadY=n?clamp((p.y-A.read.y)*.55,-35,35):0;
+   const bracket=A.profile===2?-A.flank*58:0;
+   const x=clamp(p.x+leadX+bracket,L+50,R-50);
+   const y=clamp(p.y+leadY,T+60,VH-38);
+   const angle=Math.atan2(y-e.y,x-e.x)-A.startHeading;
+   const offset=Math.atan2(Math.sin(angle),Math.cos(angle));
+   A.heading=lerp(A.heading,A.startHeading+clamp(offset,-.78,.78),s6FlightEase((A.visible-.04)/.24));
+  }
+  speed=lerp(speedIn,speedFire,v);
+  if(A.visible>=.28){A.phase='attack';A.age=0;A.committed=A.heading;}
+ }else if(A.phase==='attack'){
+  speed=speedFire;s6OpeningGunTick(e,dt,n);
+  const G=e._openingGun;
+  if((G&&!G.remaining&&G.flash<=0)||A.age>S6_OPENING_GUN_LEAD[n]+.47){
+   A.phase='exit';A.age=0;e._openingGun=null;
+   A.depart=Math.PI/2-A.turn*.64;
+  }
+ }else{
+  const u=s6FlightEase(A.age/.42);
+  A.heading=lerp(A.committed,A.depart,u);speed=lerp(speedFire,speedOut,u);
+ }
+ A.speed=speed;e.x+=Math.cos(A.heading)*speed*dt;e.y+=Math.sin(A.heading)*speed*dt;e.spin=0;
+ if(A.t>4.8||e.x<L-170||e.x>R+170||e.y>VH+110||A.phase==='exit'&&e.y<T-110)e.dead=true;
 };
 furyFleetDraw=function(e){const A=e._mission29;if(!A)return MISSION29_BASE.fleet(e);if(e.dead||e._dyingT!=null)return true;
  const f={east:0,west:1,south:2}[A.direction],h=72,w=72;

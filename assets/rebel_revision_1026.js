@@ -1,5 +1,5 @@
 "use strict";
-/* Mike's live shield rescue, spectre cloak and interceptable heavy arsenal.
+/* Spectre cloak and interceptable heavy arsenal.
    Existing HP, part damage, FOV, audio and defeat owners remain authoritative. */
 const RR26={base:{tick:rebelSquadTick,draw:rebelSquadDraw,ship:fr27RebelDrawShip,
  attack:rg4Attack,act:rg4AttackTick,round:rg4Round,hit:rg4OrdnanceHit,ord:rg4OrdnanceDraw,
@@ -9,7 +9,7 @@ XART._src.rr26_wall='assets/game/levels/stage_06/boss/rebel_revision_1026/wall.p
 XART._src.rr26_box='assets/game/levels/stage_06/boss/rebel_revision_1026/wall_box.png';
 function rr26Log(kind,data={}){RR26.events.push({kind,t:rg4State()?.age||0,...data});if(RR26.events.length>300)RR26.events.shift();}
 function rr26State(G){return G.rr26||(G.rr26={queue:[],returns:[],wall:null,box:false});}
-function rr26Warm(){if(!RR26.humWarm&&Snd.pools.helixCharge){Snd.pools.rr26WallHum=Snd.pools.helixCharge;Snd.loopPrepare('rr26WallHum');RR26.humWarm=true;}XART.rdy('rr26_wall');XART.rdy('rr26_box');for(const id of REBEL_KEYS){const d=AM13_ART[id];if(d)XART.rdy(d.heading.key);}for(let i=0;i<8;i++)XART.rdy('florb_'+i);}
+function rr26Warm(){for(const id of REBEL_KEYS){const d=AM13_ART[id];if(d)XART.rdy(d.heading.key);}for(let i=0;i<8;i++)XART.rdy('florb_'+i);}
 rr26Warm();
 function rr26Damage(q,dmg){if(!boss||boss.dead||!rd21Live(q))return;boss._rebels.hit=q.i;rebelSquadDamage(boss,dmg);}
 function rr26Burst(G,o){if(o._rr26Burst)return;o._rr26Burst=true;G.novaFx.push({x:o.x,y:o.y,t:0,dur:.55});
@@ -40,23 +40,9 @@ rg4Warning=function(q,A){if(A?.kind==='rr26cannon'){if(A.phase==='charge')rd21Fo
 rg4OrdnanceDraw=function(o,G){if(o._rr26Energy){const key=o.kind==='helix'?'ra4_nhxsb_g_'+(1+Math.floor(o.t*16)%2):'florb_'+Math.floor(o.t*16)%8;
  if(XART.rdy(key)){const im=o.flash>0?xartTint(key,'#ffffff',1):o.kind==='helix'?XART.get(key):xartPalette(key,RG4_COLORS[o.owner?.key]||'#55ddff'),d=o.r*2.6;ctx.drawImage(im,o.x-d/2,o.y-d/2,d,d);}return;}
  return RR26.base.ord.apply(this,arguments);};
-// Replace the rescue scene with a real shootable third Decker supply box.
-rg4RescueStart=function(b,G){if(G.rescueDone||b.dead||b._rebels.frStageX||run.stage!==6)return false;G.rescueDone=true;G.scene=null;G.cloak=0;G.shield=0;const S=rr26State(G);S.box=true;
- const d=s6Wing?.ships.find(q=>q.key==='decker'&&q.hp>0)||player;
- if(s6Wing){s6Wing.boxes??=[];s6Wing.boxes.push({key:'decker',x:d.x,y:Math.max(PLAY.y+150,d.y-100),hp:3,t:0,flash:0,open:false,_rr26Wall:true});}
- S.queue.push(['decker','TEAM, GIVE ME A SECOND. I BROUGHT SOMETHING NEW.']);rr26Log('wall-box');return true;};
-function rr26Deploy(G){const S=rr26State(G);if(S.wall)return;const caster=s6Wing?.ships.find(q=>q.key==='decker'&&q.hp>0)||player;S.wall={t:0,dur:12.95,hits:0,cast:1.4,build:.65,hold:10,fade:.9,caster,origin:{x:caster.x,y:caster.y-24}};
- S.queue.push(['decker','WALL UP! HOLD FIRE - IT REFLECTS BOTH WAYS!']);Audio.SFX.shieldUp?.();rr26Log('wall-deployed');}
+// The retired rescue must not fall back to the earlier shield cutscene or supply box.
+rg4RescueStart=function(){return false;};
 function rr26WallRect(){const w=viewW(),h=(w/3)*96/356;return {x:camLeftX(),y:viewH()/2-h/2,w,h};}
-s6SupplyTick=function(W,dt){const special=(W.boxes||[]).filter(o=>o._rr26Wall&&!o.dead);W.boxes=(W.boxes||[]).filter(o=>!o._rr26Wall);RR26.base.supply.apply(this,arguments);
- const G=rg4State();if(!G)return;for(const o of special){o.t+=dt;o.flash=Math.max(0,o.flash-dt);for(const p of pBullets){if(p.dead||(p._wingKey||_pilotKey())!=='decker')continue;
- const beam=p.kind==='beam'?playerBeamRange(p):null,hit=beam?o.y>=beam.top&&o.y<=beam.bot&&Math.abs(o.x-beam.x)<24+beam.half:Math.abs(p.x-o.x)<24+(p.w||6)/2&&Math.abs(p.y-o.y)<24+(p.h||8)/2;
- if(hit){o.hp-=p.dmg||1;o.flash=.14;if(!p.pierce&&!beam)p.dead=true;if(o.hp<=0){o.dead=true;crateBreak(o.x,o.y,'#83dfff');rr26Deploy(G);break;}}}
- if(!o.dead)W.boxes.push(o);}
-};
-s6SupplyDraw=function(W){const all=W.boxes||[];W.boxes=all.filter(o=>!o._rr26Wall);try{RR26.base.supplyDraw.apply(this,arguments);}finally{W.boxes=all;}
- for(const o of all)if(o._rr26Wall&&!o.dead&&XART.rdy('rr26_box')){const im=o.flash>0?xartTint('rr26_box','#ffffff',1):XART.get('rr26_box');ctx.drawImage(im,o.x-24,o.y-24,48,48);}
-};
 function rr26Reflect(G,o){const S=rr26State(G),live=boss._rebels.ships.filter(rd21Live);if(!live.length)return;const target=live[(S.wall.hits++)%live.length];
  S.wall.pulse=.2;S.returns.push({x:o.x,y:o.y,target,t:0,r:o.r||12});o.dead=true;if(S.wall.hits===1)S.queue.push(['voss','OUR SHOTS ARE COMING BACK! BREAK FORMATION!'],['cole','HA! YOU BUILT THAT AND NEVER TOLD US?'],['decker','I WAS SAVING IT FOR A GOOD FIRST IMPRESSION.'],['cole','NICK OF TIME, DECKER. NICK OF TIME!']);
  if(S.wall.hits%3===1)Audio.SFX.shieldHit?.();rr26Log('wall-reflect',{target:target.key});}
@@ -134,7 +120,6 @@ rd21Fleet=function(b,G,D,dt){const F=D.fleet;if(!F)return;
 };
 rebelSquadTick=function(b,dt){const r=RR26.base.tick.apply(this,arguments),G=b._rebels?.gang1004;if(!G||b.dead)return r;rr26Warm();const S=rr26State(G);
  for(const q of b._rebels.ships){const on=q._rd21Cloak||q.frCloak>0||q._ra7CloakDemo;q._rr26Fade=clamp((q._rr26Fade||0)+(on?1:-1)*dt/1.0,0,1);}
- if(run.stage===6&&!b._rebels.frStageX&&!G.rescueDone&&G.age>18&&!G.scene)rg4RescueStart(b,G);
  if(S.radio){S.radio.t+=dt;if(S.radio.t>S.radio.text.length/34+1.8)S.radio=null;}
  if(!G.scene&&S.queue.length&&!S.radio){const [who,text]=S.queue.shift();S.radio={who,text,t:0};rr26Log('dialogue',{who,text});}
  return r;};
@@ -150,7 +135,7 @@ fr27RebelDrawShip=function(q){const r=rr26Ship.apply(this,arguments),A=q.rg4?.ac
 
 // Register the 1015 companion without rewriting the shared generated catalogue.
 PXG_SHEETS.rr26_wall={glow:'assets/game/levels/stage_06/boss/rebel_revision_1026/wall_glow.png',size:[384,160],n:1,st:[6]};
-XART._src.pxg_rr26_wall_glow=PXG_SHEETS.rr26_wall.glow;XART.rdy('pxg_rr26_wall_glow');
+XART._src.pxg_rr26_wall_glow=PXG_SHEETS.rr26_wall.glow;
 const rr26Begin=beginStage;
 beginStage=function(){Snd.loopOff('rr26WallHum');return rr26Begin.apply(this,arguments);};
 

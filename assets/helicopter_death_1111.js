@@ -3,10 +3,11 @@
    Authored yaw plates and real-pixel debris; native defeat/progression owners. */
 const H126={base:{load:stageLoadBegin,keys:v18Keys,warm:v18Warm,die:bossDie,break:r30Break,tick:r30Tick,update:updateBoss,draw:drawBoss,copyDraw:r30DrawBoss,clear:v18Clear,begin:beginStage,deathFX:unitDeathFX,targets:retinaBossTargets,contact:target17BossContact},events:[],draws:{},reduced:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches};
 for(const[k,a]of Object.entries(H126_ART.pages))XART._src[k]=a.path;
+XART._src.ov_wall_facing_1202='assets/game/levels/stage_01/boss/overlord_wall_facing_1202.webp';
 function h126Keys(stage){const names=Object.keys(H126_ART.banks).filter(n=>n.startsWith('burst')||(stage===8?n.includes('dracodia'):!n.includes('dracodia')));return [...new Set(names.flatMap(n=>H126_ART.banks[n].map(a=>a.key)))];}
 v18Keys=function(){return [...H126.base.keys(),...h126Keys(8)];};
 v18Warm=function(){const prior=H126.base.warm();return h126Keys(8).map(k=>XART.rdy(k)).every(Boolean)&&prior;};
-stageLoadBegin=function(n,keys){if(n===1||n===8)Snd.prepare(['expSmall','expBig','expBoss','overlordWind']);return H126.base.load.call(this,n,n===1||n===8?[...(keys||[]),...h126Keys(n)]:keys);};
+stageLoadBegin=function(n,keys){if(n===1||n===8)Snd.prepare(['expSmall','expBig','expBoss','overlordWind']);return H126.base.load.call(this,n,n===1||n===8?[...(keys||[]),...h126Keys(n),...(n===1&&diffKey==='furious'?['ov_wall_facing_1202']:[])]:keys);};
 function h126Log(b,event,data={}){H126.events.push({event,kind:b._h126?.kind,t:b._h126?.t||0,...data});if(H126.events.length>700)H126.events.shift();}
 function h126Blit(name,f,x,y){const rows=H126_ART.banks[name];if(!rows)return;const a=rows[clamp(f|0,0,rows.length-1)],im=XART.get(a.key);if(!im)return;ctx.drawImage(im,...a.rect,Math.round(x+a.offset[0]),Math.round(y+a.offset[1]),a.w,a.h);H126.draws[name]=(H126.draws[name]||0)+1;}
 function h126Stage1(b){return run.stage===1&&b?.kind==='damkeeper';}

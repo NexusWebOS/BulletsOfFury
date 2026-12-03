@@ -4,6 +4,17 @@
 const S1R21={base:{naval:navalTick,flash:navalFlash,draw:drawEnemy,ov:updateOverlordX,
  ready:damAssaultReady1002,raid:damAssaultTick1002,die:bossDie,play:updatePlay},events:[]};
 function s1r21Boat(e){return run.stage===1&&e&&!e.dead&&e._dyingT==null&&/^(s1boatgun|s1boatpatrol|s1corvette)$/.test(e.type);}
+function s1r21Bow(e){
+ if(e.type==='s1corvette')return s1bCorvetteMuzzle(e);
+ const size=Math.max(e.w,e.h)*1.10,health=e.hp/Math.max(1,e.maxhp),pose=health>.65?0:health>.35?1:2;
+ const tip=(e.type==='s1boatgun'?[117,119,113]:[121,122,122])[pose];
+ return{x:e.x,y:e.y+(e._navBob||0)+(tip-64)*size/128};
+}
+function s1r21BowWarning(e,progress,width){
+ if(e._beached)return;
+ const p=s1r21Bow(e);
+ combatWarningDraw(e,{x:p.x,y:p.y,ex:p.x,ey:p.y+480,progress,width,fieldOnly:true});
+}
 navalTick=function(e,dt){
  if(!s1r21Boat(e))return S1R21.base.naval.apply(this,arguments);
  let A=e._s1rTell;
@@ -34,7 +45,7 @@ navalFlash=function(e,mz,scale,fam,opts){
 };
 drawEnemy=function(e){
  const r=S1R21.base.draw.apply(this,arguments),A=e._s1rTell;
- if(s1r21Boat(e)&&A)combatWarningDraw(e,{x:e.x,y:e.y+e.h*.12,ex:A.x,ey:A.y,progress:A.t/A.dur,width:A.missile?38:52});
+ if(s1r21Boat(e)&&A)s1r21BowWarning(e,A.t/A.dur,A.missile?38:52);
  return r;
 };
 updateOverlordX=function(b,dt){

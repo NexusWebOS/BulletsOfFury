@@ -17,10 +17,28 @@ const WM26_REELS={
 let wm26Releases=[];
 const WM26_ART=new Map();
 const WM26_ANCHORS=new Map();
+// Heat-pulse frames preserve source alpha. Reuse the original measurement
+// from that build when a player weapon first asks for the nose.
+function wm26SourceNose(data,w,h){
+  let top=0;
+  while(top<h){
+    let count=0;
+    for(let x=0;x<w&&count<3;x++)if(data[(top*w+x)*4+3]>100)count++;
+    if(count===3)break;
+    top++;
+  }
+  if(top===h)return {top:0,noseX:.5};
+  let sum=0,weighted=0;
+  for(let y=top;y<Math.min(h,top+Math.ceil(h*.025));y++)for(let x=0;x<w;x++){
+    const alpha=data[(y*w+x)*4+3];
+    if(alpha>100){sum+=alpha;weighted+=(x+.5)*alpha;}
+  }
+  return {top:top/h,noseX:sum?weighted/sum/w:.5};
+}
 function wm26Pixels(key,im){
   if(WM26_ANCHORS.has(key))return WM26_ANCHORS.get(key);
   const w=im.width||im.naturalWidth,h=im.height||im.naturalHeight;
-  try{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0);
+  try{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
     const d=g.getImageData(0,0,w,h).data;let top=h,bottom=0;
     for(let y=0;y<h;y++){let count=0;for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>100)count++;
       if(count>=3){top=Math.min(top,y);bottom=y;}}
@@ -35,7 +53,7 @@ function wm26Pixels(key,im){
 function wm26PlayerNose(){
   const pk=_pilotKey(),frame=Math.abs(player._bank||0)<.06?'ship_'+pk:_shipFrameKey(pk),key=shipGlowKey(frame);
   if(!XART.rdy(key))return {x:player.x+2,y:player.y-SHIP_DRAW_H*.48};
-  const im=XART.get(key),anchor=wm26Pixels(key,im);
+  const im=XART.get(key),anchor=im._wm26Nose||wm26Pixels(key,im);
   const w=SHIP_DRAW_H*(im.width||im.naturalWidth)/(im.height||im.naturalHeight);
   return {x:player.x+w*(anchor.noseX-.5)+2,y:(player._drawY??player.y)+SHIP_DRAW_H*(anchor.top-.5)};
 }

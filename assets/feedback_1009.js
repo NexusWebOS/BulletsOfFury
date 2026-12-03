@@ -16,7 +16,7 @@ ensureS1LandMasks=function(){
  for(const [key,plate] of [['mapJungle',c.master],['mapJungleDam',c.destroyed]]){
   if(!plate)continue;const m=_landMasks[key];
   if(m&&m._plate===plate)continue;
-  if(XART.rdy(plate)){delete _landMasks[key];_buildLandMask(XART.get(plate),key);
+  if(XART.rdy(plate)){delete _landMasks[key];_buildLandMask(XART.get(plate),key,plate);
    if(_landMasks[key])_landMasks[key]._plate=plate;}
  }
  if(!_landMasks.mapJungle||!_landMasks.mapJungleDam)FB9_MASK_BASE.apply(this,arguments);
@@ -172,15 +172,15 @@ function fb9SwoopPair(){
 }
 function fb9SwoopTick(e,dt){
  const S=e._fb9Swoop;S.t+=dt;
- if(!S.route){const L=camLeftX(),R=camRightX(),mid=(L+R)/2,gap=Math.max(92,Math.max(e.w,e.h)*.8);
-  S.route={start:{x:e.x,y:e.y},row:{x:mid+S.side*gap,y:PLAY.y+150},exit:{x:S.side<0?L-115:R+115,y:PLAY.y+380}};}
+ const edge=S.side<0?camLeftX():camRightX(),inset=Math.min(viewW()*.20,Math.max(e.w*.58,viewW()*.15));
+ if(!S.route)S.route={start:{x:S.side*34,y:e.y},row:{x:-S.side*inset,y:PLAY.y+150},exit:{x:S.side*115,y:PLAY.y+380}};
  const P=S.route,enter=1.45,row=.48,leave=1.6;
  const curve=(a,b,c,d,u)=>{const v=1-u;return {x:v*v*v*a.x+3*v*v*u*b.x+3*v*u*u*c.x+u*u*u*d.x,y:v*v*v*a.y+3*v*v*u*b.y+3*v*u*u*c.y+u*u*u*d.y,dx:3*v*v*(b.x-a.x)+6*v*u*(c.x-b.x)+3*u*u*(d.x-c.x),dy:3*v*v*(b.y-a.y)+6*v*u*(c.y-b.y)+3*u*u*(d.y-c.y)};};
  let q;
  if(S.t<enter){S.phase='in';q=curve(P.start,{x:P.row.x,y:P.start.y},{x:P.row.x,y:P.row.y-29},P.row,S.t/enter);}
  else if(S.t<enter+row){S.phase='row';q={x:P.row.x,y:P.row.y+(S.t-enter)*60,dx:0,dy:60};}
  else{S.phase='exit';const start={x:P.row.x,y:P.row.y+row*60};q=curve(start,{x:start.x,y:start.y+32},{x:P.exit.x-S.side*90,y:P.exit.y-30},P.exit,clamp((S.t-enter-row)/leave,0,1));}
- const oldX=e.x;e.x=q.x;e.y=q.y;S.head=Math.atan2(q.dy,q.dx);e.vx=(e.x-oldX)/Math.max(dt,.001)/60;e.spin=0;
+ const oldX=e.x;e.x=edge+q.x;e.y=q.y;S.head=Math.atan2(q.dy,q.dx);e.vx=(e.x-oldX)/Math.max(dt,.001)/60;e.spin=0;
  S.shotCd-=dt;
  if(S.phase!=='in'&&S.shotCd<=0&&e.x>camLeftX()+12&&e.x<camRightX()-12){
   const n=[Math.cos(S.head),Math.sin(S.head)],p=[-n[1],n[0]],T=targetShip(e.x,e.y);

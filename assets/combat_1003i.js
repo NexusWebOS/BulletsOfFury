@@ -4,7 +4,7 @@
 const AV3={clock:0,events:[],last:new Map(),seen:new WeakSet(),loops:new Set(),cells:new Map(),draws:{}};
 for(const key of ['reaver_parts','laser_beams','laser_muzzles'])XART._src['av3_'+key]='assets/game/shared/combat/combat_1003i/'+key+'.png';
 const AV3_CUES=['laser_charge','laser_burn','laser_release','fusion_cannon','cole_laser6','cole_laser7','target_acquire','teleport_out','teleport_in','firewall_launch','firewall_burn','toxic_spit','alien_orb','claw_lunge','impact_metal','impact_energy','impact_flesh','code_shatter','module_break','gravity_pulse'];
-function av3Warm(){for(const key of ['reaver_parts','laser_beams','laser_muzzles'])XART.rdy('av3_'+key);}
+function av3Warm(load=key=>XART.rdy(key)){for(const key of ['reaver_parts','laser_beams','laser_muzzles'])load('av3_'+key);}
 function av3RegisterAudio(){
  if(typeof Snd==='undefined'||!Snd)return;
  for(const name of AV3_CUES){const key='av3_'+name,uri='assets/game/shared/combat/combat_1003i/'+name+'.mp3';
@@ -134,7 +134,7 @@ l23BossBeamDraw=function(b){const B=b?._l23Beam;if(!B||!B.released||!XART.rdy('a
  for(let i=0;i<B.slots.length;i++){if(!mr27CanFire(b,B.slots[i]))continue;const p=shipBossMount(b,B.slots[i]);av3Beam(ctx,p.x,p.y,B.angles[i],Math.max(VW,VH)*1.25,B.width,B.family==='inferno'?'fire':'ice',B.t,Math.min(1,(B.warm+B.active+B.retract-B.t)/Math.max(.01,B.retract)));}return true;
 };
 const AV3_FZT=fztBeamDraw;
-fztBeamDraw=function(q){if(q.kind==='flame'||!av3Beam(ctx,q.x,q.y,q.a+Math.PI/2,q.len,q.width*2,'fire',efxClock,1,true))return AV3_FZT.apply(this,arguments);};
+fztBeamDraw=function(q){if(!av3Beam(ctx,q.x,q.y,q.a+Math.PI/2,q.len,q.width*2,'fire',q.clock??efxClock,1,true))return AV3_FZT.apply(this,arguments);};
 const AV3_S8=s81003BeamsDraw;
 s81003BeamsDraw=function(){if(!XART.rdy('av3_laser_beams'))return AV3_S8.apply(this,arguments);for(const q of S81003.beams)av3Beam(ctx,q.x,q.y,Math.atan2(q.ey-q.y,q.ex-q.x),Math.hypot(q.ex-q.x,q.ey-q.y),q.width,q.kind==='code'?'red':'void',q.t,Math.min(1,(q.dur-q.t)/.09));};
 const AV3_TEMPEST=tempestJetBeamsDraw;

@@ -98,6 +98,7 @@ fb2FlightTick=function(e,dt){
  if(F.phase==='entry'){
   e.x+=Math.cos(a)*260*dt;e.y+=Math.sin(a)*260*dt;if(inside)cp22FlightTell(e,F);
  }else if(F.phase==='tell'){
+  e.x+=Math.cos(a)*76*dt;e.y+=Math.sin(a)*76*dt;
   combatWarningTick(e,'cp22-flight-'+F.id,F.t,F.warm);
   if(F.t>=F.warm){F.phase='fire';F.t=0;F.cd=0;if(F.mode==='charge')cp22Sound(e,'jetDash',.5);}
  }else if(F.phase==='fire'){

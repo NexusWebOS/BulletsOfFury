@@ -65,14 +65,25 @@ still ends at Stage5. Four Stage2–5 Furious miniboss concepts remain proposals
 
 ## Run the game
 
-The game is browser-based and should be served over HTTP rather than opened directly from disk.
-From the repository root, run:
+On Windows, double-click `START-BOF.cmd` in the play folder. It starts a local
+server and opens the game in the default browser. Keep the launcher window open
+while playing. The Git checkout can also be run from its own `START-BOF.cmd`.
+
+To assemble a standalone play folder from the current checkout, run the following
+with Python and Pillow installed.
 
 ```powershell
-python -m http.server 8000
+python _BUILD_SOURCE/build_play_folder.py _shots/BOF-Play
 ```
 
-Then open <http://127.0.0.1:8000/> in a modern desktop browser.
+The output includes the game entry point, launcher, runtime assets and field
+manual. Its launcher serves lossless WebP copies at the original PNG URLs. The
+packager checks the dimensions and RGBA pixels against the source before it
+uses a smaller copy. Identical media share a stored file through
+`ASSET-ALIASES.tsv`, which preserves their original game URLs. The packager
+applies the reviewed asset exclusions when the runtime code matches the audit.
+`BUILD-INFO.json` records the size, exclusion and duplicate totals. The play
+folder uses the Windows browser's own save profile.
 
 See [SETUP.md](SETUP.md) for project setup notes and [HOW_TO_PLAY.txt](HOW_TO_PLAY.txt) for controls
 and gameplay instructions.

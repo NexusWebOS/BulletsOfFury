@@ -8,9 +8,10 @@ const S81003_BASE={warm:r30Warm,begin:beginStage,spawn:spawnEnemy,tick:s8MegaTic
  attack:r30Attack,attackTick:r30AttackTick,pose:r30Pose,parts:r30Parts,at:r30At,
  shield:r30ShieldBounds,draw:r30DrawBoss,clear:r30Clear,form:r30Form,
  aiEnd:ai27End,entry:enemyEntrySweep,frenzy:enemyFrenzyTick,movable:sepMovable,blit:r30Blit,targets:retinaBossTargets,damage:modularHit};
-function s81003WarningWarm(){
- l23FovWarm();XART.rdy('hammer_reticle');XART.rdy('fx_ground_target_reticle');
- for(const tint of [null,'yellow','red'])hammerFrame('reticle',0,tint);
+function s81003WarningWarm(queue){
+ const load=queue||((key)=>XART.rdy(key));
+ l23FovWarm(load);load('hammer_reticle');load('fx_ground_target_reticle');
+ if(!queue)for(const tint of [null,'yellow','red'])hammerFrame('reticle',0,tint);
 }
 function s81003Warm(){for(const a of Object.values(S81003_ART))XART.rdy(a.key);s81003WarningWarm();}
 r30Warm=function(){S81003_BASE.warm();s81003Warm();};

@@ -39,5 +39,9 @@ stageLoadBegin=function(n){const result=S7P113.base.load.apply(this,arguments),L
  const keys=[],seen=new Set();for(const key of L.keys){const P=S7P113_ART.banks[key];for(const k of P?P.pages:[key])if(!seen.has(k)){seen.add(k);keys.push(k);}}
  L.keys=keys;L.total=keys.length;L.done=!keys.length;return L.total;
 };
-beginStage=function(n){S7P113.cells.clear();S7P113.bytes=0;if(n!==7&&typeof XART.releaseRoot==='function')for(const k of Object.keys(S7P113_ART.pages))XART.releaseRoot(k);return S7P113.base.begin.apply(this,arguments);};
+beginStage=function(n){
+ S7P113.cells.clear();S7P113.bytes=0;
+ if(n!==7&&XART.releaseRoots)XART.releaseRoots(Object.keys(S7P113_ART.pages));
+ return S7P113.base.begin.apply(this,arguments);
+};
 globalThis.BOF_SEWER_PAGES_1103={state:S7P113,art:S7P113_ART};

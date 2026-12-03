@@ -74,7 +74,7 @@ ha21Blue=function(b){if(b?._hammerTime&&b._hammerTime.mode!=='attack')return nul
 globalThis.BOF_FRONT_HAMMER_1111=FH1111;
 
 // TD1111: keep the selected whole overhead direction for the entire native attack.
-const TD1111={base:{row:ba119Row,corrupt:ba119Corrupt,state:hammerState,start:hb20Start},order:['center','right','left'],events:[]};
+const TD1111={base:{row:ba119Row,corrupt:ba119Corrupt,state:hammerState},order:['center','right','left'],events:[],clearance:new Map()};
 function td1111Choose(owner,stage){const direction=TD1111.order[(owner._td1111Next||0)%3];owner._td1111Next=((owner._td1111Next||0)+1)%3;owner._td1111From=owner._td1111Dir||'center';owner._td1111Dir=direction;TD1111.events.push({stage,direction,clock:efxClock});if(TD1111.events.length>120)TD1111.events.shift();return direction;}
 function td1111Name(prefix,direction){return prefix+'-overhead'+(direction&&direction!=='center'?'-'+direction:'');}
 ba119Row=function(bank,f,mat='regular'){
@@ -84,7 +84,20 @@ ba119Row=function(bank,f,mat='regular'){
 };
 ba119Corrupt=function(Q,f,bank='corrupt-overhead'){if(bank==='corrupt-overhead'){const A=Q?.action,load=f<8&&A?.type==='skystrike'&&A.t<A.tell;bank=td1111Name('corrupt',load?Q._td1111From:Q?._td1111Dir);}return TD1111.base.corrupt(Q,f,bank);};
 hammerState=function(b,s){if(ba119Blue(b)&&['warn','storm_warn','giant_windup'].includes(s))td1111Choose(b._hammer,5);return TD1111.base.state.apply(this,arguments);};
-hb20Start=function(b,type){if(rd74Own(b)&&type==='skystrike')td1111Choose(hb20State(b),8);return TD1111.base.start.apply(this,arguments);};
-ba119Clearance=function(prefix,k=1){const rows=['overhead','overhead-left','overhead-right','sides','right'].flatMap(n=>{const a=BA119_ART[prefix+'-'+n];return a.meta.map(m=>({m,p:a.pivot}));});return{left:Math.max(...rows.map(({m,p})=>p[0]-m.bounds[0]))*k+4,right:Math.max(...rows.map(({m,p})=>m.bounds[2]-p[0]))*k+4};};
+ba119Clearance=function(prefix,k=1){
+ let extent=TD1111.clearance.get(prefix);
+ if(!extent){
+  extent={left:0,right:0};
+  for(const motion of ['overhead','overhead-left','overhead-right','sides','right']){
+   const bank=BA119_ART[prefix+'-'+motion];
+   for(const pose of bank.meta){
+    extent.left=Math.max(extent.left,bank.pivot[0]-pose.bounds[0]);
+    extent.right=Math.max(extent.right,pose.bounds[2]-bank.pivot[0]);
+   }
+  }
+  TD1111.clearance.set(prefix,extent);
+ }
+ return {left:extent.left*k+4,right:extent.right*k+4};
+};
 for(const side of ['left','right']){const key='nca_ba119_blue-overhead-'+side+'_red';if(!BA119.keys[5].includes(key))BA119.keys[5].push(key);}
 globalThis.BOF_THREE_WAY_HAMMER_1111=TD1111;

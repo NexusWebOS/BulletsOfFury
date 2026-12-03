@@ -33,15 +33,83 @@
 (function(){
 if(window.PFX13_OFF||typeof drawBullets!=='function'||typeof ctx==='undefined')return;
 const STEPS=[0,.16,.32,.52,.74,.95];
-const cfg={glow:true,inner:true,trails:true,pop:true,rim:true,graze:true,clean:true,reels:true,fallback:true};
+const cfg={glow:true,inner:true,trails:true,pop:true,rim:false,graze:true,clean:true,reels:true,fallback:true};
 const P=CanvasRenderingContext2D.prototype;
 const BLUR=Object.getOwnPropertyDescriptor(ctx,'shadowBlur')||Object.getOwnPropertyDescriptor(P,'shadowBlur');
 const rawDraw=ctx.drawImage,rawFillRect=ctx.fillRect,rawFill=ctx.fill;
-const S={budget:40,hueArea:0,on:false,b:null,enemy:false,glow:0,col:'#fff',bodyDone:0,graze:false,hue:null,stat:{converted:0,rings:0}};
+const S={hueArea:0,on:false,b:null,enemy:false,glow:0,col:'#fff',bodyDone:0,graze:false,hue:null,stat:{converted:0,rings:0}};
 const clockNow=()=>typeof efxClock==='number'?efxClock:(typeof stateT==='number'?stateT:performance.now()/1000);
 
 /* ---- caches: tinted silhouettes, dark rims, bright-pixel masks, average colour ---- */
 const SIL=new WeakMap();
+const PREPARING=Symbol('projectile cell pending'),prepQueue=[];
+let prepScheduled=false;
+let cellWorker=null,cellReply=null;
+let canUseCellWorker=typeof Worker==='function'&&typeof OffscreenCanvas==='function'&&typeof createImageBitmap==='function';
+function connectCellWorker(){
+  if(cellWorker||!canUseCellWorker)return cellWorker;
+  try{
+    cellWorker=new Worker('assets/projectile_cell_pixels_1202.js?v=1');
+    cellWorker.onmessage=({data})=>{
+      const reply=cellReply;cellReply=null;
+      reply?.(data);
+    };
+    cellWorker.onerror=()=>{
+      canUseCellWorker=false;cellWorker.terminate();cellWorker=null;
+      const reply=cellReply;cellReply=null;
+      reply?.({failed:true});
+    };
+  }catch(_error){canUseCellWorker=false;}
+  return cellWorker;
+}
+async function prepareInWorker(im,job){
+  const worker=connectCellWorker();
+  if(!worker)return {failed:true};
+  const src=im instanceof HTMLImageElement&&(im.currentSrc||im.src);
+  if(location.origin!=='null'&&src&&src.startsWith(location.origin+'/'))job.url=src;
+  else{
+    // A generated plate has no file to decode in the worker. Transfer its
+    // small current cell, then keep all pixel reads and scans off this thread.
+    if(![job.sx,job.sy,job.sw,job.sh].every(Number.isInteger))return {failed:true};
+    job.bitmap=await createImageBitmap(im,job.sx,job.sy,job.sw,job.sh);
+    job.sx=job.sy=0;
+  }
+  return new Promise(resolve=>{
+    cellReply=resolve;
+    try{worker.postMessage(job,job.bitmap?[job.bitmap]:[]);}
+    catch(_error){cellReply=null;job.bitmap?.close();resolve({failed:true});}
+  });
+}
+function scheduleCellPrep(){
+  if(prepScheduled||!prepQueue.length)return;
+  prepScheduled=true;
+  const run=deadline=>{
+    if(deadline&&deadline.timeRemaining()<2){prepScheduled=false;scheduleCellPrep();return;}
+    const job=prepQueue.shift();
+    job().finally(()=>{prepScheduled=false;scheduleCellPrep();});
+  };
+  if(typeof requestIdleCallback==='function')requestIdleCallback(run);
+  else requestAnimationFrame(()=>setTimeout(run,0));
+}
+function prepareCell(m,key,im,job,build){
+  if(m.has(key))return m.get(key);
+  if(window.PFX13_DEBUG_CLEAN){const value=build();m.set(key,value);return value;}
+  if(prepQueue.length>=48)return PREPARING;
+  m.set(key,PREPARING);
+  prepQueue.push(async()=>{
+    if(m.get(key)!==PREPARING)return;
+    let response;
+    try{
+      response=await prepareInWorker(im,job);
+    }catch(_prepare){response={failed:true};}
+    if(m.get(key)!==PREPARING){(response.result?.c||response.result?.hot)?.close();return;}
+    if(!response.failed)S.stat.workerCells=(S.stat.workerCells||0)+1;
+    if(!response.failed&&response.result?.dropped)S.stat.cleaned=(S.stat.cleaned||0)+1;
+    m.set(key,response.failed?build():response.result);
+  });
+  scheduleCellPrep();
+  return PREPARING;
+}
 function canvasOf(w,h){const c=document.createElement('canvas');c.width=Math.max(1,w);c.height=Math.max(1,h);return c;}
 function slot(im){let m=SIL.get(im);if(!m){m=new Map();SIL.set(im,m);}return m;}
 function cellSize(sw,sh){const k=Math.min(1,96/Math.max(sw,sh));return [Math.max(1,Math.round(sw*k)),Math.max(1,Math.round(sh*k))];}
@@ -61,22 +129,21 @@ function rim(im,sx,sy,sw,sh){
 }
 /* bright mask + average colour (needs readable pixels; served over http they are, file:// is not) */
 function analyse(im,sx,sy,sw,sh){
-  const m=slot(im),key='a'+sx+','+sy+','+sw+','+sh;if(m.has(key))return m.get(key);
-  if(S.budget--<=0)return null;   // never more than a handful of new reads in one frame
-  let out=null;
+  const m=slot(im),key='a'+sx+','+sy+','+sw+','+sh;
+  const [w,h]=cellSize(sw,sh);
+  const value=prepareCell(m,key,im,{operation:'analyse',sx,sy,sw,sh,w,h},()=>analysePixels(im,sx,sy,sw,sh,w,h));
+  return value===PREPARING?null:value;
+}
+function analysePixels(im,sx,sy,sw,sh,w,h){
   try{
-    const [w,h]=cellSize(sw,sh),c=canvasOf(w,h),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;
-    g.drawImage(im,sx,sy,sw,sh,0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data;
-    let r=0,gg=0,bb=0,n=0,lit=0,edge=0,edgeN=0;
-    for(let x=0;x<w;x++)for(const y of [0,h-1]){edgeN++;if(d[(y*w+x)*4+3]>200)edge++;}
-    for(let y=0;y<h;y++)for(const x of [0,w-1]){edgeN++;if(d[(y*w+x)*4+3]>200)edge++;}const hot=canvasOf(w,h),hg=hot.getContext('2d'),hd=hg.createImageData(w,h);
-    for(let i=0;i<d.length;i+=4){const a=d[i+3];if(a<40)continue;const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);
-      const wgt=(mx-mn+20)*a/255;r+=d[i]*wgt;gg+=d[i+1]*wgt;bb+=d[i+2]*wgt;n+=wgt;
-      if(mx>170){lit++;hd.data[i]=Math.min(255,d[i]+40);hd.data[i+1]=Math.min(255,d[i+1]+40);hd.data[i+2]=Math.min(255,d[i+2]+40);hd.data[i+3]=255;}}
-    hg.putImageData(hd,0,0);
-    if(n>0){let R=r/n,G=gg/n,B=bb/n;const mx=Math.max(R,G,B,1),k=255/mx;R*=k;G*=k;B*=k;out={col:'rgb('+(R|0)+','+(G|0)+','+(B|0)+')',hot:lit>2?hot:null,box:edge>edgeN*.5};}
-  }catch(e){out=null;}
-  m.set(key,out);return out;
+    const c=canvasOf(w,h),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;
+    g.drawImage(im,sx,sy,sw,sh,0,0,w,h);
+    const pixels=g.getImageData(0,0,w,h),hot=g.createImageData(w,h);
+    const analysis=PFX_CELL_PIXELS.analyse(pixels,hot);
+    if(!analysis)return null;
+    if(analysis.lit)g.putImageData(hot,0,0);
+    return {col:analysis.col,box:analysis.box,hot:analysis.lit?c:null};
+  }catch(e){return null;}
 }
 
 /* ---- cell hygiene (added after the first gallery review) ----
@@ -87,38 +154,32 @@ function analyse(im,sx,sy,sw,sh){
    (b) a thin strip (aspect 2.2+, under 16% of the cell) and (c) nearly rectangular (fills 55%+ of its
    box) is cleared. Crescent blades, sparks and multi-bar beams fail (b) or (c), or are too large to
    count as a sliver, so they stay. The art files are untouched; the cleaned cell is cached per rect. */
-function clean(im,sx,sy,sw,sh){
-  const m=slot(im),key='c'+sx+','+sy+','+sw+','+sh;if(m.has(key))return m.get(key);
+function clean(im,sx,sy,sw,sh,immediate=false){
   const w=Math.round(sw),h=Math.round(sh);
-  if(w<6||h<6||w>320||h>320){m.set(key,null);return null;}
-  if(S.budget--<=0)return null;
-  let out=null;
+  if(w<6||h<6||w>320||h>320)return null;
+  const m=slot(im),key='c'+sx+','+sy+','+sw+','+sh;
+  if(immediate){
+    if(!m.has(key)||m.get(key)===PREPARING)m.set(key,cleanPixels(im,sx,sy,sw,sh,w,h));
+    const result=m.get(key);
+    if(!result||result.c.getContext)return result;
+    const c=canvasOf(w,h);
+    c.getContext('2d').drawImage(result.c,0,0);
+    return {...result,c};
+  }
+  return prepareCell(m,key,im,{operation:'clean',sx,sy,sw,sh,w,h},()=>cleanPixels(im,sx,sy,sw,sh,w,h));
+}
+function cleanPixels(im,sx,sy,sw,sh,w,h){
   try{
     const c=canvasOf(w,h),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;
-    g.drawImage(im,sx,sy,sw,sh,0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data,N=w*h;
-    const lab=new Int32Array(N),comps=[];let n=0;
-    for(let i=0;i<N;i++){if(d[i*4+3]<=24||lab[i])continue;n++;const st=[i];lab[i]=n;let a=0,x0=w,x1=0,y0=h,y1=0;
-      while(st.length){const q=st.pop(),x=q%w,y=(q/w)|0;a++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
-        for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++){if(xx<0||yy<0||xx>=w||yy>=h)continue;const r=yy*w+xx;if(!lab[r]&&d[r*4+3]>24){lab[r]=n;st.push(r);}}}
-      comps.push({id:n,a,x0,x1,y0,y1});}
-    if(comps.length>1){
-      let main=comps[0];for(const q of comps)if(q.a>main.a)main=q;
-      const drop=new Set();
-      for(const q of comps){if(q===main)continue;const cw=q.x1-q.x0+1,ch=q.y1-q.y0+1,thin=Math.min(cw,ch),long=Math.max(cw,ch);
-        const strip=q.a<main.a*.5&&q.a>=4&&long>=2.0*thin&&thin<=Math.max(4,Math.min(w,h)*.16)&&q.a>=.55*cw*ch;
-        /* a wide flat piece wholly beyond the body (below or above it) in the outer band of the cell:
-           the Stage 5 mine bar and water-orb stub. Exhaust flames are taller than wide and side wisps
-           overlap the body's rows, so both stay. */
-        const beyond=(q.y0>main.y1||q.y1<main.y0)&&(q.y0>=h*.7||q.y1<=h*.3);
-        const shelf=beyond&&q.a<main.a*.3&&cw>=1.6*ch&&q.a>=4;
-        if(strip||shelf)drop.add(q.id);}
-      if(drop.size){
-        let orig=null;if(window.PFX13_DEBUG_CLEAN){orig=canvasOf(w,h);orig.getContext('2d').putImageData(id,0,0);}
-        for(let i=0;i<N;i++)if(drop.has(lab[i]))d[i*4+3]=0;g.putImageData(id,0,0);out={c,w,h,dropped:drop.size};S.stat.cleaned=(S.stat.cleaned||0)+1;
-        if(orig)(window.PFX13_CLEANED=window.PFX13_CLEANED||[]).push({src:String(im.src||im.__key||'canvas').split('/').pop(),rect:[sx,sy,sw,sh],dropped:drop.size,round:S.b&&S.b.kind,orig:orig.toDataURL(),clean:c.toDataURL()});}
-    }
-  }catch(e){out=null;}
-  m.set(key,out);return out;
+    g.drawImage(im,sx,sy,sw,sh,0,0,w,h);
+    const pixels=g.getImageData(0,0,w,h);
+    const orig=window.PFX13_DEBUG_CLEAN?c.toDataURL():null;
+    const dropped=PFX_CELL_PIXELS.clean(pixels);
+    if(!dropped)return null;
+    g.putImageData(pixels,0,0);S.stat.cleaned=(S.stat.cleaned||0)+1;
+    if(orig)(window.PFX13_CLEANED=window.PFX13_CLEANED||[]).push({src:String(im.src||im.__key||'canvas').split('/').pop(),rect:[sx,sy,sw,sh],dropped,round:S.b?.kind,orig,clean:c.toDataURL()});
+    return {c,w,h,dropped};
+  }catch(e){return null;}
 }
 
 /* ---- the drawImage hook: active only while a single round is being drawn ---- */
@@ -147,8 +208,10 @@ ctx.drawImage=function(im,...a){
   if(!S.on||!im||a.some(v=>!Number.isFinite(v)))return rawDraw.call(this,im,...a);
   const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(!iw||!ih)return rawDraw.call(this,im,...a);
   let [sx,sy,sw,sh,dx,dy,dw,dh]=norm(im,a);const big=Math.abs(dw*dh)>16,t=clockNow();
-  if(cfg.clean){const C=clean(im,sx,sy,sw,sh);if(C){im=C.c;a=[0,0,C.w,C.h,dx,dy,dw,dh];sx=0;sy=0;sw=C.w;sh=C.h;}}
   const body=big&&this.globalAlpha>=.8&&S.bodyDone<2;
+  const C=cfg.clean?clean(im,sx,sy,sw,sh):null;
+  if(C===PREPARING){if(body)S.bodyDone++;return rawDraw.call(this,im,...a);}
+  if(C){im=C.c;a=[0,0,C.w,C.h,dx,dy,dw,dh];sx=0;sy=0;sw=C.w;sh=C.h;}
   /* a cell with an opaque background (boxy edge) would rim/glow as a square: light it from inside only */
   const A0=(body||S.glow>0)?analyse(im,sx,sy,sw,sh):null,boxy=!A0||A0.box;
   if(body&&A0&&!boxy&&Math.abs(dw*dh)>S.hueArea){S.hue=A0.col;S.hueArea=Math.abs(dw*dh);}   // trail colour from the round's biggest layer
@@ -323,7 +386,7 @@ function fallbackOrb(b,enemy){
 }
 drawBullets=function(){
   if(window.PFX13_OFF)return original.apply(this,arguments);
-  S.budget=40;PS=new Set(pBullets);ES=new Set(eBullets);DONE=new WeakSet();depth=0;VIS=new Map();
+  PS=new Set(pBullets);ES=new Set(eBullets);DONE=new WeakSet();depth=0;VIS=new Map();
   Array.prototype[Symbol.iterator]=watched;
   try{return original.apply(this,arguments);}
   finally{Array.prototype[Symbol.iterator]=ITER;end();depth=0;S.on=false;
@@ -368,5 +431,5 @@ if(typeof drawBossProjectileArt==='function'){
     return baseArt.apply(this,arguments);
   };
 }
-window.PFX13={cfg,stat:S.stat,original,version:"1103",_hue:b=>{const h=HIST.get(b);return h&&h.hue||null;},_clean:(im,sx,sy,sw,sh)=>{S.budget=99;return clean(im,sx,sy,sw,sh);},_dbg:()=>({depth,on:S.on,cur:!!cur,ps:PS?PS.size:-1})};
+window.PFX13={cfg,stat:S.stat,original,version:"1103",_hue:b=>{const h=HIST.get(b);return h&&h.hue||null;},_clean:(im,sx,sy,sw,sh)=>clean(im,sx,sy,sw,sh,true),_dbg:()=>({depth,on:S.on,cur:!!cur,ps:PS?PS.size:-1})};
 })();

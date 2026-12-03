@@ -12804,8 +12804,8 @@ console.log("=== 258. Stage 9 Velocity Void headless contract ===");
      and later had individual features which existed only as source declarations.  Exercise each
      gameplay handoff here so the bonus route can be audited without a browser playtest. */
   var _cfg258=JSON.parse(vm.runInContext("(function(){run.stage=9;curStage=STAGES[8];var c=_levelCfg(9);return JSON.stringify({bonus:curStage.bonus,boss:curStage.boss,master:c.master,liquid:c.liquid,plateW:c.plateW,h:c.h,scrollLen:c.scrollLen,loopMaster:c.loopMaster,continuousBoss:c.continuousBoss});})()",ctxv));
-  ok(_cfg258.bonus===true && _cfg258.boss==='tidalfusion',
-     'Stage 9 remains an out-of-sequence bonus run ending at the twin Warp Sentinel fusion');
+  ok(_cfg258.bonus===true && _cfg258.boss==='voidhorizon',
+     'Stage 9 remains an out-of-sequence bonus run ending at Event Horizon');
   ok(/^nst9_/.test(String(_cfg258.master||'')) && _cfg258.plateW===680 && _cfg258.h===4096 &&
      _cfg258.scrollLen===4096 && _cfg258.loopMaster===true && _cfg258.continuousBoss===true && _cfg258.liquid===null,
      'the Velocity Void is one continuous 680px authored space scroll with no arena teleport (starfield since 0903d)');
@@ -12974,11 +12974,11 @@ console.log("=== 261. Stage 9 full headless soak ===");
         JSON.parse(vm.runInContext("JSON.stringify(enemies.map(function(e){return e.type;}))",ctxv)).forEach(function(k){_seen261[k]=1;});
         _peak261=Math.max(_peak261,vm.runInContext("enemies.length",ctxv));
         _shots261=Math.max(_shots261,vm.runInContext("eBullets.length",ctxv));
-        if(vm.runInContext("!!(subBoss&&subBoss.kind==='voidhorizon')",ctxv)){
+        if(vm.runInContext("!!(subBoss&&subBoss.kind==='tidalsovereign')",ctxv)){
           _sub261=true;
           vm.runInContext("if(subBoss&&!subBoss.dead){subBoss.hp=0;subBoss.dead=true;subBoss.dying=0;}",ctxv);
         }
-        if(vm.runInContext("!!(boss&&boss.kind==='tidalfusion'&&boss._s9fusion)",ctxv)) _boss261=true;
+        if(vm.runInContext("!!(boss&&boss.kind==='voidhorizon'&&boss._s9rift?.core)",ctxv)) _boss261=true;
         /* Once the final act begins, emulate steady player dispatch so the real director can
            release every late apex wave before the 42-second boss warning closes the wave pump.
            Leaving the untouched soak field alive until t=45 made the cap randomly starve the
@@ -12997,8 +12997,8 @@ console.log("=== 261. Stage 9 full headless soak ===");
      'the live field populates and its specialist/boss fire controllers emit rounds');
   ok(vm.runInContext("enemies.every(function(e){return Number.isFinite(e.x)&&Number.isFinite(e.y);}) && eBullets.every(function(b){return Number.isFinite(b.x)&&Number.isFinite(b.y)&&Number.isFinite(b.vx)&&Number.isFinite(b.vy);})",ctxv),
      'all surviving enemies and projectiles remain finite after 5,400 simulation frames');
-  ok(_sub261,'the violet Rift Warden pair arrives and clears through the real mid-stage gate');
-  ok(_boss261,'the live director reaches the twin black/blue Warp Sentinel fusion encounter at the end of the continuous scroll');
+  ok(_sub261,'Tidal Sovereign arrives and clears through the real mid-stage gate');
+  ok(_boss261,'the live director reaches Event Horizon at the end of the continuous scroll');
 }
 
 // ===== 262. RECONCILED REGRESSION REPAIRS =====
@@ -13619,7 +13619,7 @@ console.log("=== 272. Stage-9 void fleet and Rift Wardens ===");
   var _damage272=JSON.parse(vm.runInContext("(function(){function fresh(){subBoss=null;subBossActive=false;subBossDone=false;subBossTriggered=false;pBullets.length=0;spawnSubBoss('voidhorizon');for(var i=0;i<90;i++)updateSubBoss(1/60);var F=subBoss._s9rift;player.dead=false;player.x=F.core.x;player.y=410;return F;}function fly(n){for(var i=0;i<n;i++){for(var j=0;j<pBullets.length;j++)if(!pBullets[j].dead)spaceBulletTick(pBullets[j],1/60);pBullets=pBullets.filter(function(b){return !b.dead;});}}run.stage=9;run.spaceMode=true;run.spaceLevels=[5,5,5];var F=fresh(),a=F.core.hp;spaceLaserFire();fly(45);var laser=a-F.core.hp;F=fresh();a=F.core.hp;spaceShadowRelease(1.2);fly(70);var shadow=a-F.core.hp;F=fresh();a=F.core.hp;spaceVolleyFire();fly(80);var volley=a-F.core.hp;return JSON.stringify({laser:laser,shadow:shadow,volley:volley});})()",ctxv));
   ok(_damage272.laser>0&&_damage272.shadow>0&&_damage272.volley>0,
      'Laser Cannon, Shadow Orb and Volley Missiles all damage the Event Horizon through their live projectile ticks');
-  ok(vm.runInContext("SHIPBOSS.tidalsovereign.pats.length===4&&SHIPBOSS.tidalsovereign.hpMul>=1.5&&SHIPBOSS.warpsentinel.pats.length===3&&SUBBOSS[9].kind==='voidhorizon'",ctxv),'Stage 9 reserves the black/blue Warp Sentinel hull for the true twin-drone final boss');
+  ok(vm.runInContext("SUBBOSS[9].kind==='tidalsovereign'&&STAGES[8].boss==='voidhorizon'",ctxv),'Stage 9 puts Tidal Sovereign in the miniboss slot and Event Horizon in the final slot');
   ok(vm.runInContext("typeof s9FusionBossInit==='function'&&typeof s9FusionBossTick==='function'&&typeof s9FusionBossDraw==='function'&&s9FusionBossInit.toString().indexOf('enemyShieldEquip')<0",ctxv),'the two black/blue drones fuse into Tidal Sovereign without unexplained shield rings');
   ok(vm.runInContext("Snd.TAME.spaceLaserCannon.g>0&&Snd.TAME.spaceLaserCannon.g<=.5&&Snd.TAME.spaceShadowRelease.g>=1&&Snd.TAME.spaceVolleyLaunch.g>=.5&&Snd.TAME.spaceVolleyLaunch.g<=.8",ctxv),
      'space cannon, Shadow Orb and mastered Volley reports retain their respective mix levels');

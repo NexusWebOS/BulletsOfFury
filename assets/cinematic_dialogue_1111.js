@@ -3,10 +3,18 @@
    full-text fitting, transforms, controls and continuation. Artwork is tiled 1:1. */
 const CX4={version:1,revision:2,last:null,base:dlgBox,caption:inv20Text,active:null};
 for(const a of Object.values(CX4_ART.banks)){XART._src[a.key]=a.path+'?v='+a.sha256.slice(0,12);XART.rdy(a.key);}
-function cx4Pilot(o){const p=String(o.portrait||o.who||'').toLowerCase();return o.portrait!==false&&CX4_ART.pilots.includes(p)?p:null;}
+function cx4Pilot(o){
+ if(o.portrait===false)return null;
+ const speaker=String(o.who||'').trim().toLowerCase(),portrait=String(o.portrait||'').toLowerCase();
+ if(run.stage===6&&CX4_ART.pilots.includes(speaker))return speaker;
+ const key=portrait||speaker;
+ return CX4_ART.pilots.includes(key)?key:null;
+}
 function cx4Role(o){
  if(CX4_ART.styles.includes(o.cinematicStyle))return o.cinematicStyle;
  const who=String(o.who||'').toLowerCase();
+ if(/^(ship system|system ship|base system)$/.test(who.trim()))return 'command';
+ if(run.stage===6&&cx4Pilot(o))return 'crew';
  if(/chronos|dracodia|symbiote|lord of shadows|vile existence|unknown|hostile/.test(who))return 'hostile';
  if(!who||/narrat|caption|system|recorder/.test(who))return 'narration';
  if(/command|control|fury hq|headquarters/.test(who)||(who==='decker'&&[GS.LAUNCH,GS.COCKPIT,GS.CAMPAIGNINTRO].includes(state)))return 'command';
@@ -15,9 +23,8 @@ function cx4Role(o){
 function cx4Eligible(o){
  if(o.cinematic===false)return false;
  if(o.cinematic===true)return true;
- return [GS.CAMPAIGNINTRO,GS.CUTSCENE,GS.LAUNCH,GS.COCKPIT,GS.VICTORY,GS.WARPENTRY,GS.OPENING,GS.OUTBOUND,GS.FLYOVER,GS.RIVAL,GS.RIVALALLY,GS.RIFTFALLBACK].includes(state)||
-  (state===GS.PLAY&&((typeof story!=='undefined'&&!!story)||(typeof s6Opening!=='undefined'&&!!s6Opening?.radio)||
-   (typeof fb2IntroActive==='function'&&fb2IntroActive())||(typeof fb2TalkActive==='function'&&fb2TalkActive())));
+ // Live speech shares the Rough Riders combat plate. Comic scenes own their framing.
+ return [GS.CAMPAIGNINTRO,GS.CUTSCENE,GS.LAUNCH,GS.COCKPIT,GS.VICTORY,GS.WARPENTRY,GS.OPENING,GS.OUTBOUND,GS.FLYOVER,GS.RIVAL,GS.RIVALALLY,GS.RIFTFALLBACK].includes(state);
 }
 function cx4Frame(style,x,y,w,h,pk){
  const name=style==='crew'?'crew-'+(pk||'cole'):style,a=CX4_ART.banks['frame-'+name+(w<648?'-compact':'')];

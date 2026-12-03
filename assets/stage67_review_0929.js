@@ -77,21 +77,9 @@ furyFleetDraw=function(e){
   if(e.flash>0)s67CellFlash('bluejets',f,e.x-s/2,e.y-s/2,s,s,e);
   e._drawW=s;e._drawH=s;return true;
 };
-/* The bomb is Lizzie's: her atom plate falls away from the bomber onto the reticle, her launch cue on
-   release and her detonation on impact, with a small mushroom from her own lz_nuke reel. The damage
-   circle stays the reticle's - the cloud rises ABOVE it, it does not widen what hurts. */
+/* Nuclear impact is reserved for the dedicated warheads that call it. */
 let s67Nukes=[];
 function s67AssaultWarm(){for(const k of ['lz_bomb','lz_nuke_0','lz_nuke_1','lz_nuke_2','lz_nuke_3'])try{XART.rdy(k);}catch(_w){}}
-missionBomb=function(e){
-  const n=e._mission29.n,T=targetShip(e.x,e.y),limit=[3,5,7][n];
-  if(groundTargetingFx.filter(q=>q._mission29&&!q.dead).length>=limit)return;
-  const offset=e._mission29.targetOffset;s67AssaultWarm();
-  const q=groundTargetingSpawn({kind:'missile',x:clamp(T.x+offset,camLeftX()+42,camRightX()-42),
-    y:clamp(T.y+offset*.55,viewTopY()+85,VH-48),owner:e,track:false,lane:false,warn:[1.75,1.6,1.45][n],
-    radius:[32,35,38][n],size:104,active:.55,sound:'atomicDetonate',shake:12,onImpact:g=>s67AtomicImpact(g)});
-  q._mission29=true;q._jetBomb={x:e.x,y:e.y};q._s67Atom=true;
-  q._pt11BombTell=q.warn;q.warn+=.55;q._pt11Released=false;
-};
 function s67AtomicImpact(g){
   s67Nukes.push({x:g.x,y:g.y,t:0,dur:1.45,w:196});
   explode(g.x,g.y,118,'red');

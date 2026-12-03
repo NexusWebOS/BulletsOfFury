@@ -28,7 +28,12 @@ rd74Sample=function(bank,f=0){const Q=rd74Own(boss)&&hb20State(boss),A=Q?.action
  return DFR13.base.sample.apply(this,arguments);
 };
 // Keep native per-stroke hit sets; windups and recovery no longer hurt ships.
-rd74Melee=function(b,A,part,head){if(rd74Own(b)&&A.type==='side'){
+rd74Melee=function(b,A,part,head){
+ if(rd74Own(b)&&A.type==='skystrike'&&(part===3||part===4)){
+  const impact=A.tell+(part===3?3.1375:3.75);
+  if(A.t<impact-.10||A.t>impact+.14){A.last=null;return;}
+ }
+ if(rd74Own(b)&&A.type==='side'){
  const u=A.t-A.tell,right=u>=.7,age=u-(right?.7:0);
  if(age<.25||age>.49){A.last=null;return;}
  if(age>=.35){const id=right?4:3;if(!A['impact'+id])rd74Impact(b,A,id);}

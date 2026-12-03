@@ -1,7 +1,7 @@
 "use strict";
 /* Stationary Sovereign generators, paved-road reinforcements and shared, counterable
    weapon locks. Use authored hulls, actual live weapon mounts and native ordnance. */
-const TARGET17={events:[],clock:0,tanks:0,nextTank:3,base:{begin:beginStage,update:updatePlay,
+const TARGET17={events:[],clock:0,tanks:0,nextTank:3,base:{begin:beginStage,load:stageLoadBegin,update:updatePlay,
  set:er26Set,nodes:stage4ShieldSyncNodes,over:mr27Over,bossHit:bossHitTest,
  projectile:er26ProjectileDraw,element:enemyOrdnanceElement,break:ordnanceBreak1002,drawBoss,drawSubBoss}};
 function target17Log(type,data={}){TARGET17.events.push({type,time:TARGET17.clock,...data});if(TARGET17.events.length>360)TARGET17.events.shift();}
@@ -86,11 +86,17 @@ function target17Ready(b,ports){
  if(b._s9fusion&&!['twins','tidal'].includes(b._s9fusion.phase))return false;
  return ports.some(p=>{const q=p.pos();return q&&q.x>camLeftX()+20&&q.x<camRightX()-20&&q.y>PLAY.y+18&&q.y<VH-60;});
 }
+function target17StageArt(stage){
+ if(stage===1)return Array.from({length:16},(_,i)=>'pt11_sonic_pulse_'+i);
+ if(stage===2)return Array.from({length:8},(_,i)=>'l23fx_inferno_mg_'+i);
+ if(stage===3)return ['bfx_cryo_p_','bfx_cryo_m_'].flatMap(prefix=>Array.from({length:6},(_,i)=>prefix+i));
+ return [];
+}
+stageLoadBegin=function(stage,keys){
+ const art=target17StageArt(stage);
+ return TARGET17.base.load.call(this,stage,art.length?[...art,...(keys||[])]:keys);
+};
 function target17Warm(){
- for(let i=0;i<4;i++){XART.rdy('retm_'+i);XART.rdy('retmb_'+i);}
- for(let i=0;i<16;i++)XART.rdy('pt11_sonic_pulse_'+i);
- for(let i=0;i<8;i++)XART.rdy('l23fx_inferno_mg_'+i);
- for(let i=0;i<6;i++){XART.rdy('bfx_cryo_p_'+i);XART.rdy('bfx_cryo_m_'+i);}
  Snd.prepare?.(['lockon','enemyMachineGunHeavy','missile','bossWeaponCharge','expIce','colePressureImpact']);
 }
 function target17Emit(b,T,port,rocket){

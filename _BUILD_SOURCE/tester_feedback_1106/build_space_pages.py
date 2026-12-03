@@ -1,15 +1,24 @@
-"""Lossless Stage5 paging. Verify original RGBA/visible pixels per cell; retain masters."""
+"""Build lossless runtime pages for Stage 4 or Stage 5, retaining the source sheets."""
 from pathlib import Path
+import argparse
 import json,hashlib
 import numpy as np
 from PIL import Image
-W=Path(__file__).resolve().parent;R=Path(r'C:/Users/Mike/Desktop/Github Coding/BulletsOfFury')
-D=R/'assets/game/shared/combat/space_pages_1106';D.mkdir(parents=True,exist_ok=True)
+W=Path(__file__).resolve().parent;R=W.parents[1]
+parser=argparse.ArgumentParser()
+parser.add_argument('--highway',action='store_true',help='Build the Stage 4 aircraft pages.')
+args=parser.parse_args()
+name='highway_pages_1202' if args.highway else 'space_pages_1106'
+constant='SP116_HIGHWAY' if args.highway else 'SP116_ART'
+D=R/'assets/game/shared/combat'/name;D.mkdir(parents=True,exist_ok=True)
 s=(R/'assets/stage5_amplify_art_1101.js').read_text(encoding='utf8');A=json.loads(s[s.index('{'):s.rindex('}')+1])
 banks={b['key']:b for b in [*A['banks'].values(),*(m['bank']for m in A['models'].values())]}
 s=(R/'assets/enemy_flight_art_1031.js').read_text(encoding='utf8');F=json.loads(s[s.index('{'):s.rindex('}')+1])
 extra=F['models']['af_s5interceptor'];banks[extra['key']]=extra
-colors={'#ffffff':'white','#ff3b30':'red','#83d9ff':'ice','#000000':'shadow'}
+if args.highway:
+ banks={b['key']:b for k,b in F['models'].items() if k.startswith('af_s4')}
+# The highway pages use the native R46 source-in compositor for exact sampling.
+colors={} if args.highway else {'#ffffff':'white','#ff3b30':'red','#83d9ff':'ice','#000000':'shadow'}
 out={'version':1,'maxPage':1536,'banks':{},'pages':{},'sourceBytes':0,'basePageBytes':0,'pixelChecks':0,'tintChecks':0}
 for key,B in banks.items():
  im=Image.open(R/B['path']).convert('RGBA');c=B['cell'];cols=im.width//c;rows=im.height//c
@@ -25,7 +34,7 @@ for key,B in banks.items():
    records.append(seen[sig])
  pages=[];page=Image.new('RGBA',(1536,1536));x=y=2;rowH=0;usedW=usedH=2
  def save():
-  k='sp116_'+key+'_'+str(len(pages));part=page.crop((0,0,(usedW+1)//2*2,(usedH+1)//2*2));entry={'key':k,'variants':{}}
+  k=('sp116h_' if args.highway else 'sp116_')+key+'_'+str(len(pages));part=page.crop((0,0,(usedW+1)//2*2,(usedH+1)//2*2));entry={'key':k,'variants':{}}
   for suffix,color in [('base',None),*[(v,k)for k,v in colors.items()]]:
    image=part if color is None else Image.new('RGBA',part.size,color)
    if color:image.putalpha(part.getchannel('A'))
@@ -54,7 +63,9 @@ for key,B in banks.items():
  out['banks'][key]={'cell':c,'cols':cols,'rows':rows,'pages':pages,'cells':cells,'source':B['path'],'sourceSHA':hashlib.sha256((R/B['path']).read_bytes()).hexdigest()}
  out['sourceBytes']+=im.width*im.height*4
  print('PACKED',key,len(cells),'cells',len(pages),'pages',flush=True)
-(R/'assets/space_pages_art_1106.js').write_text('"use strict";\nconst SP116_ART='+json.dumps(out,separators=(',',':'))+';\n',encoding='utf8')
+registry='highway_pages_art_1202.js' if args.highway else 'space_pages_art_1106.js'
+(R/'assets'/registry).write_text('"use strict";\nconst '+constant+'='+json.dumps(out,separators=(',',':'))+';\n',encoding='utf8',newline='\n')
 (D/'manifest.json').write_text(json.dumps(out,separators=(',',':')),encoding='utf8')
-(W/'space-pages-result.json').write_text(json.dumps({k:v for k,v in out.items()if k not in ['banks','pages']},indent=2),encoding='utf8')
+if not args.highway:
+ (W/'space-pages-result.json').write_text(json.dumps({k:v for k,v in out.items()if k not in ['banks','pages']},indent=2),encoding='utf8')
 print(json.dumps({k:v for k,v in out.items()if k not in ['banks','pages']}),flush=True)

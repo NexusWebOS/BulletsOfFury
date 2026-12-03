@@ -17,8 +17,14 @@ function ra4Image(name,white=false){const cacheKey=name+(white?'-white':'');if(R
 function ra4Blit(im,x,y,w,h=w,rot=0,alpha=1){if(!im)return false;ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha*=alpha;ctx.translate(x,y);ctx.rotate(rot);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return true;}
 function ra4Reel(name,f,x,y,w,h=w,rot=0){if(!XART.rdy('ra4_fx'))return;const r=RA4_ART.reels[name][clamp(f|0,0,5)];ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,y);ctx.rotate(rot);ctx.drawImage(XART.get('ra4_fx'),...r,-w/2,-h/2,w,h);ctx.restore();}
 function ra4Palette(key){return XART.rdy('ra4_'+key)?XART.get('ra4_'+key):null;}
-rg4Warm=function(){RA4_BASE.warm();for(const n of ['ui','fx'])XART.rdy('ra4_'+n);for(const p of Object.values(RA4_ART.palette))XART.rdy(p.key);
- for(const k of S6_PILOTS){XART.rdy(specialArtKey('spicon_'+k));XART.rdy(specialArtKey('special_'+k));}for(let i=4;i<6;i++)XART.rdy('arch_blaster_fx_'+i);};
+rg4Warm=function(queue){
+ const load=queue||((key)=>XART.rdy(key));
+ RA4_BASE.warm(queue);
+ for(const n of ['ui','fx'])load('ra4_'+n);
+ for(const p of Object.values(RA4_ART.palette))load(p.key);
+ for(const k of S6_PILOTS){load(specialArtKey('spicon_'+k));load(specialArtKey('special_'+k));}
+ for(let i=4;i<6;i++)load('arch_blaster_fx_'+i);
+};
 rg4Init=function(b){const G=RA4_BASE.init(b);if(G.arsenal1004c)return G;G.arsenal1004c=true;G.novaFx=[];G.rebelBoxes=[];
  for(const q of b._rebels.ships){const A=q.rg4;A.role=RA4_ROLES[q.key];A.gunCd=.65+q.i*.42;A.gunN=0;A.badge=0;A.serial=0;A.trace=[];A.cd=1.4+q.i*1.65;}
  return G;};

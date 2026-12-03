@@ -6,13 +6,21 @@ const RG4_NAMES={fusion:'FUSION CANNON',ghost:'GHOSTKNIFE',heavy:'HEAVY MACHINE 
 const RG4_COLORS={voss:'#ff48bd',nyx:'#55ffff',rook:'#ffbd50',kaia:'#c080ff',jace:'#b4ff54'};
 const RG4_BASE={tick:rebelSquadTick,damage:rebelSquadDamage,ship:fr27RebelDrawShip,draw:rebelSquadDraw,
  update:updatePlay,world:drawWorld,locked:h3Locked,hold:Input.hold,wingTick:s6WingTick,wingDraw:s6WingDraw,
- playerDraw:drawPlayer,playerHit:playerHit,targets:retinaBossTargets,projectile:drawCombatFinalProjectile,begin:beginStage,pods:chaingunMountsVisible};
+ playerDraw:drawPlayer,playerHit:playerHit,targets:retinaBossTargets,projectile:drawCombatFinalProjectile,begin:beginStage,load:stageLoadBegin,pods:chaingunMountsVisible};
 const RG4={draws:{},events:[],sheet:'rg4_decker_effects'};
 XART._src[RG4.sheet]='assets/game/levels/stage_06/boss/rebel_gang_1004/decker_effects.png';
 function rg4State(){return state===GS.PLAY&&bossActive&&boss&&!boss.dead?boss._rebels?.gang1004:null;}
 function rg4Scene(){return rg4State()?.scene||null;}
 function rg4Log(G,event,data={}){const e={event,t:G.age,...data};G.events.push(e);if(G.events.length>160)G.events.shift();RG4.events.push(e);if(RG4.events.length>240)RG4.events.shift();}
-function rg4Warm(){XART.rdy(RG4.sheet);av3Warm();s81003WarningWarm();for(const c of ['green','yellow','red'])XART.rdy('bmfx_alert_'+c+'_impact_imminent');for(let f=0;f<8;f++){XART.rdy('florb_'+f);if(f<4){XART.rdy('nfrb_'+f);XART.rdy(CHAINGUN_POD_KEY+f);XART.rdy('retA_'+f);XART.rdy('retB_'+f);}}}
+function rg4Warm(queue){
+ const load=queue||((key)=>XART.rdy(key));
+ load(RG4.sheet);av3Warm(load);s81003WarningWarm(queue);
+ for(const c of ['green','yellow','red'])load('bmfx_alert_'+c+'_impact_imminent');
+ for(let f=0;f<8;f++){
+  load('florb_'+f);
+  if(f<4){load('nfrb_'+f);load(CHAINGUN_POD_KEY+f);load('retA_'+f);load('retB_'+f);}
+ }
+}
 function rg4Init(b){const R=b._rebels;if(R.gang1004)return R.gang1004;if(!R.rf)rf28Init(b,R);
  const G=R.gang1004={age:0,gang:false,scene:null,rescueDone:false,rescueAt:Infinity,ord:[],beams:[],fx:[],events:[],releaseAt:1.2,shield:0,orbSpawned:false};
  for(const q of R.ships){q.rg4={role:RG4_ROLES[q.key],cd:1.4+q.i*1.7,act:null,n:0,turbo:false};q.rfSig=null;q.rfHeading=null;q.frCast=null;j3RebelHull(q);}
@@ -138,7 +146,7 @@ rebelSquadTick=function(b,dt){const R=b._rebels;if(!R.frIntro?.done)return RG4_B
  if(b.dead){G.scene=null;G.beams=[];G.ord=[];b.dying+=dt;return;}
  for(const f of G.fx)f.t+=dt;G.fx=G.fx.filter(f=>f.t<f.life);G.shield=Math.max(0,G.shield-dt);
  if(G.depart){for(const m of G.depart){m.t+=dt;m.y-=(160+m.t*110)*dt;m.x+=(m.x<camLeftX()+viewW()/2?-25:25)*dt;}G.depart=G.depart.filter(m=>m.y>-80);}
- if(!G.scene)rg4Threshold(b,G);if(!G.scene&&G.gang&&!G.rescueDone&&(G.age>=G.rescueAt||b.hp<b.maxhp*.17))rg4RescueStart(b,G);
+ if(!G.scene)rg4Threshold(b,G);
  if(G.scene){rg4SceneTick(b,G,dt);return;}
  for(const q of R.ships){j3RebelHull(q);if(q.dead){if(!q.rg4.deathSeen){q.rg4.deathSeen=true;rf28Fallen(b,R,q);}continue;}
   const A=q.rg4;q.t+=dt;q.flash=Math.max(0,q.flash-dt);q.stun=Math.max(0,q.stun-dt);q.warp=0;q.mode='fight';q._rg4Muzzle=Math.max(0,(q._rg4Muzzle||0)-dt);
@@ -232,5 +240,11 @@ drawWorld=function(dt){const G=rg4State(),C=G?.scene,pickups=powerups;if(C)power
  // Outside the world camera: the same readable portrait box as the introduction.
  const line=C.kind==='gang'?{who:'voss',text:'GANG MODE INITIATE!'}:C.lines[C.i];if(line)h3Radio(line.who.toUpperCase(),line.text,C.shown,VH*.75);return r;
 };
-beginStage=function(){RG4.events.length=0;const r=RG4_BASE.begin.apply(this,arguments);if(run.stage===6||run.stage===10)rg4Warm();return r;};
+beginStage=function(){RG4.events.length=0;return RG4_BASE.begin.apply(this,arguments);};
+stageLoadBegin=function(n,keys){
+ if(n!==6&&n!==10)return RG4_BASE.load.call(this,n,keys);
+ const art=[...(keys||[])];
+ rg4Warm(key=>art.push(key));
+ return RG4_BASE.load.call(this,n,art);
+};
 rg4Warm();

@@ -9,10 +9,13 @@ function er28Blit(name,f,x,y,hit=false){const a=ER28_ART[name+(hit?'_hit':'')]||
  f=((f|0)%a.frames+a.frames)%a.frames;ctx.drawImage(XART.get(a.key),(f%a.cols)*a.cw,Math.floor(f/a.cols)*a.ch,a.cw,a.ch,Math.round(x-a.pivot[0]),Math.round(y-a.pivot[1]),a.cw,a.ch);return true;}
 function er28Dir(a){return((Math.round(a*64/TAU)%64)+64)%64;}
 function er28AlphaAt(name,f,x,y){const a=ER28_ART[name];if(!a||!XART.rdy(a.key))return false;const px=Math.floor(x+a.pivot[0]),py=Math.floor(y+a.pivot[1]);if(px<0||py<0||px>=a.cw||py>=a.ch)return false;
- f=((f|0)%a.frames+a.frames)%a.frames;const id=name+':'+f;let alpha=ER28.alpha.get(id);if(!alpha){const c=document.createElement('canvas');c.width=a.cw;c.height=a.ch;const g=c.getContext('2d');g.drawImage(XART.get(a.key),f%a.cols*a.cw,Math.floor(f/a.cols)*a.ch,a.cw,a.ch,0,0,a.cw,a.ch);const data=g.getImageData(0,0,a.cw,a.ch).data;alpha=Uint8Array.from({length:a.cw*a.ch},(_,i)=>data[i*4+3]);ER28.alpha.set(id,alpha);}return alpha[py*a.cw+px]>48;}
+ f=((f|0)%a.frames+a.frames)%a.frames;
+ const packed=typeof BOF_CONTACT_MASKS!=='undefined'&&BOF_CONTACT_MASKS.get(a.key);
+ if(packed&&packed.width===a.cw&&packed.height===a.ch&&packed.frames===a.frames&&packed.directions===1)return bofContactMaskPixel(packed,f,0,py*a.cw+px);
+ const id=name+':'+f;let alpha=ER28.alpha.get(id);if(!alpha){const c=document.createElement('canvas');c.width=a.cw;c.height=a.ch;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(XART.get(a.key),f%a.cols*a.cw,Math.floor(f/a.cols)*a.ch,a.cw,a.ch,0,0,a.cw,a.ch);const data=g.getImageData(0,0,a.cw,a.ch).data;alpha=Uint8Array.from({length:a.cw*a.ch},(_,i)=>data[i*4+3]);ER28.alpha.set(id,alpha);}return alpha[py*a.cw+px]>48;}
 stageLoadBegin=function(n,keys){const names=Object.keys(ER28_ART).filter(k=>n===6?/rook|carrier|hull|clean/.test(k):n===7?/tank|warden|core|canister|rear|front|toxic/.test(k):n===8?/^(head_|herald_|death_ball|pentagram|tornado|nuke|lightning|code_round|dark|red_flash)/.test(k):false);
  return ER28.base.load.call(this,n,[...(keys||[]),...names.map(k=>ER28_ART[k].key)]);};
-function er28Stage6Boss(){return run.stage===6&&!!(boss&&!boss.dead&&['warhive','rebelsquad'].includes(boss.kind));}
+function er28Stage6Boss(){return run.stage===6&&!!(boss&&!boss.dead&&['warhive','thunderhead','rebelsquad'].includes(boss.kind));}
 function er28WingReady(route){if(!s6Wing)s6WingInit();const W=s6Wing;
  s6Opening=null;fb2Talk=null;W.fake=null;W.fakeDone=true;W._fb2Talked=true;W.choice=false;W.beats=2;W.all=true;W.route=route;W.supplyIndex=3;W.postMiniT=99;W.line=null;
  s6WingLaunch(8,true);for(const q of W.ships){q.all=true;if(q.phase==='arrive'){q.phase='fight';q.t=1;q.x=camLeftX()+viewW()/2+(q.slot%2?1:-1)*(68+Math.floor(q.slot/2)*58);q.y=VH*.78+(q.slot%2)*26;}}

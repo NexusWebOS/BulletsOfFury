@@ -10,14 +10,14 @@ function f12Event(event,data={}){F12.events.push({event,...data});if(F12.events.
 const F12_ALIAS={'crew-nod':'boat-nod','cole-shit':'outdoor-crew','crew-snap':'outdoor-crew'};
 function f12Name(b){return F12_ALIAS[b.visual]||b.visual;}
 function f12Room(b){return /^boat|crew-nod/.test(b.visual)?'boat':/cloud|formation|approach|landing|cole-shit|run-out/.test(b.visual)?'apron':'hq';}
-function f12Portrait(b){return !!b.pilot&&!['cloud-return','formation','approach','landing'].includes(b.visual);}
+function f12Portrait(b){return !b.fullShot&&!!b.pilot&&!['cloud-return','formation','approach','landing'].includes(b.visual);}
 function f12Keys(b){
  const names=[],n=f12Name(b),panel=f12Portrait(b);if(F12_ART.banks[(panel?'panel-':'')+n])names.push((panel?'panel-':'')+n);
  if(panel)names.push('border','face-'+b.pilot,'room-'+f12Room(b));
- if(b.pilot)names.push('mini-'+f12Room(b)+'-'+b.pilot);
- if(b.avatar)names.push('avatar-'+b.avatar);
+ if(!b.fullShot&&b.pilot)names.push('mini-'+f12Room(b)+'-'+b.pilot);
+ if(!b.fullShot&&b.avatar)names.push('avatar-'+b.avatar);
  const keys=names.map(k=>F12_ART.banks[k]?.key).filter(Boolean);
- if(b.who&&b.text){const role=b.pilot?'crew-'+b.pilot:b.avatar==='holt'||b.who==='BASE SYSTEM'?'command':b.avatar?'hostile':'narration';keys.push(CX4_ART.banks['frame-'+role].key);}
+ if(!b.fullShot&&b.who&&b.text){const role=b.pilot?'crew-'+b.pilot:b.avatar==='holt'||b.who==='BASE SYSTEM'?'command':b.avatar?'hostile':'narration';keys.push(CX4_ART.banks['frame-'+role].key);}
  return keys;
 }
 function f12Warm(s){
@@ -41,13 +41,29 @@ function f12Audio(){
  }
 }
 f12Audio();
-victoryEndingKeys=function(){if(run.mode==='campaign'&&run.stage===8&&run._trueFinaleCleared)return [...new Set(F12_ART.story.slice(0,3).flatMap(b=>f12Keys(b)))];return F12.base.victoryKeys.apply(this,arguments);};
+const F12_CAMPAIGN_CUT=[
+ ['F001',2.0],['F003',3.6,'Dracodia is down. All nine fighters are coming home.'],
+ ['F005',2.1],['F029',2.6],
+ ['F009',3.7,'Fury Division, another fleet is over Earth. Evacuate now.'],
+ ['F017',1.0],['F019',1.4],
+ ['F037',4.1,'Take the Forge boat. I will meet you at South Beach.','HOTWIRE'],
+ ['F043',2.0],['F050',3.5],['F055',2.6,'All nine of us are still here.'],
+ ['F065',3.1],['F085',3.1],['F091',1.8],['F093',6,'']
+];
+function f12CampaignBeats(){
+ return F12_CAMPAIGN_CUT.map(([id,duration,text,who])=>{
+  const original=F12_ART.story.find(b=>b.id===id);
+  return {...original,duration,text:text??original.text??'',who:who??original.who,
+   transition:'cut',fullShot:true,...(id==='F085'?{music:false}:{})};
+ });
+}
+victoryEndingKeys=function(){if(run.mode==='campaign'&&run.stage===8&&run._trueFinaleCleared)return [...new Set(f12CampaignBeats().slice(0,3).flatMap(b=>f12Keys(b)))];return F12.base.victoryKeys.apply(this,arguments);};
 function f12Cue(s,b,key,at,previous){
  const id=s.i+':'+key+':'+at;if(s.t<at||s.cues.has(id))return;s.cues.add(id);
  if(!F12.movie&&previous<=at&&s.t-previous<.3){F12.cues.add(key);const played=Snd.play(key);f12Event('cue',{shot:b.id,key,played,at});}
 }
 function f12New(){
- f12Stop();D1110.ending=null;const beats=F12_ART.story.map(b=>({...b,text:b.text||''}));
+ f12Stop();D1110.ending=null;const beats=f12CampaignBeats();
  const s={id:'stage8-no-safe-sky',beats,i:0,t:0,age:0,shown:0,md:!!Input.mouse.down,cues:new Set(),phase:'film',wait:0};F12.current=s;f12Warm(s);
  Snd.prepare(['f12HQAlert','f12HoltHelp','f12Phoenix','f12VoidScream','stage3AtomicSiren','crackle','warpGate','expBig']);
  if(!F12.movie)Audio.startMusic('cinematics');f12Event('start',{pilot:run.pilot});return s;
@@ -57,7 +73,16 @@ function f12Blit(n,f,x=0,y=0){const a=F12_ART.banks[n];if(!a||!XART.rdy(a.key))r
 function f12Clip(x,y,w,h,fn){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();fn();ctx.restore();}
 function f12Mouth(b,s){return s.shown>0&&s.shown<b.text.length?[0,1,2,3,4,5,6,2,1][Math.floor(Math.max(0,s.t-.4)*9)%9]:0;}
 function f12Caption(b,s){
- if(!b.who||!b.text)return;const pk=b.pilot,role=pk?'crew':b.avatar==='holt'||b.who==='BASE SYSTEM'?'command':b.avatar?'hostile':'narration';
+ if(!b.who||!b.text)return;
+ if(b.fullShot){
+  ctx.fillStyle='#070e18e8';ctx.fillRect(0,435,912,77);
+  msgFaceUse('dialogue');
+  msgText(b.who.toUpperCase(),456,449,11,b.pilot?UI20.color(b.pilot):'#f0bc73',1,1,.06);
+  const layout=msgDrawBlock({text:b.text,budget:s.shown,x:76,y:461,w:760,h:39,maxH:15,minH:12,lineMul:1.15,color:'#fff6e6',alpha:1,outline:false,align:'center',stableCenter:true,valign:'middle'});
+  if(!F12.movie)controlHintRow([['pad_a','NEXT'],['pad_start','SKIP']],505,456,880,8);
+  msgFaceUse(null);F12.caption={who:b.who,text:b.text,shown:s.shown,layout,rect:{x:0,y:435,w:912,h:77}};return;
+ }
+ const pk=b.pilot,role=pk?'crew':b.avatar==='holt'||b.who==='BASE SYSTEM'?'command':b.avatar?'hostile':'narration';
  if(!cx4Frame(role,10,346,892,166,pk))return;const pose=f12Mouth(b,s),room=f12Room(b);
  // Portraits share one measured bay and always sit on the lower panel edge.
  if(pk)f12Blit('mini-'+room+'-'+pk,pose,30,413);
@@ -91,7 +116,13 @@ function f12Draw(s){
  }
  if(b.reading){msgFaceUse('dialogue');msgText(b.reading,456,b.text?332:478,13,'#e9e3b9',1,1,.02);msgFaceUse(null);}
  if(b.visual==='card'){
-  msgFaceUse('dialogue');msgText('Bullets of Fury,',456,215,36,'#fff0ca',1,1,.02);msgText('will continue!',456,281,32,'#e7a76a',1,1,.02);msgFaceUse(null);
+  msgFaceUse('dialogue');
+  msgText('DRACODIA DEFEATED',456,170,28,'#fff0ca',1,1,.02);
+  const callSign=coopActive()?cinPilotName(run.pilot)+' & '+cinPilotName(run2.pilot):cinPilotName(run.pilot);
+  msgText(callSign.toUpperCase()+'  /  '+diffKey.toUpperCase(),456,224,15,'#c9e8de',1,1,.02);
+  const score=(run.score||0)+(coopActive()?(run2.score||0):0);
+  msgText('FINAL SCORE  '+score.toLocaleString('en-US'),456,277,20,'#fff0ca',1,1,.02);
+  msgText('BULLETS OF FURY WILL RETURN',456,355,13,'#e7a76a',1,1,.02);msgFaceUse(null);
   if(!F12.movie&&s.t>3){msgFaceUse('dialogue');controlHintRow([['pad_start','TITLE']],490,456,870,14);msgFaceUse(null);}
  }
  f12Caption(b,s);
@@ -127,9 +158,8 @@ function f12Step(s,dt){
   if(Snd.cur)Snd.cur.volume=clamp((b.who?.length ? .27 : .42)*Snd.vol.music*Snd.vol.master,0,1);
  }
  for(const [at,key]of b.cue||[])f12Cue(s,b,key,at,prev);
- // Dialogue waits for the player; action beats retain their authored timing.
- // Preview movie export advances explicitly using the same frame selection.
- if(s.phase!=='card'&&(!b.who||F12.autoAdvance)&&s.t>=Math.max(b.duration,b.text.length/34+.95))f12Advance(s);
+ // Hold long enough to read the full line before the next shot.
+ if(s.phase!=='card'&&s.t>=Math.max(b.duration,b.text.length/34+.95))f12Advance(s);
 }
 triggerVictory=function(){F12.current=null;f12Stop();return F12.base.trigger.apply(this,arguments);};
 const F12_DRAW=drawVictory;

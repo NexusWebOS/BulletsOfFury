@@ -116,26 +116,27 @@ v18Clear=function(b){if(rd74Own(b)){hb20State(b).rf1110=null;Snd.stopCue('rd74Wa
 setState=function(s){if(s!==GS.PLAY&&s!==GS.PAUSED&&rd74Own(boss)){Snd.stopCue('rd74WaveCharge');Snd.stopCue('rd74WaveFire');}return RF1110.base.state.apply(this,arguments);};
 // The shared simulation schedule owns all 26 visible charge strikes exactly once.
 const rf1110LegacyBolts=rd74BoltTick;rd74BoltTick=function(b,A,dt){if(A?.type==='rage'&&A.t>=2.16)return;return rf1110LegacyBolts.apply(this,arguments);};
-// Decode and prepare the small pre-rage throw cells behind the native loading
-// gate. The first charge must not pay the old lazy atlas/cell decoding cost.
-const rf1110NativeReady=stageLoadReady,rf1110Decoded=new WeakMap(),rf1110Uploaded=new Set();
+// Decode the source sheets and prepare cropped throw cells during loading.
+// Reading back the display canvas here stalls on every queued GPU draw.
+const rf1110NativeReady=stageLoadReady,rf1110PreparedCells=new WeakMap();
 function rf1110Prepared(stage){
- if(stage!==5&&stage!==8)return true;const bank=stage===5?'blue-overhead':'corrupt-overhead',cells=[];
- for(let f=0;f<=8;f++)for(const mat of ['regular','chrome','hit'])cells.push('ba119_'+bank+'_'+mat+'_'+f);
- let ready=true,uploadBudget=1;for(const k of cells)if(!XART.rdy(k))ready=false;
- for(const k of [...rf1110Keys(stage),...cells,...(stage===5?['rh1110_flight','rh1110_flight_hit']:[])]){
-  if(!XART.rdy(k)){ready=false;continue;}const im=XART.get(k);if(im&&typeof im.decode==='function'){
-   if(!rf1110Decoded.has(im)){rf1110Decoded.set(im,false);im.decode().then(()=>rf1110Decoded.set(im,true)).catch(()=>rf1110Decoded.set(im,true));}
-   if(!rf1110Decoded.get(im)){ready=false;continue;}
-  }
-  if(im&&!rf1110Uploaded.has(k)){
-   ready=false;if(uploadBudget>0){
-    // Force the first raster/texture preparation under the loading overlay,
-    // one resource per tick. These pixels are never used as game artwork.
-    ctx.save();try{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false;const saved=ctx.getImageData(0,0,16,16);ctx.drawImage(im,0,0,Math.min(im.width,384),Math.min(im.height,448),0,0,16,16);ctx.getImageData(0,0,1,1);ctx.putImageData(saved,0,0);}finally{ctx.restore();}
-    rf1110Uploaded.add(k);uploadBudget--;
-   }
-  }
+ if(stage!==5&&stage!==8)return true;
+ let ready=true;
+ for(const key of [...rf1110Keys(stage),...(stage===5?['rh1110_flight','rh1110_flight_hit']:[])]){
+  const im=XART.raw(key);
+  _stageLoadDecode(im);
+  if(!im?.complete||!im.naturalWidth||im._bofStageDecodeDone!==1)ready=false;
+ }
+ const bank=stage===5?'blue-overhead':'corrupt-overhead';
+ for(const mat of ['regular','chrome','hit']){
+  const key='ba119_'+bank+'_'+mat+'_';
+  const im=XART.raw(XART.root(key+'0'));
+  _stageLoadDecode(im);
+  if(!im?.complete||!im.naturalWidth||im._bofStageDecodeDone!==1){ready=false;continue;}
+  const frame=rf1110PreparedCells.get(im)||0;
+  if(frame>8)continue;
+  if(XART.rdy(key+frame))rf1110PreparedCells.set(im,frame+1);
+  return false;
  }
  return ready;
 }

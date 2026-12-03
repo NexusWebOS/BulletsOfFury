@@ -37,7 +37,32 @@ whvDrawAce=function(b){const A=b._whv?.ace,a=A&&!b.dead&&p2AceView(b,A);
  P2MC.draws.ace=(P2MC.draws.ace||0)+1;A._p2MotionKey=a.key;
  const r=b.hp/b.maxhp;whvPartFx(b,{x:A.x-58,y:A.y},r,false,.8,5);whvPartFx(b,{x:A.x+58,y:A.y},r,false,.8,6.3);
 };
-s6OpeningDraw=function(){const O=s6Opening;if(!O)return;ctx.save();ctx.imageSmoothingEnabled=false;
+const P2_OPENING_KEYS=[...P2_OPENING_ART.headings,...P2_OPENING_ART.rolls].map(page=>{
+ XART._src[page.key]=page.path;return page.key;
+});
+const P2_OPENING_LOAD=stageLoadBegin;
+stageLoadBegin=function(n,keys){return P2_OPENING_LOAD.call(this,n,n===6?[...(keys||[]),...P2_OPENING_KEYS]:keys);};
+
+function p2OpeningPose(j){
+ const B=P2_OPENING_ART,dir=s1aDir(j.heading??-Math.PI/2,B.dirs);
+ const a=Math.PI/2+dir*TAU/B.dirs,k=(j.age==null?74:lerp(28,61,clamp(j.age/.55,0,1)))/204;
+ if(j.rollFrame==null)return {key:B.headings[dir>>4].key,frame:dir%16,k,angle:a,dx:Math.cos(a)*85,dy:Math.sin(a)*85};
+ const side=j.side>0?1:0,frame=j.rollFrame,[dx,dy]=B.rollSockets[side][frame];
+ return {key:B.rolls[side].key,frame,k,angle:j.heading,dx,dy};
+}
+function p2OpeningNose(j){
+ if(j._mission29)return missionJetNose(j);
+ const P=p2OpeningPose(j);return{x:j.x+P.dx*P.k,y:j.y+P.dy*P.k,angle:P.angle};
+}
+function p2OpeningJetDraw(j,alpha,rank){
+ const P=p2OpeningPose(j),cell=P2_OPENING_ART.cell,size=cell*P.k;
+ if(!XART.rdy(P.key))return;
+ ctx.save();ctx.globalAlpha=alpha;
+ ctx.drawImage(XART.get(P.key),P.frame%4*cell,Math.floor(P.frame/4)*cell,cell,cell,j.x-size/2,j.y-size/2,size,size);
+ ctx.restore();
+ s6OpeningGunDraw(j,rank);
+}
+s6OpeningDraw=function(){const O=s6Opening;if(!O)return;const rank=fr27Difficulty();ctx.save();ctx.imageSmoothingEnabled=false;
  if(O.phase==='flyover'&&XART.rdy('whv_closed')){
   const {x,y,w,h,sc}=s6OpeningCarrierPose(O),open=O.t>=1.55&&O.t<6.8&&XART.rdy('whv_open');
   const hullKey=open?'whv_open':'whv_closed',c=XART.get(hullKey),shadow=xartTint(hullKey,'#01030a',1);
@@ -45,13 +70,10 @@ s6OpeningDraw=function(){const O=s6Opening;if(!O)return;ctx.save();ctx.imageSmoo
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI);ctx.drawImage(c,-w/2,-h/2,w,h);
   if(XART.rdy('whv_fan')){const fan=XART.get('whv_fan');for(const side of [-1,1]){
    ctx.save();ctx.translate(side*169.5*sc,-10*sc);ctx.rotate(O.t*12*side);ctx.drawImage(fan,-53*sc,-53*sc,106*sc,106*sc);ctx.restore();}}
-  ctx.restore();for(const j of O.carrierJets){const roll=clamp((j.age-.31)/.52,0,1),a=roll>0&&roll<1?p2StealthMotion('blue','roll',roll,j.side):null;
-   const key=a?.key||'whv_ace';if(!XART.rdy(key))continue;const im=XART.get(key),hh=lerp(28,61,clamp(j.age/.55,0,1))*(a?256/204:1),ww=hh*im.width/im.height;
-   ctx.save();ctx.translate(j.x,j.y);ctx.rotate(Math.PI);ctx.drawImage(im,-ww/2,-hh/2,ww,hh);ctx.restore();j._p2MotionKey=key;}
- }else if(!['countdown','flyover'].includes(O.phase)&&XART.rdy('whv_ace')){
-  const im=XART.get('whv_ace'),alpha=O.phase==='cloak'?.035+.065*clamp((O.t-19.5)/2.5,0,1):O.phase==='reveal'?.10+.90*clamp(O.t/2.8,0,1):1;
-  for(const j of O.jets){ctx.save();ctx.translate(j.x,j.y);ctx.globalAlpha=alpha;ctx.rotate(Math.PI);
-   const hh=74,ww=hh*im.width/im.height;ctx.drawImage(im,-ww/2,-hh/2,ww,hh);ctx.restore();}
+  ctx.restore();for(const j of O.carrierJets)p2OpeningJetDraw(j,1,rank);
+ }else if(!['countdown','flyover'].includes(O.phase)){
+  const alpha=O.phase==='cloak'?.035+.065*clamp((O.t-19.5)/2.5,0,1):O.phase==='reveal'?.10+.90*clamp(O.t/2.8,0,1):1;
+  for(const j of O.jets)p2OpeningJetDraw(j,alpha,rank);
  }ctx.restore();if(O.phase==='countdown'){ctx.save();worldXformEscape();msgText(O.t<3?String(3-Math.floor(O.t)):'GO!',VW/2,VH*.40,58,'#ffffff',0,1,.07);ctx.restore();}
 };
 function p2MaverickBall(x,y,size,t,full,alpha=1){

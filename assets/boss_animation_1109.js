@@ -33,10 +33,14 @@ function ba119Blue(b){return c25Own(b)&&!b.dead&&!b._gp4Host&&!b._hammerTime?.ha
 function ba119Frame(list,u){const v=clamp(u,0,.999999)*list.length,i=Math.floor(v),a=list[i],b=list[i+1]??a+1,d=(b-a+16)%16;return (a+(v-i)*(d<=2?d:0))%16;}
 const BA119_REPEAT={wind:.76,impact:1.02,left:1.18,leftHit:1.68,leftEnd:2.24,right:2.24,rightHit:2.74,rightEnd:3.30,end:3.55};
 function ba119SideFrame(age){return age<.5?age/.5*5:age<.78?5+(age-.5)/.28*4:9+(age-.78)/.28*7;}
+function ba119SideSweeps(P){return P.difficulty==='furious'||P.difficulty==='insanity';}
 function ba119PairPose(b,P){const t=P.clock,T=BA119_REPEAT,k=P.scale||1,mat=c27Material(b);
  if(t<T.wind)return ba119Pose('blue-overhead',ba119Frame([11,12,13,14,15,0,1,2,3,4,5,6,7,8],t/T.wind),mat,k);
  if(t<T.impact)return ba119Pose('blue-overhead',9+(t-T.wind)/(T.impact-T.wind)*3,mat,k);
- if(P.difficulty!=='furious')return ba119Pose('blue-overhead',12+(t-T.impact)/.65*3,mat,k);
+ if(!ba119SideSweeps(P)){
+  const recover=clamp((t-T.impact-.09)/.56,0,1);
+  return ba119Pose('blue-overhead',11+recover*4.99,mat,k);
+ }
  if(t<T.left)return ba119Pose('blue-overhead',11,mat,k);
  if(t<T.leftEnd)return ba119Pose('blue-sides',ba119SideFrame(t-T.left),mat,k);
  if(t<T.rightEnd)return ba119Pose('blue-right',ba119SideFrame(t-T.right),mat,k);
@@ -45,7 +49,7 @@ function ba119PairPose(b,P){const t=P.clock,T=BA119_REPEAT,k=P.scale||1,mat=c27M
 hj22Pair=function(b,kind,target){const P=BA119.base.pair.apply(this,arguments);if(kind==='blue'&&ba119Blue(b)){
  P.ba119=true;P.origin={x:b.x,y:b.y};P.target={...target};P.difficulty=diffKey;P.track=null;
  ba119Log('planted-combo-start',{stage:5,difficulty:diffKey,origin:P.origin});}return P;};
-hf22PairDuration=function(P){return P.ba119?(P.difficulty==='furious'?BA119_REPEAT.end:1.67):BA119.base.duration(P);};
+hf22PairDuration=function(P){return P.ba119?(ba119SideSweeps(P)?BA119_REPEAT.end:1.67):BA119.base.duration(P);};
 hf22PairPose=function(b,P){return P?.ba119?ba119PairPose(b,P):BA119.base.pairPose.apply(this,arguments);};
 hf22FuriousPose=function(b,P){return P?.ba119?ba119PairPose(b,P):BA119.base.furiousPose.apply(this,arguments);};
 function ba119PairTick(b,P){const t=P.clock,T=BA119_REPEAT,k=P.scale||1;
@@ -57,7 +61,7 @@ function ba119PairTick(b,P){const t=P.clock,T=BA119_REPEAT,k=P.scale||1;
  };
  hit(2,T.impact,T.impact+.09,'hammerImpact');
  if(t>=T.impact&&!P.impact)P.impact=true;
- if(P.difficulty==='furious'){hit(3,T.leftHit,T.left+.78,'hammerThrow');hit(4,T.rightHit,T.right+.78,'hammerThrow');}
+ if(ba119SideSweeps(P)){hit(3,T.leftHit,T.left+.78,'hammerThrow');hit(4,T.rightHit,T.right+.78,'hammerThrow');}
  if(t<T.impact)combatWarningTick(P,'ba119-repeat',Math.min(t,T.wind),T.wind);
 }
 hj22PairTick=function(b,P){return P.ba119?ba119PairTick(b,P):BA119.base.pairTick.apply(this,arguments);};
@@ -66,7 +70,7 @@ c27ComboTick=function(b,P){return P.ba119?ba119PairTick(b,P):BA119.base.combo.ap
 hj22PairDraw=function(b,P){if(!P.ba119)return BA119.base.warn.apply(this,arguments);if(b.dead)return;
  const t=P.clock,T=BA119_REPEAT,k=P.scale||1;
  if(t<T.impact){const a=P.ba119Mark||P.target;b20Reticle(a.x,a.y,54*k,clamp(t/T.wind,0,1));}
- if(P.difficulty==='furious')for(const [side,start,hit]of [['blue-sides',T.left,T.leftHit],['blue-right',T.right,T.rightHit]]){
+ if(ba119SideSweeps(P))for(const [side,start,hit]of [['blue-sides',T.left,T.leftHit],['blue-right',T.right,T.rightHit]]){
   if(t<start||t>=hit)continue;const a=ba119At(b,ba119Row(side,3),k),z=ba119At(b,ba119Row(side,8),k);
   combatWarningDraw(P,{x:a.x,y:a.y,ex:z.x,ey:z.y,width:58*k,progress:(t-start)/(hit-start),fieldOnly:true});
  }};
@@ -122,16 +126,21 @@ rd74Impact=function(b,A,i){if(A.type==='skystrike')ba119Root(b,A);const old=A['i
 v19NativeTick=function(b,dt){const A=rd74Own(b)&&hb20State(b)?.action,out=BA119.base.native.apply(this,arguments);
  if(A&&hb20State(b).action===A&&A.type==='skystrike'){const u=A.t-A.tell;if(u>=.55)ba119Root(b,A);
   if(A.strikes===4){if(u>=3.1375)rd74Impact(b,A,3);if(u>=3.75)rd74Impact(b,A,4);}
-  if(A.strikes===4)for(const [side,start]of [['left',2.7],['right',3.4]])if(u>=start&&u<start+.3)combatWarningTick(b,'ba119-rd74-'+A.serial+'-'+side,u-start,.3);
+ if(A.strikes===4)for(const [side,start,lead]of [['left',2.7,.4375],['right',3.4,.35]])if(u>=start&&u<start+lead)combatWarningTick(b,'ba119-rd74-'+A.serial+'-'+side,u-start,lead);
  }return out;};
 BA119.base.donorDraw=v19DonorDraw;
 v19DonorDraw=function(b){const out=BA119.base.donorDraw.apply(this,arguments);if(rd74Own(b)){const Q=hb20State(b),A=Q.action;if(A?.type==='skystrike'){
  const u=A.t-A.tell;if(A.strikes>1&&u>=1.4&&u<2.3)b20Reticle(A.target.x,A.target.y,52,clamp((u-1.4)/.45,0,1));
- if(A.strikes===4)for(const [side,start,f]of [['left',2.7,3],['right',3.4,3]])if(u>=start&&u<start+.3){const bank=side==='left'?'corrupt-sides':'corrupt-right',a=rd74Point(b,ba119Corrupt(Q,f,bank)),z=rd74Point(b,ba119Corrupt(Q,f+3,bank));
- combatWarningDraw(A,{x:a.x,y:a.y,ex:z.x,ey:z.y,width:56,progress:(u-start)/.3,fieldOnly:true});}
+ if(A.strikes===4)for(const [side,start,lead]of [['left',2.7,.4375],['right',3.4,.35]]){
+  if(u<start||u>=start+lead)continue;
+  const bank='corrupt-overhead-'+side;
+  const from=rd74Point(b,ba119Corrupt(Q,8,bank)),to=rd74Point(b,ba119Corrupt(Q,11,bank));
+  combatWarningDraw(A,{x:from.x,y:from.y,ex:to.x,ey:to.y,width:56,progress:(u-start)/lead,fieldOnly:true});
+ }
  }}return out;};
 BA119.base.start=hb20Start;
 hb20Start=function(b,type){const A=BA119.base.start.apply(this,arguments);if(rd74Own(b)&&A?.type==='skystrike'){
+ if(typeof td1111Choose==='function')td1111Choose(hb20State(b),8);
  const origin={x:b.x,y:b.y};ba119Root(b,A);A.target=rd74Point(b,ba119Corrupt(hb20State(b),11));b.x=origin.x;b.y=origin.y;b._drawY=b.y;}return A;};
 BA119.base.glowActive=cgActive;
 cgActive=function(b){const h=b?._hammer;return ba119Blue(b)&&!h.c25Knock&&!h.hb20Pickup&&['warn','leap','recover','storm_warn','storm_slam','giant_dive','giant_sweep','c27_depth_combo','hf22_storm_combo','curl','ball','uncurl'].includes(h.state)?false:BA119.base.glowActive.apply(this,arguments);};
@@ -165,6 +174,12 @@ for(const bank of ['sideL','sideR','jumpL','jumpR']){const rows=RD88_ART.banks[b
   const spans=m.spans.map((row,y)=>{if(Math.abs(y-m.tip[1])>48)return[];const out=[];for(let k=0;k<row.length;k+=2){const lo=Math.max(row[k],m.tip[0]-52),hi=Math.min(row[k+1],m.tip[0]+52);if(hi>lo)out.push(lo,hi);}return out;});
   q.claws[side]={...part,spans};
  }
+ // These warning silhouettes cover the swept tip of the equipped whole-arm poses.
+ RD88_ART.warnings[bank].forEach((warning,colour)=>{
+  warning.key='ba119_claw_warning_'+bank+'_'+colour;
+  warning.path='assets/game/levels/stage_08/boss/claw_warnings_1202/'+bank+'_'+colour+'.png';
+  XART._src[warning.key]=warning.path;
+ });
 }
 globalThis.BOF_BOSS_ANIMATION_1109=BA119;
 // Both legacy float owners run outside the melee helper. Remove their

@@ -26,17 +26,23 @@ module.exports=function(vm,ctxv,ok){
  coopOn=true;run2.pilot='cole';o['Decker and Cole co-op may both speak']=missionRadioWho('DECKER')==='DECKER'&&missionRadioWho('COLE')==='COLE';coopOn=false;
  for(const diff of ['normal','hard','furious']){
   diffKey=diff;DIFF=DIFFS[diff];beginStage(6);setState(GS.PLAY);story=null;enemies=[];eBullets=[];groundTargetingReset();
-  const O=missionAssaultStart(),n=O.n,side=O.events.filter(q=>q.kind==='lane'&&q.direction!=='south'),bomb=O.events.filter(q=>q.kind==='bomb'),south=O.events.filter(q=>q.direction==='south');
-  o[diff+' side gates start right then left and leave a safe row']=side[0].direction==='west'&&side.some(q=>q.direction==='east')&&side.filter(q=>q.direction==='west').length===(n===0?3:4);
-  o[diff+' bombing passes begin on the left and have no zone entries']=bomb[0].direction==='east'&&bomb.some(q=>q.direction==='west')&&bomb.every(q=>q.kind==='bomb');
-  o[diff+' descending gates scale simultaneous pressure and weapons']=south.length===[3,8,15][n]&&south.every(q=>n===2||q.attack===null);
-  const e=missionJetSpawn(south[0],O);e.x=worldWidth()/2;e.y=viewTopY()+85;const sx=e.x,sy=e.y;s6StrikeTick(e,.1);
-  o[diff+' jets use straight committed movement at the intended speed']=e.x===sx&&Math.abs(e.y-sy-[350,455,570][n]*.1)<.001;
-  if(n<2)o[diff+' southbound gate jets remain gun-free']=eBullets.length===0&&groundTargetingFx.length===0;
-  const crossing=missionJetSpawn(side[0],O);crossing.x=worldWidth()/2;crossing.y=VH*.4;s6StrikeTick(crossing,.1);
-  o[diff+' sideways gates now drop warned bombs']=groundTargetingFx.some(q=>q._mission29&&!q.track);
+  const O=missionAssaultStart(),n=O.n,fast=O.events.filter(q=>q.kind==='lane'&&q.fast),bomb=O.events.filter(q=>q.kind==='bomb'),south=O.events.filter(q=>q.kind==='lane'&&!q.fast);
+  o[diff+' fast top gates sweep right then left and leave a safe column']=fast[0].bank===1&&fast.some(q=>q.bank===-1)&&fast.filter(q=>q.bank===1).length===(n===0?3:4);
+  o[diff+' fighters and bombers use the top edge']=O.events.every(q=>q.direction==='south')&&[fast[0],bomb[0]].every(q=>missionJetSpawn(q,O).y<viewTopY());
+  o[diff+' bombing passes reserve the conventional drop owner']=bomb[0].bank===-1&&bomb.some(q=>q.bank===1);
+  o[diff+' descending gates scale simultaneous pressure and cycle three routes']=south.length===[3,8,15][n]&&new Set(south.map(q=>q.flight)).size===3;
+  const e=missionJetSpawn(south[0],O);e.x=worldWidth()/2-100;e.y=viewTopY()-15;player.x=worldWidth()/2+85;player.y=VH-48;
+  const sx=e.x,sy=e.y;s6StrikeTick(e,.1);
+  o[diff+' jets enter on the gate heading at the intended speed']=Math.abs(e.x-sx)<.001&&Math.abs(e.y-sy-[350,455,570][n]*.1)<.001;
+  const before=eBullets.length;let tip;
+  for(let i=0;i<80&&eBullets.length===before;i++){tip=missionJetNose(e);s6StrikeTick(e,1/60);}
+  const shot=eBullets[before];
+  o[diff+' gate jet turns and shoots forward from its warned nose']=!!shot&&Math.abs(e.x-sx)>1&&Math.hypot(shot.x-tip.x,shot.y-tip.y)<.001&&
+    Math.abs(Math.atan2(shot.vy,shot.vx)-tip.angle)<.001&&shot._ordinaryHostile&&!shot._shootable;
+  const crossing=missionJetSpawn(fast[0],O);crossing.x=worldWidth()/2;crossing.y=VH*.4;s6StrikeTick(crossing,.1);
+  o[diff+' strafing gates do not spawn bombs']=!groundTargetingFx.some(q=>q._mission29);
   const jet=missionJetSpawn(bomb[0],O);jet.x=worldWidth()/2;jet.y=VH*.5;s6StrikeTick(jet,.1);
-  o[diff+' bomber commits a dodgeable retina with the shared explosion owner']=groundTargetingFx.some(q=>q._mission29&&!q.track&&!q.lane&&q.warn>=1.35&&typeof q.onImpact==='function');
+  o[diff+' bomber commits a dodgeable retina and conventional impact']=groundTargetingFx.some(q=>q._mission29&&!q.track&&!q.lane&&q.warn>=1.35&&q.sound==='expBig'&&typeof q.onImpact==='function');
   enemies=[];groundTargetingReset();O.index=O.events.length;O.t=O.finish;O.lanes=[];missionAssaultTick(O,.01);
   o[diff+' assault exits cleanly and lets the normal mission advance']=s6Opening===null&&run._mission29OpeningDone;
  }

@@ -4,7 +4,7 @@ const EH57={base:{init:s9VoidHorizonInit,tick:s9VoidHorizonTick,draw:s9VoidHoriz
  targets:retinaBossTargets,eye:s5924Eye,set:s5924Set,projectile:drawCombatFinalProjectile,update:updatePlay,
  intercept:enemyOrdnanceCanIntercept,element:enemyOrdnanceElement,rules:s3kOrdnanceRules,load:stageLoadBegin},events:[],owners:new Set()};
 for(const[name,a]of Object.entries(EH57_ART)){ER28_ART['eh57_'+name]=a;XART._src[a.key]=a.path;}
-function eh57Own(b){return run.stage===9&&b===subBoss&&!!b?._s9rift?.s5924;}
+function eh57Own(b){return run.stage===9&&(b===boss||b===subBoss)&&!!b?._s9rift?.s5924;}
 function eh57Log(event,data={}){EH57.events.push({event,time:efxClock,...data});if(EH57.events.length>1800)EH57.events.shift();}
 function eh57State(b){if(!b._eh57){b._eh57={clock:0,t:0,mode:'entry',half:false,protected:true,frame:0,angle:0,turn:0,dashTurn:0,
  origin:{x:camLeftX()+viewW()/2,y:viewTopY()+205},from:{x:b._s9rift.core.x,y:viewTopY()-240},beams:[],next:0,pulse:0,hit:new Map()};EH57.owners.add(b);}return b._eh57;}
@@ -122,7 +122,7 @@ s9VoidHorizonDraw=function(b){if(!eh57Own(b))return EH57.base.draw.apply(this,ar
  if(H.beams.length)eh57Blit('muzzle',Math.floor((H.clock-(H.fireBorn||0))*30)%8,w.x,w.y);
  if(H.mode==='orb'&&charging)eh57Blit(H.half?'orb_water':'orb',Math.floor(H.clock*28)%16,w.x,w.y);
  if(H.mode==='dash'&&H.phase==='dash')for(let i=1;i<=4;i++)eh57Blit('dash',((Math.round(H.dashAngle/TAU*64)%64)+64)%64*8+(Math.floor(H.clock*24)+i)%8,w.x-Math.cos(H.dashAngle)*i*50,w.y-Math.sin(H.dashAngle)*i*50);
- drawSubBossBar(b);return true;
+ if(b===subBoss)drawSubBossBar(b);return true;
 };
 drawCombatFinalProjectile=function(q){if(q?._eh57Owner){const H=eh57State(q._eh57Owner),f=Math.floor((efxClock-q._eh57Born)*28)%16;
   if(q._eh57Orb)return eh57Blit(q._eh57Water?'orb_water':'orb',f,q.x,q.y);

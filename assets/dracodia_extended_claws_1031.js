@@ -46,17 +46,17 @@ function rd88Tick(b,P,dt){P.t+=dt;P.local+=dt;P.warning=null;const N=b._r30.v18;
  if(P.stage!==S.kind||P.index!==S.index){P.stage=S.kind;P.index=S.index;rd88Log(b,'motion',{stage:S.kind,index:S.index,side,step:P.step});if(S.kind==='side-rake'||S.kind==='jump-strike')Snd.play('slice',.95);if(S.kind==='leap')Snd.play('jetDash',.65);}
  b._noHit=false;
  if(S.kind==='prime'){rd88Pose(P,'coil',e*19);b.x=lerp(P.origin.x,P.sideHome.x,e);b.y=lerp(P.origin.y,P.sideHome.y,e);}
- else if(S.kind==='side-tell'){rd88Pose(P,bank,e*15);rd88At(b,P,P.sideHome);rd88Warn(b,P,'rake',S.index,P.local,S.duration,P.sideHome,bank);}
- else if(S.kind==='side-rake'){rd88Pose(P,bank,16+u*15);rd88At(b,P,P.sideHome);rd88Touch(b,P,side);}
+ else if(S.kind==='side-tell'){rd88Pose(P,bank,15*v19Ease(Math.min(1,u/.78)));rd88At(b,P,P.sideHome);rd88Warn(b,P,'rake',S.index,P.local,S.duration,P.sideHome,bank);}
+ else if(S.kind==='side-rake'){rd88Pose(P,bank,16+15*Math.min(1,u/.78));rd88At(b,P,P.sideHome);rd88Touch(b,P,side);}
  else if(S.kind==='side-retract'){rd88Pose(P,bank,32+u*11);rd88At(b,P,P.sideHome);}
  else if(S.kind==='recede'){rd88Pose(P,'recede',e*19);b.x=lerp(P.sideHome.x,P.back.x,e);b.y=lerp(P.sideHome.y,P.back.y,e);rd88Warn(b,P,'landing',0,P.local,1.58,firstAnchor,rd88Bank(P.order[0],true));}
  else if(S.kind==='background'){rd88Pose(P,'recede',19);b.x=P.back.x+Math.sin(P.local*3)*3;b.y=P.back.y+Math.sin(P.local*4)*2;rd88Warn(b,P,'landing',0,.65+P.local,1.58,firstAnchor,rd88Bank(P.order[0],true));}
  else if(S.kind==='leap'){rd88Pose(P,'recede',19);b.x=lerp(P.back.x,firstAnchor.x,e);b.y=lerp(P.back.y,viewTopY()-150,e);b._noHit=true;rd88Warn(b,P,'landing',0,.95+P.local,1.58,firstAnchor,rd88Bank(P.order[0],true));}
  else if(S.kind==='approach'){rd88Pose(P,'approach',e*19);b.x=firstAnchor.x;b.y=lerp(viewTopY()-150,firstAnchor.y,e);rd88Warn(b,P,'landing',0,1.2+P.local,1.58,firstAnchor,rd88Bank(P.order[0],true));}
- else if(S.kind==='jump-tell'){rd88Pose(P,bank,e*11);const from=S.index?firstAnchor:anchor;b.x=lerp(from.x,anchor.x,e);b.y=lerp(from.y,anchor.y,e)-Math.sin(u*Math.PI)*(S.index?32:0);rd88Warn(b,P,'jump',S.index,P.local,S.duration,anchor,bank);}
- else if(S.kind==='jump-strike'){rd88Pose(P,bank,12+u*15);rd88At(b,P,anchor);rd88Touch(b,P,side);if(u>.84)rd88Impact(b,P,S.index);}
+ else if(S.kind==='jump-tell'){rd88Pose(P,bank,11*v19Ease(Math.min(1,u/.78)));const from=S.index?firstAnchor:anchor;b.x=lerp(from.x,anchor.x,e);b.y=lerp(from.y,anchor.y,e)-Math.sin(u*Math.PI)*(S.index?32:0);rd88Warn(b,P,'jump',S.index,P.local,S.duration,anchor,bank);}
+ else if(S.kind==='jump-strike'){rd88Pose(P,bank,12+15*Math.min(1,u/.78));rd88At(b,P,anchor);rd88Touch(b,P,side);if(P.frame===27)rd88Impact(b,P,S.index);}
  else if(S.kind==='jump-retract'){rd88Pose(P,bank,28+u*7);rd88At(b,P,anchor);}
- else {rd88Pose(P,'settle',e*15);const lastSide=P.order[1],last=rd88Anchor(P.marks[1],rd88Bank(lastSide,true),lastSide);b.x=lerp(last.x,P.home.x,e);b.y=lerp(last.y,P.home.y,e);}
+ else {rd88Pose(P,'settle',e*15);const lastSide=P.order[1],last=P.recoveryFrom||rd88Anchor(P.marks[1],rd88Bank(lastSide,true),lastSide);b.x=lerp(last.x,P.home.x,e);b.y=lerp(last.y,P.home.y,e);}
  b._noHit=b._noHit||P.depth<.85;b.enter=false;N.archiveDepth=P.depth;N.archiveEnergy=0;N.home={x:b.x,y:b.y};P.previous={bank:P.bank,frame:P.frame,x:b.x,y:b.y};
 }
 r30Tick=function(b,dt){const P=rd88Act(b);if(!P)return RD88.base.tick.apply(this,arguments);dt=clamp(dt||0,0,.05);j3Timers(b,dt);dr5TalkTick(b,dt);const N=b._r30.v18,Q=v17Clock(b);N.age+=dt;N.formClock+=dt;Q.t+=dt;Q.combat+=dt;Q.transition+=dt;rd88Tick(b,P,dt);};
@@ -74,7 +74,21 @@ function rd88Warning(b,P,front=false){const W=P.warning;if(!W||!rd77Side(b,W.sid
 r30DrawBoss=function(b){const P=rd88Act(b);if(!P)return RD88.base.draw.apply(this,arguments);rd88Warning(b,P);const q=rd88Frame(b);for(const id of ['left','core','right']){const part=b.parts.find(p=>p.id===id);if(part&&!part.destroyed)rd88Blit(q.parts[id],b,Math.max(b.flash||0,part.flash||0)>.025&&Math.floor(efxClock*36)%2===0);}rd88Warning(b,P,true);};
 target17BossContact=function(b){if(rd88Act(b))return false;return RD88.base.contact.apply(this,arguments);};
 v18Warnings=function(b){if(rd88Act(b))return;return RD88.base.warnings.apply(this,arguments);};
-function rd88Break(b,p,base,args){const P=rd88Act(b);if(!P||p.id==='core')return base.apply(null,args);if(p._rd88Broken)return;p._rd88Broken=p._rd77Broken=p._rd30Shattered=true;const a=rd88Frame(b).parts[p.id];for(const q of a.rupture)explode(b.x+q[0],b.y+q[1],34,'purple');Snd.play('combatModule0927',.8);if(P.warning?.side===p.id)P.warning=null;rd88Log(b,'whole-claw-break',{part:p.id});}
+function rd88Break(b,p,base,args){
+ const P=rd88Act(b);
+ if(!P||p.id==='core')return base.apply(null,args);
+ if(p._rd88Broken)return;
+ p._rd88Broken=p._rd77Broken=p._rd30Shattered=true;
+ const arm=rd88Frame(b).parts[p.id];
+ for(const q of arm.rupture)explode(b.x+q[0],b.y+q[1],34,'purple');
+ Snd.play('combatModule0927',.8);
+ if(P.steps[P.step]?.kind!=='recover'){
+  // Breaking the combo gives the pilot a punish window at the actual break position.
+  P.recoveryFrom={x:b.x,y:b.y};
+  P.step=P.steps.length-1;P.local=0;P.warning=null;P.previous=null;
+ }
+ rd88Log(b,'whole-claw-break',{part:p.id});
+}
 v18Rupture=function(b,p){return rd88Break(b,p,RD88.base.rupture,arguments);};
 v19Rupture=function(b,p){return rd88Break(b,p,RD88.base.donor,arguments);};
 v18Clear=function(b){const P=b?._r30?.v18?.attack;if(P?._rd88){P.warning=null;P.contacts.clear();b._r30.v18.rd88Rig=null;rd88Log(b,'combo-cancel');}return RD88.base.clear.apply(this,arguments);};

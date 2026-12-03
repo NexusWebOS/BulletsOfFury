@@ -36,10 +36,14 @@ _liquidFrames=function(key){if(typeof key==='string'&&key.startsWith('ls112:')){
 drawAnimTerrain=function(frames){if(frames?.ls112)return ls112Bed(frames.ls112,arguments[5]||worldWidth());return LS112.base.terrain.apply(this,arguments);};
 connectorSurface=function(stage,joinY,width){if(ls112Live(stage)){const a=LS112_ART.levels[String(stage)];if(a.material&&ls112Bed(a.material,Math.max(width||0,VW),0,VH))return true;}return LS112.base.connector.apply(this,arguments);};
 function ls112Window(a,source,top=viewTopY(),height=viewH(),repeat=false){
- if(!XART.rdy(a.key))return false;const im=XART.get(a.key),H=a.h;let sy=Math.floor(source),dy=Math.round(top),left=Math.ceil(height);
- if(!repeat){if(sy<0){const n=Math.min(left,-sy);sy+=n;dy+=n;left-=n;}left=Math.min(left,H-sy);if(left>0)ctx.drawImage(im,0,sy,a.w,left,0,dy,a.w,left);return true;}
+ if(!XART.rdy(a.key))return false;const H=a.h;let sy=Math.floor(source),dy=Math.round(top),left=Math.ceil(height);
+ const blit=(from,count,to)=>{
+  if(typeof bofTerrainPageWindow==='function'&&bofTerrainPageWindow(ctx,a.key,from,a.w,count,to))return;
+  ctx.drawImage(XART.get(a.key),0,from,a.w,count,0,to,a.w,count);
+ };
+ if(!repeat){if(sy<0){const n=Math.min(left,-sy);sy+=n;dy+=n;left-=n;}left=Math.min(left,H-sy);if(left>0)blit(sy,left,dy);return true;}
  sy=((sy%H)+H)%H;
- while(left>0){const n=Math.min(left,H-sy);ctx.drawImage(im,0,sy,a.w,n,0,dy,a.w,n);dy+=n;left-=n;sy=0;}
+ while(left>0){const n=Math.min(left,H-sy);blit(sy,n,dy);dy+=n;left-=n;sy=0;}
  return true;
 }
 function ls112Power(source,top=viewTopY()){

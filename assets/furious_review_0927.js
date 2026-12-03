@@ -289,8 +289,8 @@ Object.assign(FR27_BASE,{play:updatePlay,wing:s6WingTick,rebelTick:rebelSquadTic
 hammerWeaponTargetable=function(b){return b?._hammer?.state==='fr_twirl'||FR27_BASE.weaponTargetable(b);};
 s6WingRadioPages=function(L){return[{text:L.full,dur:L.full.length/36+2.5}];};
 s6WingRadioDraw=function(){
- if(!s6WingRadioVisible())return;const L=s6Wing.line,count=Math.min(L.full.length,Math.floor(L.t*36)),key=L.who.toLowerCase();
- dlgBox({who:L.who,full:L.full,shown:L.full.slice(0,count),portrait:key,portraitKey:REBEL_KEYS.includes(key)?'rr_portrait_'+key:undefined,pw:VW*.72,tint:'#87ddff'});
+ if(!s6WingRadioVisible())return;const L=s6Wing.line;
+ h3Radio(L.who,L.full,Math.min(L.full.length,Math.floor(L.t*36)),VH*.76);
 };
 function fr27ChooseRoute(W,route){W.autoRoute=route;W.frBank=0;W.frStory=0;W.frChoice=null;Input.clearTaps();}
 function fr27RouteInput(W){

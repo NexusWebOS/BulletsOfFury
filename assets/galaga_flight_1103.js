@@ -7,7 +7,7 @@ const GF113={base:{spawn:spawnEnemy,beginAI:ai27Begin,endAI:ai27End,entry:enemyE
  groups:[],serial:0,events:[],flying:null,
  profiles:{small:{speed:200,turn:3.8,gap:.75,hold:.62,max:14},medium:{speed:160,turn:3.0,gap:1.05,hold:.85,max:16},large:{speed:136,turn:2.4,gap:1.45,hold:1.05,max:18}},
  models:{2:new Set(['skimmer','wasp','thunder','interceptor','basalt']),3:new Set(['interceptor']),
- 4:new Set(['command','heavyjet']),5:new Set(['skimmer']),6:new Set(['fighter_navy','fighter_teal','fighter_black','bomber_navy','bomber_black','heavy_wind','wind_zephyr','wind_gale','wind_stratus']),
+ 4:new Set(['command','heavyjet']),5:new Set(['skimmer']),
  7:new Set(['slime','missilejet','crescent']),8:new Set(['interceptor','imp','voidjet','hellwing','harrier']),9:new Set(['comet','skimmer','echo','tidal','beamship','harrier'])}};
 function gf113State(e){return e._v31||e._i31||e._s411||e._s511||e._s711||e._s811||e._s911||e._s1aFlight||e._r46||null;}
 function gf113Model(e){return e._v31?.model||e._i31?.model||e._s411?.model||e._s511?.model||e._s611?.model||e._s711?.model||e._s811?.model||e._s911?.model||e._r46?.model||e.type;}

@@ -75,7 +75,8 @@ function hc1007CrossDraw(b){
 }
 function hc1007Cancel(b){if(!b?._hc1007)return;b._hc1007.cross=null;b._hc1007.lines=[];eBullets=eBullets.filter(q=>q._hc1007Owner!==b);}
 mr27Damage=function(b){const r=HC1007_BASE.moduleDamage.apply(this,arguments);if(b?._hc1007){b._hc1007.lines=b._hc1007.lines.filter(L=>hc1007Alive(b,L.id));eBullets=eBullets.filter(q=>q._hc1007Owner!==b||hc1007Alive(b,q._hc1007Part));if(b.dead)hc1007Cancel(b);}return r;};
-beginStage=function(n){HC1007.history=[];const r=HC1007_BASE.begin.apply(this,arguments);if([4,5,6,8].includes(n))hc1007Warm();return r;};
+// The Stage 6 queue already loads the Rough Riders' shared warning art.
+beginStage=function(n){HC1007.history=[];const r=HC1007_BASE.begin.apply(this,arguments);if([4,5,8].includes(n))hc1007Warm();return r;};
 
 /* Pursuit bomber directors. Space uses crossing/paired lances; Earth uses
    marked flak gates and a committed moving gun pass. Destroyed engines reduce

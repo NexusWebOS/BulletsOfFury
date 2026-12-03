@@ -1,10 +1,7 @@
 'use strict';
 /* One continuous position per live aircraft. The native attack books, target
-   warnings, hit masks and HP remain authoritative. Authored grid replaces rock wall. */
-const RR65={base:{tick:rebelSquadTick,load:stageLoadBegin,wall:rr26DrawWall},frame:0,resolving:false,events:[],samples:[],maxStep:0,blocked:0};
-const RR65_GRID={key:'rr65_gold_grid',path:'assets/game/levels/stage_06/boss/riders_flight_grid_1030/gold_grid.png',cw:480,ch:64,cols:8,frames:40};
-XART._src[RR65_GRID.key]=RR65_GRID.path;
-stageLoadBegin=function(n,keys){return RR65.base.load.call(this,n,n===6?[...(keys||[]),RR65_GRID.key]:keys);};
+   warnings, hit masks and HP remain authoritative. */
+const RR65={base:{tick:rebelSquadTick},frame:0,resolving:false,events:[],samples:[],maxStep:0,blocked:0};
 function rr65Home(q,age=0){const w=viewW(),span=Math.min(100,(w-120)/4),cx=camLeftX()+w/2;
  const rook=boss?._rebels?.ships.find(q=>q.key==='rook'),A=rook?.rg4?.act;
  if(q!==rook&&A?.kind==='rk38spin'&&A.phase!=='recover'){const side=q.i<2?-1:1;return{x:cx+side*(w/2-62),y:PLAY.y+(q.i%2?232:97)};}
@@ -83,8 +80,4 @@ function rr65Separate(){return;}
 rebelSquadTick=function(b,dt){if(!rr45Scope(b))return RR65.base.tick.apply(this,arguments);const prior=new Map(b._rebels.ships.map(q=>[q,{x:q.x,y:q.y}])),G=b._rebels.gang1004,ord=new Set(G?.ord||[]),rounds=new Set(eBullets);RR65.frame++;
  const r=RR65.base.tick.apply(this,arguments);RR65.freshOrd=(b._rebels.gang1004?.ord||[]).filter(o=>!ord.has(o));RR65.freshRounds=eBullets.filter(o=>!rounds.has(o));
  rr65Resolve(b,clamp(dt,0,.05),prior);RR65.freshOrd=null;RR65.freshRounds=null;return r;};
-rr26DrawWall=function(W){if(!rr45Scope()||!W._rr45||W.t<W.cast)return RR65.base.wall.apply(this,arguments);const a=RR65_GRID;if(!XART.rdy(a.key))return;
- const f=W.t<W.cast+W.build?Math.min(15,Math.floor((W.t-W.cast)/W.build*16)):W.t>W.dur-W.fade?32+Math.min(7,Math.floor((W.t-W.dur+W.fade)/W.fade*8)):16+Math.floor(W.t*24)%16,r=rr26WallRect();
- ctx.drawImage(XART.get(a.key),f%a.cols*a.cw,Math.floor(f/a.cols)*a.ch,a.cw,a.ch,Math.round(r.x+r.w/2-a.cw/2),Math.round(r.y+r.h/2-a.ch/2),a.cw,a.ch);
-};
 globalThis.BOF_RIDERS_FLIGHT_GRID_1030=RR65;

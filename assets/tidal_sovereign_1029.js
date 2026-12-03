@@ -2,6 +2,101 @@
 /* TS58: immediate water Sovereign; actual sockets, liquid charge, finite water turns. */
 const TS58={events:[],owners:new Set(),serial:0,base:{bossSpawn:spawnBoss,init:s9FusionBossInit,tick:s9FusionBossTick,draw:shipBossDraw,mount:shipBossMount,hit:hitBoss,test:bossHitTest,clamp:er26DamageClamp,targets:retinaBossTargets,load:stageLoadBegin,update:updatePlay,projectile:drawCombatFinalProjectile,intercept:enemyOrdnanceCanIntercept,element:enemyOrdnanceElement,rules:s3kOrdnanceRules,spawn:spawnEnemy,enemy:s8MegaTick,enemyDraw:drawEnemy,ready:target17Ready}};
 for(const[n,a]of Object.entries(TS58_ART)){ER28_ART['ts58_'+n]=a;XART._src[a.key]=a.path;}
+// The Stage 9 miniboss uses two nacelles, a pressure keel, and an aft jet pump.
+const TIDAL_JET_ART='assets/game/levels/stage_09/boss/tidal_jet_1202/';
+for(const [id,file,w,h,cols,frames] of [
+ ['jet_hull','pressure-jet.webp',320,256,4,36],
+ ['relief','pressure-relief.webp',96,96,4,4]
+]){
+ const key='ts58_'+id;
+ ER28_ART[key]={key,cw:w,ch:h,cols,frames,pivot:[w/2,h/2]};
+ XART._src[key]=TIDAL_JET_ART+file;
+}
+const TIDAL_JET_SOCKETS={L:[86,224],R:[232,224],C:[160,236],circleL:[86,66],circleR:[232,66]};
+const TIDAL_JET_DIFFICULTY={
+ easy:{fan:[0],cadence:.50,extraTell:.55},
+ normal:{fan:[-.12,0,.12],cadence:.38,extraTell:.30},
+ hard:{fan:[-.12,0,.12],cadence:.28,extraTell:.15},
+ furious:{fan:[-.24,-.12,0,.12,.24],cadence:.23,extraTell:0},
+ insanity:{fan:[-.24,-.12,0,.12,.24],cadence:.20,extraTell:0}
+};
+function tidalJet(b){return !!(b?.mini&&b._ts58&&b===subBoss);}
+function tidalJetParts(b){
+ // Spawn finalizes difficulty and co-op HP after the encounter initializer.
+ const T=b._ts58;
+ if(!T.parts){
+  const pod=b.maxhp/4;
+  const pump=Math.round(b.maxhp*.175);
+  T.parts=[pod,b.maxhp-2*pod-pump,pod,pump].map((hp,i)=>({hp,maxhp:hp,index:i,flash:0,dead:false,breakAge:-1}));
+ }
+ return T.parts;
+}
+function tidalJetSlots(b,slots){
+ if(!tidalJet(b))return slots;
+ const parts=tidalJetParts(b);
+ return slots.filter(slot=>!parts[slot.endsWith('L')?0:slot.endsWith('R')?2:slot==='C'?3:1].dead);
+}
+function tidalJetPartAt(b,x,y){
+ if(b.dead||b.enter||b._ts58.protected)return null;
+ return tidalJetHullPixel(b,x,y);
+}
+function tidalJetHullPixel(b,x,y){
+ const px=x-b.x,py=y-(b._drawY??b.y);
+ if(Math.abs(px)>=160||Math.abs(py)>=128)return null;
+ const part=tidalJetParts(b)[px< -43?0:px>=43?2:py>=60?3:1];
+ return !part.dead&&er28AlphaAt('ts58_jet_hull',part.index,px,py)?part:null;
+}
+function tidalJetBreak(b,p){
+ const slot=p.index===0?'L':p.index===2?'R':'C',T=b._ts58;
+ p.dead=true;p.breakAge=0;
+ const fromSlot=s=>s?.endsWith(slot);
+ T.flashes=T.flashes.filter(f=>!fromSlot(f.slot));
+ for(const q of eBullets)if(q._ts58Owner===b&&fromSlot(q._tidalSlot))q.dead=true;
+ for(const g of T.grenades||[])if(fromSlot(g.slot)){g.dead=true;g.target.cancelled=true;}
+ T.pendingRain=(T.pendingRain||[]).filter(r=>!fromSlot(r.slot));
+ T.markers=T.markers.filter(m=>!m.cancelled&&!fromSlot(m.slot));
+ combatAudio0927(b,'cfComboWater',.12);
+ ts58Log(p.index===3?'aft-pump-lost':'pressure-pod-lost',{slot,hp:b.hp});
+}
+function tidalJetTargets(b){
+ if(b.dead||b.enter||b._ts58.protected)return [];
+ const parts=tidalJetParts(b),podsAlive=!(parts[0].dead&&parts[2].dead);
+ return parts.filter(p=>!p.dead&&((p.index===0||p.index===2)||!podsAlive&&(p.index===3||parts[3].dead))).map(p=>{
+  if(p.target)return p.target;
+  const x=[86,160,232,160][p.index],id=['port nacelle','pressure core','starboard nacelle','aft jet pump'][p.index];
+  const state=()=>({hp:p.hp,dead:p.dead,x:b.x+x-160,y:(b._drawY??b.y)+(p.index===3?85:-4)});
+  const target=retinaImpactTarget(b,id,'pressure module',state,p.index===1||p.index===3?86:154,p.index===3?64:256);
+  target._spaceContact=shot=>{
+   const w=(shot.w||8)/2,h=(shot.h||12)/2;
+   return [[0,0],[0,-h],[0,h],[-w,0],[w,0]].some(([dx,dy])=>tidalJetPartAt(b,shot.x+dx,shot.y+dy)===p);
+  };
+  p.target=target;return target;
+ });
+}
+const TIDAL_JET_HIT=hitSubBoss;
+hitSubBoss=function(dmg,hx,hy){
+ const b=subBoss;
+ if(!tidalJet(b))return TIDAL_JET_HIT.apply(this,arguments);
+ if(b.dead||b.enter||b._ts58.protected)return;
+ const parts=tidalJetParts(b);
+ const p=Number.isFinite(hx)&&Number.isFinite(hy)?tidalJetPartAt(b,hx,hy):[parts[0],parts[2],parts[3],parts[1]].find(q=>!q.dead);
+ if(!p||p.dead)return;
+ if((p.index===1||p.index===3)&&(!parts[0].dead||!parts[2].dead||p.index===1&&!parts[3].dead)){
+  weaponHitSfx('shield');b._ts58.deflect=.13;return;
+ }
+ const before=b.hp;b._ts58.hitPart=p;
+ try{TIDAL_JET_HIT.apply(this,arguments);}finally{b._ts58.hitPart=null;}
+ const damage=before-b.hp;
+ if(damage<=0)return;
+ p.hp=Math.max(0,p.hp-damage);markHit(p,.16);
+ if(p.hp<1e-6&&p.index!==1){p.hp=0;tidalJetBreak(b,p);}
+ if(b.dead)ts58Clear(b);
+};
+const TIDAL_JET_PART=subBossHitPart;
+subBossHitPart=function(x,y){
+ if(tidalJet(subBoss))return tidalJetPartAt(subBoss,x,y);
+ return TIDAL_JET_PART.apply(this,arguments);
+};
 // Separate countdown gate: the global .90s alertDanger gate skips the .75s middle warning.
 for(const [key,uri,g,min]of [
  ['tidalWaterWave','assets/game/levels/stage_09/boss/tidal_sovereign_1029/audio/tidal_wave_rush_1029.mp3',.76,.8],
@@ -11,16 +106,16 @@ for(const [key,uri,g,min]of [
   if(!slots[i])slots[i]={el:new window.Audio(),uri,attached:false,used:0};return Snd._touchVoice(slots[i]);}});
  Snd.pools[key]={list,slots,i:0};Snd.TAME[key]={g,native:true,min};Audio.SFX[key]=()=>Snd.play(key);
 }
-function ts58Own(b){return run.stage===9&&b===boss&&b?._ts58&&b._ship==='tidalsovereign';}
+function ts58Own(b){return run.stage===9&&(b===boss||b===subBoss)&&b?._ts58&&b._ship==='tidalsovereign';}
 function ts58Log(event,data={}){TS58.events.push({event,time:efxClock,...data});if(TS58.events.length>1800)TS58.events.shift();}
 function ts58Blit(n,f,x,y){return er28Blit('ts58_'+n,f,x,y);}
 function ts58Move(b,x,y){b.x=x;b.y=b._drawY=y;}
-function ts58Point(b,slot){const p=WT25_ART.sockets[slot]||[160,128];return{x:b.x+p[0]-160,y:(b._drawY??b.y)+p[1]-128};}
+function ts58Point(b,slot){const p=(tidalJet(b)?TIDAL_JET_SOCKETS:WT25_ART.sockets)[slot]||[160,128];return{x:b.x+p[0]-160,y:(b._drawY??b.y)+p[1]-128};}
 shipBossMount=function(b,s){return ts58Own(b)?ts58Point(b,s):TS58.base.mount.apply(this,arguments);};
 target17Ready=function(b){return ts58Own(b)?false:TS58.base.ready.apply(this,arguments);};
 stageLoadBegin=function(n,keys){if(n===9)Snd.prepare(['bossfireTidalfusion','bossWeaponCharge','cfComboWater','combatOrb0927','jetDash','tidalWaterWave','tidalWallAlert']);
  const names=Object.keys(TS58_ART).filter(k=>n===9?!k.startsWith('sentinel'):n===8?k.startsWith('sentinel'):false);
- return TS58.base.load.call(this,n,[...(keys||[]),...names.map(k=>TS58_ART[k].key),...(n===9?[HH52_ART.star.key,...['field','symbol'].flatMap(r=>['green','yellow','red'].map(c=>'rk50_'+r+'_'+c))]:[])]);};
+ return TS58.base.load.call(this,n,[...(keys||[]),...names.map(k=>TS58_ART[k].key),...(n===9?['ts58_jet_hull','ts58_relief',HH52_ART.star.key,...['field','symbol'].flatMap(r=>['green','yellow','red'].map(c=>'rk50_'+r+'_'+c))]:[])]);};
 s9FusionBossInit=function(b,baseHp){if(run.stage!==9)return TS58.base.init.apply(this,arguments);
  shipBossInit(b,'tidalsovereign');b.kind='tidalsovereign';b._s9fusion={phase:'tidal',t:0,baseHp};late27Init(b,'tidal');b._late27.suspended=true;
  b._ts58={nativeHP:b.maxhp,clock:0,t:0,seq:0,half:false,mode:'entry',phase:'entry',protected:true,from:{x:worldWidth()/2,y:-180},home:{x:worldWidth()/2,y:158},markers:[],geysers:[],waves:[],flashes:[],charge:0,hit:new Map()};
@@ -31,31 +126,37 @@ function ts58Clear(b){if(!b?._ts58)return;ts58ClearShots(b);TS58.owners.delete(b
 function ts58Set(b,kind){if(kind==='rollers')kind='grenades';const T=b._ts58;T.mode=kind;T.phase='charge';T.t=0;T.next=0;T.shots=0;T.charge=0;T.protected=false;T.from={x:b.x,y:b.y};T.aim={x:player.x,y:player.y};T.locked=false;
  T.warm=kind==='grenades'?2.1:kind==='tidal'?FIRE_ALERT_STEP*3+FIRE_ALERT_HOLD:kind==='rain'?1.8:kind==='slide'?1.6:kind==='lamp'?2.5:1.35;
  T.live=kind==='bullets'?2.3:kind==='mortars'?3.6:kind==='grenades'?2.5:kind==='tidal'?4.2:kind==='rain'?3.4:kind==='lamp'?6.5:5.3;if(diffKey==='hard'){if(kind!=='tidal')T.warm+=.25;T.live=kind==='bullets'?2.0:kind==='mortars'?2.7:kind==='rain'?2.7:kind==='lamp'?4.6:T.live;}T.tail=0;T.home.x=(camLeftX()+camRightX())/2;
+ if(tidalJet(b)&&kind!=='tidal')T.warm+=(TIDAL_JET_DIFFICULTY[diffKey]||TIDAL_JET_DIFFICULTY.normal).extraTell-(diffKey==='hard'?.25:0);
  if(kind==='tidal'){T.laneBounds={left:camLeftX(),width:viewW()};T.lanes=[.22,.5,.78].map(p=>T.laneBounds.left+T.laneBounds.width*p);T.waveShown=0;}
  if(kind==='slide')T.slideX=clamp(player.x,camLeftX()+95,camRightX()-95);
  combatAudio0927(b,'bossWeaponCharge',.2);ts58Log('water-attack-start',{kind,half:T.half,warm:T.warm});}
-function ts58Next(b){const T=b._ts58,book=T.half?['lamp','grenades','rain','slide','tidal','mortars','bullets']:['bullets','mortars','grenades','tidal','rain','slide'];ts58Set(b,book[T.seq++%book.length]);}
+function ts58Next(b){const T=b._ts58,book=T.half?['lamp','grenades','rain','slide','tidal','mortars','bullets']:['bullets','mortars','grenades','tidal','rain','slide'];const usable=tidalJet(b)&&!tidalJetSlots(b,['L','R']).length?(tidalJetSlots(b,['C']).length?['lamp','tidal','slide']:['tidal','slide']):book;ts58Set(b,usable[T.seq++%usable.length]);}
 function ts58Half(b){const T=b._ts58;ts58ClearShots(b);T.half=true;T.mode='half';T.phase='fill-centre';T.t=0;T.charge=0;T.protected=true;T.from={x:b.x,y:b.y};T.seq=0;
  combatAudio0927(b,'bossWeaponCharge',.2);ts58Log('half-health-fill',{hp:b.hp,maxhp:b.maxhp});}
-er26DamageClamp=function(b,d){const v=TS58.base.clamp.apply(this,arguments);if(!ts58Own(b))return v;const T=b._ts58;if(T.protected||b.enter)return 0;return !T.half?Math.min(v,Math.max(0,b.hp-b.maxhp*.5)):v;};
+er26DamageClamp=function(b,d){const v=TS58.base.clamp.apply(this,arguments);if(!ts58Own(b))return v;const T=b._ts58;if(T.protected||b.enter)return 0;const available=T.hitPart?Math.min(T.hitPart.hp,v):v;return !T.half?Math.min(available,Math.max(0,b.hp-b.maxhp*.5)):available;};
 hitBoss=function(){const b=boss,r=TS58.base.hit.apply(this,arguments);if(ts58Own(b)&&!b.dead&&!b._ts58.half&&b.hp<=b.maxhp*.5+.001)ts58Half(b);if(b?.dead&&b._ts58)ts58Clear(b);return r;};
-bossHitTest=function(x,y){if(!ts58Own(boss))return TS58.base.test.apply(this,arguments);const b=boss,T=b._ts58;if(b.dead||b.enter||T.protected)return false;
- const yes=er28AlphaAt('ts58_body_hit',0,x-b.x,y-(b._drawY??b.y));if(yes){_lastHitX=x;_lastHitY=y;}return yes;};
-retinaBossTargets=function(b){return ts58Own(b)&&(b._ts58.protected||b.enter||b.y<-100||b.y>VH+100)?[]:TS58.base.targets.apply(this,arguments);};
+function ts58HullAt(b,x,y){
+ if(tidalJet(b))return !!tidalJetPartAt(b,x,y);
+ return ts58Own(b)&&!b.dead&&!b.enter&&!b._ts58.protected&&
+  er28AlphaAt('ts58_body_hit',0,x-b.x,y-(b._drawY??b.y));
+}
+bossHitTest=function(x,y){if(!ts58Own(boss))return TS58.base.test.apply(this,arguments);
+ const yes=ts58HullAt(boss,x,y);if(yes){_lastHitX=x;_lastHitY=y;}return yes;};
+retinaBossTargets=function(b){if(tidalJet(b))return tidalJetTargets(b);return ts58Own(b)&&(b._ts58.protected||b.enter||b.y<-100||b.y>VH+100)?[]:TS58.base.targets.apply(this,arguments);};
 function ts58Flash(b,slot){b._ts58.flashes.push({slot,t:0});}
-function ts58Shot(b,slot,a,speed,kind='slug',extra={}){if(eBullets.filter(q=>q._ts58Owner===b&&!q.dead).length>=110)return null;const dy=SG26.context?.b===b?SG26.context.q.next:0,p=extra._worldOrigin?{x:extra._worldOrigin.x,y:extra._worldOrigin.y-dy}:ts58Point(b,slot),q=eShootT(p.x,p.y,a,speed/60,'s9pair',{owner:b,noMuzzle:true,silent:true,w:kind==='lamp'?30:12,h:kind==='lamp'?30:12});if(!q)return null;
- Object.assign(q,{_ts58Owner:b,_ts58Born:b._ts58.clock,_ts58:kind,_weaponProof:true,_shootable:false,_s3kOriginalProof:false,_noArsenal:true,homing:false,_ts60Dir:clamp(Math.round((a-Math.PI/2)/.12)+2,0,4),_ts60Birth:{x:p.x,y:p.y+dy},...extra});q.vx=Math.cos(a)*speed/60;q.vy=Math.sin(a)*speed/60;delete q.hp;if(!extra._worldOrigin)ts58Flash(b,slot);if(kind==='slug'||kind==='jet')ts58Log('water-muzzle-release',{kind,slot,a,x:p.x,y:p.y+dy});return q;}
+function ts58Shot(b,slot,a,speed,kind='slug',extra={}){if(tidalJet(b)&&!tidalJetSlots(b,[slot]).length)return null;if(eBullets.filter(q=>q._ts58Owner===b&&!q.dead).length>=110)return null;const dy=SG26.context?.b===b?SG26.context.q.next:0,p=extra._worldOrigin?{x:extra._worldOrigin.x,y:extra._worldOrigin.y-dy}:ts58Point(b,slot),q=eShootT(p.x,p.y,a,speed/60,'s9pair',{owner:b,noMuzzle:true,silent:true,w:kind==='lamp'?30:12,h:kind==='lamp'?30:12});if(!q)return null;
+ Object.assign(q,{_ts58Owner:b,_tidalSlot:slot,_ts58Born:b._ts58.clock,_ts58:kind,_weaponProof:true,_shootable:false,_s3kOriginalProof:false,_noArsenal:true,homing:false,_ts60Dir:clamp(Math.round((a-Math.PI/2)/.12)+2,0,4),_ts60Birth:{x:p.x,y:p.y+dy},...extra});q.vx=Math.cos(a)*speed/60;q.vy=Math.sin(a)*speed/60;delete q.hp;if(!extra._worldOrigin)ts58Flash(b,slot);if(kind==='slug'||kind==='jet')ts58Log('water-muzzle-release',{kind,slot,a,x:p.x,y:p.y+dy});return q;}
 function ts58Mark(b,x,y,delay=1.5,source='mortar',q=null){const T=b._ts58;if(T.markers.length>=12)return;
  const M={id:++TS58.serial,x:clamp(x,camLeftX()+42,camRightX()-42),y:clamp(y,viewTopY()+100,VH-42),t:0,warm:delay,source,q};T.markers.push(M);ts58Log('ground-water-mark',{x:M.x,y:M.y,warm:delay,source});return M;}
 function ts58Mortar(b,slot,x,y,from=null,source='mortar'){const p=from||ts58Point(b,slot),dy=SG26.context?.b===b?SG26.context.q.next:0,q=ts58Shot(b,slot,Math.PI/2,0,'mortar');if(!q)return;if(from){q.x=p.x;q.y=p.y-dy;b._ts58.flashes.pop();}else p.y+=dy;const M=ts58Mark(b,x,y,1.5,source,q);if(!M){q.dead=true;return;}q._ts58Flight={start:p,target:M,t:0,dur:1.5};combatAudio0927(b,'bossfireTidalfusion',.15);}
 function ts58Wave(b,x,y,speed=165,small=false){const T=b._ts58;if(T.waves.length>=14)return;T.waves.push({x,y,t:0,speed:small?speed:(VH+300)/FIRE_CROSS,small});combatAudio0927(b,small?'cfComboWater':'tidalWaterWave',.2);ts58Log('tidal-wave',{x,y,small});}
 function ts58WaveFrame(W){const phase=Math.floor(W.t*13)%8;if(W.small)return phase;const width=210*(.9+clamp(W.t/FIRE_CROSS,0,1)*1.25),size=clamp(Math.round((width-190)/262*5),0,5);return size*8+phase;}
 function ts58Impact(b,M){if(M.source==='fan-grenade'){if(M.grenade)M.grenade.dead=true;ts60Burst(b,M.x,M.y);return;}const T=b._ts58;T.geysers.push({x:M.x,y:M.y,t:0,life:1.35});combatAudio0927(b,'cfComboWater',.12);ts58Log('geyser-impact',{x:M.x,y:M.y,source:M.source});}
-function ts60Grenade(b,slot,x,y){const T=b._ts58;T.grenades??=[];if(T.grenades.length>=6)return;const p=ts58Point(b,slot);if(SG26.context?.b===b)p.y+=SG26.context.q.next;const M=ts58Mark(b,x,y,1.8,'fan-grenade');if(!M)return;const G={slot,from:{...p},x:p.x,y:p.y,t:0,life:1.8,target:M,dead:false};M.grenade=G;T.grenades.push(G);ts58Flash(b,slot);combatAudio0927(b,'combatOrb0927',.15);ts58Log('fan-grenade-launch',{slot,x:p.x,y:p.y,target:{x:M.x,y:M.y},fuse:1.8});}
-function ts60LaunchRain(b,slot,x,y,source='fan-rain'){const T=b._ts58,q=ts58Shot(b,slot,-Math.PI/2,410,'jet');if(q)(T.pendingRain??=[]).push({q,slot,x,y,source});combatAudio0927(b,'cfComboWater',.2);ts58Log('fan-geyser-launch',{slot,source,x:q?._ts60Birth.x,y:q?._ts60Birth.y});}
+function ts60Grenade(b,slot,x,y){if(tidalJet(b)&&!tidalJetSlots(b,[slot]).length)return;const T=b._ts58;T.grenades??=[];if(T.grenades.length>=6)return;const p=ts58Point(b,slot);if(SG26.context?.b===b)p.y+=SG26.context.q.next;const M=ts58Mark(b,x,y,1.8,'fan-grenade');if(!M)return;const G={slot,from:{...p},x:p.x,y:p.y,t:0,life:1.8,target:M,dead:false};M.grenade=G;T.grenades.push(G);ts58Flash(b,slot);combatAudio0927(b,'combatOrb0927',.15);ts58Log('fan-grenade-launch',{slot,x:p.x,y:p.y,target:{x:M.x,y:M.y},fuse:1.8});}
+function ts60LaunchRain(b,slot,x,y,source='fan-rain'){if(tidalJet(b)&&!tidalJetSlots(b,[slot]).length)return;const T=b._ts58,q=ts58Shot(b,slot,-Math.PI/2,410,'jet');if(q)(T.pendingRain??=[]).push({q,slot,x,y,source});combatAudio0927(b,'cfComboWater',.2);ts58Log('fan-geyser-launch',{slot,source,x:q?._ts60Birth.x,y:q?._ts60Birth.y});}
 function ts60Burst(b,x,y){const T=b._ts58;T.bursts??=[];T.bursts.push({x,y,t:0,life:.65});if(T.bursts.length>16)T.bursts.shift();ts58Damage(b,x,y,48,'Tidal water grenade splash');for(let i=0;i<10;i++)ts58Shot(b,'C',i*TAU/10,175,'spray',{_worldOrigin:{x,y}});combatAudio0927(b,'cfComboWater',.12);ts58Log('water-grenade-explode',{x,y,radius:48,shards:10});}
 function ts60Ballistics(b,dt){const T=b._ts58;T.pendingRain??=[];T.grenades??=[];T.bursts??=[];
- for(const P of T.pendingRain){if(P.q.y<viewTopY()-4){const M=ts58Mark(b,P.x,P.y,1.6,P.source);if(M)M.rain=true;P.done=true;P.q.dead=true;ts58Log('fan-jet-offscreen',{slot:P.slot,x:P.q.x,y:P.q.y,target:{x:P.x,y:P.y}});}else if(P.q.dead)P.done=true;}
+ for(const P of T.pendingRain){if(P.q.y<viewTopY()-4){const M=ts58Mark(b,P.x,P.y,1.6,P.source);if(M){M.rain=true;M.slot=P.slot;}P.done=true;P.q.dead=true;ts58Log('fan-jet-offscreen',{slot:P.slot,x:P.q.x,y:P.q.y,target:{x:P.x,y:P.y}});}else if(P.q.dead)P.done=true;}
  T.pendingRain=T.pendingRain.filter(P=>!P.done);
  for(const G of T.grenades){if(G.dead)continue;G.t+=dt;const u=clamp(G.t/G.life,0,1);G.x=lerp(G.from.x,G.target.x,u);G.y=lerp(G.from.y,G.target.y,u)-Math.sin(u*Math.PI)*115;
   if(u<1)for(const seat of seatList())withSeat(seat,()=>{if(!G.dead&&!player.dead&&player.invuln<=0&&Math.hypot(player.x-G.x,player.y-G.y)<24){G.dead=true;G.target.cancelled=true;ts60Burst(b,G.x,G.y);}});
@@ -94,7 +195,9 @@ function ts62MortarMove(b,T,dt){
  const x=b.x+clamp(target-b.x,-180*dt,180*dt);
  ts58Move(b,x,T.from.y+Math.sin(T.t*3.1)*5*ease);
 }
-function ts58Tick(b,dt){const T=b._ts58;dt=Math.min(.05,Math.max(0,dt));T.clock+=dt;T.t+=dt;ts61WaveTell(b,T);b.fireCd=999;b._sba=null;b._s9Beam=null;b._s9Cascade=null;b._hm=999;b._s4MiniSafe=true;ts58Danger(b,dt);
+function ts58Tick(b,dt){const T=b._ts58;dt=Math.min(.05,Math.max(0,dt));T.clock+=dt;T.t+=dt;
+ if(tidalJet(b)){T.deflect=Math.max(0,(T.deflect||0)-dt);for(const part of tidalJetParts(b)){part.flash=Math.max(0,part.flash-dt);if(part.breakAge>=0)part.breakAge+=dt;}}
+ ts61WaveTell(b,T);b.fireCd=999;b._sba=null;b._s9Beam=null;b._s9Cascade=null;b._hm=999;b._s4MiniSafe=true;ts58Danger(b,dt);
  if(!T.half&&b.hp<=b.maxhp*.5+.001)ts58Half(b);
  if(T.mode==='entry'){const u=clamp(T.t/1.6,0,1),k=u*u*(3-2*u);ts58Move(b,T.home.x,lerp(-180,T.home.y,k));b.enter=u<1;if(u>=1){T.protected=false;ts58Next(b);}return true;}
  if(T.mode==='half'){const u=clamp(T.t/1.5,0,1),k=u*u*(3-2*u);T.charge=clamp(T.t/3,0,1);ts58Move(b,lerp(T.from.x,(camLeftX()+camRightX())/2,k)+Math.sin(T.t*80)*T.charge*3,lerp(T.from.y,VH*.48,k));shake=Math.max(shake,T.charge*2);if(T.t>=3){T.protected=false;T.home={x:(camLeftX()+camRightX())/2,y:VH*.48};ts58Next(b);}return true;}
@@ -104,17 +207,17 @@ function ts58Tick(b,dt){const T=b._ts58;dt=Math.min(.05,Math.max(0,dt));T.clock+
   if(T.mode==='mortars')ts62MortarMove(b,T,dt);else ts58Move(b,x+(T.mode==='tidal'||T.mode==='lamp'?Math.sin(T.t*90)*T.charge*2.5:0),T.from.y+Math.sin(T.t*4)*2);combatWarningTick(b,'ts58-'+T.mode,T.t,T.warm);return true;}
  T.charge=.4;
  if(u<T.live){if(T.phase!=='fire'){T.phase='fire';ts58Log('water-release',{kind:T.mode});}if(T.mode==='slide'){
-   const d=clamp(u/1.3,0,1);if(u<1.3){T.protected=false;ts58Move(b,T.slideX,lerp(T.from.y,VH+240,d));if(u>=T.next){T.next=u+.23;for(const s of[-1,1])ts58Wave(b,b.x+s*65,b.y+30,190,true);ts58Flash(b,'L');ts58Flash(b,'R');combatAudio0927(b,'jetDash',.3);}if(b.y<VH+80)for(const seat of seatList())withSeat(seat,()=>{const dy=SG26.context?.b===b?SG26.context.q.next:0;if(!player.dead&&er28AlphaAt('ts58_body_hit',0,player.x-b.x,player.y-b.y-dy))playerHit('Tidal Slip N Slide hull');});}
+   const d=clamp(u/1.3,0,1);if(u<1.3){T.protected=false;ts58Move(b,T.slideX,lerp(T.from.y,VH+240,d));if(u>=T.next){T.next=u+.23;for(const s of[-1,1])ts58Wave(b,b.x+s*65,b.y+30,190,true);for(const slot of tidalJetSlots(b,['L','R']))ts58Flash(b,slot);combatAudio0927(b,'jetDash',.3);}if(b.y<VH+80)for(const seat of seatList())withSeat(seat,()=>{const dy=SG26.context?.b===b?SG26.context.q.next:0;if(!player.dead&&(tidalJet(b)?tidalJetHullPixel(b,player.x,player.y-dy):er28AlphaAt('ts58_body_hit',0,player.x-b.x,player.y-b.y-dy)))playerHit('Tidal Slip N Slide hull');});}
    else if(u<2.3){T.protected=true;ts58Move(b,T.slideX,VH+240);}else{const r=clamp((u-2.3)/1.5,0,1),k=r*r*(3-2*r);T.protected=r<1;ts58Move(b,T.home.x,lerp(-180,T.home.y,k));}return true;
   }
   if(T.mode==='mortars')ts62MortarMove(b,T,dt);
   if(T.mode==='tidal'){if(T.shots<3&&!T.waves.some(w=>!w.small)){ts58Wave(b,T.lanes[T.shots],-140,0,false);T.shots++;}return true;}
-  if(u>=T.next){const index=T.shots++;T.next=u+(T.mode==='bullets'?(diffKey==='hard'?.28:.23):T.mode==='mortars'?(diffKey==='hard'?1.0:.8):T.mode==='grenades'?.85:T.mode==='rain'?.8:.6);
-   if(T.mode==='bullets'){for(const slot of['L','R'])for(const off of(diffKey==='hard'?[-.12,0,.12]:[-.24,-.12,0,.12,.24]))ts58Shot(b,slot,Math.PI/2+off,205,'slug');combatAudio0927(b,'bossfireTidalfusion',.18);}
+  if(u>=T.next){const index=T.shots++;T.next=u+(T.mode==='bullets'?(tidalJet(b)?TIDAL_JET_DIFFICULTY[diffKey].cadence:diffKey==='hard'?.28:.23):T.mode==='mortars'?(diffKey==='hard'?1.0:.8):T.mode==='grenades'?.85:T.mode==='rain'?.8:.6);
+   if(T.mode==='bullets'){for(const slot of tidalJetSlots(b,['L','R']))for(const off of(tidalJet(b)?TIDAL_JET_DIFFICULTY[diffKey].fan:diffKey==='hard'?[-.12,0,.12]:[-.24,-.12,0,.12,.24]))ts58Shot(b,slot,Math.PI/2+off,205,'slug');combatAudio0927(b,'bossfireTidalfusion',.18);}
    else if(T.mode==='mortars'&&index<(diffKey==='hard'?3:4)){const x=clamp(T.aim.x+(index%2?1:-1)*(38+index*18),camLeftX()+55,camRightX()-55),y=clamp(T.aim.y-(index%3)*86,viewTopY()+210,VH-50);ts60LaunchRain(b,index%2?'circleR':'circleL',x,y,'fan-mortar');}
    else if(T.mode==='grenades'&&index<2){const slot=index?'circleR':'circleL';ts60Grenade(b,slot,T.aim.x+(index?55:-55),clamp(T.aim.y-index*65,viewTopY()+220,VH-48));}
    else if(T.mode==='rain'&&index<(diffKey==='hard'?2:3)){for(const slot of['circleL','circleR']){const x=clamp(T.aim.x+(slot==='circleL'?-1:1)*(45+index*32),camLeftX()+48,camRightX()-48),y=clamp(T.aim.y-index*75,viewTopY()+170,VH-48);ts60LaunchRain(b,slot,x,y);}}
-   else if(T.mode==='lamp'&&index<(diffKey==='hard'?3:5)){T.next=u+1.2;for(const slot of['circleL','circleR']){const q=ts58Shot(b,slot,Math.PI/2+(slot==='circleL'?-.35:.35),65,'lamp',{_ts58Mass:1.6,_ts58Seed:index*1.7});if(q){q._ts58Born=T.clock;ts58Log('lamp-bubble',{slot,index});}}combatAudio0927(b,'combatOrb0927',.18);}
+   else if(T.mode==='lamp'&&index<(diffKey==='hard'?3:5)){T.next=u+1.2;const pods=tidalJetSlots(b,['circleL','circleR']);for(const slot of(pods.length?pods:['C'])){const q=ts58Shot(b,slot,Math.PI/2+(slot==='C'?Math.sin(index)*.45:slot==='circleL'?-.35:.35),65,'lamp',{_ts58Mass:1.6,_ts58Seed:index*1.7});if(q){q._ts58Born=T.clock;ts58Log('lamp-bubble',{slot,index});}}combatAudio0927(b,'combatOrb0927',.18);}
   }return true;
  }
  T.phase='recover';T.charge=0;T.tail+=dt;const x=T.home.x+Math.sin(T.clock*.5)*30,y=T.home.y+Math.sin(T.clock*.9)*8;ts58Move(b,b.x+clamp(x-b.x,-60*dt,60*dt),b.y+clamp(y-b.y,-55*dt,55*dt));
@@ -137,16 +240,31 @@ function ts58Warn(b,T){const charge=T.phase==='charge'||T.mode==='half',p=clamp(
  if(T.mode!=='tidal')hh52Blit('star',0,b.x,Math.max(viewTopY()+40,b.y-140));
  if(T.mode==='lamp'||T.mode==='half'){const colour=p<.45?'green':p<.8?'yellow':'red';rk50Blit('field',colour,b.x,b.y);rk50Blit('symbol',colour,b.x,b.y-145);}
  else if(T.mode==='slide'){combatWarningDraw(b,{x:T.slideX,y:b.y,ex:T.slideX,ey:VH+80,width:320,progress:p,fieldOnly:true});for(let y=b.y+150;y<VH;y+=100)ts58Blit('arrow',Math.floor(T.clock*12)%8,T.slideX,y);for(let y=b.y+130;y<VH;y+=110)ts58Blit('trail',Math.floor(T.clock*12)%16,T.slideX,y);}
- else if(T.mode==='bullets'){for(const slot of['L','R']){const P=ts58Point(b,slot);for(const off of(diffKey==='hard'?[-.12,0,.12]:[-.24,-.12,0,.12,.24])){const a=Math.PI/2+off;combatWarningDraw(b,{...P,ex:P.x+Math.cos(a)*800,ey:P.y+Math.sin(a)*800,width:12,progress:p,fieldOnly:true,laneShape:'line'});}}}
+ else if(T.mode==='bullets'){for(const slot of tidalJetSlots(b,['L','R'])){const P=ts58Point(b,slot);for(const off of(tidalJet(b)?TIDAL_JET_DIFFICULTY[diffKey].fan:diffKey==='hard'?[-.12,0,.12]:[-.24,-.12,0,.12,.24])){const a=Math.PI/2+off;combatWarningDraw(b,{...P,ex:P.x+Math.cos(a)*800,ey:P.y+Math.sin(a)*800,width:12,progress:p,fieldOnly:true,laneShape:'line'});}}}
 }
-shipBossDraw=function(b){if(!ts58Own(b))return TS58.base.draw.apply(this,arguments);const T=b._ts58;if(b.dead)return TS58.base.draw.apply(this,arguments);
+shipBossDraw=function(b){if(!ts58Own(b))return TS58.base.draw.apply(this,arguments);const T=b._ts58;
+ // The native miniboss cookoff takes over after the pressure core breaks.
+ if(b.dead)return tidalJet(b)||TS58.base.draw.apply(this,arguments);
  ts58Warn(b,T);for(const M of T.markers)groundTargetReticleDraw(M.x,M.y,78,clamp(M.t/M.warm,0,1),1);
  for(const W of T.waves)ts58Blit(W.small?'fall_wave':'wave',ts58WaveFrame(W),W.x,W.y);
  for(const G of T.geysers)ts58Blit('geyser',Math.min(15,Math.floor(G.t/G.life*16)),G.x,G.y);
  const state=b.hp/b.maxhp>.62?'intact':b.hp/b.maxhp>.3?'damaged':'critical',level=clamp(Math.floor(T.charge*3.99),0,3),f=Math.floor(T.clock*16)%16;
- if(T.charge>.25)ts58Blit('outer',Math.floor(T.clock*(12+T.charge*12))%8,b.x,b._drawY??b.y);
- ts58Blit(b.flash>0?'body_hit':'body_'+state,b.flash>0?0:level*16+f,b.x,b._drawY??b.y);
- if(T.charge>.2)for(const slot of(T.mode==='rain'||T.mode==='mortars'||T.mode==='grenades'?['circleL','circleR']:T.mode==='lamp'||T.mode==='half'?['circleL','circleR','C']:['L','R'])){const p=ts58Point(b,slot);ts58Blit(T.mode==='grenades'?'grenade_charge':slot==='L'||slot==='R'?'forward_muzzle':'muzzle',T.mode==='grenades'?Math.min(15,Math.floor(T.charge*15)):Math.floor(T.clock*16)%16,p.x,p.y);}
+ if(!tidalJet(b)&&T.charge>.25)ts58Blit('outer',Math.floor(T.clock*(12+T.charge*12))%8,b.x,b._drawY??b.y);
+ if(tidalJet(b)){
+  const y=b._drawY??b.y;
+  for(const part of tidalJetParts(b)){
+   if(!part.dead){
+    const row=part.flash>0?8:Math.floor(T.clock*(T.phase==='charge'?16:10))%8;
+    ts58Blit('jet_hull',row*4+part.index,b.x,y);
+   }
+   if(part.breakAge>=0&&part.breakAge<.56){
+    const x=b.x+(part.index===0?-43:part.index===2?43:0);
+    ts58Blit('relief',Math.min(3,Math.floor(part.breakAge/.14)),x,y+(part.index===3?85:-42));
+   }
+  }
+  if(T.deflect>0)ts58Blit('muzzle',Math.floor((.13-T.deflect)*90),b.x,y);
+ }else ts58Blit(b.flash>0?'body_hit':'body_'+state,b.flash>0?0:level*16+f,b.x,b._drawY??b.y);
+ if(T.charge>.2)for(const slot of tidalJetSlots(b,T.mode==='rain'||T.mode==='mortars'||T.mode==='grenades'?['circleL','circleR']:T.mode==='lamp'||T.mode==='half'?['circleL','circleR','C']:['L','R'])){const p=ts58Point(b,slot);ts58Blit(T.mode==='grenades'?'grenade_charge':slot==='L'||slot==='R'?'forward_muzzle':'muzzle',T.mode==='grenades'?Math.min(15,Math.floor(T.charge*15)):Math.floor(T.clock*16)%16,p.x,p.y);}
  for(const F of T.flashes){const p=ts58Point(b,F.slot);ts58Blit(F.slot==='L'||F.slot==='R'?'forward_muzzle':T.mode==='rain'||T.mode==='mortars'?'fan_muzzle':'muzzle',Math.min(15,Math.floor(F.t/.32*16)),p.x,p.y);}
  for(const G of T.grenades||[])if(!G.dead)ts58Blit('roller',Math.floor(G.t*22)%16,G.x,G.y);
  for(const B of T.bursts||[])ts58Blit('grenade_burst',Math.min(15,Math.floor(B.t/B.life*16)),B.x,B.y);

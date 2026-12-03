@@ -51,11 +51,12 @@ rg4HealthBars=function(b){
  const a=EH7_ART.rebels;if(!XART.rdy(a.key))return EH7_BASE.rebels.apply(this,arguments);
  EH7.lastRebels=[];
  for(const q of b._rebels.ships){
-  if(q.dead||q.hp<=0||q.frCloak>0)continue;
+  if(!ra4BarPose(q).visible||q._rd21Cloak)continue;
   const frame=eh7Frame('rebels',q.key,78);if(!frame)continue;
-  const x=Math.round(q.x-frame.w/2),y=Math.round(q.y-58),frac=clamp(q.hp/Math.max(1,q.max),0,1);
+  const x=clamp(Math.round(q.x-frame.w/2),Math.ceil(camLeftX()+2),Math.floor(camRightX()-frame.w-2));
+  const y=Math.max(Math.ceil(viewTopY()+12),Math.round(q.y-58)),frac=clamp(q.hp/Math.max(1,q.max),0,1);
   eh7Paint(frame,x,y,frac,null);
-  campText(q.key.toUpperCase(),q.x,y-5,7,'#e6efff');
+  campText(q.key.toUpperCase(),x+frame.w/2,y-5,7,'#e6efff');
   EH7.lastRebels.push({pilot:q.key,frac,x,y,w:frame.w,h:frame.h});
  }
 };

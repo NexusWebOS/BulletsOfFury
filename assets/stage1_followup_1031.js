@@ -135,7 +135,7 @@ drawCombatFinalProjectile=function(b){
  return S1B.base.projectile.apply(this,arguments);
 };
 drawEnemy=function(e){const r=S1B.base.draw.apply(this,arguments),A=e?._s1bNavy;
- if(run.stage===1&&s1bAlive(e)&&A?.mode==='tell'){const m=e.type==='s1corvette'?s1bCorvetteMuzzle(e):s1bPatrolMuzzle(e,A.module);combatWarningDraw(e,{x:m.x,y:m.y,ex:m.x,ey:Math.max(m.y+300,A.target.y),progress:A.t/A.dur,width:A.module?58:38});}
+ if(run.stage===1&&s1bAlive(e)&&A?.mode==='tell')s1r21BowWarning(e,A.t/A.dur,A.module?58:38);
  return r;
 };
 buildStagePlan=function(n){const plan=S1B.base.plan.apply(this,arguments);if(n!==1||!['hard','furious'].includes(diffKey))return plan;

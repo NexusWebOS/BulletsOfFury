@@ -2,40 +2,47 @@
 /* October 3: blank authored panels, centered live copy and a fixed Lizzie portrait bezel. */
 const MAPG_BRIEFINGS=[
  'INFILTRATE THE JUNGLE AIRSTRIP. DESTROY THE OCCUPATION FORCES AND BREAK THE DAM.',
- 'PUSH THROUGH THE VOLCANIC FOUNDRY BEFORE THE MAGMA DEFENSE GRID ERUPTS.',
- 'SURVIVE THE GLACIER CITADEL AND SHATTER ITS CRYO WAR MACHINES.',
- 'REACH THE MISSILE AIRBASE AND SILENCE EVERY LAUNCH BATTERY.',
- 'TAKE THE WAR INTO ORBIT AND CRUSH THE UNITY FLEET.',
- 'ENTER THE STORM FRONT. OUTRUN THE HUNTERS AND THEIR HOMING MISSILES.',
- 'DESCEND INTO THE TOXIC SEWER WORKS AND DESTROY THE BIO-SLUDGE CORE.',
- 'ASSAULT THE DEATH RUINS AND END FURIOUS DEATH.',
- 'ENTER THE SECRET RIFT EARNED THROUGH THE STAGE 5 GATE RUN.'
+ 'BREAK THROUGH THE FOUNDRY. CROSS THE FIRE LANES BETWEEN BURSTS.',
+ 'FOLLOW THE ICE RAIL LINE. WATCH FOR MISSILES AGAINST THE SNOW.',
+ 'CLEAR THE MISSILE AIRBASE. INTERCEPT THE WARHEADS OVER THE HIGHWAY.',
+ 'INTERCEPT CHRONOS IN ORBIT. EIGHT WARP GATES LEAD TO THE RIFT.',
+ 'BREAK THE CARRIER GUNS. CHOOSE WHICH THREAT TO INTERCEPT OVER THE CITY.',
+ 'DISARM THE DREDGER, THEN HUNT THE WARDEN THROUGH THE SEWER WORKS.',
+ 'BREAK THE HOST ARMS. DEFEAT DRACODIA AND HIS FOUR COPIED FORMS.',
+ 'DISARM TIDAL SOVEREIGN. DEFEAT EVENT HORIZON TO RETURN TO ORBIT.'
 ];
 XART._src.mapg_briefing='assets/game/shared/campaign/map_briefing_1003g/briefing_blank.png';
 XART._src.mapg_lizzie_frame='assets/game/shared/campaign/map_briefing_1003g/lizzie_frame.png';
 XART._src.mapg_lizzie_source='assets/game/pilots/lizzie/portraits/pilots_0922/sheets/lizzie_expressions.png';
-const MAPG={typing:null,rect:{x:12,y:390,w:456,h:98},panelSource:[0,98,2170,484],portraitCache:new Map()};
+const MAPG={rect:{x:12,y:382,w:456,h:106},panelSource:[0,98,2170,484],portraitCache:new Map()};
 function mapgWarm(){for(const k of ['mapg_briefing','mapg_lizzie_frame','mapg_lizzie_source'])XART.rdy(k);}
 const MAPG_OPEN=openStageSelect;
-openStageSelect=function(){MAPG.typing=null;mapgWarm();return MAPG_OPEN.apply(this,arguments);};
-function mapgCopy(stage){const s=STAGES[stage-1];return s?{key:String(stage),title:s.name+' - '+s.sub,body:MAPG_BRIEFINGS[stage-1]}:null;}
-function mapgReveal(copy,now,ready){
- if(!MAPG.typing||MAPG.typing.key!==copy.key)MAPG.typing={key:copy.key,at:now,count:0};
- const t=MAPG.typing;if(!ready)t.at=now;
- t.count=ready?Math.min(copy.title.length+copy.body.length,Math.floor(Math.max(0,now-t.at)*.043)):0;
- return t.count;
+openStageSelect=function(stage,options){
+ mapgWarm();
+ return MAPG_OPEN.call(this,stage,options?.boot?{...options,boot:false}:options);
+};
+function mapgCopy(stage){
+ const s=STAGES[stage-1];if(!s)return null;
+ if(stage>=6&&stage<=8&&typeof nf100Ends==='function'&&nf100Ends()){
+  return {title:'STAGE '+stage+'  /  '+s.sub,status:'LOCKED',body:'PLAY ON HARD OR HIGHER TO CONTINUE PAST CHRONOS IN STAGE 5.'};
+ }
+ const unlocked=cmap2Unlocked(stage),rank=campaign.rank?.[stage];
+ const status=rank?'REPLAY AVAILABLE  /  RANK '+rank:unlocked?'READY TO DEPLOY':'LOCKED';
+ let body=unlocked?MAPG_BRIEFINGS[stage-1]:stage===9?'PASS ALL EIGHT WARP GATES IN STAGE 5 TO OPEN THE RIFT.':'CLEAR STAGE '+(stage-1)+' TO OPEN THIS MISSION.';
+ if(stage===5&&unlocked&&typeof nf100Ends==='function'&&nf100Ends())body='DEFEAT CHRONOS IN ORBIT TO COMPLETE THIS CAMPAIGN.';
+ return {title:'STAGE '+stage+'  /  '+s.sub,status,body};
 }
 function mapgBriefingDraw(stage){
  const copy=typeof stage==='object'?stage:mapgCopy(stage);if(!copy)return;
- const ready=XART.rdy('mapg_briefing')&&bmfReady('game')&&bmfReady('dialogue');
- const count=mapgReveal(copy,performance.now(),ready);if(!ready)return;
+ if(!XART.rdy('mapg_briefing')||!bmfReady('game')||!bmfReady('dialogue'))return;
  const r=MAPG.rect;ctx.save();ctx.imageSmoothingEnabled=false;
  ctx.drawImage(XART.get('mapg_briefing'),...MAPG.panelSource,r.x,r.y,r.w,r.h);
  const prior=_msgFace;msgFaceUse('game');
- msgDrawBlock({text:copy.title,budget:count,x:r.x+18,y:r.y+12,w:r.w-36,h:29,maxH:15,minH:10,
+ msgDrawBlock({text:copy.title,x:r.x+18,y:r.y+12,w:r.w-36,h:26,maxH:15,minH:10,
    color:'#ffe7a0',align:'center',stableCenter:true,valign:'middle',lineMul:1.15});
+ if(copy.status)msgText(copy.status,r.x+r.w/2,r.y+46,10,copy.status==='LOCKED'?'#ffc3a2':'#a9f3d9');
  msgFaceUse('dialogue');
- msgDrawBlock({text:copy.body,budget:Math.max(0,count-copy.title.length),x:r.x+22,y:r.y+47,w:r.w-44,h:35,maxH:11,minH:9,
+ msgDrawBlock({text:copy.body,x:r.x+22,y:r.y+(copy.status?55:45),w:r.w-44,h:35,maxH:11,minH:9,
    color:'#ffe7a0',align:'center',stableCenter:true,valign:'middle',lineMul:1.3});
  msgFaceUse(prior);ctx.restore();
 }

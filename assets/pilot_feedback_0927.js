@@ -2,7 +2,7 @@
 /* One muzzle per physical emitter; generated cold breath and acceleration feedback. */
 XART._src.ice_breath_0927=PILOT_FEEDBACK_ART.path;
 XART.rdy('ice_breath_0927');
-const PF27_LANCES=new Map(),PF27_TAILS=new Map();
+const PF27_LANCES=new Map();
 function pf27IceBreathDraw(f){
   if(!XART.rdy('ice_breath_0927'))return false;
   const d=PILOT_FEEDBACK_ART,t=f.anim||0,fi=Math.floor(t*d.fps)%d.frames.length,r=d.frames[fi];
@@ -45,14 +45,7 @@ function pf16IdleBurn(p){
 }
 function pf27ThrustPower(){return clamp(Math.max(player?._thrustPower||0,pf16IdleBurn(player)),0,1);}
 function pf27TailParts(key){
-  const base=String(key).replace(/_g[12]$/,''),frames=d27ShipFrames(base);if(!frames)return null;
-  const id=base+':'+(typeof lizzieSkinOn!=='undefined'&&lizzieSkinOn?1:0);if(PF27_TAILS.has(id))return PF27_TAILS.get(id);
-  const hi=D27_RAW_GET(base+'_g1'),lo=D27_RAW_GET(base+'_g2'),w=hi.width,h=hi.height,c=document.createElement('canvas');c.width=w;c.height=h;
-  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(hi,0,0);const a=g.getImageData(0,0,w,h).data;g.clearRect(0,0,w,h);g.drawImage(lo,0,0);const b=g.getImageData(0,0,w,h).data;
-  const columns=new Map();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]){const v=columns.get(x)||{top:y,bottom:y};v.top=Math.min(v.top,y);v.bottom=Math.max(v.bottom,y);columns.set(x,v);}}
-  const groups=[];for(const [x,bounds]of [...columns].sort((a,b)=>a[0]-b[0])){let q=groups[groups.length-1];if(!q||x-q.right>3){q={left:x,right:x,top:bounds.top,bottom:bounds.bottom};groups.push(q);}else{q.right=x;q.top=Math.min(q.top,bounds.top);q.bottom=Math.max(q.bottom,bounds.bottom);}}
-  const parts=groups.filter(q=>q.bottom-q.top>3).map(q=>({x:Math.max(0,q.left-1),y:q.top,w:Math.min(w,q.right+2)-Math.max(0,q.left-1),h:Math.min(h,q.bottom+2)-q.top}));
-  const result={base,w,h,parts};PF27_TAILS.set(id,result);return result;
+  return d27ShipFrames(key)?.thrust||null;
 }
 function pf27PlaneThrustDraw(g,key,x,y,w,h,power){
   const p=clamp(power==null?pf27ThrustPower():power,0,1);if(p<.025)return false;
@@ -65,11 +58,11 @@ function pf27PlaneThrustDraw(g,key,x,y,w,h,power){
   g.restore();return true;
 }
 const PF27_SPACE_ROOTS=new WeakMap();
-function pf27SpacePlumeDraw(g,im,x,y,w,h,power){
+function pf27SpacePlumeDraw(g,im,x,y,w,h,power,plumeTop){
   const p=clamp(power==null?pf27ThrustPower():power,0,1);
   if(p<.025){g.drawImage(im,x,y,w,h);return;}
-  let top=PF27_SPACE_ROOTS.get(im);
-  if(top==null){top=0;try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const cx=c.getContext('2d');cx.drawImage(im,0,0);const a=cx.getImageData(0,0,c.width,c.height).data;
+  let top=plumeTop??PF27_SPACE_ROOTS.get(im);
+  if(top==null){top=0;try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0);const a=cx.getImageData(0,0,c.width,c.height).data;
     find:for(let yy=0;yy<c.height;yy++)for(let xx=0;xx<c.width;xx++)if(a[(yy*c.width+xx)*4+3]>32){top=yy;break find;}}catch(e){/* file:// taints the canvas; the plume stretches from the plate top instead (1016 idle burn now reaches here every frame) */}PF27_SPACE_ROOTS.set(im,top);}
   const dh=(im.height-top)*h/im.height*(1+1.45*p),dy=y+top*h/im.height;
   g.save();g.drawImage(im,0,top,im.width,im.height-top,x,dy,w,dh);g.globalAlpha*=.2*p;g.drawImage(im,0,top,im.width,im.height-top,x,dy,w,dh);g.restore();

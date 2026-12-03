@@ -90,9 +90,9 @@ module.exports=function(vm,ctxv,ok){
  ok(out.diveHeld,'1002 D: the escort dive is held for its own warned tell, not the base 0.4 s flash');
  ok(out.plays,'1002 D: the squadron brain rotates pincer, missile and bracket plays');
  ok(out.coleKinds.join()==='callisto,demo'&&out.lizKinds.length===0,'1002 E: Callisto and the demo play for Cole only ('+out.coleKinds+' / '+out.lizKinds+')');
- ok(out.rage===3&&/WHO STAYED BEHIND AT BASE/.test(out.firstLine),'1002 E: Cole asks who stayed behind, then three rage lines in the shouting frames');
- ok(out.teamNotCole&&out.uniqueTeam>=5,'1002 E: the heads-down lines come from the team, at least five different pilots ('+out.uniqueTeam+')');
- ok(out.shocked>=4,'1002 E: the team reacts in shock after the demo');
+ ok(out.rage===1&&/ROUGH RIDERS STOLE/.test(out.firstLine),'1002 E: Cole gives a single urgent briefing before the route choice');
+ ok(out.teamNotCole&&out.uniqueTeam>=4,'1002 E: the pilots reply during the briefing and Callisto demo');
+ ok(out.shocked>=3,'1002 E: the team reacts after the demo');
  ok(out.callistoText==='SECRET WEAPON CALLISTOWEAPON STATUS = ACTIVATED','1002 E: the banner reads SECRET WEAPON CALLISTO / WEAPON STATUS = ACTIVATED');
  for(let i=0;i<3;i++){const s=png('assets/game/shared/combat/dispatch_1002/cole_rage_'+i+'.png');ok(s[0]===128&&s[1]===128,'1002 E: cole_rage_'+i+' is 128x128');}
  for(const f of ['turbulence_carrier_1002.mp3','jetwash_1002.mp3'])ok(fs.statSync(path.join(ROOT,vm.runInContext('bofAssetPath('+JSON.stringify('assets/game/sounds/'+f)+')',ctxv))).size>4000,'1002 F: '+f+' ships');

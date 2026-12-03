@@ -106,14 +106,36 @@ function d27ShipFrames(key){
   const src=D27_RAW_GET(base),hi=D27_RAW_GET(base+'_g1'),lo=D27_RAW_GET(base+'_g2'),w=src.width,h=src.height;
   const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;const g=tmp.getContext('2d',{willReadFrequently:true});
   const pixels=im=>{g.clearRect(0,0,w,h);g.drawImage(im,0,0);return g.getImageData(0,0,w,h);},original=pixels(src),up=pixels(hi).data,down=pixels(lo).data;
+  const nose=typeof wm26SourceNose==='function'?wm26SourceNose(original.data,w,h):null;
+  const changed=[],top=new Int32Array(w).fill(h),bottom=new Int32Array(w).fill(-1);
+  for(let i=0;i<up.length;i+=4){
+    if(up[i]===down[i]&&up[i+1]===down[i+1]&&up[i+2]===down[i+2])continue;
+    changed.push(i);
+    const pixel=i/4,x=pixel%w,y=Math.floor(pixel/w);
+    top[x]=Math.min(top[x],y);bottom[x]=y;
+  }
+  const groups=[];
+  for(let x=0;x<w;x++){
+    if(bottom[x]<0)continue;
+    const last=groups[groups.length-1];
+    if(!last||x-last.right>3){groups.push({left:x,right:x,top:top[x],bottom:bottom[x]});continue;}
+    last.right=x;last.top=Math.min(last.top,top[x]);last.bottom=Math.max(last.bottom,bottom[x]);
+  }
   const frames=[];for(let f=0;f<6;f++){
     const out=g.createImageData(w,h);out.data.set(original.data);
-    for(let i=0;i<up.length;i+=4)if(up[i]!==down[i]||up[i+1]!==down[i+1]||up[i+2]!==down[i+2]){
+    for(const i of changed){
       const y=Math.floor(i/4/w),pulse=(1+Math.sin(y*.43-f*Math.PI/3))*.5;
       for(let c=0;c<3;c++)out.data[i+c]=Math.round(down[i+c]*(1-pulse)+up[i+c]*pulse);
     }
-    const c=document.createElement('canvas');c.width=w;c.height=h;c.naturalWidth=w;c.naturalHeight=h;c.complete=true;c.getContext('2d').putImageData(out,0,0);frames.push(c);
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.naturalWidth=w;c.naturalHeight=h;c.complete=true;c._wm26Nose=nose;
+    c.getContext('2d',{willReadFrequently:true}).putImageData(out,0,0);frames.push(c);
   }
+  // The exhaust renderer uses the same changed pixels as the heat pulses.
+  // Record their source bounds while the atlas cells are already in memory.
+  frames.thrust={base,w,h,parts:groups.filter(q=>q.bottom-q.top>3).map(q=>{
+    const left=Math.max(0,q.left-1);
+    return {x:left,y:q.top,w:Math.min(w,q.right+2)-left,h:Math.min(h,q.bottom+2)-q.top};
+  })};
   D27_SHIP_CACHE.set(id,frames);return frames;
 }
 function d27ShipFrame(key,phase){const frames=d27ShipFrames(key);return frames?frames[((phase==null?Math.floor(efxClock*1000/55):phase)%6+6)%6]:null;}

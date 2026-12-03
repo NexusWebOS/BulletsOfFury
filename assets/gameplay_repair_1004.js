@@ -64,7 +64,7 @@ function gp4BomberDurability(e){
  return e;
 }
 fb2FlightSpawn=function(q){return gp4BomberDurability(GP4_FLIGHT_SPAWN.apply(this,arguments));};
-missionJetSpawn=function(event,O){const e=GP4_MISSION_SPAWN.apply(this,arguments);return e&&(e._s67Bomber||event.kind==='bomb'||fb2MissionRole(e._mission29||{})==='green')?gp4BomberDurability(e):e;};
+missionJetSpawn=function(event,O){const e=GP4_MISSION_SPAWN.apply(this,arguments);return e&&(e._s67Bomber||event.kind==='bomb'||event.fast||fb2MissionRole(e._mission29||{})==='green')?gp4BomberDurability(e):e;};
 drawEnemy=function(e){
  if(run.stage===6&&e&&!e.dead&&e._dyingT==null&&(e.type==='s6bomber'||e.type==='s1jetbomber_b'||e._fb2Stealth||e._mission29||e._s67Bomber)){
   const a=e._fb2Stealth||e._mission29||{},dir=a.direction||e._s6Strike?.direction||'south';

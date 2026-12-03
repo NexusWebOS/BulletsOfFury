@@ -28,15 +28,21 @@ s6OpeningTick=function(dt){
  if(O.phase==='lock'&&(player.dead||O.t>3||(O.threatLock&&!playerLocks.includes(O.threatLock)&&O.launched<2))){
   pr118Log('opening-lock-recovered',{dead:!!player.dead,t:O.t});O.launched=2;O.phase='intercept';O.t=0;s6OpeningEnd(false);
  }
+ const rank=fr27Difficulty();
+ for(const j of O.jets){
+  if(O.phase==='reveal'||O.phase==='lock')s6OpeningGunTick(j,dt,rank);
+  else if(j._openingGun)delete j._openingGun;
+ }
+ if(O.phase==='flyover')for(const j of O.carrierJets)s6OpeningGunTick(j,dt,rank);
  if(O.phase==='assault'&&O.t>O.finish+3){pr118Log('opening-assault-timeout');for(const e of enemies)if(e._mission29&&!e.dead){e.dead=true;e.hp=0;}s6Opening=null;run._mission29OpeningDone=true;Input.clearTaps();}
  pr118OpeningSweep();
 };
 
 PR118.base.assaultStart=missionAssaultStart;
 missionAssaultStart=function(){const O=PR118.base.assaultStart.apply(this,arguments);if(!O?.events?.length)return O;
- const kept=O.events.filter(e=>!(e.kind==='bomb'&&e.direction==='west'));let prev=kept[0].at,at=prev;
- for(const e of kept){const gap=e.at-prev;prev=e.at;at+=gap>1.7?gap*.6:gap;e.at=at;}
- O.events=kept;O.finish=at+3;return O;};
+ const kept=O.events.filter(e=>!(e.kind==='bomb'&&e.bank===1));let prev=kept[0].at,at=prev;
+ for(const e of kept){const gap=e.at-prev;prev=e.at;at+=gap>1.7?Math.max(1.55,gap*.48):gap;e.at=at;}
+ O.events=kept;O.finish=at+2.4;return O;};
 
 /* ---- STAGE 6 SKY ----
    LS112 replaced the whole stage with the city plate, so there was no cloud sky at all. The storm
@@ -459,11 +465,6 @@ updatePlay=function(dt){const out=PR118_PLAY_B.apply(this,arguments);if(state===
    warning sat in the middle of the craft. Centred warnings now start at the nose, along the aimed line. */
 const PR118_WARN=combatWarningDraw;
 combatWarningDraw=function(owner,q){
- if(run.stage===1&&owner&&q&&!q.alertOnly&&/^s1boat(gun|patrol)$/.test(owner.type||'')&&Math.abs(q.x-owner.x)<=4&&Number.isFinite(q.ex+q.ey)){
-  /* Mike: "he fires from the middle". A boat's rounds leave its two side guns, so its warning does too. */
-  const M=(furyBoatModules(owner)||[]).filter(m=>m.hp>0);
-  if(M.length){M.forEach((m,i)=>{const p=furyBoatPoint(owner,m),y=p.y+17;PR118_WARN.call(this,owner,{...q,x:p.x,y,ex:q.ex+p.x-q.x,ey:q.ey+y-q.y,width:(q.width||20)*.6,fieldOnly:q.fieldOnly||i>0});});return;}
- }
  if(run.stage===1&&owner&&q&&!q.alertOnly&&!owner._boss&&!owner._amini&&owner!==boss&&owner!==subBoss&&Number.isFinite(q.ex+q.ey)&&Number.isFinite(owner.x)){
   const oy=Number.isFinite(owner._drawY)?owner._drawY:owner.y,off=Math.hypot(q.x-owner.x,q.y-oy),L=Math.hypot(q.ex-q.x,q.ey-q.y);
   if(off<=12&&L>1){const r=Math.max(owner.w||0,owner.h||0)*.46;return PR118_WARN.call(this,owner,{...q,x:owner.x+(q.ex-q.x)/L*r,y:oy+(q.ey-q.y)/L*r});}
@@ -525,7 +526,7 @@ s9WarpDraw=function(){const W=s9warp;if(!W)return;s5924HideWarp();
   const white=clamp((t-(S9W_DRAW-.30))/.30,0,1);if(white>0){ctx.save();ctx.fillStyle='rgba(255,255,255,'+white.toFixed(3)+')';ctx.fillRect(0,0,VW,VH);ctx.restore();}
  }else{ctx.save();ctx.fillStyle='#ffffff';ctx.fillRect(0,0,VW,VH);ctx.restore();}};
 
-/* ---- STAGE 6/8 SPRITE CELL CACHE (slowdown) ----
+/* ---- LATE STAGE SPRITE CELL CACHE (slowdown) ----
    Profiled on Furious: Stage 8 spent about a third of CPU drawing cells straight from giant sheets, with frames at
    68 ms median and 292 ms peaks as the decoded sheets were evicted and re-decoded. Each cell is copied once, pixel for
    pixel, into its own small canvas, the same approach Stage 5 and 7 already use. Stage 7's cache was too small
@@ -534,13 +535,20 @@ S7P113.budget=192*1024*1024;
 const PR118_CELLS={map:new Map(),bytes:0,budget:256*1024*1024,draws:0,misses:0};
 const PR118_V31=v31Blit;
 v31Blit=function(B,f,a,x,y,size,tint=null,alpha=1){
- if(window.PR118_CELL_OFF||![6,8].includes(run.stage)||!B)return PR118_V31.apply(this,arguments);
- if(!XART.rdy(B.key))return false;
+ if(window.PR118_CELL_OFF||!(run.stage===6||run.stage===8||((run.stage===2||run.stage===9)&&tint))||!B)return PR118_V31.apply(this,arguments);
+ // These Stage 6 effects already use small lossless pages, so draw their
+ // cells directly instead of allocating another canvas on first use.
+ if(run.stage===6&&!tint&&v31BankPages(B))return PR118_V31.apply(this,arguments);
  const c=B.cell,d=v31Dir(a,B.dirs),cols=B.cols||B.dirs,col=d%cols,row=clamp(f|0,0,B.frames-1)*(B.dirRows||1)+Math.floor(d/cols),id=B.key+':'+col+':'+row+':'+(tint||''),M=PR118_CELLS;
  let im=M.map.get(id);
  if(im){M.map.delete(id);M.map.set(id,im);}
- else{im=document.createElement('canvas');im.width=im.height=c;const g=im.getContext('2d');g.imageSmoothingEnabled=false;
-  g.drawImage(tint?xartTint(B.key,tint,1):XART.get(B.key),col*c,row*c,c,c,0,0,c,c);M.map.set(id,im);M.bytes+=c*c*4;M.misses++;
+ else{const cell=v31PageCell(B,col,row);
+  if(!cell&&!XART.rdy(B.key))return false;
+  const [source,sx,sy]=cell||[XART.get(B.key),col*c,row*c];
+  im=document.createElement('canvas');im.width=im.height=c;const g=im.getContext('2d',tint?{willReadFrequently:true}:undefined);g.imageSmoothingEnabled=false;
+  g.drawImage(source,sx,sy,c,c,0,0,c,c);
+  if(tint){g.globalCompositeOperation='source-atop';g.fillStyle=tint;g.fillRect(0,0,c,c);}
+  M.map.set(id,im);M.bytes+=c*c*4;M.misses++;
   while(M.bytes>M.budget&&M.map.size>1){const [k,old]=M.map.entries().next().value;M.map.delete(k);M.bytes-=old.width*old.height*4;}}
  ctx.save();ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,0,0,c,c,x-size/2,y-size/2,size,size);ctx.restore();M.draws++;return true;
 };

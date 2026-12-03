@@ -50,12 +50,15 @@ drawEnemy=function(e){const q=e._af10Jet;if(q&&!e.dead&&e._dyingT==null){const b
 /* Only mountain vents become horizontal. Player/weapon geysers retain their
    original vertical damage volumes and rendering. Upper-side launch is fixed. */
 s2VentSpawn=function(side,y){const v=AC10.base.ventSpawn.call(this,side,y??PLAY.y+PLAY.h*.20);v._ac10Side=true;v.x=side<0?camLeftX()+8:camRightX()-8;return v;};
-s2VentTick=function(dt){const release=s2Vents.filter(v=>v._ac10Side&&!v.done&&v.t+dt>=S2VENT.warn),before=new Set(geysers);
+function ac10VentEdge(side){return side<0?camLeftX()+8:camRightX()-8;}
+s2VentTick=function(dt){
+ for(const v of s2Vents)if(v._ac10Side&&!v.done)v.x=ac10VentEdge(v.side);
+ const release=s2Vents.filter(v=>v._ac10Side&&!v.done&&v.t+dt>=(v.warn||S2VENT.warn)),before=new Set(geysers);
  const r=AC10.base.ventTick.apply(this,arguments);for(const v of release){const g=geysers.find(g=>!before.has(g)&&g.hostile&&Math.abs(g.x-v.x)<1&&Math.abs(g.y-v.y)<1);
   if(g){g.horizontal=true;g.side=v.side;}}
  return r;};
 geyserTick=function(dt){const horiz=geysers.filter(g=>g.horizontal),vertical=geysers.filter(g=>!g.horizontal);geysers=vertical;
- const r=AC10.base.geyser.apply(this,arguments);for(const g of horiz){g.t+=dt;g.h=Math.min(GEYSER_H,g.h+GEYSER_GROW*dt);
+ const r=AC10.base.geyser.apply(this,arguments);for(const g of horiz){g.x=ac10VentEdge(g.side);g.t+=dt;g.h=Math.min(GEYSER_H,g.h+GEYSER_GROW*dt);
   const end=g.x-g.side*g.h,l=Math.min(g.x,end),right=Math.max(g.x,end),lane=geyserLane(g)*.75;
   if(g.t<g.life)for(const seat of seatList())withSeat(seat,()=>{if(!player.dead&&player.x>l&&player.x<right&&Math.abs(player.y-g.y)<lane)playerHit('Mountain fire geyser');});}
  geysers.push(...horiz.filter(g=>g.t<g.life+.2));return r;};

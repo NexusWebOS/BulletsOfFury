@@ -118,7 +118,7 @@ function h3RebelTick(b,dt){
 function h3Radio(who,text,shown,y){
  const key=who.toLowerCase(),rebel=!!H3_PORTRAITS[key],pw=Math.round(VW*.94),ph=Math.max(104,Math.round(VH*.23));
  dlgBox._tw={key:'h3|'+who+'|'+text,count:shown,at:performance.now(),auto:false};
- dlgBox({who,portrait:rebel?false:key,portraitKey:rebel?'rr_portrait_'+key:undefined,full:text,shown:text.slice(0,shown),forceShown:true,fade:1,
+ dlgBox({who,portrait:rebel?false:key,portraitKey:rebel?'rr_portrait_'+key:undefined,full:text,shown:text.slice(0,shown),forceShown:true,fade:1,cinematic:false,
   tint:dialogueNameColor(who,'#cfd6e6'),pw,ph,x:(VW-pw)/2,y:y??VH*.58});
 }
 const H3_REBEL_AUDIO={owner:null,next:0,time:0,recoveries:0,warmed:false,coldSkipped:0};

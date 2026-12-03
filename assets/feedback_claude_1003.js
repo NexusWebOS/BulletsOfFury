@@ -336,7 +336,7 @@ function fb2FlightTick(e,dt){
  if(S.t>7||e.x<camLeftX()-140||e.x>camRightX()+140||e.y<viewTopY()-140||e.y>VH+140)e.dead=true;
 }
 const FB2_STRIKE_TICK=s6StrikeTick;
-s6StrikeTick=function(e,dt){if(e&&e._fb2Stealth)return fb2FlightTick(e,dt);return FB2_STRIKE_TICK.apply(this,arguments);};
+s6StrikeTick=function(e,dt){if(e?._fb2Stealth&&!e._mission29)return fb2FlightTick(e,dt);return FB2_STRIKE_TICK.apply(this,arguments);};
 function fb2SheetCell(key,frame,x,y,s,e){
  if(!XART.rdy(key))return false;const im=XART.get(key),c=frame*128;
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,c,0,128,128,x,y,s,s);
@@ -545,17 +545,9 @@ function fb2TeamScript(){
  const L=(who,text,emo,extra)=>Object.assign({who,text,emo},extra||{});
  const r=k=>L(C,k,'rage',{rage:true});
  const s=[
-  L(C,'DAMMIT! WHO STAYED BEHIND AT BASE TO DEFEND IT?!','anger'),
-  L(P(T[0]),'........','sad'),L(P(T[1]),'......','sad'),
-  L(P(T[2]),'NOT ME.','sad'),L(P(T[3]),'UHHH....','crash'),L(P(T[4]),'WELL...','sad'),
-  L(P(T[5%T.length]),'WE WERE ATTACKED, AND WE SAW EVERYONE WAS GETTING ATTACKED, AND-','crash'),
-  r('I SPECIFICALLY TOLD ALL OF YOU TO LEAVE AT LEAST ONE OR TWO BEHIND SO THAT WOULD NOT HAPPEN!'),
-  r('DO YOU HAVE ANY IDEA WHAT DECKER WAS WORKING ON?! THEY STOLE OUR SECRET WEAPONS - THE ONES WE NEED TO DESTROY WHATEVER IS ATTACKING US!'),
-  r('YOU FOOLS!'),
-  L(P(T[0]),'......','sad'),L(P(T[1]),'.....','sad'),L(P(T[2]),'SORRY, BOSS...','sad'),
-  L(C,'...IT IS OKAY. I HAVE AN IDEA.','idle'),
-  L(C,'SINCE WE ARE ALL HERE, WE CAN SPLIT UP. WHOEVER COMES WITH ME, WE ARE GOING TO GO GET OUR TECH BACK.','idle'),
-  L(C,'THE REST OF YOU - DO NOT LET THAT HARRIER GET TO THE CITY!','anger')];
+  r('THE ROUGH RIDERS STOLE DECKER’S WEAPONS. THE HARRIER IS HEADING FOR THE CITY.'),
+  L(P(T[0]),'WE CAN SPLIT THE WING AND COVER BOTH ROUTES.','alert'),
+  L(C,'LEFT TO STOP THE HARRIER. RIGHT TO ENGAGE THE ROUGH RIDERS.','idle')];
  if(cole){
   s.push({kind:'callisto'});
   s.push(L(C,'WHAT WE DID NOT TELL YOU GUYS IS THAT DECKER LET ME DO A COUPLE OF PRIVATE FIELD TESTS. ALLOW ME TO DEMONSTRATE.','idle'));

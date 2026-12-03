@@ -2,7 +2,7 @@
 Even cells, fixed physical circle pivot, measured deck wells and actual bores.
 """
 from pathlib import Path
-import json,shutil,hashlib,math
+import json,shutil,hashlib,math,sys
 import numpy as np
 from scipy.ndimage import label,maximum_filter
 from PIL import Image,ImageDraw
@@ -11,6 +11,29 @@ for p in[S,O,Q]:p.mkdir(parents=True,exist_ok=True)
 G=Path('C:/Users/Mdogg/.codex/generated_images/01a0e3c8-265d-7731-8ffe-ee42ebb5ba3c');F={'hull':'exec-f158df06-9069-429f-8640-263999d7a347.png','cannon':'exec-1c3ecc17-010c-4764-b1cd-d8658c55e4b5.png'}
 M={'owner':'_BUILD_SOURCE/build_cloud_carrier_1101.py','sources':{},'banks':{}}
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def cannon_pages(sheet,glow,manifest):
+ white=Image.new('RGBA',sheet.size,'white');white.putalpha(sheet.getchannel('A'))
+ pages={}
+ for name,source in [('body',sheet),('glow',glow),('hit',white)]:
+  bank=[]
+  for row in range(0,12,4):
+   for col in range(0,32,8):
+    box=(col*192,row*192,(col+8)*192,(row+4)*192)
+    path=O/f'cannon_{name}_{len(bank)}.webp'
+    source.crop(box).save(path,format='WEBP',lossless=True,exact=True,method=4)
+    bank.append({'key':'sc12_'+path.stem,'path':path.relative_to(R).as_posix(),'sha256':sha(path)})
+  pages[name]=bank
+ manifest.pop('cannonHitPages',None)
+ manifest['cannonPages']=pages
+def write_manifest(manifest):
+ (O/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
+ (R/'assets/cloud_carrier_art_1101.js').write_text('"use strict";\nconst CC111_ART='+json.dumps(manifest,separators=(',',':'))+';\n',encoding='utf-8',newline='\n')
+if '--cannon-pages-only' in sys.argv:
+ manifest=json.loads((O/'manifest.json').read_text(encoding='utf-8'))
+ with Image.open(O/'cannon.webp') as source_sheet, Image.open(O/'cannon_glow.webp') as source_glow:
+  cannon_pages(source_sheet.convert('RGBA'),source_glow.convert('RGBA'),manifest)
+ write_manifest(manifest)
+ raise SystemExit(0)
 def source(n):
  p=S/(n+'_source.png')
  if not p.exists():shutil.copyfile(G/F[n],p)
@@ -40,6 +63,7 @@ for i,t in enumerate(norm):
  g=light(t)
  for d in range(dirs):sheet.alpha_composite(t.rotate(-d*360/dirs,Image.Resampling.NEAREST),(192*d,192*i));glow.alpha_composite(g.rotate(-d*360/dirs,Image.Resampling.NEAREST),(192*d,192*i))
 save('cannon',sheet,192,192,12,dirs);save('cannon_glow',glow,192,192,12,dirs);M['cannon']={'pivot':[96,96],'worldSize':68,'rimDiameter':128,'bores':bores,'sourcePivots':pivots,'sourceRects':rects,'commonScale':scale,'poses':{'closed':0,'opening':[0,7],'extended':7,'charge':8,'recoil':9,'return':10,'destroyed':11}}
+cannon_pages(sheet,glow,M)
 # Blue/white native authored beam segments; use its full measured alpha width.
 V=json.JSONDecoder().raw_decode((R/'assets/stage3_amplify_art_1031.js').read_text().split('const I31_ART=',1)[1])[0];M['beam']=V['banks']['laser'];M['beam']['alphaWidth']=18
 out=Image.new('RGB',(192*4,216*3),(8,20,32));d=ImageDraw.Draw(out)

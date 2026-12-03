@@ -23,7 +23,9 @@ function r46Attach(e){if(!r46Eligible(e))return;
  r46Log(e,'identity',{model:id,hp:e.hp,span});
 }
 function r46Span(e){const M=r46Model(e);return Math.max(e.w,e.h)*(M.nativeRatios[e.type]||1)*(e._scale??1);}
-function r46Angle(e){const a=e._dyingT!=null?Math.PI/2+(e.spin||0):e._r46?.head??Math.PI/2+(e.spin||0);return Math.PI/2+s1aDir(a,16)*TAU/16;}
+function r46Angle(e){const flight=e._mission29||e._s611Run;
+ const a=e._dyingT!=null?Math.PI/2+(e.spin||0):flight?.heading??e._r46?.head??Math.PI/2+(e.spin||0);
+ return s1aPoseAngle(a,flight?r46Model(e)?.dirs||16:16);}
 function r46Point(e,socket='centre'){const M=r46Model(e);if(!M)return null;const p=M.sockets[socket]||M.sockets.centre,a=r46Angle(e)-Math.PI/2,c=Math.cos(a),s=Math.sin(a),k=r46Span(e)/M.span,x=(p[0]-64)*k,y=(p[1]-64)*k;
  return{x:e.x+x*c-y*s,y:e.y+x*s+y*c,angle:a+Math.PI/2,socket};}
 function r46Nearest(e,x,y){if(!r46Model(e))return{x,y};const points=e._modJet?[-1,1].map(s=>modularJetPoint(e,s)).filter(p=>!p._disabled):['port','starboard','centre','core'].map(k=>r46Point(e,k));return points.reduce((a,p)=>Math.hypot(p.x-x,p.y-y)<Math.hypot(a.x-x,a.y-y)?p:a,points[0]||{x,y});}
@@ -84,8 +86,10 @@ function r46Pose(e){const A=e._r46,M=r46Model(e);let kind='idle',value=(efxClock
   else if(Math.abs(A.dx)>18){kind='drift';value=A.dx<0?.2:.7;}}
  if(e._dyingT!=null){kind='idle';value=0;}
  const B=M.banks[kind]||M.banks.idle;return{kind,row:B.row+Math.min(B.frames-1,Math.floor(((value%1+1)%1)*B.frames)),frame:Math.floor(((value%1+1)%1)*B.frames)};}
-function r46Blit(M,row,angle,x,y,size,color=null,alpha=1){if(!M||!XART.rdy(M.key))return false;
- const d=s1aDir(angle,M.dirs),c=M.cell;let im=XART.get(M.key),sx=d*c,sy=row*c;
+function r46Blit(M,row,angle,x,y,size,color=null,alpha=1){if(!M)return false;
+ const d=s1aDir(angle,M.dirs),c=M.cell,cell=run.stage===6&&v31PageCell(M,d,row);
+ if(!cell&&!XART.rdy(M.key))return false;
+ let [im,sx,sy]=cell||[XART.get(M.key),d*c,row*c];
  if(color){const id=M.key+'|'+row+'|'+d+'|'+color;let cached=R46.tints.get(id);if(!cached){cached=document.createElement('canvas');cached.width=cached.height=c;const g=cached.getContext('2d');g.drawImage(im,sx,sy,c,c,0,0,c,c);g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,c,c);if(R46.tints.size>=48)R46.tints.delete(R46.tints.keys().next().value);R46.tints.set(id,cached);}im=cached;sx=sy=0;}
  const old=R46.painting;R46.painting=true;ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha*=alpha;try{ctx.drawImage(im,sx,sy,c,c,x-size/2,y-size/2,size,size);}finally{ctx.restore();R46.painting=old;}return true;}
 function r46DrawBody(e){const M=r46Model(e),P=r46Pose(e),a=r46Angle(e),size=r46Span(e)*M.cell/M.span;
@@ -152,7 +156,9 @@ ovSonicProjectileDraw=function(b){return r46DrawGlyph(b)||R46.base.early.apply(t
 air17DrawProjectile=function(b){return r46DrawGlyph(b)||R46.base.airProjectile.apply(this,arguments);};
 updateEffects=function(dt){const r=R46.base.effects.apply(this,arguments);for(const f of R46.fx)f.age+=dt;R46.fx=R46.fx.filter(f=>f.age<f.life&&r46Live(f.owner));for(const b of R46.pending)if(!r46Live(b._r46Owner)){b.dead=true;R46.pending.delete(b);}return r;};
 drawNavalFlashes=function(){const r=R46.base.flashes.apply(this,arguments);for(const f of R46.fx){const x=f.p.x+f.owner.x-f.origin.x,y=f.p.y+f.owner.y-f.origin.y;if(f.bank){const B=R46_FEEDBACK.banks[f.bank];r46Blit(B,Math.min(B.frames-1,Math.floor(f.age/f.life*B.frames)),f.p.angle,x,y,38);}else{const key=f.rocket?'rocket_muzzle':'muzzle',B=S1A_ART[key];s1aBlit(key,Math.min(B.frames-1,Math.floor(f.age/f.life*B.frames)),f.p.angle,x,y,f.rocket?38:28);}}return r;};
-stageLoadBegin=function(n,keys){if(n>=4&&n<=9){const models=Object.values(R46_ART.models).filter(m=>m.stages.includes(n)),statics=Object.values(R46_STATIC.banks).filter(b=>b.stages.includes(n)),ordnance=Object.entries(R46_ORDNANCE.glyphs).filter(([sig])=>JSON.parse(sig)[0]===n).map(([,b])=>b);keys=[...(keys||[]),...models.map(m=>m.key),...statics.map(b=>b.key),...ordnance.map(b=>b.key),...Object.values(R46_ART.modules).map(m=>m.key),...Object.values(R46_FEEDBACK.banks).map(m=>m.key),...['green','yellow','red'].map(c=>'bmfx_fov_'+c+'_tall')];}return R46.base.load.call(this,n,keys);};
+stageLoadBegin=function(n,keys){if(n>=4&&n<=9){const models=Object.values(R46_ART.models).filter(m=>m.stages.includes(n)),statics=Object.values(R46_STATIC.banks).filter(b=>b.stages.includes(n)),ordnance=Object.entries(R46_ORDNANCE.glyphs).filter(([sig])=>JSON.parse(sig)[0]===n).map(([,b])=>b);
+ const modelKeys=models.flatMap(m=>(n===6&&v31BankPages(m)?.keys)||[m.key]);
+ keys=[...(keys||[]),...modelKeys,...statics.map(b=>b.key),...ordnance.map(b=>b.key),...Object.values(R46_ART.modules).map(m=>m.key),...Object.values(R46_FEEDBACK.banks).map(m=>m.key),...['green','yellow','red'].map(c=>'bmfx_fov_'+c+'_tall')];}return R46.base.load.call(this,n,keys);};
 beginStage=function(){for(const b of R46.pending)b.dead=true;R46.pending.clear();R46.events=[];R46.fx=[];R46.tints.clear();return R46.base.begin.apply(this,arguments);};
 killEnemy=function(e){const result=R46.base.kill.apply(this,arguments);if(!r46Live(e)&&(e?._r46||e?._r46Hold!=null)){R46.fx=R46.fx.filter(f=>f.owner!==e);for(const b of R46.pending)if(b._r46Owner===e){b.dead=true;R46.pending.delete(b);}playerLocks=playerLocks.filter(L=>L.src!==e);}return result;};
 globalThis.BOF_ENEMY_FLIGHT_REVIEW={state:R46,art:R46_ART};

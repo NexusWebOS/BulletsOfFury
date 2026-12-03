@@ -57,8 +57,9 @@ furyFleetDraw=function(e){
 };
 const AIR13_STEALTH=ap10StealthDraw;
 ap10StealthDraw=function(e){
+ if(e?._mission29&&!e.dead&&e._dyingT==null&&typeof s611M==='function'&&s611M(e))return true;
  if(run.stage!==6||e.dead||e._dyingT!=null||e.hp/e.maxhp<.5||!AP10_AIR_TYPES.has(e.type)&&!e._mission29&&!e._fb2Stealth&&!e._s6Strike)return AIR13_STEALTH.apply(this,arguments);
- if(on5Bomber(e)){e._fb2Stealth??={};if(!['blue','red','green','orange'].includes(e._fb2Stealth.role))e._fb2Stealth.role=(e._mission29?fb2MissionRole(e._mission29):null)||((e._side??e._dir??1)>0?'red':'green');e._fb2Stealth.direction||=e._s6Strike?.direction||'south';}
+ if(on5Bomber(e)&&!e._mission29){e._fb2Stealth??={};if(!['blue','red','green','orange'].includes(e._fb2Stealth.role))e._fb2Stealth.role=(e._side??e._dir??1)>0?'red':'green';e._fb2Stealth.direction||=e._s6Strike?.direction||'south';}
  const A=e._fb2Stealth||e._mission29||e._s6Strike||{},role=e._fb2Stealth?.role||(e._mission29?fb2MissionRole(A):null)||'blue',dir=A.direction||'south';
  if(p2StealthActorPose(e,role,A))return AIR13_STEALTH.apply(this,arguments);
  const p=air13Pose('stealth_'+role,'heading',{south:Math.PI/2,east:0,west:Math.PI,north:-Math.PI/2}[dir]);if(!p)return AIR13_STEALTH.apply(this,arguments);

@@ -8,11 +8,7 @@ left.id='wide-left';right.id='wide-right';clock.id='wide-clock';
 for(const c of [left,right,clock]){c.className='wide-overlay';c.setAttribute('aria-hidden','true');room.appendChild(c);}
 const L=left.getContext('2d'),R=right.getContext('2d'),T=clock.getContext('2d');
 const bgRect={cell:[27,190,126,211],panel:[1184,90,320,810],clock:[182,680,826,130]};
-const stageElements=['kinetic','fire','ice','lightning','chrome','dark','toxic','prism','water'];
-const portraits={},ranks={};
-const theaterSlot=new Image(),theaterUnknown=new Image();
-theaterSlot.src='assets/game/shared/ui/ui/widescreen_0930/theater_slot.png';
-theaterUnknown.src='assets/game/shared/ui/ui/widescreen_0930/theater_unknown.png';
+const portraits={};
 function img(cache,key,path){if(!cache[key]){const im=new Image();im.src=path;cache[key]=im;}return cache[key];}
 function pilotPortraitPath(key){return 'assets/game/pilots/'+key+'/portraits/pilots_0922/portraits/'+key+'-idle.png';}
 function plate(g,source,x,y,w,h){if(atlas.complete&&atlas.naturalWidth)g.drawImage(atlas,...source,x,y,w,h);}
@@ -20,10 +16,6 @@ function plate(g,source,x,y,w,h){if(atlas.complete&&atlas.naturalWidth)g.drawIma
    wide Command Alloy face. Dialogue copy keeps Command Signal inside conversations. */
 function uiFace(){return window.BOF_UI_FACE||'game';}
 function txt(g,str,x,y,size,color,align){if(typeof bmfDrawOn==='function')bmfDrawOn(g,uiFace(),str,x,y,size,align||'left');}
-function symbol(g,key,x,y,size){try{
-  if(typeof iconBlit==='function'){const v=iconBlit(g,key,x,y,size,true);if(v)return true;}
-  if(typeof XART!=='undefined'&&XART.rdy(key)){const im=XART.get(key);g.drawImage(im,x-size/2,y-size/2,size,size);return true;}
-}catch(_){}return false;}
 function pilot(){try{return (run&&run.pilot)||'cole';}catch(_){return 'cole';}}
 function current(){try{return state;}catch(_){return '';}}
 function values(){try{
@@ -36,32 +28,6 @@ function values(){try{
   continues:cap<0?'Ã¢Ë†Å¾':Math.max(0,cap-(run.contUsed||0)),diff:(diffKey||'normal').toUpperCase(),points,total,
   objective:(typeof STAGES!=='undefined'&&STAGES[stage-1]?STAGES[stage-1].sub:'RETURN TO FURY HQ')};
 }catch(_){return {key:'cole',name:'COLE',stage:1,score:0,lives:0,continues:0,diff:'NORMAL',points:0,total:0,objective:'STANDBY'};}}
-function stageGrid(g,w,h,v,box){
- const cols=9,gap=4,cellW=Math.min(41,Math.floor((w-16-gap*8)/cols)),cellH=Math.round(cellW*1.125);
- const rowW=cols*cellW+(cols-1)*gap,x0=box.x+(w-rowW)/2,y0=box.y+16;
- const shade=g.createLinearGradient(0,y0-48,0,y0+cellH+10);
- shade.addColorStop(0,'rgba(2,8,20,0)');shade.addColorStop(.35,'rgba(2,8,20,.74)');shade.addColorStop(1,'rgba(2,8,20,.83)');
- g.fillStyle=shade;g.fillRect(x0-8,y0-18,rowW+16,cellH+22);
- const label='THEATER PROGRESSION',measured=typeof bmfMeasure==='function'?bmfMeasure(uiFace(),label,10):label.length*12;
- txt(g,label,x0+rowW/2,y0-14,Math.min(10,10*(rowW-12)/Math.max(1,measured)),'#e8d7a1','center');
- for(let i=0;i<cols;i++){
-  const st=i+1,x=x0+i*(cellW+gap),unlocked=st<=(campaign.unlockedMax||1)||(st===9&&campaign.bonusUnlocked);
-  const rank=campaign.rank&&campaign.rank[st];
-  g.save();g.globalAlpha=unlocked?1:.70;
-  if(theaterSlot.complete&&theaterSlot.naturalWidth)g.drawImage(theaterSlot,x,y0,cellW,cellH);
-  if(rank){
-   if(symbol(g,'inf_'+stageElements[i],x+cellW/2,y0+cellH*.53,cellH*.44)===false)txt(g,String(st),x+cellW/2,y0+cellH*.56,20,'#adbdcc','center');
-   const file=String(rank).toLowerCase(),im=img(ranks,file,'assets/game/shared/ui/ui/debrief_0916/rankplate_'+file+'.png');
-   if(im.complete&&im.naturalWidth)g.drawImage(im,x+cellW*.36,y0+1,cellW*.28,cellH*.19);
-  }else if(theaterUnknown.complete&&theaterUnknown.naturalWidth){
-   g.drawImage(theaterUnknown,x+cellW*.34,y0+cellH*.33,cellW*.32,cellH*.43);
-  }
-  if(st===v.stage){g.strokeStyle='#ffd76e';g.lineWidth=1;g.strokeRect(x+2,y0+cellH*.22,cellW-4,cellH*.68);}
-  txt(g,'0'+st,x+cellW*.15,y0+cellH*.79,Math.max(6,Math.min(9,cellW*.17)),unlocked?'#dce8f2':'#8394a0');
-  g.restore();
- }
-}
-window.drawTheaterProgression1003g=function(g,box,stage){g.save();g.imageSmoothingEnabled=false;stageGrid(g,box.w,0,{stage},box);g.restore();};
 function leaderboard(g,w,h,v){
  const panelW=Math.min(w-12,Math.floor(h*.45)),panelH=Math.min(h-20,Math.floor(panelW*810/320));
  const x=(w-panelW)/2,y=h-panelH-12;

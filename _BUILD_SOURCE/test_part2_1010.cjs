@@ -1,7 +1,7 @@
 module.exports=function(vm,c,ok){
  const fs=require('fs'),path=require('path'),crypto=require('crypto'),root=path.resolve(__dirname,'..');
  console.log('=== October 10 part two: beam safety, encounter integrity and earned modes ===');
- for(const [file,symbol] of [['part2_art_1010.js','P2_ART'],['part2_fire_renderer_1011.js','p2RenderFireColumn'],['part2_combat_1010.js','P2'],['part2_encounters_1010.js','P2E'],['part2_modes_1010.js','P2M'],['part2_motion_1011.js','P2MC']])
+ for(const [file,symbol] of [['part2_art_1010.js','P2_ART'],['part2_fire_renderer_1011.js','p2RenderFireColumn'],['part2_combat_1010.js','P2'],['part2_encounters_1010.js','P2E'],['part2_modes_1010.js','P2M'],['opening_stealth_art_1203.js','P2_OPENING_ART'],['part2_motion_1011.js','P2MC']])
   if(vm.runInContext('typeof '+symbol,c)==='undefined')vm.runInContext(fs.readFileSync(path.join(root,'assets',file),'utf8'),c,{filename:file});
  const banks=JSON.parse(vm.runInContext('JSON.stringify(P2_ART)',c));
  for(const [name,bank]of Object.entries(banks)){

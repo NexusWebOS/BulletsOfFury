@@ -16,10 +16,23 @@ function v31Alive(e){return !!e&&!e.dead&&e._dyingT==null&&e.hp>0;}
 function v31Log(e,event,extra={}){V31.events.push({id:e?._v31?.id,type:e?.type,event,t:efxClock,...extra});if(V31.events.length>900)V31.events.shift();}
 function v31Model(e){return e?._v31&&V31_ART.models[e._v31.model];}
 function v31Dir(a,n=32){return((Math.round(s1aAngle(a-Math.PI/2)*n/TAU)%n)+n)%n;}
+function v31BankPages(B){
+ return typeof BOF_HOT_ATLAS!=='undefined'?BOF_HOT_ATLAS.rosters?.[B.key]:null;
+}
+function v31PageCell(B,col,row){
+ if(run.stage!==2&&run.stage!==3&&run.stage!==6)return null;
+ const page=v31BankPages(B);
+ if(!page)return null;
+ const key=page.keys[Math.floor(row/page.rows)*page.stride+Math.floor(col/page.cols)];
+ return key&&XART.rdy(key)?[XART.get(key),col%page.cols*B.cell,row%page.rows*B.cell]:null;
+}
 function v31Blit(B,f,a,x,y,size,tint=null,alpha=1){
- if(!B||!XART.rdy(B.key))return false;const c=B.cell,im=tint?xartTint(B.key,tint,1):XART.get(B.key);
- const d=v31Dir(a,B.dirs),cols=B.cols||B.dirs;
- ctx.save();ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,(d%cols)*c,(clamp(f|0,0,B.frames-1)*(B.dirRows||1)+Math.floor(d/cols))*c,c,c,x-size/2,y-size/2,size,size);ctx.restore();return true;
+ if(!B)return false;
+ const c=B.cell,d=v31Dir(a,B.dirs),cols=B.cols||B.dirs,col=d%cols,row=clamp(f|0,0,B.frames-1)*(B.dirRows||1)+Math.floor(d/cols);
+ const cell=!tint&&v31PageCell(B,col,row);
+ if(!cell&&!XART.rdy(B.key))return false;
+ const [im,sx,sy]=cell||[tint?xartTint(B.key,tint,1):XART.get(B.key),col*c,row*c];
+ ctx.save();ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,sx,sy,c,c,x-size/2,y-size/2,size,size);ctx.restore();return true;
 }
 function v31Size(e){const M=v31Model(e);return Math.max(e.w,e.h)*(M.banks.heading?.cell||M.banks.sequence?.cell||M.banks.spin.cell)/M.span;}
 function v31Point(e,p,angle=null){const A=e._v31,M=v31Model(e),cell=M.banks.heading?.cell||M.banks.sequence?.cell||192,
@@ -268,7 +281,7 @@ updatePlay=function(dt){
   else if(b.dead||!eBullets.includes(b)){q.dead=true;v31Log(q.owner,'magma-arc-intercepted',{x:b.x,y:b.y});}}
  groundTargetingFx=groundTargetingFx.filter(q=>!q.dead);return r;
 };
-stageLoadBegin=function(n,keys){if(n===2)keys=[...(keys||[]),...Object.values(V31_ART.banks).map(a=>a.key),...['green','yellow','red'].map(c=>'bmfx_fov_'+c+'_tall')];return V31.base.load.call(this,n,keys);};
+stageLoadBegin=function(n,keys){if(n===2)keys=[...(keys||[]),...Object.values(V31_ART.banks).flatMap(a=>v31BankPages(a)?.keys||[a.key]),...['green','yellow','red'].map(c=>'bmfx_fov_'+c+'_tall')];return V31.base.load.call(this,n,keys);};
 beginStage=function(){V31.fx=[];V31.events=[];return V31.base.begin.apply(this,arguments);};
 killEnemy=function(e){if(e?._v31){e._v31.beams=[];e._v31.heavy=null;e._v31.lanes=[];e._v31.phase='destroyed';V31.fx=V31.fx.filter(q=>q.owner!==e);v31Log(e,'destroyed');}return V31.base.kill.apply(this,arguments);};
 globalThis.BOF_VOLCANIC_REFIT={state:V31,art:V31_ART};

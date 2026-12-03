@@ -3,6 +3,7 @@ $ErrorActionPreference='Stop'
 $gameRoot=Split-Path -Parent $MyInvocation.MyCommand.Path
 Add-Type -TypeDefinition @'
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -10,8 +11,18 @@ using System.Text;
 using System.Threading;
 public static class FuryLocalServer {
  static string root; static TcpListener listener;
+ static Dictionary<string,string> aliases;
  public static int Start(string folder,int port) {
   root=Path.GetFullPath(folder)+Path.DirectorySeparatorChar;
+  aliases=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+  string table=Path.Combine(root,"ASSET-ALIASES.tsv");
+  if(File.Exists(table))foreach(string row in File.ReadLines(table,Encoding.UTF8)){
+   string[] pair=row.Split('\t');
+   if(pair.Length!=2)throw new InvalidDataException("Invalid asset alias row");
+   string target=Path.GetFullPath(Path.Combine(root,pair[1]));
+   if(!target.StartsWith(root,StringComparison.OrdinalIgnoreCase)||!File.Exists(target))throw new InvalidDataException("Invalid asset alias target");
+   aliases.Add(pair[0].Replace('/',Path.DirectorySeparatorChar),target);
+  }
   listener=new TcpListener(IPAddress.Loopback,port);listener.Start();
   ThreadPool.QueueUserWorkItem(delegate { while(true) { try {
    TcpClient c=listener.AcceptTcpClient();ThreadPool.QueueUserWorkItem(delegate { Serve(c); });
@@ -31,7 +42,15 @@ public static class FuryLocalServer {
   }
   string rel=Uri.UnescapeDataString(req[1].Split('?')[0]).TrimStart('/').Replace('/',Path.DirectorySeparatorChar);
   if(rel.Length==0)rel="index.html";string file=Path.GetFullPath(Path.Combine(root,rel));
-  if(!file.StartsWith(root,StringComparison.OrdinalIgnoreCase)||!File.Exists(file)){Headers(s,"404 Not Found","text/plain",0,"");return;}
+  if(!file.StartsWith(root,StringComparison.OrdinalIgnoreCase)){Headers(s,"404 Not Found","text/plain",0,"");return;}
+  string shared;
+  if(!File.Exists(file)&&aliases.TryGetValue(rel,out shared))file=shared;
+  // The local packager can store lossless WebP derivatives behind existing PNG URLs.
+  if(!File.Exists(file)&&Path.GetExtension(file).Equals(".png",StringComparison.OrdinalIgnoreCase)){
+   string packed=file+".bof.webp";
+   if(File.Exists(packed))file=packed;
+  }
+  if(!File.Exists(file)){Headers(s,"404 Not Found","text/plain",0,"");return;}
   using(FileStream f=File.OpenRead(file)) {
    long start=0,end=f.Length-1;bool partial=false;
    if(range!=null&&range.StartsWith("bytes=")) {

@@ -52,7 +52,7 @@ hb20Start=function(b,type){if(!rd74Own(b))return RD74.base.start.apply(this,argu
  if(!type){type=!Q.opening?'skystrike':!Q.chrome?'armor':Q.pendingArsenal?'arsenal':Q.pendingGun?'gun':!Q.rage&&b.hp<=b.maxhp*.29?'rage':book[Q.seq++%book.length];}
  type=({shield:Q.chrome?'side':'armor',pickup:'armor',redrage:'rage',break:'rage',fire:'rage',charge:'wave',ball:'spin',dance:'side',luminaire:'wave'})[type]||type;
  if(type==='gun'&&Q.gunHP<=0)type='side';const A=Q.action={type,t:0,tell:1.15,origin:{x:b.x,y:b.y},target:{x:clamp(p.x,camLeftX()+100,camRightX()-100),y:clamp(p.y,viewTopY()+170,VH-90)},serial:++RD74.serial,next:0,hit:new Set(),hits:new Map(),bolts:[],n:0};Q.pendingGun=Q.pendingArsenal=false;Q.shield=0;Q.previousHead=null;
- if(type==='skystrike'){A.strikes=diffKey==='furious'?4:diffKey==='hard'?2:1;A.duration=A.tell+(A.strikes===4?4.6:A.strikes===2?3.2:1.9);}
+ if(type==='skystrike'){A.strikes=hammerFurious()?4:diffKey==='hard'?2:1;A.duration=A.tell+(A.strikes===4?4.6:A.strikes===2?3.2:1.9);}
  else if(type==='armor'){A.tell=0;A.duration=4.2;rd74Say(b,'CHROMIUM CODE ARMOR, ACTIVATED.');}
  else if(type==='arsenal'){A.tell=0;A.duration=3.55;}
  else if(type==='recall'){A.tell=0;A.duration=.8;A.fromRage=Q.pendingRecall==='rage';Q.pendingRecall=null;}

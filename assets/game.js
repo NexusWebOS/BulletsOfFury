@@ -1466,7 +1466,7 @@ function worldWidth(){
   }catch(e){}
   return w;
 }
-function updateCamX(){
+function updateCamX(focusX=player?.x){
   WORLD_W = worldWidth();
   /* THE WINDOW IS THE ZOOMED ONE (Mike, 0819). At fit, viewW() IS the world width, so this
      returns 0 on the first line and the camera never slides again — which is the point of the
@@ -1475,7 +1475,7 @@ function updateCamX(){
   const _vw = viewW();
   if(WORLD_W<=_vw){ camX=0; return; }
   // centre the camera on the player, clamped to the world bounds, eased for smoothness
-  const want = clamp((player?player.x:_vw/2) - _vw/2, 0, WORLD_W - _vw);
+  const want = clamp((focusX??_vw/2) - _vw/2, 0, WORLD_W - _vw);
   camX += (want - camX) * 0.12;
   camX = clamp(camX, 0, WORLD_W - _vw);
   if(CAM_SNAP) camX = camSnap(camX);        // see the note at CAM_SNAP — off by default
@@ -2966,7 +2966,7 @@ const XART=(function(){
     if(!(sheet&&sheet.complete&&sheet.naturalWidth>0)) return undefined;   // still decoding
     const c=document.createElement('canvas');
     c.width=T[3]; c.height=T[4];
-    c.getContext('2d').drawImage(sheet, T[1],T[2],T[3],T[4], 0,0,T[3],T[4]);
+    c.getContext('2d',{willReadFrequently:true}).drawImage(sheet, T[1],T[2],T[3],T[4], 0,0,T[3],T[4]);
     c.complete=true; c.naturalWidth=T[3]; c.naturalHeight=T[4];
     return (_genCells[k]=c);
   }
@@ -2982,7 +2982,7 @@ const XART=(function(){
     if(!(sheet&&sheet.complete&&sheet.naturalWidth>0)) return undefined;
     const c=document.createElement('canvas');
     c.width=T[7]; c.height=T[8];
-    c.getContext('2d').drawImage(sheet, T[1],T[2],T[3],T[4], T[5],T[6],T[3],T[4]);
+    c.getContext('2d',{willReadFrequently:true}).drawImage(sheet, T[1],T[2],T[3],T[4], T[5],T[6],T[3],T[4]);
     c.complete=true; c.naturalWidth=c.width; c.naturalHeight=c.height;
     return (_playerCells[k]=c);
   }
@@ -3022,7 +3022,7 @@ const XART=(function(){
     if(!(sheet&&sheet.complete&&sheet.naturalWidth>0)) return undefined;   // not decoded yet: retry next frame
     const c=document.createElement('canvas');
     c.width=T[6]; c.height=T[7];                       // the ORIGINAL canvas, not the trim
-    const g=c.getContext('2d');
+    const g=c.getContext('2d',{willReadFrequently:true});
     g.drawImage(sheet, T[0],T[1],T[2],T[3], T[4],T[5],T[2],T[3]);
     /* duck-type as an Image so drawImage and every naturalWidth reader keep working */
     c.complete=true; c.naturalWidth=c.width; c.naturalHeight=c.height;
@@ -3107,16 +3107,24 @@ const XART=(function(){
     if(window.BOFX&&BOFX.ships&&BOFX.ships[k]) return _shipSheetOf(k);
     return k;
   };
-  X.releaseRoot=function(root){
-    if(!root)return;
-    const path=typeof bofAssetPath==='function'?bofAssetPath(X._src[root]):X._src[root];
-    for(const key in X.img){const src=typeof bofAssetPath==='function'?bofAssetPath(X._src[key]):X._src[key];if(key===root||(path&&src===path))delete X.img[key];}
-    if(path)_imageURLs.delete(path);
+  X.releaseRoots=function(roots){
+    const retired=new Set(roots);
+    retired.delete(null);retired.delete(undefined);retired.delete('');
+    if(!retired.size)return;
+    const pathFor=key=>typeof bofAssetPath==='function'?bofAssetPath(X._src[key]):X._src[key];
+    const paths=new Set();
+    for(const root of retired){
+      const path=pathFor(root);
+      if(path)paths.add(path);
+    }
+    for(const key in X.img)if(retired.has(key)||paths.has(pathFor(key)))delete X.img[key];
+    for(const path of paths)_imageURLs.delete(path);
     /* General atlas cells are real canvases after first use; release only those belonging to the
        retired stage texture. Shared player/ship sheets are never passed here. */
-    for(const k in _genCells)if(X.root(k)===root)delete _genCells[k];
-    for(const k in _eCellCache)if(X.root(k)===root)delete _eCellCache[k];
+    for(const k in _genCells)if(retired.has(X.root(k)))delete _genCells[k];
+    for(const k in _eCellCache)if(retired.has(X.root(k)))delete _eCellCache[k];
   };
+  X.releaseRoot=function(root){X.releaseRoots([root]);};
   X.memoryInfo=function(){
     let decodedBytes=0,decodedImages=0,cellBytes=0,cells=0;
     for(const im of _imageURLs.values()){if(im.complete&&im.naturalWidth>0){decodedImages++;decodedBytes+=im.naturalWidth*im.naturalHeight*4;}}
@@ -3251,6 +3259,17 @@ function drawBossSprite(b){
       const T=b._chargeTell,p=ovChargeWarningProgress(T),hub=ovChargeOrigin(b,T);
       combatWarningDraw(b,{x:hub.x,y:hub.y,ex:T.lane,ey:T.dir<0?0:VH,progress:p,width:42,alertOnly:true});
     };
+    const wallTurn=ovWallTurn(b),wallArt='ov_wall_facing_1202';
+    if(wallTurn!==null&&XART.rdy(wallArt)){
+      const cell=272,size=cell*w/192,face=XART.get(wallArt),row=frac>0.5?0:1;
+      const x=Math.round(dx-size/2),y=Math.round(yy-size/2);
+      ctx.save();ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(face,(wallTurn+1)*cell,row*cell,cell,cell,x,y,size,size);
+      if(rim)ctx.drawImage(rim,dx-w/2,yy-h/2,w,h);
+      _drawPodFlash();
+      if(b.flash>0)ctx.drawImage(face,(wallTurn+1)*cell,(row+2)*cell,cell,cell,x,y,size,size);
+      ctx.restore();_drawChargeAlert();return;
+    }
     if(piv!==0){
       ctx.save(); ctx.translate(dx,yy); ctx.rotate(piv); ctx.translate(-dx,-yy);
       ctx.drawImage(bim,dx-w/2,yy-h/2,w,h);
@@ -4339,23 +4358,30 @@ function drawClouds(dt){
   if(_cloudKey!==st){ _cloudField=_buildClouds(st); _cloudKey=st; }
   if(!_cloudField) return;
   const scroll=(mapScroll||0)*0.35;                   // parallax: slower than the ground
+  const cfg=_levelCfg(),H=(cfg&&cfg.h)||4800;
+  const packedKey='stage6_weather_master_clouds_1202';
+  const packed=typeof BOF_STAGE6_WEATHER!=='undefined'&&!ctx.imageSmoothingEnabled&&XART.rdy(packedKey);
+  const page=packed?XART.get(packedKey):null;
   ctx.save();
   for(const c of _cloudField){
-    if(!XART.rdy(c.k)) { if(XART._touch) XART._touch(c.k); continue; }
-    let im=XART.get(c.k);
+    const cell=page&&BOF_STAGE6_WEATHER.cells[c.k];
+    const sy=((c.y-scroll)%H+H)%H;                     // wrap so the sky never runs out
+    const bounds=cell||(typeof BOFX!=='undefined'&&BOFX.cells?.[c.k]);
+    if(bounds&&sy>VH+bounds[4]*c.s*0.45)continue;
+    if(!cell&&!XART.rdy(c.k))continue;
+    let im=cell?page:XART.get(c.k);
     /* GREY ON 3 AND 6 — a palette swap through the existing tint helper, not a new asset and
        not a canvas filter (drop 0807k) */
     if(NSD_CLOUD_GREY[st] && c.k.indexOf('nsd_fog_')===0 && typeof xartTint==='function'){
       const _g=xartTint(c.k,'#9aa4b0',0.72); if(_g) im=_g;
     }
-    const h=(im.naturalHeight||im.height)*c.s*0.45, w=(im.naturalWidth||im.width)*c.s*0.45;
-    let sy=c.y-scroll;
-    const cfg=_levelCfg(); const H=(cfg&&cfg.h)||4800;
-    sy=((sy%H)+H)%H;                                  // wrap so the sky never runs out
+    const h=(cell?.[4]||im.naturalHeight||im.height)*c.s*0.45,w=(cell?.[3]||im.naturalWidth||im.width)*c.s*0.45;
     if(sy>VH+h || sy<-h) continue;
     const sx=c.x + Math.sin((c.y+ (typeof stageTimer!=='undefined'?stageTimer:0)*c.d*0.02))*14;
     ctx.globalAlpha=c.a;
-    ctx.drawImage(im, Math.round(sx-w/2), Math.round(sy-h/2), Math.round(w), Math.round(h));
+    const x=Math.round(sx-w/2),y=Math.round(sy-h/2),dw=Math.round(w),dh=Math.round(h);
+    if(cell)ctx.drawImage(im,cell[1],cell[2],cell[3],cell[4],x,y,dw,dh);
+    else ctx.drawImage(im,x,y,dw,dh);
   }
   ctx.restore();
 }
@@ -5280,14 +5306,16 @@ function drawLevelMaster(dt){
   const _winTop=Math.round((typeof viewTopY==='function')?viewTopY():0);   // where that window starts, in world y
   const rangeSrc=Math.max(0, img.naturalHeight-winH);
   // helper: draw an image as a seamless vertical loop at a given scroll value
-  const _loopDraw=(image, scroll)=>{
+  const _loopDraw=(image, scroll, pageKey)=>{
     const H=image.naturalHeight;
     let sY=H - ((scroll % H) + H) % H - winH;
     sY=((sY % H)+H)%H;
     _masterSrcY=sY-_winTop;         // ground props follow the SAME window - see _masterSrcY
     const h1=Math.min(winH, H-sY);
-    ctx.drawImage(image, 0, sY, drawW, h1, 0, _winTop, drawW, h1);
-    if(h1<winH) ctx.drawImage(image, 0, 0, drawW, winH-h1, 0, _winTop+h1, drawW, winH-h1);
+    if(typeof bofTerrainPageWindow!=='function'||!bofTerrainPageWindow(ctx,pageKey,sY,drawW,h1,_winTop))
+      ctx.drawImage(image, 0, sY, drawW, h1, 0, _winTop, drawW, h1);
+    if(h1<winH&&(typeof bofTerrainPageWindow!=='function'||!bofTerrainPageWindow(ctx,pageKey,0,drawW,winH-h1,_winTop+h1)))
+      ctx.drawImage(image, 0, 0, drawW, winH-h1, 0, _winTop+h1, drawW, winH-h1);
   };
   /* ⚠ THE ARENA BELONGS TO THE BOSS, NOT TO THE MINIBOSS (drop 0810m). Mike: "it ... teleports me
      to a animated lava tileset section from where i was on the level."
@@ -5422,7 +5450,7 @@ function drawLevelMaster(dt){
     }
     if(run.stage===6 && typeof bg6LoopDraw==='function')
       bg6LoopDraw(img,_mk,_loopScroll,drawW,winH,_winTop);
-    else _loopDraw(img, _loopScroll);
+    else _loopDraw(img, _loopScroll, _mk);
     if(typeof drawLiquidFalls==='function') drawLiquidFalls(0);
     /* ⚠ THE SKY KEPT MOVING AND THE PARALLAX FROZE (drop 0904t). Mike: "do not ever stop
        scrolling." Measured on stage 6: the sky runs 260px/s in play, 300 during a boss, and never
@@ -5533,7 +5561,7 @@ function drawLevelMaster(dt){
     const revealDy=Math.max(0,_floorDy-srcY);
     const revealH=Math.max(0,winH-revealDy);
     if(revealH>0)ctx.drawImage(img,0,revealY,drawW,revealH,0,_winTop+revealDy,drawW,revealH);
-  }else{
+  }else if(typeof bofTerrainPageWindow!=='function'||!bofTerrainPageWindow(ctx,_mk,srcY,drawW,winH,_floorDy+_winTop)){
     ctx.drawImage(img, 0, srcY, drawW, winH, 0, _floorDy + _winTop, drawW, winH);
   }
   /* WIDE LIQUID FALLS sit ABOVE the terrain and below the player — the handoff's layer order:
@@ -5780,12 +5808,14 @@ function drawGateWaterfall(srcY, gateBand){
   ctx.restore();
 }
 let _landMasks={};
-function _buildLandMask(img,key){
+function _buildLandMask(img,key,plate){
   if(_landMasks[key] || !img || !img.naturalWidth) return;
   try{
     const w=img.naturalWidth, h=img.naturalHeight;
+    const packed=typeof BOF_CONTACT_MASKS!=='undefined'&&BOF_CONTACT_MASKS.get(plate);
+    if(packed&&packed.width===w&&packed.height===h){_landMasks[key]={w,h,packed};return;}
     const oc=document.createElement('canvas'); oc.width=w; oc.height=h;
-    const octx=oc.getContext('2d'); octx.drawImage(img,0,0);
+    const octx=oc.getContext('2d',{willReadFrequently:true}); octx.drawImage(img,0,0);
     const data=octx.getImageData(0,0,w,h).data;
     const alpha=new Uint8Array(w*h);
     for(let i=0;i<w*h;i++) alpha[i]=data[i*4+3];
@@ -5911,19 +5941,20 @@ function ensureS1LandMasks(){
   if(_landMasks.mapJungle && _landMasks.mapJungleDam) return;
   const c=_levelCfg(1); if(!c) return;
   const A=(typeof ASSETS!=='undefined')?ASSETS:null;
-  const pick=(key,fb)=>{
-    if(key && XART.rdy(key)) return XART.get(key);        // the plate is its own mask
-    return (A && fb && A.rdy(fb)) ? fb : null;            // fallback: the old map images
+  const build=(plate,fallback,fallbackPath,key)=>{
+    if(_landMasks[key])return;
+    if(plate&&XART.rdy(plate))_buildLandMask(XART.get(plate),key,plate);
+    else if(A&&fallback&&A.rdy(fallback))_buildLandMask(fallback,key,fallbackPath);
   };
-  const m=pick(c.master,    A?A.mapJungle:null);
-  const d=pick(c.destroyed, A?A.mapJungleDam:null);
-  if(m) _buildLandMask(m,'mapJungle');
-  if(d) _buildLandMask(d,'mapJungleDam');
+  const legacy=window.BOF?.mapJungle;
+  build(c.master,A?.mapJungle,legacy,'mapJungle');
+  build(c.destroyed,A?.mapJungleDam,window.BOF?.mapJungleDam||legacy,'mapJungleDam');
 }
 function _isLand(key,x,mapY){
   const m=_landMasks[key]; if(!m) return true;   // no mask yet -> don't block spawns
   const xi=Math.max(0,Math.min(m.w-1,Math.round(x))), yi=Math.max(0,Math.min(m.h-1,Math.round(mapY)));
-  return m.alpha[yi*m.w+xi] > 140;
+  const index=yi*m.w+xi;
+  return m.packed?bofContactMaskPixel(m.packed,0,0,index):m.alpha[index]>140;
 }
 // find a valid on-land x near preferX (checks the full footprint width, not just the centre point)
 /* ============================================================
@@ -11134,7 +11165,7 @@ const STAGES = [
      Left alone - Mike named this track for stage 9, and repointing that key would silently
      change stage 8's music instead. Worth him confirming which stage 8 should play. */
   {n:9, name:'STAGE 9', sub:'THE VELOCITY VOID',       bg:'space',  music:'lordofshadows',
-   length:42, boss:'tidalfusion', bonus:true},
+   length:42, boss:'voidhorizon', bonus:true},
 ];
 /* the campaign is stages 1..8; a bonus stage lives in the table but not in the run order */
 const CAMPAIGN_STAGES = STAGES.filter(function(s){ return !s.bonus; }).length;
@@ -11259,7 +11290,7 @@ const SUBBOSS={
   /* The violet/ion pair are the Stage-9 SUB-BOSSES.  The black-and-blue Warp Sentinel hull is
      reserved for the true final encounter, where two of them must be disabled before they fuse
      into the Tidal Sovereign. */
-  9:{at:0.45, kind:'voidhorizon', afterScroll:1201},
+  9:{at:0.45, kind:'tidalsovereign', afterScroll:1201},
   3:{at:0.45, kind:'frostcruiser', afterScroll:1001},   // Mike 0912: the Jungle Cruiser in ice; the Rime Thorn is ALTBOSS[3]      // RIME THORN (0810s) — Mike scrapped the glacier rail
   4:{at:0.45, kind:'olivewarden',afterScroll:1041},   // was 'subreactor', which is RETIRED - stage 4 had no miniboss (0811b)
   5:{at:0.45, kind:'spacebomber', afterScroll:1121}, // Space-adapted modular Tempest laser bomber (Mike 0927).
@@ -14519,17 +14550,17 @@ function buildStagePlan(stageNum){
     add(6.5, ()=> { spawnEnemy('l6v_s0',W6*.18,-70,{}); spawnEnemy('l6v_s0',W6*.82,-96,{_stagger:.28}); });
     add(10.5,()=> spawnEnemy('l6v_s2',W6*.50,-80,{}));
     add(14.5,()=> { spawnEnemy('l6v_s1',W6*.34,-84,{}); spawnEnemy('l6v_s1',W6*.66,-112,{_stagger:.30}); });
-    add(19.0,()=> { spawnEnemy('l6v_r0',W6*.24,-72,{}); spawnEnemy('l6v_r0',W6*.50,-98,{_stagger:.22}); spawnEnemy('l6v_r0',W6*.76,-124,{_stagger:.44}); });
-    add(26.0,()=> spawnEnemy('l6v_r2',W6*.50,-86,{}));
+    add(20.8,()=> { spawnEnemy('l6v_r0',W6*.28,-66,{_stage6Approach:'peel'}); spawnEnemy('l6v_r1',W6*.66,-124,{}); });
+    add(26.0,()=> spawnEnemy('l6v_r2',W6*.60,-86,{}));
     add(30.0,()=> { spawnEnemy('l6v_r1',W6*.30,-90,{}); spawnEnemy('l6v_r1',W6*.70,-118,{_stagger:.26}); });
-    add(34.5,()=> { spawnEnemy('l6v_b0',W6*.20,-76,{}); spawnEnemy('l6v_b0',W6*.80,-104,{_stagger:.30}); });
+    add(32.1,()=> { spawnEnemy('l6v_b0',W6*.23,-66,{_stage6Approach:'late'}); spawnEnemy('l6v_b0',W6*.74,-142,{_stage6Approach:'peel'}); });
     add(42.0,()=> spawnEnemy('l6v_b2',W6*.50,-92,{}));
     add(46.5,()=> { spawnEnemy('l6v_b1',W6*.28,-96,{}); spawnEnemy('l6v_b1',W6*.72,-126,{_stagger:.34}); });
     /* the black/ice pair leads the last storm push, so the stage ends on its heaviest squadron */
     add(curStage.length-9,()=> { spawnEnemy('l6v_b2',W6*.38,-88,{}); spawnEnemy('l6v_b1',W6*.62,-116,{_stagger:.30}); });
     add(22.0,()=> spawnEnemy('xelite_glacierlance',W6*.50,-72,{}));   /* Vol.1 aces (0903): Mike's favourite leads */
     add(38.0,()=> spawnEnemy('xelite_tempest',W6*.30,-70,{}));
-    add(38.0,()=> spawnEnemy('xelite_solarwarden',W6*.70,-70,{}));
+    add(39.7,()=> spawnEnemy('xelite_solarwarden',W6*.70,-70,{}));
     for(const [at,side] of [[17.8,-1],[33,1],[54,-1],[63,1]])add(at,()=>{
       if(enemies.filter(e=>!e.dead&&e._jetManeuver&&e._jetManeuver.mode==='bomb').length>=2)return;
       spawnEnemy('s6bomber',side<0?camRightX()+90:camLeftX()-90,VH*.23,{_side:side,_jetManeuver:'bomb'});
@@ -15606,7 +15637,9 @@ function s9VoidHorizonHit(b,dmg,x,y){
   w.hp=Math.max(0,w.hp-dmg);w.flash=.10;b.hp=w.hp;b.flash=.08;
   if(typeof stageStats!=='undefined')stageStats.dmgDealt+=dmg;
   if(w.hp<=0&&!w.disabled){
-    w.disabled=true;explode(w.x,w.y,88,'purple');shake=Math.max(shake,12);
+    w.disabled=true;
+    if(b===boss){bossDie();return true;}
+    explode(w.x,w.y,88,'purple');shake=Math.max(shake,12);
     if(Audio.SFX&&Audio.SFX.expBig)Audio.SFX.expBig();
     b.hp=0;b.dead=true;b.dying=0;
   }
@@ -18170,12 +18203,12 @@ const L23_FOV = {rime:{far:2.0,minFar:64},inferno:{far:2.0,minFar:64},legion:{fa
 const L23_FOV_YEL = 1/3, L23_FOV_RED = 2/3;
 const L23_FOV_CELL = {ax: 159.5/320, ay: 11/320, wy: 251/320, ww: 126/320, by: 278/320};
 function l23FovPhase(k){ return k>=L23_FOV_RED ? 'red' : (k>=L23_FOV_YEL ? 'yellow' : 'green'); }
-function l23FovWarm(){
+function l23FovWarm(load=key=>XART.rdy(key)){
   /* XART.rdy is false on its FIRST call - that call starts the load - so a frame first asked for when
      the lane opens would miss the green third of the very first telegraph of the fight */
   if(typeof XART==='undefined'||!XART)return;
   for(const c of ['green','yellow','red']) for(const k of ['bmfx_fov_'+c+'_tall','bmfx_alert_'+c+'_danger']){
-    try{ XART.rdy(k); if(XART._touch) XART._touch(k); }catch(_fw){}
+    try{ load(k); }catch(_fw){}
   }
 }
 function l23FovDraw(b,B,i,p,k,lane){
@@ -24880,6 +24913,7 @@ function spawnBoss(kind){
     case 'warhive': warhiveInit(b); break;
     case 'rebelsquad': rebelSquadInit(b,hpBase); break;
     case 'tidalfusion': s9FusionBossInit(b,hpBase); break;
+    case 'voidhorizon': s9VoidHorizonInit(b); b.mini=false; break;
     case 'infernoreaver': case 'cryospear': case 'voidbat':
     case 'tidalsovereign': case 'warpsentinel':   // stage 9's bonus pair (0822ab)
     case 'xenoregent': case 'doomsdaycarrier': case 'doomsdaycarriermk2': case 'sludgeemperor':
@@ -25106,6 +25140,7 @@ function spawnBoss(kind){
   if(typeof coopActive==='function' && coopActive() && b && b.maxhp>0){
     b.maxhp=Math.ceil(b.maxhp*COOP_BOSS_MUL); b.hp=b.maxhp;
   }
+  if(b._s9rift){b._s9rift.core.hp=b.hp;b._s9rift.core.maxhp=b.maxhp;}
   continueRewardMark(b);
   boss=b; bossActive=true;
   /* The warning sequence already owns the one boss alert. Do not fire it again on spawn. */
@@ -25125,6 +25160,11 @@ function spawnSubBoss__inner(kind){
     case 'spacebomber': case 'siegebomber': siegeBomberInit(b); break;
     case 'thermocloud': if(typeof s3ThermoCloudInit==='function')s3ThermoCloudInit(b); break;
     case 'voidhorizon': s9VoidHorizonInit(b); break;
+    case 'tidalsovereign':
+      b.mini=true;
+      if(typeof TS58!=='undefined'&&run.stage===9)s9FusionBossInit(b,b.maxhp);
+      else shipBossInit(b,kind);
+      break;
     /* the two ship MINIBOSSES (drop 0810s) — palette-swapped hulls, same table */
     case 'magmaward': case 'rimewall': case 'olivewarden':   // Mike's 0813h minis
     case 'lavamaw':                                    // MAGMA VENT — same build path as the nsb_ minis
@@ -25568,6 +25608,7 @@ function updateSubBoss(dt){
     return;
   }
   if(b._s9rift){ s9VoidHorizonTick(b,dt); return; }
+  if(b._ts58&&s9FusionBossTick(b,dt))return;
   if(b._harrier){ chaosHarrierUpdate(b,dt); return; }
   if(b._rzbPair){razorbackPairUpdate(b,dt);return;}
   if(b._rzb){ razorbackUpdate(b,dt); return; }          // the tank owns its arrival, drive and weapons (0912r)
@@ -27097,6 +27138,7 @@ function subBossSolidAt(x, y){
      box's bottom edge - below the turrets - and mr27Damage found no part there. Ask the pieces. */
   if(b._mr27&&typeof mr27At==='function')return mr27At(b,x,y)!==null;
   if(b._s9rift) return !!s9VoidHorizonPart(b,x,y);
+  if(b._ts58) return ts58HullAt(b,x,y);
   if(b._tempestDuo) return tempestBrothersPartAt(b,x,y)!==null;
   if(b._tlv && typeof tempestPartAt==='function') return tempestPartAt(b,x,y)!==null;   // the pellet box (0805c): a round over bare air flies on (0913b)
   if(b._sx && typeof subBossHitPart==='function') return subBossHitPart(x,y)!==null;
@@ -29043,6 +29085,7 @@ function spaceBulletHit(b,pierce){
     const tw=(t._drawW||t.w||28),th=(t._drawH||t.h||28),ty=spaceTargetY(t);
     if(t._l5Rock && Math.hypot(Math.max(0,Math.abs(t.x-b.x)-(b.w||8)/2),Math.max(0,Math.abs(ty-b.y)-(b.h||12)/2))>=t.rad)continue;
     if(Math.abs(t.x-b.x)<(tw+(b.w||8))/2&&Math.abs(ty-b.y)<(th+(b.h||12))/2){
+      if(t._spaceContact&&!t._spaceContact(b))continue;
       if(b._hit&&b._hit.indexOf(t)>=0)continue;
       spaceDamageTarget(t,b.dmg||1,b);if(b._hit)b._hit.push(t);
       if(!pierce)return t;
@@ -30547,12 +30590,13 @@ function drawArcadeBanner(){
      conversations; it reads like plain white text over the field. */
   const art=typeof uiFontArt==='function'?uiFontArt():null;
   if(!art||!artReady(art))return;
-  let H=Math.max(15,Math.round(VH*.047));
+  const riderPickup=run.stage===6&&bossActive&&boss?._rebels?.frIntro?.done;
+  let H=riderPickup?13:Math.max(15,Math.round(VH*.047));
   const full=B.text+((B.bang&&stageGlyph(art,'!'))?'!':'');
   while(H>11&&stageWidth(art,full,H,.07)>VW-26)H--;
   const w=stageWidth(art,full,H,.07),x0=Math.round(VW/2-w/2);
   const typeDur=B.text.length/ARC_CPS,tSweep=B.t-typeDur,tOut=B.t-(typeDur+ARC_SWEEP+ARC_HOLD);
-  let y=Math.round(VH*.34),a=1;
+  let y=riderPickup?16:Math.round(VH*.34),a=1;
   if(tOut>0){const k=Math.min(1,tOut/ARC_OUT);y-=Math.round(k*34);a=1-k;}
   const shown=tSweep>=0?full:full.slice(0,Math.max(0,Math.floor(B.t*ARC_CPS)));
   ctx.save();
@@ -33381,28 +33425,34 @@ function stageLoadBegin(n,keys){
   }
   /* Start the things needed on the first playable frame before secondary animation reels.  Within
      each group the authored list order is retained. */
-  const priority=k=>(/master|stageArt|scard_|ngm_space_atlas|weapon.*atlas|ships.*atlas|nsb_|mbg|cfx_/.test(k)?0:
+  const priority=k=>(/master|stageArt|scard_|ngm_space_atlas|weapon.*atlas|ships.*atlas|nsb_|mbg|cfx_|pm27_hud_|fbp13_|nca_entry_combat_/.test(k)?0:
                      (/_0$|_idle$|_intact$/.test(k)?1:2));
-  roots.sort((a,b)=>priority(a)-priority(b));
+  const ordered=[[],[],[]];
+  for(const root of roots)ordered[priority(root)].push(root);
+  const queue=ordered.flat();
   /* Retire only unambiguously stage-owned combat textures from the previous mission. Generic nca
      sheets and player atlases remain shared. This prevents a campaign run from retaining every
      loose attack reel it has ever seen in decoded memory. */
-  const stageOwned=/^(?:s[2-9](?:atk|dmg|fracture|lattice|spore|rift|roll|nf|symboss)_|s4w_|s6mb_|n6v|mwfx_|l23fx_|cfx_stage[2-8]_|nca_stage(?:[2-9]_runtime_|5_runtime_atlas)|stage6_blue_)/;
+  const stageOwned=/^(?:s[2-9](?:atk|dmg|fracture|lattice|spore|rift|roll|nf|symboss)_|s4w_|s6mb_|n6v|mwfx_|l23fx_|cfx_stage[2-8]_|nca_stage(?:[2-9]_runtime_|5_runtime_atlas)|nca_entry_combat_s[23]_|stage6_blue_)/;
+  const retired=[];
   for(const old in _stageLoads){
     if(+old===+n)continue;
     const O=_stageLoads[old];
-    for(const root of (O.keys||[]))if(!seen[root]&&stageOwned.test(root)&&XART.releaseRoot)XART.releaseRoot(root);
+    for(const root of (O.keys||[]))if(!seen[root]&&stageOwned.test(root))retired.push(root);
     delete _stageLoads[old];delete _warmed[old];
   }
+  if(retired.length&&XART.releaseRoots)XART.releaseRoots(retired);
   const now=_stageLoadNow();
-  _stageLoads[n]={stage:n,keys:roots,cursor:0,inflight:[],loaded:0,failed:0,total:roots.length,
-                  started:now,done:roots.length===0,doneAt:0};
-  return roots.length;
+  _stageLoads[n]={stage:n,keys:queue,cursor:0,inflight:[],loaded:0,failed:0,total:queue.length,
+                  started:now,done:queue.length===0,doneAt:0};
+  return queue.length;
 }
 function stageLoadTick(){
   if(typeof furyShipLoadTick==='function')furyShipLoadTick();
   if(typeof run==='undefined'||!run)return;
-  const L=_stageLoads[run.stage];if(!L||L.done||typeof XART==='undefined')return;
+  if((run.stage===5||run.stage===9)&&state!==GS.PLAY)spaceLaserWarmTick();
+  const L=_stageLoads[run.stage];if(!L||typeof XART==='undefined')return;
+  if(L.done)return;
   const now=_stageLoadNow(),tickStarted=now;
   for(let i=L.inflight.length-1;i>=0;i--){
     const q=L.inflight[i],im=q.im;
@@ -33552,6 +33602,29 @@ function warmStage(n){
   if(n===8)addPrefix('vile24_');
   // Named roster roots are mandatory before the first enemy can appear.
   addPrefix('nca_en_s'+n);addPrefix('nca_eproj_s'+n);
+  addPrefix('retm_');addPrefix('retmb_');
+  if(n===5||n===6)add('nca_entry_combat_stage6_card_1202');
+  if(n===6){
+    add('nca_entry_combat_special_1202');
+    add('nca_entry_combat_upward_1202');
+  }
+  if(n===2||n===9)add('nca_entry_combat_fire_wave_1202');
+  addPrefix('nca_entry_combat_warning_');
+  addPrefix('nca_entry_combat_gun_');
+  addPrefix('nca_entry_combat_impact_');
+  add('nca_entry_combat_frost_1202');
+  add('nca_entry_combat_exhaust_1202');
+  add('nca_entry_combat_smoke_1202');
+  add('nca_entry_combat_dissolve_1202');
+  add('nca_entry_combat_ring_1202');
+  add('nca_entry_combat_barrage_1202');
+  add('nca_entry_combat_cluster_1202');
+  add('nca_entry_combat_missile_1202');
+  add('nca_entry_combat_pickups_1202');
+  add('nca_entry_combat_rebel_1202');
+  if(CLOUD_STAGES[n])add('stage6_weather_master_clouds_1202');
+  if(NSD_CLOUD_STAGES[n])for(let i=0;i<6;i++)add('nsd_fog_'+i);
+  if(typeof BOF_CRATE_PLATES!=='undefined')add(BOF_CRATE_PLATES[n]?.key);
   add('bof_player_weapon_special_icons_atlas');add('bof_player_ordnance_projectiles_atlas');add('nca_player_weapons');
   // Portrait speech reels decode during deployment, rather than on the first spoken syllable.
   const portraitPilots=new Set([run.pilot]);if(typeof coopActive==='function'&&coopActive()&&typeof p2Pilot==='function')portraitPilots.add(p2Pilot().key);
@@ -33633,7 +33706,8 @@ function warmStage(n){
       3:['s3atk_','s3dmg_','l23fx_cryo_','l23fx_rime_'],
       4:['s4atk_','s4w_','cfx_stage4_chain_lightning'],
       5:['s5atk_','s5fracture_','ch_','cfx_stage5_xeno_projectiles','cfx_stage5_alien_projectiles_v2','ngm_space_atlas','xelite_'],
-      6:['s6atk_','s6mb_','n6v','cfx_stage6_carrier_shield','stage6_blue_master','nst6_neoncity','xelite_'],
+      6:['s6atk_','s6mb_','n6v','cfx_stage6_carrier_shield','stage6_blue_master','nst6_neoncity','xelite_',
+         'stage6_weather_master_'],
       7:['s7atk_','s7spore_','cfx_stage7_','cfx_stage7_toxic_projectiles_v2'],
       8:['s8atk_','s8roll_','s8nf_','s8symboss_','s8rift_','nst8_','nl8c_','cfx_stage8_symbiote_projectiles','xelite_'],
       9:['s9atk_','s9lattice_','ngm_space_atlas','nst9_','nst9_starfield']
@@ -34190,7 +34264,6 @@ function beginStage(num){
   playerLocks=[]; _lockBeepT=0;   // a retina never follows the player into the next stage (0912)
   if(typeof groundTargetingReset==='function')groundTargetingReset(); // shared ground warnings never cross stage boundaries
   if(typeof tb28Reset==='function')tb28Reset(); // and neither do targeted balls (0928)
-  try{ for(let _ri=0;_ri<4;_ri++){ XART.rdy('retm_'+_ri); XART.rdy('retmb_'+_ri); } }catch(_rw){}
   /* the secret is SPENT once it is entered, so the map is not stuck on stage 9 forever (0822ad) */
   if(num===9 && run.mode==='campaign' && typeof campaign!=='undefined') campaign.bonusUnlocked=0;
   /* STAGE 9 HANDS YOU FIVE LIVES (Mike, 0902): "when entering stage 9 - you are given 5
@@ -35828,7 +35901,8 @@ function updatePlay(dt){
     const _edgeM=Math.max(14, e.w*0.66);
     // AI-library craft that are SUPPOSED to cross and leave (sweeps, straight diagonals, peel-offs)
     // must not be pinned to the edge — otherwise a "straight across" run bends and rides the wall.
-    const _aiCrosser = (!!e._gf113&&!e._gf113.released) || (e.pattern==='jetmaneuver' && e._jetManeuver?.mode==='bomb') || !!e._s6Strike || !!e._s1aFlight || !!e._fb9Swoop || (e.pattern==='ai' && e._ai && (e._ai.kind==='sweep'||e._ai.kind==='diag'||e._ai.kind==='curve'));
+    const _stormCrossing=e.pattern==='s6storm'&&(e._cp22Dash||['s6bomber','s6skimmer','s6dart'].includes(e._s6storm)||e._s6storm==='s6cyclone'&&e._phase==='charge');
+    const _aiCrosser = _stormCrossing || (!!e._gf113&&!e._gf113.released) || (e.pattern==='jetmaneuver' && e._jetManeuver?.mode==='bomb') || !!e._s6Strike || !!e._s1aFlight || !!e._fb9Swoop || (e.pattern==='ai' && e._ai && (e._ai.kind==='sweep'||e._ai.kind==='diag'||e._ai.kind==='curve'));
     const _racerDrifting=_aiCrosser || (e.pattern==='racer' && (e._phase==='cross'||e._phase==='curl'||e._phase==='dive'||e._phase==='flee')) || e.pattern==='topgun' || e.pattern==='sideswirl' || e.pattern==='jetflyby' || e.pattern==='loopcharge';
     const _wW=(typeof worldWidth==='function')?worldWidth():VW;   // wide stages: clamp to the WORLD, not the 480 camera
     /* ============================================================
@@ -37848,6 +37922,10 @@ function bossHitTest(x,y){
     const visible=vile25BodyHitTest(boss,x,y);if(visible!==null)return visible;
   }
   if(boss.kind==='damkeeper'&&boss._ovIntro&&!boss._ovIntro.done)return false;
+  if(boss._s9rift){
+    if(!s9VoidHorizonPart(boss,x,y))return false;
+    _lastHitX=x;_lastHitY=y;return true;
+  }
   if(boss._whv)return warhiveHitTest(boss,x,y);
   if(boss._rebels)return rebelSquadHitTest(boss,x,y);
   if(boss._hammer){
@@ -37922,6 +38000,7 @@ function hitBoss(dmg){
   if(boss.kind==='damkeeper'&&boss._ovIntro&&!boss._ovIntro.done)return;
   const _elem=(typeof elementalDamageResult==='function')?elementalDamageResult(boss,'boss',_dmgBullet,dmg,_lastHitX,_lastHitY):{dmg:dmg,reaction:null};
   dmg=_elem.dmg;const _elemHit=_elem.reaction;
+  if(boss._s9rift){if(s9VoidHorizonHit(boss,dmg,_lastHitX,_lastHitY))weaponHitSfx('normal');return;}
   if(typeof er26DamageClamp==='function'){dmg=er26DamageClamp(boss,dmg);if(dmg<=0)return;}
   if(boss._hammer){dmg=hammerBossDamage(boss,dmg);if(dmg<=0)return;}
   if(boss._whv){dmg=warhiveDamage(boss,dmg);if(dmg<=0)return;}
@@ -38277,7 +38356,7 @@ function hammerFrame(key,frame,tint){
   const id=key+':'+frame+':'+(tint||'');if(hammerTintCache.has(id))return hammerTintCache.get(id);
   if(!XART.rdy('hammer_'+key))return null;
   const im=XART.get('hammer_'+key),count=(key==='reticle'||key==='boomerang_body'||key==='boomerang_hammer')?1:12,w=im.width/count,h=im.height;
-  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,frame*w,0,w,h,0,0,w,h);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',tint?{willReadFrequently:true}:undefined);g.drawImage(im,frame*w,0,w,h,0,0,w,h);
   if(tint){let d;try{d=g.getImageData(0,0,w,h);}catch(err){hammerTintCache.set(id,c);return c;}for(let i=0;i<d.data.length;i+=4){if(!d.data[i+3])continue;const l=(d.data[i]*.21+d.data[i+1]*.72+d.data[i+2]*.07);const co=tint==='red'?[1.55,.23,.22]:tint==='yellow'?[1.4,1.25,.15]:tint==='white'?[2,2,2]:[.22,.65,1.65];for(let k=0;k<3;k++)d.data[i+k]=Math.min(255,l*co[k]);}g.putImageData(d,0,0);}
   hammerTintCache.set(id,c);return c;
 }
@@ -38635,8 +38714,8 @@ function hammerBossInit(b){
   for(const c of ['green','yellow','red'])XART.rdy('bmfx_badge_'+c);
 }
 function hammerState(b,state){const h=b._hammer;if(h.state==='curl'&&state!=='curl'&&h.ballWarn){combatWarningTick(b,'archmage-spiked-ball',HAMMER_BALL_WARN,HAMMER_BALL_WARN,true);h.ballWarn=false;}h.state=state;h.t=0;h.ox=b.x;h.oy=b.y;if(typeof combatAudioState0927==='function')combatAudioState0927(b,state);if(state==='mega_charge'&&Audio.SFX.hammerEradCharge)Audio.SFX.hammerEradCharge();if(state==='mega_beam'&&Audio.SFX.hammerEradBlast)Audio.SFX.hammerEradBlast();}
-function hammerHard(){return diffKey==='hard'||diffKey==='furious';}
-function hammerFurious(){return diffKey==='furious';}
+function hammerHard(){return diffKey==='hard'||hammerFurious();}
+function hammerFurious(){return diffKey==='furious'||diffKey==='insanity';}
 function hammerIdleDuration(combo){return combo?(hammerFurious()?.30:hammerHard()?.40:.55):(hammerFurious()?.42:hammerHard()?.70:1.05);}
 function hammerRecoverDuration(){return hammerFurious()?.50:hammerHard()?.70:.80;}
 function hammerEradWidth(){return VW*(hammerFurious()?.70:hammerHard()?.60:.50);}
@@ -39656,6 +39735,7 @@ function overlordIntroTick(b,dt){
 // Weapon mounts on the 192px body (scaled by b.w*1.15/192): nose twin chainguns (0,+54),
 // left/right rocket wings (-48,+41)/(+46,+41). Muzzle helpers use the boss's live x/y + bob.
 function ovMount(b, ox, oy){
+  if(ovWallTurn(b)!==null){const p=ovFacingMount(b,ox,oy);return [p.x,p.y];}
   const s=(b.w*1.15)/192;
   const by=b._drawY!=null?b._drawY:b.y+(b._ovJitterY||0);
   return [b.x+(b._ovJitterX||0)+ox*s, by+oy*s];
@@ -39675,9 +39755,10 @@ function ovTwinMG(b,sweep){
   const s=4.2;
   /* clamped through the shared cone too — the boss's nose guns were the fourth
      unclamped muzzle, and Mike wants machine-gun bursts from it, not strays. */
-  const aim=sweep?Math.PI/2+(b._pivot||0):aimPlayer(nz[0],nz[1]);
-  const a1=sweep?ovSweepGunAim(b,nz[0],nz[1],aim-.05):eAimDown(aim-.05);
-  const a2=sweep?ovSweepGunAim(b,nz2[0],nz2[1],aim+.05):eAimDown(aim+.05);
+  const turn=ovWallTurn(b);
+  const aim=sweep?Math.PI/2+(b._pivot||0):turn?Math.PI/2+turn*Math.PI/4:aimPlayer(nz[0],nz[1]);
+  const a1=sweep?ovSweepGunAim(b,nz[0],nz[1],aim-.05):turn?aim-.05:eAimDown(aim-.05);
+  const a2=sweep?ovSweepGunAim(b,nz2[0],nz2[1],aim+.05):turn?aim+.05:eAimDown(aim+.05);
   eBullets.push({x:nz[0],y:nz[1],vx:Math.cos(a1)*s*DIFF.ebSpeed, vy:Math.sin(a1)*s*DIFF.ebSpeed, w:5,h:12, kind:'mg', _ph:(Math.random()*4)|0});
   eBullets.push({x:nz2[0],y:nz2[1],vx:Math.cos(a2)*s*DIFF.ebSpeed, vy:Math.sin(a2)*s*DIFF.ebSpeed, w:5,h:12, kind:'mg', _ph:(Math.random()*4)|0});
   navalFlash(null,{x:nz[0],y:nz[1]},0.74,S1_MUZZLE_ROTARY,{n:6,hpx:35,life:0.12,
@@ -39898,8 +39979,12 @@ function ovFuryPlate(key){
   }
   g.putImageData(px,0,0);OV_FURY_PLATES.set(key,c);return c;
 }
+function ovWallTurn(b){
+  return run.stage===1&&diffKey==='furious'&&b?.kind==='damkeeper'&&b._ovState==='fight'&&!b.enter&&!b.dead&&
+    Number.isInteger(b._ovWallTurn)?b._ovWallTurn:null;
+}
 function ovFacingMount(b,ox,oy){
-  const s=b.w*1.15/192,a=b._pivot||0,c=Math.cos(a),n=Math.sin(a);
+  const turn=ovWallTurn(b),s=b.w*1.15/192,a=turn===null?b._pivot||0:turn*Math.PI/4,c=Math.cos(a),n=Math.sin(a);
   return {x:b.x+(b._ovJitterX||0)+(ox*c-oy*n)*s,
     y:b.y+Math.sin((b.t||0)*1.6)*6+(b._ovJitterY||0)+(ox*n+oy*c)*s};
 }
@@ -40062,6 +40147,10 @@ function updateOverlordX(b, dt){
     }
     const lateral=b.x-oldX;
     b._pivot=clamp((b._pivot||0)*0.58-lateral*0.11,-0.72,0.72);
+    if(run.stage===1&&diffKey==='furious'&&b.kind==='damkeeper'&&!b._mgN){
+      const p=targetShip(b.x,b.y),lane=(p.x-camLeftX())/viewW(),dx=p.x-b.x;
+      b._ovWallTurn=(lane<.16||lane>.84)&&Math.abs(dx)>=Math.max(46,Math.abs(p.y-b.y)*.36)?-Math.sign(dx):0;
+    }
 
     b._ovChargeCd=(b._ovChargeCd==null?7:b._ovChargeCd)-dt;
     if(b._ovChargeCd<=0){ ovStartChargeTell(b); return; }
@@ -40748,6 +40837,7 @@ function updateBoss(dt){
      has to run for a beat AFTER the merge so the Sovereign teleports out of the ring, never
      advanced. Measured: ringT stayed at 0.00 through the whole tidal phase. The tick returns FALSE
      on 'tidal', so this line's early-return behaviour is identical; only the clock now runs. */
+  if(b._s9rift&&!b.dead){s9VoidHorizonTick(b,dt);return;}
   if(b._s9fusion && s9FusionBossTick(b,dt)) return;
   /* ⚠ THE RAKE NEEDS A TICK ON EVERY PATH THAT CAN OWN ONE (drop 0812o). shipBossManoeuvre ticks
      it for `_ship` units, and the modular bosses - the VILE forms among them - never reach that
@@ -42324,18 +42414,26 @@ function spaceAtlasDraw(g,key,x,y,w,h,centred,pilot){
   g.drawImage(im,centred?x-dw/2:x,centred?y-dh/2:y,dw,dh); return true;
 }
 const _spaceLaserPulseCache={};
+let _spaceLaserWarmIndex=0;
 function spaceLaserPulseCanvas(key){
   if(_spaceLaserPulseCache[key])return _spaceLaserPulseCache[key];
-  const src=spaceAtlasCanvas(key,null);if(!src)return null;
+  const r=spaceAtlasRect(key);
+  if(!r||!XART.rdy('ngm_space_atlas'))return null;
   /* The generated pulse cells abut an impact on the right (long) or the next long pulse (short).
      The JSON rectangles therefore contain two pieces of art. Crop to the authored laser component
      once and cache it; this removes the fused extra projectile without modifying the source atlas. */
   const short=/_short$/.test(key),sx=short?10:0,sw=short?24:34;
   let c;try{c=document.createElement('canvas');}catch(e){return null;}
-  c.width=Math.min(sw,Math.max(1,src.width-sx));c.height=src.height;
-  const g=c.getContext('2d');if(!g)return null;g.imageSmoothingEnabled=false;
-  g.drawImage(src,sx,0,c.width,c.height,0,0,c.width,c.height);
+  c.width=Math.min(sw,Math.max(1,r.w-sx));c.height=r.h;
+  const g=c.getContext('2d',{willReadFrequently:true});if(!g)return null;g.imageSmoothingEnabled=false;
+  if(sx<r.w)g.drawImage(XART.get('ngm_space_atlas'),r.x+sx,r.y,c.width,c.height,0,0,c.width,c.height);
   _spaceLaserPulseCache[key]=c;return c;
+}
+function spaceLaserWarmTick(){
+  if(_spaceLaserWarmIndex>=10||!XART.rdy('ngm_space_atlas'))return;
+  const level=(_spaceLaserWarmIndex>>1)+1;
+  const key='laser_'+level+'_pulse_'+(_spaceLaserWarmIndex&1?'short':'long');
+  if(spaceLaserPulseCanvas(key))_spaceLaserWarmIndex++;
 }
 /* ⚠⚠ THE SPACE LASER'S GLOW IS BAKED ONCE, NOT RE-BLURRED PER ROUND (drop 0916ab).
    THIS IS THE WHOLE OF "THE SPACE STAGES RUN AT 1-3 FPS".
@@ -42404,7 +42502,7 @@ function spaceLaserGlowCanvas(key,col,lw,lh,px,py){
   let c;try{c=document.createElement('canvas');}catch(e){return(_spaceLaserGlowCache[ck]=null);}
   const P=SPACE_LASER_GLOW_PAD,fx=px/SPACE_LASER_GLOW_PHASE,fy=py/SPACE_LASER_GLOW_PHASE;
   c.width=Math.ceil(lw)+P*2+1;c.height=Math.ceil(lh)+P*2+1;
-  const g=c.getContext('2d');
+  const g=c.getContext('2d',{willReadFrequently:true});
   if(!g)return(_spaceLaserGlowCache[ck]=null);
   const OFF=c.width+8;    // far enough left that the pulse misses the plate entirely
   g.shadowColor=col;g.shadowBlur=SPACE_LASER_GLOW_BLUR;g.shadowOffsetX=OFF;
@@ -42524,7 +42622,8 @@ function furyShipPlume(pose,x,y,size,t){
  const im=furyShipCanvas('thrusters_'+String(4+(Math.floor(t*12)&1)).padStart(2,'0'),null);if(!im)return;
  ctx.save();ctx.translate(x,y);ctx.scale(size/128,size/128);ctx.globalCompositeOperation='lighter';
  ctx.translate(0,cy);ctx.scale(sx,sy);
- if(typeof pf27SpacePlumeDraw==='function')pf27SpacePlumeDraw(ctx,im,-64,-32,128,128);else ctx.drawImage(im,-64,-32,128,128);ctx.restore();
+ // Both authored exhaust cells start at row 61 (alpha > 32).
+ if(typeof pf27SpacePlumeDraw==='function')pf27SpacePlumeDraw(ctx,im,-64,-32,128,128,undefined,61);else ctx.drawImage(im,-64,-32,128,128);ctx.restore();
 }
 function furyShipDrawFlight(x,y,size,pilot,pose,t){
  furyShipPlume(pose,x,y,size,t);
@@ -44903,6 +45002,7 @@ function drawBoss(){
   _bossFade = 1;
 }
 function drawBossInner(){
+  if(boss&&boss._s9rift){s9VoidHorizonDraw(boss);return;}
   if(boss&&boss._hammer){hammerBossDraw(boss);return;}
   if(boss&&boss._whv){warhiveDraw(boss);return;}
   if(boss&&boss._rebels){rebelSquadDraw(boss);return;}
@@ -44997,7 +45097,7 @@ function xartTint(key,tint,alpha){
   const im=XART.get(key), c=document.createElement('canvas');
   c.width=im.naturalWidth||im.width; c.height=im.naturalHeight||im.height;
   c.naturalWidth=c.width;c.naturalHeight=c.height;c.complete=true;
-  const x=c.getContext('2d');
+  const x=c.getContext('2d',{willReadFrequently:true});
   x.drawImage(im,0,0);
   x.globalCompositeOperation='source-atop'; x.globalAlpha=(alpha==null?0.75:alpha);
   x.fillStyle=tint; x.fillRect(0,0,c.width,c.height);
@@ -45160,7 +45260,7 @@ function bakeGlow(key, w, h, tint, tintA, glow, blur, additive, bakeA){
   const pad=Math.ceil((blur||0)*1.8)+2;
   const c=document.createElement('canvas');
   c.width=w+pad*2; c.height=h+pad*2;
-  const x=c.getContext('2d');
+  const x=c.getContext('2d',{willReadFrequently:true});
   x.imageSmoothingEnabled=true;
   // 'lighter' composites the shadow AND the source separately, so an additive blit must be
   // baked additively too, otherwise the sprite paints over its own glow and the result is dimmer.
@@ -52062,12 +52162,24 @@ function drawBoxPillCell(name, x, y, size, flash){
   lateShadowImage(ctx,im, T[0],T[1],T[2],T[3], Math.round(x-w/2), Math.round(y-h/2), Math.round(w), Math.round(h));
   return true;
 }
+function crateShadowColor(stage){return stage===1?'#8de23a':stage===2?'#ff7a2a':stage===3?'#7fe0ff':'#ffcf4a';}
+function drawPreparedCrate(stage,frame,x,y,flash){
+  if(typeof BOF_CRATE_PLATES==='undefined'||SS!==2||ctx.imageSmoothingEnabled||
+      ctx.globalCompositeOperation!=='source-over'||ctx.shadowBlur||(ctx.filter&&ctx.filter!=='none'))return false;
+  const bank=BOF_CRATE_PLATES[stage],cell=BOFX.boxpill?.['box_'+stage+'_'+frame];
+  if(!bank||!cell||!XART.rdy(bank.key))return false;
+  const [sx,sy,w,h,pad]=bank.cells[frame+(flash>0?4:0)],k=PICKUP_BOX/Math.max(cell[2],cell[3]);
+  const dx=Math.round(x-cell[2]*k/2)-pad,dy=Math.round(y-cell[3]*k/2)-pad;
+  ctx.drawImage(XART.get(bank.key),sx,sy,w,h,dx,dy,w/SS,h/SS);
+  return true;
+}
 function drawCrate(x,y,t,flash){
   // per-stage themed crate: jungle=crate1, lava=crate2, stage4=crate4, stage5=crate5 (4-frame spin)
   // stages 6-9 use the DROP-0720 level boxes (nlc6-9), 4-frame spin like the rest
   {
     const _st=clamp(run.stage||1,1,9), _fi=Math.floor(t*8)%4;
-    ctx.save(); ctx.shadowColor=(_st===1?'#8de23a':_st===2?'#ff7a2a':_st===3?'#7fe0ff':'#ffcf4a');
+    if(drawPreparedCrate(_st,_fi,x,y,flash))return;
+    ctx.save(); ctx.shadowColor=crateShadowColor(_st);
     ctx.shadowBlur=7+(flash>0?10:0);
     /* ⚠ THIS IS THE BRANCH THAT OWNS THE CRATE (drop 0822f). drawCrate has FIVE exits and
        this atlas-cell one is FIRST, so the 64 fits applied to the branches below never ran for
@@ -52534,6 +52646,12 @@ function _drawEffectsInner(){
   // Resolve shared particle plates/tints once per frame, not once per spark.
   // Image decode cannot complete midway through this synchronous draw.
   const particlePlates=new Map();
+  const matrix=typeof ctx.getTransform==='function'&&ctx.getTransform();
+  const clip=matrix&&matrix.b===0&&matrix.c===0&&matrix.a>0&&matrix.d>0&&
+    !ctx.shadowBlur&&!ctx.shadowOffsetX&&!ctx.shadowOffsetY&&(!ctx.filter||ctx.filter==='none')&&
+    ctx.globalCompositeOperation==='source-over'?
+    {left:(-matrix.e-2)/matrix.a,right:(cv.width-matrix.e+2)/matrix.a,
+     top:(-matrix.f-2)/matrix.d,bottom:(cv.height-matrix.f+2)/matrix.d}:null;
   // particles
   for(const p of particles){
     if(p._dbrKey)continue; // authored hull fragments have their own drawDeathDebris pass
@@ -52579,7 +52697,6 @@ function _drawEffectsInner(){
       continue;
     }
     const a=clamp(1-p.t/p.life,0,1);
-    ctx.globalAlpha=a;
     /* REAL ART, NOT DRAWN SHAPES (drop 0724ch). Every hit used ctx.arc discs, stroked rings and
        fillRect squares — flat vector primitives sitting on top of pixel art, which is exactly the
        CSS-looking decal Mike does not want. Impacts now blit the authored 8-frame spark
@@ -52603,6 +52720,17 @@ function _drawEffectsInner(){
       const _t=['point','glint','ember','streak'][(Math.abs((p.x|0)*3+(p.y|0))|0)%4];
       p._sk='nspark_'+_t+'_'+((Math.abs(p.y|0))%3);
     }
+    const age=p.t/p.life;
+    const size=p.flashring?p.r*2.4*(.4+.6*age):p.chunk?Math.max(p.sw,p.sh)*3:Math.max(6,p.r*4.2);
+    if(clip){
+      // Include the entire fallback stroke or rotated debris bounds as well.
+      const reach=p.flashring?Math.max(Math.abs(size)/2,p.r*age+1):
+        p.chunk?Math.max(3.1,size*.54):size/2;
+      if(p.x+reach<clip.left||p.x-reach>clip.right||p.y+reach<clip.top||p.y-reach>clip.bottom){
+        ctx.globalAlpha=1;continue;
+      }
+    }
+    ctx.globalAlpha=a;
     /* MIKE'S OWN SHOCKWAVE AND SHRAPNEL (drop 0801ev). Mike: "your not using our
      shockwave and decal graphics i gave you, or shrapnel."
 
@@ -52636,11 +52764,8 @@ function _drawEffectsInner(){
       particlePlates.set(_plateKey,_plate);
     }
     if(_plate){
-      const _d = p.flashring ? p.r*2.4*(0.4+0.6*(p.t/p.life))
-               : p.chunk     ? Math.max(p.sw,p.sh)*3.0
-               :               Math.max(6,p.r*4.2);
       ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*0.92;
-      ctx.drawImage(_plate, p.x-_d/2, p.y-_d/2, _d, _d);
+      ctx.drawImage(_plate,p.x-size/2,p.y-size/2,size,size);
       ctx.restore();
     }
     /* THE FAKE DECALS ARE GONE (drop 0801de). Mike: "when enemies dies, Ive
@@ -55687,13 +55812,13 @@ function s6OpeningActive(){return !!s6Opening;}
 function s6OpeningControlsLocked(){return !!(run&&run.stage===6&&s6Opening&&s6Opening.phase==='cloak');}
 function s6OpeningHudAlpha(){return run&&run.stage===6&&s6Opening?clamp(s6Opening.allT/2.4,0,1):1;}
 function s6OpeningInit(){
-  if(typeof Snd!=='undefined')Snd.loopOff('overlordRotor');
+  if(typeof Snd!=='undefined'){Snd.loopOff('overlordRotor');Snd.prepare?.('enemyMachineGunLight');}
   const pose=playShipPose();
   s6Opening={phase:'cloak',t:0,allT:0,entryX:player.x,entryY:pose.y,radio:null,radioIndex:0,launched:0,shots:[],beeps:0,count:-1,carrierJets:[],carrierLaunchN:0,carrierCue:false,jets:[
     {side:-1,x:player.x-115,y:VH+80,dead:false},
     {side:1,x:player.x+115,y:VH+80,dead:false}
   ]};
-  for(const k of ['whv_ace','whv_closed','whv_open','whv_fan','nwarn_shoot'])XART.rdy(k);
+  for(const k of ['whv_ace','whv_closed','whv_open','whv_fan','boss_shoot_prompt'])XART.rdy(k);
   for(let i=0;i<8;i++)XART.rdy('whv_ace_br'+i);
 }
 function s6OpeningMissileImpact(m){
@@ -55703,8 +55828,9 @@ function s6OpeningMissileImpact(m){
 }
 function s6OpeningFire(j){
   const O=s6Opening;if(!O||O.launched>=2)return;
-  const a=-Math.PI/2,v=4.4;
-  const m={x:j.x,y:j.y-22,vx:0,vy:-v,
+  const p=typeof p2OpeningNose==='function'?p2OpeningNose(j):{x:j.x,y:j.y-22,angle:-Math.PI/2};
+  const a=p.angle,v=4.4;
+  const m={x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,
     ang:a,spd:v,_accel:.11,_maxspd:7.0,_lockTurn:.14,w:16,h:24,dmg:1,t:0,kind:'emissile',hp:1,_shootable:true,
     _bright:true,_s6Opening:true,_retinaHit:function(){this.dead=true;s6OpeningMissileImpact(this);}};
   eBullets.push(m);O.shots.push(m);O.launched++;
@@ -55716,7 +55842,6 @@ function s6OpeningEnd(failed){
   for(const m of O.shots)m.dead=true;
   for(const L of playerLocks)if(L.src===O||O.jets.includes(L.src)){L.state='released';L.endT=0;}
   // A missed interception stays an ordinary dodgeable missile hit; no scripted lost life.
-  for(const j of O.jets){j.sx=j.x;j.sy=j.y;}
   if(typeof Snd!=='undefined')Snd.play('tlvJetEngine',.6);
 }
 function s6OpeningTick(dt){
@@ -55772,7 +55897,10 @@ function s6OpeningTick(dt){
     if(O.launched===2&&O.shots.every(m=>m.dead||!eBullets.includes(m))){s6OpeningEnd(false);return;}
     if(O.t>7){s6OpeningEnd(false);return;}
   }else if(O.phase==='depart'){
-    for(const j of O.jets){j.x=j.sx+j.side*O.t*240;j.y=j.sy-O.t*52;}
+    for(const j of O.jets){
+      j.heading=-Math.PI/2+j.side*Math.atan2(240,52)*clamp(O.t/.55,0,1);
+      j.x+=Math.cos(j.heading)*246*dt;j.y+=Math.sin(j.heading)*246*dt;
+    }
     if(O.t>1.6){O.phase='flyover';O.t=0;}
   }else if(O.phase==='countdown'){
     const n=O.t<3?3-Math.floor(O.t):0;
@@ -55781,8 +55909,7 @@ function s6OpeningTick(dt){
   }else if(O.phase==='flyover'){
     if(typeof Snd!=='undefined')Snd.loopOn('carrierTurbine',.50);
     shake=Math.max(shake,.7+.45*Math.sin(O.t*5));
-    // The bay opens during the pass. Launches emerge north, then roll sharply
-    // out to alternating sides without yawing the authored top-down fighters.
+    // Launches climb out of the bay and bank toward alternating sides.
     if(O.t>=1.85&&!O.carrierCue){
       O.carrierCue=true;
       const who=missionRadioWho('COLE');
@@ -55798,8 +55925,12 @@ function s6OpeningTick(dt){
     }
     for(const j of O.carrierJets){
       j.age+=dt;
-      j.y-=(275+Math.min(j.age,1)*165)*dt;
-      if(j.age>.31)j.x+=j.side*(280+Math.min(j.age-.31,.8)*480)*dt;
+      const turn=clamp((j.age-.31)/.52,0,1);
+      j.rollFrame=turn>0&&turn<1?Math.floor(turn*16):null;
+      const bank=j.rollFrame==null?turn:j.rollFrame/15;
+      j.heading=-Math.PI/2+j.side*bank*(5*TAU/32);
+      const speed=275+Math.min(j.age,1)*165;
+      j.x+=Math.cos(j.heading)*speed*dt;j.y+=Math.sin(j.heading)*speed*dt;
     }
     O.carrierJets=O.carrierJets.filter(j=>j.age<2.5&&j.y>-110&&j.x>camLeftX()-130&&j.x<camLeftX()+viewW()+130);
     if(O.t>=9){if(typeof Snd!=='undefined')Snd.loopOff('carrierTurbine');s6Opening=null;}
@@ -67495,7 +67626,6 @@ function _drawStageSelectInner(dt){
   // The campaign card contains live, centered letters over a generated blank frame.
   if(sselBoot===0 && typeof mapgBriefingDraw==='function'){
     if(typeof Rival24==='undefined'||!Rival24.mapFocused)mapgBriefingDraw(_selStage);
-    if(typeof drawTheaterProgression1003g==='function')drawTheaterProgression1003g(ctx,{x:12,y:320,w:456},_selStage);
   }
   // prompt
   /* THE HINT SITS AT THE BOTTOM OF THE SCREEN, NOT UNDER THE MAP (drop 0806h). Mike: "campaign
@@ -73092,6 +73222,18 @@ function drawIntro(dt){
   const spanishCard=!localized&&run.stage===1&&typeof bofLocaleSpanish==='function'&&bofLocaleSpanish()&&XART.rdy('bof_locale_stage1');
   const _sk=pursuit&&localized?'scard_x':spanishCard?'bof_locale_stage1':'scard_'+run.stage;
   if(typeof XART!=='undefined' && XART.rdy(_sk)){ _cimg=XART.get(_sk); cf=[0,0,_cimg.naturalWidth,_cimg.naturalHeight]; }
+  else if(_sk==='scard_6'&&typeof XART!=='undefined'&&XART._src[_sk]){
+    const image=XART.raw(XART.root?XART.root(_sk):_sk),load=_stageLoads[6];
+    // Finish fetching the authored card before its timed drop. The legacy
+    // fallback would draw the cold combat world and its weather underneath it.
+    if(load&&image&&!image.complete&&(load.cardWait||0)<1){
+      load.cardWait=(load.cardWait||0)+dt;stateT=Math.max(0,stateT-dt);
+      ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return;
+    }
+    if(art&&artReady(art)){_cimg=art.img;cf=art.frames['card'];}
+    else if(art)return drawIntroLegacy(dt);
+    else {ctx.fillStyle='#000';ctx.fillRect(0,0,VW,VH);return;}
+  }
   else if(art && artReady(art)){ _cimg=art.img; cf=art.frames['card']; }
   else if(run.stage!==9 && art) return drawIntroLegacy(dt);
   else {
@@ -73133,8 +73275,12 @@ function drawIntro(dt){
   if(shake>0){ ctx.translate(rnd(-shake,shake),rnd(-shake,shake)); shake=Math.max(0,shake-dt*40); }
   ctx.globalAlpha=cardA;
   const cardX=Math.round(ccx-w/2),cardY=Math.round(cy-h/2);
-  ctx.drawImage(_cimg,cf[0],cf[1],cf[2],cf[3],cardX,cardY,w,h);
-  if(localized&&XART.rdy(_sk))bofDrawSign(ctx,_sk,cardX,cardY,w,h,cf[2],cf[3]);
+  const m=ctx.getTransform?.();
+  const above=m&&m.b===0&&m.c===0&&m.d>0&&(cardY+h)*m.d+m.f<=0;
+  if(!above||ctx.shadowBlur||ctx.shadowOffsetY||ctx.globalCompositeOperation!=='source-over'){
+    ctx.drawImage(_cimg,cf[0],cf[1],cf[2],cf[3],cardX,cardY,w,h);
+    if(localized&&XART.rdy(_sk))bofDrawSign(ctx,_sk,cardX,cardY,w,h,cf[2],cf[3]);
+  }
   // (torch/skull card FX removed per Mike)
   ctx.restore();
   if(t>=CD){ proceedIntro(); }
@@ -74201,13 +74347,23 @@ function bg6CloudsDraw(scroll, drawW, winH, dstY){
   const k=clamp((p-BG6_CITY_FROM)/Math.max(0.001,(BG6_CITY_TO-BG6_CITY_FROM)),0,1);
   const thick=0.55+0.45*(k*k*(3-2*k));     // thicker into the city window, never absent before it
   const t=(typeof performance!=='undefined'?performance.now():Date.now())/1000;
+  const m=ctx.getTransform?.(),axisAligned=m&&m.b===0&&m.c===0&&m.a!==0&&m.d!==0&&ctx.globalCompositeOperation==='source-over'&&
+    (!ctx.filter||ctx.filter==='none')&&!ctx.shadowBlur&&!ctx.shadowOffsetX&&!ctx.shadowOffsetY;
+  const x1=axisAligned?-m.e/m.a:-Infinity,x2=axisAligned?(cv.width-m.e)/m.a:Infinity;
+  const y1=axisAligned?-m.f/m.d:-Infinity,y2=axisAligned?(cv.height-m.f)/m.d:Infinity;
+  const left=Math.min(x1,x2),right=Math.max(x1,x2),top=Math.min(y1,y2),bottom=Math.max(y1,y2);
+  const frames=new Map();
+  const cloudKey='stage6_weather_master_clouds_1202';
+  const packed=typeof BOF_STAGE6_WEATHER!=='undefined'&&!ctx.imageSmoothingEnabled&&XART.rdy(cloudKey);
+  const cloudPage=packed?XART.get(cloudKey):null;
   for(let li=0; li<BG6_CLOUD_LAYERS.length; li++){
     const L=BG6_CLOUD_LAYERS[li];
     const probe=L.fam+'0';
-    if(!XART.rdy(probe)) continue;         // rdy() also STARTS the decode; skip until it lands
-    const im0=XART.get(probe);
-    const cw=(im0.naturalWidth||128)*L.sc, ch=(im0.naturalHeight||96)*L.sc;
+    if(!packed&&!XART.rdy(probe))continue;
+    const im0=packed?null:XART.get(probe),cell0=packed?BOF_STAGE6_WEATHER.cells[probe]:null;
+    const cw=(cell0?.[3]||im0?.naturalWidth||128)*L.sc,ch=(cell0?.[4]||im0?.naturalHeight||96)*L.sc;
     const stepX=drawW/L.cols, stepY=(winH+ch*1.4)/L.rows;
+    const visible=(x,y)=>x+cw>=left&&x<=right&&y+ch>=top&&y<=bottom;
     ctx.save();
     ctx.globalAlpha=clamp(L.a*thick,0,1);
     for(let r=0;r<L.rows;r++) for(let c=0;c<L.cols;c++){
@@ -74218,13 +74374,22 @@ function bg6CloudsDraw(scroll, drawW, winH, dstY){
       const spanY=stepY*L.rows, spanX=stepX*L.cols;
       const y=(((scroll*L.vy + (jy+r)*stepY) % spanY) + spanY) % spanY - ch;
       const x=((((jx+c)*stepX + t*L.vx) % spanX) + spanX) % spanX - cw*0.5;
-      const f=Math.floor(t*2.2 + jf*BG6_CLOUD_FRAMES) % BG6_CLOUD_FRAMES;
-      const key=L.fam+f;
-      const im=XART.rdy(key)?XART.get(key):im0;
-      ctx.drawImage(im, x, dstY+y, cw, ch);
-      /* one wrap copy on each axis so nothing pops in at an edge */
-      if(x+cw>drawW) ctx.drawImage(im, x-spanX, dstY+y, cw, ch);
-      if(y+ch>winH)  ctx.drawImage(im, x, dstY+y-spanY, cw, ch);
+      const yy=dstY+y;
+      const base=visible(x,yy),wrapX=x+cw>drawW&&visible(x-spanX,yy),wrapY=y+ch>winH&&visible(x,yy-spanY);
+      if(!base&&!wrapX&&!wrapY)continue;
+      const f=Math.floor(t*2.2 + jf*BG6_CLOUD_FRAMES) % BG6_CLOUD_FRAMES,key=L.fam+f;
+      if(packed){
+        const [,sx,sy,w,h]=BOF_STAGE6_WEATHER.cells[key];
+        if(base)ctx.drawImage(cloudPage,sx,sy,w,h,x,yy,cw,ch);
+        if(wrapX)ctx.drawImage(cloudPage,sx,sy,w,h,x-spanX,yy,cw,ch);
+        if(wrapY)ctx.drawImage(cloudPage,sx,sy,w,h,x,yy-spanY,cw,ch);
+      }else{
+        if(!frames.has(key))frames.set(key,XART.rdy(key)?XART.get(key):im0);
+        const im=frames.get(key);
+        if(base)ctx.drawImage(im,x,yy,cw,ch);
+        if(wrapX)ctx.drawImage(im,x-spanX,yy,cw,ch);
+        if(wrapY)ctx.drawImage(im,x,yy-spanY,cw,ch);
+      }
     }
     ctx.restore();
   }
@@ -74309,9 +74474,15 @@ function bg6Draw(dt){
   const W=(typeof worldWidth==='function')?worldWidth():VW;
   const top=(typeof viewFillY==='function')?viewFillY():0;
   const hgt=(typeof viewFillH==='function')?viewFillH():VH;
-  const blit=(k,a,comp)=>{ if(!XART.rdy(k)) return;
+  const blit=(k,a,comp)=>{
+    const cell=typeof BOF_STAGE6_WEATHER!=='undefined'&&BOF_STAGE6_WEATHER.cells[k];
+    const packed=cell&&!ctx.imageSmoothingEnabled&&XART.rdy(cell[0]);
+    if(!packed&&!XART.rdy(k))return;
     ctx.save(); ctx.globalAlpha=a; if(comp) ctx.globalCompositeOperation=comp;
-    ctx.drawImage(XART.get(k), 0, top, W, hgt); ctx.restore(); };
+    if(packed)ctx.drawImage(XART.get(cell[0]),cell[1],cell[2],cell[3],cell[4],0,top,W,hgt);
+    else ctx.drawImage(XART.get(k),0,top,W,hgt);
+    ctx.restore();
+  };
 
   /* ---- night sky: present at the start, gone before dusk ----
      The old bg6_star_cluster layer was a group of giant cross-shaped glints over the countdown
@@ -74371,6 +74542,7 @@ function drawWorld(dt){
     ctx.translate(Math.sin(cameraShakePhase*36)*impact*.48,Math.sin(cameraShakePhase*29+1.1)*impact*.42);
   }
   drawBG(dt);
+  if(run.stage===6&&typeof ca111DrawOverflight==='function')ca111DrawOverflight(true);
   if(typeof drawS7FinalPortalWorld==='function')drawS7FinalPortalWorld();
   /* ⚠ THE OLD PARALLAX CLOUD LAYER IS GONE (0819f) — the pack ships four cloud families and
      bg6Draw cross-fades them across the stage. The far scenery objects are NOT weather and
@@ -74562,6 +74734,7 @@ function drawWorld(dt){
   drawSpecialHUD();
   ctx.restore();
   if(warnT<=0)s6WingRadioDraw();
+  if(warnT<=0&&typeof ui20CombatRadioDraw==='function')ui20CombatRadioDraw();
   /* RADIO. Drawn last so it sits over the HUD, ducked automatically while a boss is alive so a
      line never competes with a bullet pattern (delivery rule 5). */
   if(typeof storyTick==='function'){ storyTick(1/60); if(bossActive) storyDuck(); if(warnT<=0)storyDraw(); }
