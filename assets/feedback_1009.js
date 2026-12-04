@@ -161,19 +161,23 @@ function fb9SwoopPair(){
  XART.rdy('air13_s1_s1jetdelta_heading');
  const loopSide=Math.random()<.5?-1:1;
  for(const side of [-1,1]){
-  const e=spawnEnemy('s1jetdelta',side<0?camLeftX()-34:camRightX()+34,VH*(side<0?.15:.21),{route:'straight'});
+  const edge=side<0?camLeftX():camRightX(),height=VH*(side<0?.15:.21);
+  const e=spawnEnemy('s1jetdelta',edge+side*46,height,{route:'straight'});
   if(!e)continue;
-  e.x=side<0?camLeftX()-34:camRightX()+34;e.y=VH*(side<0?.15:.21);e.t=0;e.vx=0;e.vy=0;
+  e.t=0;e.vx=0;e.vy=0;
   e.pattern='s1jet';e.shoots=false;e.fk=null;e._atk='none';e._noSep=true;e._s1Elite=null;e._jet=1;
-  e._fb9Swoop={side,head:side<0?0:Math.PI,phase:'in',t:0,speed:diffKey==='easy'?190:diffKey==='furious'?250:220,
+  e._fb9Swoop={side,edge,startX:e.x-edge,altitude:clamp(e.y-height,-65,92),head:side<0?0:Math.PI,phase:'in',t:0,speed:diffKey==='easy'?190:diffKey==='furious'?250:220,
    turnAt:side<0?camLeftX()+viewW()*.24:camRightX()-viewW()*.24,R:92,loop:side===loopSide,looped:false,k:0,
    burst:0,shotCd:.4,missile:side!==loopSide,fired:false};
  }
 }
 function fb9SwoopTick(e,dt){
  const S=e._fb9Swoop;S.t+=dt;
- const edge=S.side<0?camLeftX():camRightX(),inset=Math.min(viewW()*.20,Math.max(e.w*.58,viewW()*.15));
- if(!S.route)S.route={start:{x:S.side*34,y:e.y},row:{x:-S.side*inset,y:PLAY.y+150},exit:{x:S.side*115,y:PLAY.y+380}};
+ const edge=S.edge,inset=Math.min(viewW()*.20,Math.max(e.w*.58,viewW()*.15));
+ if(!S.route){
+  S.route={start:{x:S.startX,y:e.y},row:{x:-S.side*inset,y:PLAY.y+150+S.altitude},
+   exit:{x:S.side*115,y:PLAY.y+380+S.altitude*.65}};
+ }
  const P=S.route,enter=1.45,row=.48,leave=1.6;
  const curve=(a,b,c,d,u)=>{const v=1-u;return {x:v*v*v*a.x+3*v*v*u*b.x+3*v*u*u*c.x+u*u*u*d.x,y:v*v*v*a.y+3*v*v*u*b.y+3*v*u*u*c.y+u*u*u*d.y,dx:3*v*v*(b.x-a.x)+6*v*u*(c.x-b.x)+3*u*u*(d.x-c.x),dy:3*v*v*(b.y-a.y)+6*v*u*(c.y-b.y)+3*u*u*(d.y-c.y)};};
  let q;

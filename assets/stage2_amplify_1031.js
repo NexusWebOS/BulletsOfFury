@@ -1,6 +1,7 @@
 "use strict";
 /* Stage2 volcanic roster: whole authored hulls, native damage/death/shields,
    measured emitters, committed beams and source-frame flight. */
+const V31_SOLID_JETS=new Set(['skimmer','wasp','thunder','interceptor','basalt']);
 const V31={base:{spawn:spawnEnemy,volc:volcTick,draw:drawEnemy,entry:enemyEntrySweep,
  turret:modularGroundTurretTick,projectile:drawCombatFinalProjectile,intercept:enemyOrdnanceCanIntercept,
  effects:updateEffects,flashes:drawNavalFlashes,ground:groundTargetingDraw,load:stageLoadBegin,element:enemyOrdnanceElement,play:updatePlay,
@@ -38,7 +39,11 @@ function v31Size(e){const M=v31Model(e);return Math.max(e.w,e.h)*(M.banks.headin
 function v31Point(e,p,angle=null){const A=e._v31,M=v31Model(e),cell=M.banks.heading?.cell||M.banks.sequence?.cell||192,
  a=angle??A.head,d=TAU*v31Dir(a,M.banks.heading?.dirs||8)/(M.banks.heading?.dirs||8),c=Math.cos(d),s=Math.sin(d),k=v31Size(e)/cell,x=(p[0]-cell/2)*k,y=(p[1]-cell/2)*k;
  return{x:e.x+x*c-y*s,y:e.y+x*s+y*c,angle:Math.PI/2+d};}
-function v31Gun(e,i=0){return v31Point(e,v31Model(e).guns[i%v31Model(e).guns.length]);}
+function v31Gun(e,i=0){
+ const guns=v31Model(e).guns,index=i%guns.length,p=v31Point(e,guns[index]);
+ if(V31_SOLID_JETS.has(e._v31.model))p.gun=index;
+ return p;
+}
 function v31Flash(e,p,size=32){V31.fx.push({owner:e,p:{...p},t:0,life:.15,size});if(V31.fx.length>120)V31.fx.shift();}
 function v31Shot(e,p,kind='slug',speed=4.2,silent=false){
  const missile=kind==='thunder_missile'||kind==='fire_missile',orb=kind==='orb'||kind==='mine',
@@ -71,6 +76,11 @@ function v31Init(e,model,options={}){
  e.hp=oldHp;e.maxhp=e._maxhp=e.maxhp||e._maxhp||oldHp;e.shoots=false;e.armed=false;e.fk=null;e.fireCd=999;
  e.pattern='volc';e._volc=e._volc||e.type;e._noSep=true;e.spin=0;e._frFlight=false;
  for(const k of ['_dr','_cn','_ai','_af10Jet','_ac10Ram','_fireJet1002','_jetManeuver','_entry','_s2Act','_biomePlate'])delete e[k];
+ if(model==='skimmer'&&!options.inPlace){
+  if(e.x<camLeftX())A.sidePass=1;
+  else if(e.x>camRightX())A.sidePass=-1;
+  if(A.sidePass)A.cd=.20;
+ }
  if(model==='crucible'){delete e._esh;enemyShieldEquip(e,'bubble_fire',Math.max(8,Math.ceil(oldHp*.7)),{once:true,drawScale:1.35});}
  else if(['ash','disc','skimmer','thunder','interceptor','wasp','minelayer','carrier','snake','elite'].includes(model))delete e._esh;
  if(model==='carrier'&&!options.inPlace){A.side=e.x<worldWidth()/2?1:-1;e.x=A.side>0?camLeftX()-120:camRightX()+120;e.y=PLAY.y+145;A.head=A.side>0?0:Math.PI;A.homeX=(camLeftX()+camRightX())/2;}
@@ -104,23 +114,71 @@ function v31Drop(e,p,tx,ty,warn=1.5){
  const b=v31Shot(e,{...p,noFlash:true},'orb',0,true);if(b){b.vx=b.vy=b.spd=0;b.homing=false;b.life=warn+.3;b._v31Arc=q;}
  q._v31Drop={p:{...p},bullet:b};if(efxClock-(e._v31.lastDropFlash??-9)>.08){v31Flash(e,p,38);e._v31.lastDropFlash=efxClock;}
  Audio.SFX.bombDrop?.();v31Log(e,'volcano-orb',{x:p.x,y:p.y,tx,ty});return q;}
+function v31SkimmerPass(e,dt,rank,left,right){
+ const A=e._v31,side=A.sidePass,speed=[240,266,290][rank];
+ // Leave enough room for the entire hull and its shadow before turning.
+ const edge=side>0?right:left,clear=Math.ceil(v31Size(e)*.62)+8;
+ if(A.returnTime!=null){
+  // A moving camera cannot expose a fighter during its offscreen turn.
+  e.x=side>0?Math.max(e.x,edge+clear):Math.min(e.x,edge-clear);
+  e.vx=e.vy=0;A.returnTime-=dt;
+  if(A.returnTime>0)return;
+  A.returnTime=null;A.sidePass=-side;A.returned=true;
+  A.head=A.sidePass>0?0:Math.PI;A.visibleOnPass=0;A.cd=.15;
+  v31Log(e,'skimmer-return',{direction:A.sidePass});
+  return;
+ }
+ A.head=side>0?0:Math.PI;
+ e.x+=side*speed*dt;e.vx=side*speed/60;e.vy=0;A.cd-=dt;
+ const room=regularJetAttackRoom(e,33);
+ A.visibleOnPass=room?(A.visibleOnPass||0)+dt:0;
+ if(A.cd<=0&&A.visibleOnPass>=.16&&eb11Ready(e)){
+  const guns=v31Model(e).guns;
+  const visible=guns.every((_,i)=>{const p=v31Gun(e,i);return p.x>=left+4&&p.x<=right-4;});
+  if(visible){
+   v31Pair(e,'slug',4.4);
+   A.cd=turretInterval15(.26,[.30,.24,.19][rank]);
+  }
+ }
+ if(side*(e.x-edge)>=clear){
+  if(A.returned)e.dead=true;
+  else{e.x=edge+side*clear;A.returnTime=.29;v31Log(e,'skimmer-leave',{direction:side});}
+ }
+ if(A.age>11)e.dead=true;
+}
 function v31Aircraft(e,dt){const A=e._v31,K=A.model,r=v31Rank(),T=targetShip(e.x,e.y),left=camLeftX(),right=camRightX();
+ if(K==='skimmer'&&A.sidePass)return v31SkimmerPass(e,dt,r,left,right);
  if(K==='ash'){
   if(A.phase==='entry'){v31Fly(e,clamp(T.x+A.side*145,left+80,right-80),T.y-180,150,2.2,dt);if(e.y>PLAY.y+80)v31Mode(e,'spiral');}
   else if(A.phase==='spiral'){const radius=Math.max(65,200-A.phaseT*24),a=A.phaseT*2.1+A.id*.9;v31Fly(e,clamp(T.x+Math.cos(a)*radius,left+30,right-30),clamp(T.y-65+Math.sin(a)*radius*.65,PLAY.y+70,VH-55),185,3.5,dt);A.spin+=dt*1.1;if(A.phaseT>5.6){v31Mode(e,'kamikaze');A.commit={x:T.x,y:T.y+35};Audio.SFX.jetDash?.();}}
   else if(A.phase==='kamikaze'){v31Fly(e,A.commit.x,A.commit.y,330,3.1,dt);if(A.phaseT>1.5)v31Mode(e,'exit');}
   else v31Fly(e,e.x+A.side*250,VH+180,260,2.2,dt);
   A.cd-=dt;if(A.cd<=0&&A.phase!=='exit'&&e.y>PLAY.y+30&&Math.hypot(T.x-e.x,T.y-e.y)>80){v31Pair(e,'slug',4.5,aimPlayer(e.x,e.y));A.cd=turretInterval15(.42,[.42,.30,.22][r]);}
- }else if(K==='skimmer'||K==='wasp'||K==='basalt'||K==='elite'){
+ }else if(K==='basalt'){
+  // Heavy bombers stay level over the drop lane. They gain at most one
+  // follow-up on the high ranks, with each pair using its own native warning.
+  const home=A.homeX;
+  const ready=regularJetAttackRoom(e,42),drops=r?2:1;
+  const step=clamp(home-e.x,-72*dt,72*dt);
+  e.x+=step;e.y+=(ready&&A.round<drops?53:112)*dt;A.head=Math.PI/2;A.cd-=dt;
+  if(ready&&eb11Ready(e)&&A.cd<=0&&A.round<drops&&e.y<VH*.58){
+   for(const side of [-1,1]){
+    const p=v31Gun(e,side<0?0:1);
+    v31Drop(e,p,clamp(e.x+side*64,left+35,right-35),
+      clamp(T.y-45+side*45,PLAY.y+160,VH-40),1.65);
+   }
+   A.round++;A.cd=1.65;
+  }
+  if(e.y>VH+105||A.age>15)e.dead=true;
+ }else if(K==='skimmer'||K==='wasp'||K==='elite'){
   const duration=K==='elite'?13:K==='wasp'?10:9;
   if(A.phase==='entry'&&e.y>PLAY.y+70)v31Mode(e,'curve');
   if(A.age>duration&&A.phase!=='exit')v31Mode(e,'exit');
   const a=A.phaseT*(K==='wasp'?1.7:.9)+A.id*.9,tx=A.phase==='entry'?clamp(A.homeX,left+65,right-65):A.phase==='exit'?(A.side>0?right+180:left-180):clamp((left+right)/2+Math.sin(a)*(right-left)*.31,left+60,right-60),
    ty=A.phase==='exit'?VH+130:A.phase==='entry'?PLAY.y+140:PLAY.y+145+Math.cos(a*.8)*75;
-  v31Fly(e,tx,ty,K==='wasp'?158:K==='basalt'?115:140,2.4,dt);
+  v31Fly(e,tx,ty,K==='wasp'?158:140,2.4,dt);
   A.cd-=dt;if(A.cd<=0&&A.phase!=='exit'&&e.y>PLAY.y+45){
-   if(K==='basalt'){for(const side of [-1,1]){const p=v31Gun(e,side<0?0:1);v31Drop(e,p,clamp(e.x+side*64,left+35,right-35),clamp(T.y-45+side*45,PLAY.y+160,VH-40),1.65);}A.cd=turretInterval15(2.1,[2.1,1.6,1.2][r]);}
-   else if(K==='elite'&&['wall','flame'].includes(A.role)){
+   if(K==='elite'&&['wall','flame'].includes(A.role)){
     if(!A.heavy){A.heavy={t:0,p:v31Gun(e)};Audio.SFX.bossWeaponCharge?.();}A.cd=.05;
    }else{const kind=K==='elite'&&A.role==='balls'?'orb':'slug',speed=4.4;
     v31Pair(e,kind,speed,aimPlayer(e.x,e.y));A.round++;A.cd=K==='elite'&&A.role==='flame'?.13:A.round%5?[.17,.13,.10][r]:[1.1,.8,.6][r];}
@@ -236,12 +294,13 @@ function v31DrawBeams(e){for(const b of e._v31.beams){
   v31Blit(V31_ART.banks.laser,Math.floor(b.t*24)%4,b.p.angle,x,y,size);}
  }}
 function v31DrawHull(e){const A=e._v31,M=v31Model(e),size=v31Size(e);let B=M.banks.heading,f=0,a=A.head;
+ const solidJet=V31_SOLID_JETS.has(A.model);
  if(A.model==='snake'||A.model==='maw'||A.model==='pod'){B=M.banks.sequence;f=A.pose;a=Math.PI/2;}
  else if(A.model==='disc'){B=M.banks.spin;f=['tell','fire'].includes(A.phase)?A.spinFrame:Math.floor(A.spin*32)%32;a=Math.PI/2;}
  else if(A.model==='carrier'&&['open','deploy','close'].includes(A.phase)){B=M.banks.charge;f=A.door||0;a=Math.PI/2;}
  else if(A.model==='ash'&&A.phase==='spiral'){B=M.banks.roll;f=Math.floor(A.spin*B.frames)%B.frames;}
- else if(A.phase==='tell'){B=M.banks.charge||M.banks.attack;f=Math.min(B.frames-1,Math.floor(A.phaseT/(A.dur||1)*B.frames));}
- else if(A.age-(A.lastShot??-99)<.25){B=M.banks.attack;f=Math.floor((A.age-A.lastShot)/.25*B.frames)%B.frames;}
+ else if(!solidJet&&A.phase==='tell'){B=M.banks.charge||M.banks.attack;f=Math.min(B.frames-1,Math.floor(A.phaseT/(A.dur||1)*B.frames));}
+ else if(!solidJet&&A.age-(A.lastShot??-99)<.25){B=M.banks.attack;f=Math.floor((A.age-A.lastShot)/.25*B.frames)%B.frames;}
  if(e._dyingT!=null){B=M.banks.roll||M.banks.sequence||M.banks.spin;f=Math.floor(e._dyingT*12)%B.frames;a=A.head+(e.spin||0);}
  v31Blit(B,f,a,e.x+8,e.y+15,size,'#000000',.23);
  if(M.tails?.length&&e._dyingT==null)for(const p of M.tails){const t=v31Point(e,p);v31Blit(V31_ART.banks.thruster,Math.floor(A.age*24)%4,t.angle,t.x,t.y,30*(A.phase==='boost'?1.6:1));}
@@ -269,7 +328,10 @@ drawCombatFinalProjectile=function(b){if(!b?._v31Kind)return V31.base.projectile
  return v31Blit(B,Math.floor((b.t||0)*24)%4,Math.atan2(b.vy,b.vx),b.x,b.y,size);
 };
 updateEffects=function(dt){const r=V31.base.effects.apply(this,arguments);for(const q of V31.fx)q.t+=dt;V31.fx=V31.fx.filter(q=>q.t<q.life&&v31Alive(q.owner));return r;};
-drawNavalFlashes=function(){const r=V31.base.flashes.apply(this,arguments);for(const q of V31.fx)v31Blit(V31_ART.banks.muzzle,Math.floor(q.t/q.life*4),q.p.angle,q.p.x,q.p.y,q.size);return r;};
+drawNavalFlashes=function(){const r=V31.base.flashes.apply(this,arguments);for(const q of V31.fx){
+ const p=q.p.gun==null?q.p:v31Gun(q.owner,q.p.gun);
+ v31Blit(V31_ART.banks.muzzle,Math.floor(q.t/q.life*4),p.angle,p.x,p.y,q.size);
+ }return r;};
 groundTargetingDraw=function(){const r=V31.base.ground.apply(this,arguments);for(const q of groundTargetingFx){if(!q._v31Drop||q._v31Drop.bullet||q.impact||q.delay>0)continue;
  const u=clamp(q.t/q.warn,0,1),p=q._v31Drop.p,x=lerp(p.x,q.x,u),y=lerp(p.y,q.y,u)-Math.sin(u*Math.PI)*95;v31Blit(V31_ART.banks.orb,Math.floor(q.t*22)%4,Math.PI/2,x,y,28);}return r;};
 updatePlay=function(dt){

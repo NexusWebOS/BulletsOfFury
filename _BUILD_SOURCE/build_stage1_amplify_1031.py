@@ -61,6 +61,26 @@ for model,name in [('s1jetdelta','delta_heading'),('s1jetdelta_b','strike_headin
   f.append(tile);tails.append(points);refs.append(dict(path=a['path'],rect=[x,y,w,h],sha256=digest(path),pose=family,frame=frame,staticExhaustRemoved=removed))
  bank(name,f,128,[64,64],[64,64],1,32,refs)
  A[name]['tailSockets']=tails;A[name]['gunSockets']=[refit['sockets']['port'],refit['sockets']['starboard']]
+# Canonical generated fighter. Measure the nozzle and gun openings in the
+# original image, then convert the points with the same crop and unit scale.
+source=R/'_BUILD_SOURCE/stage1_amplify_1031/black_camo_fighter_1203.png'
+if source.is_file():
+ raw=Image.open(source).convert('RGBA')
+ bounds=raw.getchannel('A').point(lambda a:255 if a>=128 else 0).getbbox()
+ if not bounds:raise ValueError('Black camo fighter has no opaque hull')
+ hull=raw.crop(bounds)
+ hull.putalpha(hull.getchannel('A').point(lambda a:a if a>=40 else 0))
+ scale=104/max(hull.size)
+ size=tuple(round(n*scale) for n in hull.size)
+ left=(128-size[0])//2;top=(128-size[1])//2
+ frame=Image.new('RGBA',(128,128));frame.alpha_composite(hull.resize(size,Image.Resampling.NEAREST),(left,top))
+ def fixture(point):
+  return [round(left+(point[0]-bounds[0])*scale,2),round(top+(point[1]-bounds[1])*scale,2)]
+ bank('black_camo_heading',[frame],128,[64,64],[64,64],1,32,[
+  dict(path=source.relative_to(R).as_posix(),sha256=digest(source),generatedWith='ImageGen',
+       sourceBounds=list(bounds),sourceCell=list(raw.size),orientation='nose south')])
+ A['black_camo_heading']['gunSockets']=[fixture((551,931)),fixture((701,931))]
+ A['black_camo_heading']['tailSockets']=[[fixture((482,174)),fixture((771,174))]]
 (O/'manifest.json').write_text(json.dumps(dict(owner='_BUILD_SOURCE/build_stage1_amplify_1031.py',banks=A),indent=2)+'\n',encoding='utf-8')
 (R/'assets/stage1_amplify_art_1031.js').write_text('"use strict";\nconst S1A_ART='+json.dumps(A,separators=(',',':'))+';\n',encoding='utf-8',newline='\n')
 out=Image.new('RGB',(1024,len(A)*150),(7,20,28));d=ImageDraw.Draw(out)

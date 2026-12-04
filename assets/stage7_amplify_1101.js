@@ -59,7 +59,7 @@ ai27End=function(e,old){if(e?._s711){ai27Context=old;return;}return S711.base.en
 enemyLockOn=function(e){if(e?._s711&&e._s711.model!=='missilejet')return null;return S711.base.lock.apply(this,arguments);};
 drawEnemyShieldLayer=function(e){if(e?._s711)return;return S711.base.shield.apply(this,arguments);};
 function s711Shot(e,p,kind='slug',speed=4.5,silent=false,index=0){
- if(!s711Live(e))return null;const missile=kind==='missile',fly=kind==='fly';
+ if(!s711Live(e)||p.x<camLeftX()+7||p.x>camRightX()-7||p.y<viewTopY()+7||p.y>VH-7)return null;const missile=kind==='missile',fly=kind==='fly';
  const b=eShootT(p.x,p.y,p.angle,speed,missile?'emissile':fly?'s7bio':kind==='sonic'?'rzbSonic':kind==='laser'?'s7laser':'mg',{owner:e,noMuzzle:true,silent:true,w:fly?18:missile?12:kind==='sonic'?18:7,h:fly?18:missile?26:kind==='sonic'?18:19});
  if(!b||b.dead||b._ai27Held)return null;
  Object.assign(b,{_s711Kind:kind,_s711Owner:e,_noArsenal:true,_weaponProof:!missile,_shootable:missile,_energyOrdnance:!missile,homing:false});
@@ -106,8 +106,60 @@ function s711Brood(e,dt){const A=e._s711,r=s711Rank(),M=s711M(e),T=targetShip(e.
  }else if(A.phase==='mouth-close'&&A.t>.55){A.cycles++;s711Tell(e,'claw-tell',[1.12,1.0,.9][r]);}
  if(A.age>24){e.y-=150*dt;if(e.y<-160)e.dead=true;}
 }
-function s711Air(e,dt){const A=e._s711,M=s711M(e),r=s711Rank(),T=targetShip(e.x,e.y),K=A.model;
- s711MountGuns(e,dt,K==='missilejet'||K==='barge');
+function s711SewerFlight(e,dt){
+ const A=e._s711,missile=A.model==='missilejet',tier=target17Rank();
+ const top=viewTopY(),left=camLeftX(),right=camRightX();
+ if(e._frozen||e._mercuryLock>0||e._shieldStun>0)return;
+ if(A.phase==='entry'){
+  const depth=top+104+(A.formation?.depth||0),speed=(missile?176:198)+tier*15;
+  if(A.formation)formation78Entry(e,A,depth,speed,dt);
+  else{
+   const dx=clamp(clamp(A.home,left+72,right-72)-e.x,-130*dt,130*dt);
+   e.x+=dx;e.y+=speed*dt;
+   A.head=Math.atan2(speed,dx/dt);
+  }
+  s711MountGuns(e,dt,true);
+  if(e.y>=depth&&regularJetAttackRoom(e,44)){
+   if(!missile){s711Tell(e,'rev',[.78,.70,.63,.55,.49][tier]);return;}
+   s711Phase(e,'lock');
+   const warm=[.96,.88,.80,.74,.68][tier],count=[2,2,3,3,4][tier],gap=.18;
+   A.releaseTime=warm+(count-1)*gap+.12;
+   for(let i=0;i<count;i++)enemyLockOn(e,warm+i*gap,{fire:L=>{
+    if(!s711Live(e)||A.phase!=='lock')return;
+    const p=s711Part(e,i%2).tip;
+    if(s711Shot(e,p,'missile',3.4,i%2>0,i%2))s711Log(e,'missile-release',{lock:L.id});
+   }});
+  }
+  if(A.phase==='entry'&&e.y>VH-130)s711Phase(e,'sewer-exit');
+ }else if(A.phase==='lock'){
+  e.y+=54*dt;
+  if(A.t>=A.releaseTime){s711Phase(e,'sewer-exit');s711Cancel(e);}
+ }else if(A.phase==='rev'){
+  e.y+=58*dt;
+  if(A.t<A.warm*.55)s711MountGuns(e,dt,true);
+  combatWarningTick(e,'crescent-pass',A.t,A.warm);
+  if(A.t>=A.warm)s711Phase(e,'fire');
+ }else if(A.phase==='fire'){
+  const inward=A.home<(left+right)/2?1:-1;
+  const limit=(left+right)/2-inward*52;
+  e.x+=inward*Math.min(54*dt,Math.max(0,inward*(limit-e.x)));
+  e.y+=(105+tier*9)*dt;
+  if(A.beat<=0&&regularJetAttackRoom(e,38)){
+   for(let i=0;i<2;i++)s711Shot(e,s711Part(e,i).tip,'laser',4.5,i>0,i);
+   A.beat=[.29,.26,.23,.20,.18][tier];A.round++;
+  }
+  if(A.round>=[3,4,4,5,5][tier]||e.y>VH-108||A.t>1.55)s711Phase(e,'sewer-exit');
+ }else{
+  const flank=A.home<(left+right)/2?-1:1;
+  const vertical=missile?-238:245;
+  const speed=155+Math.min(A.t,1)*112;
+  A.head=Math.atan2(vertical,flank*speed);
+  e.x+=flank*speed*dt;e.y+=vertical*dt;
+  if(e.y<top-e.h-20||e.y>VH+e.h||e.x<left-e.w||e.x>right+e.w||A.t>2.1)e.dead=true;
+ }
+}
+function s711Air(e,dt){if(['missilejet','crescent'].includes(e._s711.model))return s711SewerFlight(e,dt);const A=e._s711,M=s711M(e),r=s711Rank(),T=targetShip(e.x,e.y),K=A.model;
+ s711MountGuns(e,dt,K==='barge');
  if(K==='barge'){
   if(A.phase==='entry'){e.y+=48*dt;if(e.y>PLAY.y+130)s711Tell(e,'tell',1.05);}
   else if(A.phase==='tell'){combatWarningTick(e,'s711-barge',A.t,A.warm);if(A.t>=A.warm)s711Phase(e,'fire');}
@@ -117,9 +169,9 @@ function s711Air(e,dt){const A=e._s711,M=s711M(e),r=s711Rank(),T=targetShip(e.x,
   s711Fly(e,A.home,PLAY.y+125,148,2.7,dt);if(s711Ready(e)&&e.y>PLAY.y+90)s711Tell(e,'rev',K==='relay'?1.15:.85);
  }else if(A.phase==='rev'){
   const aim=Math.atan2(T.y-e.y,T.x-e.x);A.head+=clamp(s1aAngle(aim-A.head),-1.6*dt,1.6*dt);A.rotor+=dt*(3+15*A.t/A.warm);
-  combatWarningTick(e,'s711-guns',A.t,A.warm);if(A.t>=A.warm){s711Phase(e,K==='missilejet'?'lock':'fire');A.attackOrigin={x:e.x,y:e.y};A.target={x:T.x,y:T.y};
-   if(K==='missilejet')for(let i=0;i<4;i++)enemyLockOn(e,.95+i*.16,{fire:L=>{if(!s711Live(e)||e._s711.phase!=='lock')return;const p=s711Part(e,i%2).tip,b=s711Shot(e,p,'missile',3.4,i%2>0,i%2);if(b)s711Log(e,'missile-release',{lock:L.id});}});}
- }else if(A.phase==='lock'){if(A.t>1.7)s711Phase(e,'recover');}
+  combatWarningTick(e,'s711-guns',A.t,A.warm);if(A.t>=A.warm){s711Phase(e,'fire');A.attackOrigin={x:e.x,y:e.y};A.target={x:T.x,y:T.y};
+  }
+ }
  else if(A.phase==='fire'){
   const tx=A.home+Math.sin(A.t*1.6)*115*A.side,ty=PLAY.y+175+Math.sin(A.t)*40;s711Fly(e,tx,ty,K==='relay'?88:120,1.7,dt);
   // Guns slew only within their registered trunnions; rounds leave that facing.

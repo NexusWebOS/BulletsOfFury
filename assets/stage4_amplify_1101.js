@@ -44,7 +44,7 @@ function s411Round(e,i,missile=false){if(!s411Live(e))return null;const m=s411M(
  if(missile)Audio.SFX.enemyMissile?.();else if(i===0)Audio.SFX.enemyMachineGunHeavy?.();
  e._s411.lastShot=e._s411.age;s411Log(e,'shot',{kind:b.kind,art:b._s411Art,index:i,x:p.x,y:p.y,a,vx:b.vx,vy:b.vy});return b;
 }
-function s411Salvo(e,count){const A=e._s411,rank=ai27Level(),warm=[.9,.8,.7][rank],spacing=.18;A.launched=0;A.salvo=count;
+function s411Salvo(e,count){const A=e._s411,rank=ai27Level(),warm=s411M(e).ground?[.9,.8,.7][rank]:s4HighwayPace().warm,spacing=.18;A.launched=0;A.salvo=count;
  for(let i=0;i<count;i++)enemyLockOn(e,warm+i*spacing,{fire:L=>{if(!s411Live(e))return;const b=s411Round(e,i,true);if(b){A.launched++;s411Log(e,'missile-release',{index:i,lock:L.id,x:b.x,y:b.y});}}});
  s411Mode(e,'lock');A.lockTime=warm+(count-1)*spacing+.12;s411Log(e,'retina-salvo',{count,warm,spacing});
 }
@@ -64,6 +64,21 @@ s4ChaseTick=function(e,dt){if(!s411Own(e))return S411.base.chase.apply(this,argu
    else if(A.phase==='fire'){if(A.beat<=0&&A.round<[3,4,5][rank]){for(let i=0;i<2;i++)s411Round(e,i);A.round++;A.beat=.12;}A.beat-=dt;if(A.round>=[3,4,5][rank]&&A.beat<=0)s411Mode(e,'recover');}
    else if(A.phase==='recover'&&A.t>[1.9,1.5,1.15][rank]){s411Mode(e,'wait');A.cd=.15;}
   }
+ }else if(A.model==='heavyjet'){
+  const pace=s4HighwayPace();
+  if(A.phase==='entry'){
+   const lane=clamp(A.homeX,camLeftX()+84,camRightX()-84);
+   e.x+=clamp(lane-e.x,-145*dt,145*dt);
+   e.y+=Math.min((pace.entry+22)*dt,Math.max(0,PLAY.y+119-e.y));
+   if(Math.abs(e.x-lane)<4&&e.y>=PLAY.y+117)s411Mode(e,'release-lane');
+  }else if(A.phase==='release-lane'){
+   e.y+=62*dt;
+   if(regularJetAttackRoom(e,37)&&T.y>e.y+95&&eb11Ready(e))s411Salvo(e,2);
+   else if(A.t>1.05)s411Mode(e,'withdraw');
+  }else if(A.phase==='lock'){
+   e.y+=56*dt;
+   if(A.t>=A.lockTime)s411Mode(e,'withdraw');
+  }else s4HighwayWithdraw(e,A,A.t,dt,pace.withdraw);
  }else{
   const committed=['tell','fire','lock'].includes(A.phase);
   if(committed){e.x+=Math.cos(A.head)*65*dt;e.y+=Math.sin(A.head)*65*dt;}
@@ -72,7 +87,7 @@ s4ChaseTick=function(e,dt){if(!s411Own(e))return S411.base.chase.apply(this,argu
   else{s411Fly(e,clamp(A.homeX-A.side*150,camLeftX()+40,camRightX()-40),VH+220,235,1.6,dt);A.phase='exit';}
   if(A.phase==='entry'&&A.age>1.8)s411Mode(e,'curve');
   const targetAngle=Math.atan2(T.y-e.y,T.x-e.x),facing=Math.abs(s1aAngle(targetAngle-s411Facing(e)))<.65;
-  if(A.phase==='curve'&&A.age<12&&A.cd<=0&&s411Visible(e)&&T.y>e.y+65&&facing){if(A.model==='heavyjet')s411Salvo(e,2);else{s411Mode(e,'tell');Audio.SFX.bossWeaponCharge?.();}}
+  if(A.phase==='curve'&&A.age<12&&A.cd<=0&&s411Visible(e)&&T.y>e.y+65&&facing){s411Mode(e,'tell');Audio.SFX.bossWeaponCharge?.();}
   else if(A.phase==='tell'){combatWarningTick(e,'s411-guns',A.t,.58);if(A.t>=.58)s411Mode(e,'fire');}
   else if(A.phase==='fire'){A.beat-=dt;if(A.beat<=0&&A.round<[4,5,6][rank]){for(let i=0;i<2;i++)s411Round(e,i);A.round++;A.beat=.10;}if(A.round>=[4,5,6][rank]&&A.beat<=0)s411Mode(e,'recover');}
   else if(A.phase==='lock'&&A.t>A.lockTime)s411Mode(e,'recover');

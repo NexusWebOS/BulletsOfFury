@@ -2,7 +2,7 @@
 /* Mike's Stage1 five-enemy pass. Actual source-frame headings, physical muzzle
    sockets and finite sorties. Native HP, damage flashes, death, ground traffic,
    missile locks/interception, ground Retina and shared mixer remain owners. */
-const S1A={fx:[],events:[],draws:{},actor:null,shotSide:0,base:{spawn:spawnEnemy,
+const S1A={fx:[],events:[],approaches:[],draws:{},actor:null,shotSide:0,base:{spawn:spawnEnemy,
  naval:navalTick,flash:navalFlash,boatDraw:furyBoatModuleDraw,boatTick:furyBoatModuleTick,
  jet:jetTick,exhaust:s1mExhaust,draw:drawEnemy,tank:tankTick,tankDraw:drawModularTank,
  shot:eShootT,projectile:drawCombatFinalProjectile,effects:updateEffects,
@@ -20,14 +20,15 @@ function s1aBlit(name,frame,angle,x,y,size,tint){
  const f=clamp(frame|0,0,a.frames-1),d=s1aDir(angle,a.dirs),im=tint?xartTint(a.key,tint,tint==='#ffffff'?1:.55):XART.get(a.key),s=size||a.cell;
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,d*a.cell,f*a.cell,a.cell,a.cell,x-s/2,y-s/2,s,s);ctx.restore();S1A.draws[name]=(S1A.draws[name]||0)+1;return true;
 }
-function s1aPlaneHead(e){return e._fb9Swoop?.head??e._s1aFlight?.head??e._s1aNativeHead??Math.PI/2;}
+function s1aPlaneHead(e){return e._s1aFlight?.head??e._fb9Swoop?.head??e._s1aNativeHead??Math.PI/2;}
 function s1aPlanePoint(e,x,y){
  const angle=s1aPoseAngle(s1aPlaneHead(e))-Math.PI/2,c=Math.cos(angle),s=Math.sin(angle),k=Math.max(e.w,e.h)*1.10/128;
  return{x:e.x+((x-64)*c-(y-64)*s)*k,y:e.y+((x-64)*s+(y-64)*c)*k,angle:angle+Math.PI/2};
 }
-function s1aPlaneMuzzle(e,side){return s1aPlanePoint(e,64+side*18,85);}
-function s1aPlaneBank(e){return rosterKey(e.type)==='s1jetdelta_b'?'strike_heading':'delta_heading';}
-function s1aPlanePose(e){const turn=s1aAngle(s1aPlaneHead(e)-Math.PI/2);return Math.abs(turn)<.12?0:turn<0?1:2;}
+function s1aPlaneMuzzle(e,side){
+ const p=S1A_ART.black_camo_heading.gunSockets[side<0?0:1];
+ return s1aPlanePoint(e,p[0],p[1]);
+}
 function s1aBoatMuzzle(e,m){const p=furyBoatPoint(e,m);return{x:p.x,y:p.y+(e.type==='s1boatgun'?6.6:14),angle:Math.PI/2};}
 function s1aTankHead(e){return s1aPoseAngle(Number.isFinite(e._modAngle)?e._modAngle:Math.PI/2,64);}
 function s1aTankMuzzle(e,side){
@@ -80,40 +81,99 @@ navalFlash=function(e,mz,scale,fam,opts={}){
  const m=furyBoatModules(e).filter(m=>m.hp>0).sort((a,b)=>Math.hypot(furyBoatPoint(e,a).x-mz.x,furyBoatPoint(e,a).y-mz.y)-Math.hypot(furyBoatPoint(e,b).x-mz.x,furyBoatPoint(e,b).y-mz.y))[0];
  if(!m)return;const point=()=>s1aLive(e)&&m.hp>0?s1aBoatMuzzle(e,m):null;return s1aFlash(e,point(),'muzzle',e.type==='s1boatgun'?42:48,point);
 };
-function s1aFlight(e,dt){
- let A=e._s1aFlight;
- if(!A){if(e._jet==null){const C=S1_JET_ELITE[diffKey];if(C){e.hp=Math.ceil(e.hp*C.hp);e.maxhp=e.hp;e._jspd*=C.speed;e._fmul=(e._fmul||1)*C.fire;}e._s1aEliteApplied=true;}const T=targetShip(e.x,e.y),mid=(camLeftX()+camRightX())/2,side=e.x<mid?-1:1;
-  A=e._s1aFlight={head:Math.PI/2,phase:'approach',side,aimX:clamp(T.x+side*70,camLeftX()+55,camRightX()-55),aimY:PLAY.y+190,cd:.50,rounds:0,speed:e._jspd||96};
-  if(e._route&&e._route!=='straight'){A.phase='route';A.side=/R$/.test(e._route)?1:-1;}
-  e._jet=1;e._s1Elite=null;e._noSep=true;e.fk=null;e.shoots=false;e._atk='none';
+const S1A_PASS_PACE={
+ easy:{speed:155,delay:18,arm:.42,interval:.31,volleys:1},
+ normal:{speed:176,delay:15,arm:.36,interval:.27,volleys:2},
+ hard:{speed:200,delay:12,arm:.30,interval:.24,volleys:2},
+ furious:{speed:232,delay:9,arm:.25,interval:.18,volleys:3},
+ insanity:{speed:248,delay:8,arm:.23,interval:.16,volleys:4}
+};
+function s1aPassStart(e){
+ const L=camLeftX(),R=camRightX(),top=viewTopY(),width=R-L;
+ const side=e._fb9Swoop?.side??(e.x<(L+R)/2?-1:1);
+ const fromSide=!!e._fb9Swoop||(e.y>top&&(e.x<L||e.x>R));
+ const home=fromSide?(L+R)/2+side*width*.25:clamp(e.x,L+54,R-54);
+ const laneOffset=e._route&&e._route!=='straight'?side*18:0;
+ const entryY=Math.max(top+62,e.y+44);
+ const fireY=Math.max(top+129,entryY+51);
+ const peelY=Math.max(top+274,fireY+98);
+ const track=gf113Track([{x:e.x,y:e.y},
+  {x:fromSide?home+side*36:home+laneOffset,y:entryY},
+  {x:home,y:fireY},
+  {x:home+side*9,y:peelY},
+  {x:home+side*64,y:Math.max(VH-74,peelY+54)},
+  {x:home+side*132,y:Math.max(VH+85,peelY+150)}]);
+ const pace=S1A_PASS_PACE[diffKey]||S1A_PASS_PACE.normal;
+ if(e._jet==null&&!e._s1Rush){
+  const elite=S1_JET_ELITE[diffKey];
+  if(elite){e.hp=Math.ceil(e.hp*elite.hp);e.maxhp=e.hp;}
+  e._s1aEliteApplied=true;
  }
- const oldX=e.x,oldY=e.y;
- if(A.phase==='approach'&&(e.y>PLAY.y+55||Math.hypot(e.x-A.aimX,e.y-A.aimY)<45))A.phase='attack';
- if(A.phase==='attack'&&(e.y>PLAY.y+225||Math.hypot(e.x-A.aimX,e.y-A.aimY)<45)){A.phase='peel';A.exitX=A.side<0?camLeftX()-140:camRightX()+140;A.exitY=Math.max(e.y+90,PLAY.y+335);}
- if(A.phase==='route'&&e.y>VH*.70){A.phase='peel';A.exitX=A.side<0?camLeftX()-140:camRightX()+140;A.exitY=VH+130;}
- const tx=A.phase==='approach'?e.x:A.phase==='attack'?A.aimX:A.exitX,ty=A.phase==='approach'?e.y+100:A.phase==='attack'?A.aimY:A.exitY;
- const wx=A.phase==='route'?clamp(jetRouteX(e,dt),-A.speed*.92,A.speed*.92):0;
- const want=A.phase==='route'?Math.atan2(Math.sqrt(A.speed*A.speed-wx*wx),wx):Math.atan2(ty-e.y,tx-e.x);A.head+=clamp(s1aAngle(want-A.head),-dt*1.65,dt*1.65);
- e.x+=Math.cos(A.head)*A.speed*dt;e.y+=Math.sin(A.head)*A.speed*dt;e.vx=(e.x-oldX)/Math.max(dt,.001)/60;e.vy=(e.y-oldY)/Math.max(dt,.001)/60;e.spin=0;
- const T=targetShip(e.x,e.y);A.cd-=dt;
- if(A.cd<=0&&e.y>PLAY.y+15&&e.y<T.y-85&&e.x>camLeftX()+22&&e.x<camRightX()-22&&Math.abs(s1aAngle(A.head-Math.PI/2))<1.10&&(typeof eb11Ready!=='function'||eb11Ready(e))){
-  let fired=false;for(const side of [-1,1]){const p=s1aPlaneMuzzle(e,side),b=s1aRound(e,p,4.6,'s1bullet',{silent:true});if(b&&!b.dead){fired=true;s1aFlash(e,p,'muzzle',40,()=>s1aLive(e)?s1aPlaneMuzzle(e,side):null);}}
-  if(fired)Audio.SFX.enemyMachineGunLight?.();A.rounds++;A.cd=(A.rounds%4?.14:.72)*(e._fmul||1);
+ const delay=e._s1Rush?Math.max(e._s1DelayFrames||0,(e._s1LeadRank||0)*pace.delay):e._s1DelayFrames||0;
+ const speed=pace.speed+(rosterKey(e.type)==='s1jetdelta_b'?10:0);
+ const entry=track.points.find(p=>p.x>L+17&&p.x<R-17&&p.y>top+18)?.s??0;
+ const arrival=efxClock+delay/60+entry/speed;
+ let clearedAt=arrival;
+ // Co-op can release two fighters into the same corridor on one tick.
+ // Reserve the time they become visible, including their offscreen runway.
+ S1A.approaches=S1A.approaches.filter(pass=>pass.at>efxClock-.6);
+ for(const pass of S1A.approaches){
+  if(Math.abs(home-pass.x)<70&&Math.abs(clearedAt-pass.at)<.53)clearedAt=pass.at+.53;
  }
- const pad=Math.max(e.w,e.h)*.7;if(e.x<camLeftX()-pad||e.x>camRightX()+pad||e.y>VH+pad)e.dead=true;
+ S1A.approaches.push({x:home,at:clearedAt});
+ S1A.approaches.sort((a,b)=>a.at-b.at);
+ e._s1DelayFrames=0;e._jet=1;e._s1Elite=null;e._noSep=true;e.fk=null;e.shoots=false;e._atk='none';
+ const head=gf113Sample(track,0).head;
+ return e._s1aFlight={head,track,pace,delay:delay/60+clearedAt-arrival,distance:0,visible:0,
+  cd:0,volleys:0,peelY,phase:'approach',speed};
 }
+function s1aFlight(e,dt){
+ const A=e._s1aFlight??s1aPassStart(e);
+ if(dt<=0||e._frozen||e._mercuryLock>0)return;
+ if(A.delay>0){A.delay=Math.max(0,A.delay-dt);return;}
+ if(e._stagger>0){e._stagger=Math.max(0,e._stagger-dt);return;}
+ A.distance=Math.min(A.track.length,A.distance+A.speed*dt);
+ const p=gf113Sample(A.track,A.distance);
+ e.vx=(p.x-e.x)/dt/60;e.vy=(p.y-e.y)/dt/60;
+ e.x=p.x;e.y=p.y;e.spin=0;A.head=p.head;
+ if(e.y>=A.peelY)A.phase='peel';
+ else if(regularJetAttackRoom(e,37)){
+  A.visible+=dt;
+  if(A.visible>=A.pace.arm)A.phase='attack';
+ }else A.visible=0;
+
+ A.cd-=dt;
+ if(A.phase==='attack'&&A.cd<=0&&A.volleys<A.pace.volleys&&A.visible>=A.pace.arm&&eb11Ready(e)){
+  const target=targetShip(e.x,e.y);
+  if(e.y<target.y-92&&Math.abs(s1aAngle(A.head-Math.PI/2))<.78){
+   const ports=[-1,1].map(side=>[side,s1aPlaneMuzzle(e,side)]);
+   if(ports.every(([,q])=>q.x>=camLeftX()+4&&q.x<=camRightX()-4&&q.y>=viewTopY()+4&&q.y<=VH-55)){
+    let fired=false;
+    for(const [side,q] of ports){
+     const b=s1aRound(e,q,4.6,'s1bullet',{silent:true});
+     if(b&&!b.dead){
+      fired=true;
+      s1aFlash(e,q,'muzzle',34,()=>s1aLive(e)?s1aPlaneMuzzle(e,side):null);
+     }
+    }
+    if(fired){A.volleys++;A.cd=A.pace.interval;Audio.SFX.enemyMachineGunLight?.();}
+   }
+  }
+ }
+ if(A.distance>=A.track.length)e.dead=true;
+}
+
 jetTick=function(e,dt){
  const old=S1A.actor,x=e?.x,y=e?.y,wasLocked=e?._kmLocked;if(s1aJet(e)){S1A.actor=e;S1A.shotSide=0;}
- try{if(s1aJet(e)&&!e._fb9Swoop&&!e._s1Kamikaze&&!e._s1Rush){if((e._s1DelayFrames||0)>0){e._s1DelayFrames--;return;}if(e._stagger>0){e._stagger=Math.max(0,e._stagger-dt);return;}return s1aFlight(e,dt);}const r=S1A.base.jet.apply(this,arguments);if(s1aJet(e)&&Math.hypot(e.x-x,e.y-y)>.01)e._s1aNativeHead=Math.atan2(e.y-y,e.x-x);if(s1aJet(e)&&e._s1Kamikaze&&!wasLocked&&e._kmLocked)Audio.SFX.jetDash?.();return r;}finally{S1A.actor=old;}
+ try{if(s1aJet(e)&&!e._s1Kamikaze)return s1aFlight(e,dt);const r=S1A.base.jet.apply(this,arguments);if(s1aJet(e)&&Math.hypot(e.x-x,e.y-y)>.01)e._s1aNativeHead=Math.atan2(e.y-y,e.x-x);if(s1aJet(e)&&e._s1Kamikaze&&!wasLocked&&e._kmLocked)Audio.SFX.jetDash?.();return r;}finally{S1A.actor=old;}
 };
-// The shared AI may decide a lateral dodge; turn that decision into a flown
-// heading on the next frame instead of adding a sideways displacement.
-ai27End=function(e,previous){if(s1aJet(e)&&e._s1aFlight&&e._ai27?.dx){e._s1aFlight.aimX=clamp(e._s1aFlight.aimX+e._ai27.dx,camLeftX()+45,camRightX()-45);e._ai27.dx=0;}return S1A.base.aiEnd.apply(this,arguments);};
+// The sortie's registered flight path owns movement from entry through its exit.
+ai27End=function(e,previous){if(s1aJet(e)&&e._s1aFlight&&e._ai27)e._ai27.dx=0;return S1A.base.aiEnd.apply(this,arguments);};
 s1mExhaust=function(e){if(s1aJet(e))return;return S1A.base.exhaust.apply(this,arguments);};
 function s1aJetDraw(e){
- const head=s1aPlaneHead(e),size=Math.max(e.w,e.h)*1.10,pose=s1aPlanePose(e),bank=s1aPlaneBank(e);
+ const head=s1aPlaneHead(e),size=Math.max(e.w,e.h)*1.10,pose=0,bank='black_camo_heading';
  ctx.save();ctx.globalAlpha=.24;s1aBlit(bank,pose,head,e.x+10,e.y+18,size,'#000000');ctx.restore();
- for(const [x,y]of S1A_ART[bank].tailSockets[pose]){const m=s1aPlanePoint(e,x,y);s1aBlit('thruster',Math.floor((e.t||0)*22)%8,m.angle,m.x,m.y,58);}
+ for(const [x,y]of S1A_ART[bank].tailSockets[pose]){const m=s1aPlanePoint(e,x,y);s1aBlit('thruster',Math.floor((e.t||0)*22)%8,m.angle,m.x,m.y,42);}
  s1aBlit(bank,pose,head,e.x,e.y,size,tintColor(e));e._air13RenderedKey=S1A_ART[bank].key;e._air13Frame=s1aDir(head);e._s1aPose=pose;e._drawW=e._drawH=size;
 }
 drawEnemy=function(e){if(s1aJet(e))return s1aJetDraw(e);return S1A.base.draw.apply(this,arguments);};
@@ -161,4 +221,4 @@ drawCombatFinalProjectile=function(b){
 updateEffects=function(dt){const r=S1A.base.effects.apply(this,arguments);for(const f of S1A.fx)f.t+=dt;S1A.fx=S1A.fx.filter(f=>s1aLive(f.owner)&&f.t<f.life);return r;};
 drawNavalFlashes=function(){const r=S1A.base.flashes.apply(this,arguments);for(const f of S1A.fx){const p=f.follow?f.follow():f.point;if(p)s1aBlit(f.name,Math.min(3,Math.floor(f.t/f.life*4)),p.angle,p.x,p.y,f.size);}return r;};
 stageLoadBegin=function(n,keys){return S1A.base.load.call(this,n,n===1?[...(keys||[]),...Object.values(S1A_ART).map(a=>a.key),'furyboat_turret_1_2',...Array.from({length:5},(_,i)=>'furyboat_turret_0_'+i)]:keys);};
-beginStage=function(){S1A.fx=[];S1A.events=[];S1A.draws={};S1A.actor=null;return S1A.base.begin.apply(this,arguments);};
+beginStage=function(){S1A.fx=[];S1A.events=[];S1A.approaches=[];S1A.draws={};S1A.actor=null;return S1A.base.begin.apply(this,arguments);};

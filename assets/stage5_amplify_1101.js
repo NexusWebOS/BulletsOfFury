@@ -59,7 +59,52 @@ function s511BeamTick(e,dt){const A=e._s511;for(const b of A.beams){b.t+=dt;for(
  A.beams=A.beams.filter(b=>b.t<b.life);
 }
 function s511Ready(e){return e._ai27?.visible&&e._ai27.seen>.5&&e.y>PLAY.y+24;}
-s5SpaceTick=function(e,dt){if(!s511Own(e))return S511.base.tick.apply(this,arguments);if(!s511Live(e))return;
+function s511OrbitalInterceptor(e,dt){
+ const A=e._r46,tier=target17Rank(),model=r46Model(e);
+ if(e._stagger>0){e._stagger=Math.max(0,e._stagger-dt);return;}
+ if(!r46Live(e)||e._frozen||e._mercuryLock>0||e._shieldStun>0)return;
+ A.routeAge=(A.routeAge||0)+dt;
+ e.shoots=false;e.fireCd=e._fcd=999;e._s5Act=null;
+ if(!A.route){
+  A.route='orbital-entry';A.passHome=e.x;A.passBeat=0;
+  A.flank=A.passHome<(camLeftX()+camRightX())/2?-1:1;
+ }
+ const approach=A.route==='orbital-entry',exit=A.route==='orbital-exit';
+ const speed=approach?[156,170,185,200,212][tier]:exit?[224,244,266,286,302][tier]:[94,105,116,126,136][tier];
+ const edge=Math.max(40,(e._drawW||e.w)*.52),left=camLeftX()+edge,right=camRightX()-edge;
+ const lane=clamp(A.passHome+(exit?A.flank*34:approach?0:-A.flank*28),left,right);
+ const dx=clamp(lane-e.x,-75*dt,75*dt);
+ e.x+=dx;e.y+=speed*dt;e.vx=dx/(dt*60);e.vy=speed/60;
+ if(approach||exit)A.head=Math.atan2(speed,dx/dt);
+ else A.head=A.passHeading;
+ e.spin=A.head-Math.PI/2;
+ if(approach&&regularJetAttackRoom(e,edge)&&e.y>=viewTopY()+75){
+  const T=targetShip(e.x,e.y),aim=Math.atan2(T.y-e.y,T.x-e.x);
+  A.passHeading=Math.PI/2+clamp(s1aAngle(aim-Math.PI/2),-.38,.38);
+  A.route='orbital-tell';A.passTime=0;A.passRound=0;
+ }else if(A.route==='orbital-tell'){
+  const warm=[.68,.60,.53,.46,.42][tier];A.passTime+=dt;
+  combatWarningTick(e,'orbital-guns',A.passTime,warm);
+  if(A.passTime>=warm)A.route='orbital-fire';
+ }else if(A.route==='orbital-fire'){
+  A.passBeat-=dt;
+  if(A.passBeat<=0&&regularJetAttackRoom(e,edge)&&e.y<VH-105){
+   for(const [i,port] of ['port','starboard'].entries()){
+    const p=r46Point(e,port);
+    if(p.x<camLeftX()+4||p.x>camRightX()-4||p.y>VH-18)continue;
+    const shot=eShootT(p.x,p.y,p.angle,4.9,'s5fracture',{owner:e,noMuzzle:true,silent:true,w:7,h:20});
+    if(!shot||shot.dead||shot._ai27Held)continue;
+    shot._shootable=false;shot._weaponProof=true;
+    r46Flash(e,p);if(!i)combatAudio0927(e,'enemyPulseLaserAlien',.10);
+   }
+   A.passBeat=[.26,.23,.21,.18,.16][tier];A.passRound++;
+   if(A.passRound>=[3,3,4,5,5][tier])A.route='orbital-exit';
+  }
+ }
+ if(e.y>VH-105&&A.route!=='orbital-exit')A.route='orbital-exit';
+ if(e.y>VH+(model?.span||96))e.dead=true;
+}
+s5SpaceTick=function(e,dt){if(run.stage===5&&e?.type==='s5interceptor'&&r46Model(e))return s511OrbitalInterceptor(e,dt);if(!s511Own(e))return S511.base.tick.apply(this,arguments);if(!s511Live(e))return;
  if(e._stagger>0){e._stagger=Math.max(0,e._stagger-dt);return;}
  const A=e._s511,K=A.model,r=ai27Level(),T=targetShip(e.x,e.y);A.age+=dt;A.t+=dt;A.cd-=dt;A.beat-=dt;e._s5Act=null;e.shoots=e.armed=false;e.fireCd=e._fcd=999;
  if(e._shieldStun>0||e._frozen||e._mercuryLock>0){A.beams=[];A.lanes=[];if(['tell','beam','fire','lock'].includes(A.phase))s511Phase(e,'recover');return;}
@@ -69,19 +114,38 @@ s5SpaceTick=function(e,dt){if(!s511Own(e))return S511.base.tick.apply(this,argum
   else if(A.phase==='tell'){combatWarningTick(e,'s511-ram',A.t,A.warm);if(A.t>=A.warm){A.lanes=[];s511Phase(e,'ram');Audio.SFX.jetDash?.();}}
   else if(A.phase==='ram'){const sp=[440,650,850][r];e.x+=Math.cos(A.head)*sp*dt;e.y+=Math.sin(A.head)*sp*dt;}
  }else if(K==='skimmer'){
-  if(A.phase==='entry'){s511Fly(e,A.home,PLAY.y+110,205,3.4,dt);if(s511Ready(e)&&e.y>PLAY.y+90)s511Phase(e,'pass');}
-  else if(A.phase==='pass'){
-   // 1101 (Mike: fire more often): the weave alone rarely lined the nose up (one pair per ~6.6 s), so every
-   // 1.5/1.25/1.0 s it banks onto the pilot for a 0.7 s strafe. It still only fires while actually facing them.
-   A.strafe=(A.strafe??1.0)-dt;const strafing=A.strafe<=0;if(A.strafe<=-.7)A.strafe=[1.5,1.25,1.0][r];
-   const tx=clamp(A.home+Math.sin(A.t*1.35)*175*A.side,camLeftX()+70,camRightX()-70),ty=PLAY.y+170+Math.sin(A.t*1.8)*65;
-   // Strafe: the nose swings onto the pilot while the hull keeps drifting along its weave line (no closing ram).
-   if(strafing){const k=Math.min(1,dt*1.6),want=Math.atan2(T.y-e.y,T.x-e.x);A.head+=clamp(s1aAngle(want-A.head),-4.2*dt,4.2*dt);e.x+=(tx-e.x)*k;e.y+=(ty-e.y)*k;e.spin=A.head-Math.PI/2;}
-   else s511Fly(e,tx,ty,160,3.0,dt);
-   // Nose and both fixed guns actually face the pilot before release.
-   const aim=Math.atan2(T.y-e.y,T.x-e.x);if(A.cd<=0&&Math.abs(s1aAngle(aim-s511Angle(e)))<.65){for(const name of['port','starboard'])s511Shot(e,s511Point(e,name),'slug',4.8,name==='starboard');A.cd=strafing?[.24,.20,.16][r]:[.55,.42,.30][r];}
-   if(A.t>7)s511Phase(e,'exit');
-  }else s511Fly(e,A.home-A.side*150,VH+210,300,2.5,dt);
+  // Two shallow crossing lanes, each with one fixed heading and a short burst.
+  // The gunner drifts through the shot instead of turning back toward the pilot.
+  if(A.phase==='entry'){
+   const lane=clamp(A.home,camLeftX()+72,camRightX()-72);
+   A.passY??=clamp(PLAY.y+126+Math.max(0,e.y-PLAY.y-36)*.76,PLAY.y+126,PLAY.y+234);
+   const dx=clamp(lane-e.x,-235*dt,235*dt),dy=clamp(A.passY-e.y,-104*dt,(166+target17Rank()*12)*dt);
+   A.head+=clamp(s1aAngle(Math.atan2(dy,dx)-A.head),-3.5*dt,3.5*dt);
+   e.x+=dx;e.y+=dy;
+   if(Math.abs(e.x-lane)<2&&Math.abs(e.y-A.passY)<3){
+    s511Phase(e,'level');A.head=Math.PI/2;A.passes=0;
+   }
+  }else if(A.phase==='level'){
+   e.y+=(52+target17Rank()*5)*dt;
+   if(A.t>=[.53,.48,.43,.38,.34][target17Rank()]&&regularJetAttackRoom(e,36)){
+    const angle=s1aAngle(Math.atan2(T.y-e.y,T.x-e.x)-Math.PI/2);
+    A.attackHeading=Math.PI/2+clamp(angle,-.50,.50);
+    A.passes++;s511Phase(e,'strafe');
+   }else if(A.t>1.65)s511Phase(e,'exit');
+  }else if(A.phase==='strafe'){
+   A.head+=clamp(s1aAngle(A.attackHeading-A.head),-3.2*dt,3.2*dt);
+   e.x+=Math.cos(A.head)*139*dt;e.y+=Math.sin(A.head)*(101+target17Rank()*7)*dt;
+   if(A.beat<=0&&A.round<[2,3,4][r]&&regularJetAttackRoom(e,30)&&
+      Math.abs(s1aAngle(A.attackHeading-A.head))<.15){
+    for(const name of ['port','starboard'])s511Shot(e,s511Point(e,name),'slug',4.8,name==='starboard');
+    A.round++;A.beat=[.23,.18,.15][r];
+   }
+   if(A.t>1.12)s511Phase(e,A.passes===1&&r>0?'level':'exit');
+  }else{
+   A.head+=clamp(s1aAngle(Math.PI/2-A.head),-2.6*dt,2.6*dt);
+   e.y+=261*dt;
+  }
+  e.spin=A.head-Math.PI/2;
  }else if(K==='minelayer'){
   if(A.phase==='entry'){s511Fly(e,A.home,PLAY.y+100,235,3,dt);if(s511Ready(e))s511Phase(e,'lay');}
   else if(A.phase==='lay'){s511Fly(e,A.home+Math.sin(A.t*1.25)*145,PLAY.y+155+A.t*48,170,2.8,dt);if(A.cd<=0){s511Shot(e,s511Point(e,'centre'),'mine',0);A.cd=turretInterval15(.62,[.62,.49,.39][r]);}if(A.t>3.4){s511Phase(e,'exit');Audio.SFX.jetDash?.();}}

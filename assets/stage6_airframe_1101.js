@@ -66,10 +66,15 @@ ai27End=function(e,old){const flight=e?._mission29||e?._s611Run;
 const S611_END=ai27End;ai27End=function(e,old){const start=e?._r46BulletStart??eBullets.length,r=S611_END.apply(this,arguments),m=s611M(e);if(!m||m.preservedWind)return r;
  // Legacy fleet guns also append rounds through eShoot/eMG. Route those
  // actual rounds, including first-update immunity, through the same sockets.
- for(let i=start;i<eBullets.length;i++){const b=eBullets[i];if(!b||b.dead||b._s611Routed||b._r46Owner!==e)continue;const p=s611Gun(e,b.x,b.y),speed=Math.hypot(b.vx,b.vy);delete b._r46Routed;r46RouteRound(e,b,p);b._s611Owner=e;b._s611Routed=true;
+ for(let i=start;i<eBullets.length;i++){const b=eBullets[i];if(!b||b.dead||b._s611Routed||b._r46Owner!==e)continue;const p=s611Gun(e,b.x,b.y),speed=Math.hypot(b.vx,b.vy);
+  if(S611.jetModels[e.type]&&!s611MountOnScreen(p)){b.dead=true;continue;}
+  delete b._r46Routed;r46RouteRound(e,b,p);b._s611Owner=e;b._s611Routed=true;
   if(!r46Physical(b.kind)){b.vx=Math.cos(p.angle)*speed;b.vy=Math.sin(p.angle)*speed;b.ang=p.angle;b._s611Ammo='slug';}
   s611Log(e,'shot',{kind:b.kind,x:b.x,y:b.y,angle:p.angle,model:e._s611.model,physical:r46Physical(b.kind)});}
  return r;};
+function s611MountOnScreen(p){
+ return p.x>=camLeftX()-10&&p.x<=camRightX()+10&&p.y>=viewTopY()-10&&p.y<=VH+10;
+}
 function s611Point(e,p){const B=s611M(e).bank,a=r46Angle(e)-Math.PI/2,c=Math.cos(a),s=Math.sin(a),k=r46Span(e)/B.span,x=(p[0]-64)*k,y=(p[1]-64)*k;return{x:e.x+x*c-y*s,y:e.y+x*s+y*c,angle:a+Math.PI/2};}
 function s611FlightNose(e){return s611Point(e,[64,e._s611.model==='fighter_black'?126:122]);}
 function s611Blit(B,f,a,x,y,size,tint=null,alpha=1){if(!B||!XART.rdy(B.key))return false;const d=s1aDir(a,B.dirs),c=B.cell,im=tint?xartTint(B.key,tint,1):XART.get(B.key),old=R46.painting;R46.painting=true;ctx.save();ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=false;
@@ -90,11 +95,14 @@ r46Nearest=function(e,x,y){const m=s611M(e);if(!m||m.preservedWind)return S611.b
 eShootT=function(x,y,a,speed,kind,opt={}){const e=opt.owner||ai27Context,m=s611M(e);if(!m)return S611.base.shot.apply(this,arguments);s611Attach(e);
  const radial=m.preservedWind&&['s6mine','s6buoy','s6probe','s6turbine'].includes(e.type);
  const p=e._mission29||e._s611Run?missionJetNose(e):radial?{x,y,angle:a}:s611Gun(e,x,y);
+ if(S611.jetModels[e.type]&&!s611MountOnScreen(p))return{x,y,vx:0,vy:0,dead:true,_ai27Held:true};
  const facing=m.preservedWind||radial?a:p.angle,b=S611.base.shot.call(this,p.x,p.y,facing,speed,kind,{...opt,owner:e});
  if(b&&!b.dead&&!b._ai27Held){b._s611Owner=e;b._s611Routed=true;if(!m.preservedWind&&!r46Physical(kind))b._s611Ammo='slug';s611Log(e,'shot',{kind,x:b.x,y:b.y,angle:facing,model:e._s611.model,physical:r46Physical(kind)});}return b;
 };
 _lockLaunch=function(L,shot){const first=eBullets.length,r=S611.base.lock.apply(this,arguments),e=L.src,m=s611M(e);
- if(m&&!m.preservedWind)for(let i=first;i<eBullets.length;i++){const b=eBullets[i];if(!b||b.dead||!r46Physical(b.kind))continue;const p=s611Gun(e,b.x,b.y),speed=Math.hypot(b.vx,b.vy);Object.assign(b,{x:p.x,y:p.y,vx:Math.cos(p.angle)*speed,vy:Math.sin(p.angle)*speed,ang:p.angle,_s611Owner:e});}return r;};
+ if(m&&!m.preservedWind)for(let i=first;i<eBullets.length;i++){const b=eBullets[i];if(!b||b.dead||!r46Physical(b.kind))continue;const p=s611Gun(e,b.x,b.y),speed=Math.hypot(b.vx,b.vy);
+  if(S611.jetModels[e.type]&&!s611MountOnScreen(p)){b.dead=true;continue;}
+  Object.assign(b,{x:p.x,y:p.y,vx:Math.cos(p.angle)*speed,vy:Math.sin(p.angle)*speed,ang:p.angle,_s611Owner:e});}return r;};
 r46Flash=function(e,p,rocket=false){if(!s611M(e))return S611.base.flash.apply(this,arguments);if(!r46Live(e)||e._r46Hold>efxClock&&R46.releasing!==e)return;
  const key=Math.round(p.x-e.x)+':'+Math.round(p.y-e.y),last=e._s611Flash||(e._s611Flash={});if(efxClock-(last[key]??-9)<.025)return;last[key]=efxClock;
  const angle=s611M(e).preservedWind?p.angle:r46Angle(e);R46.fx.push({owner:e,p:{...p,angle},origin:{x:e.x,y:e.y},age:0,life:.10,rocket,_s611:true});e._r46.fireAt=efxClock;s611Log(e,'muzzle',{x:p.x,y:p.y,angle});};

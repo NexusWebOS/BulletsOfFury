@@ -605,6 +605,64 @@
           21
         ]
       ]
+    },
+    "black_camo_heading": {
+      "key": "s1a_black_camo_heading",
+      "path": "assets/game/levels/stage_01/enemies/amplify_1031/black_camo_heading.png",
+      "cell": 128,
+      "pivot": [
+        64,
+        64
+      ],
+      "dirs": 32,
+      "frames": 1,
+      "cols": 32,
+      "sourcePivot": [
+        64,
+        64
+      ],
+      "unitScale": 1,
+      "sources": [
+        {
+          "path": "_BUILD_SOURCE/stage1_amplify_1031/black_camo_fighter_1203.png",
+          "sha256": "1296c57210014136bed0a09ecff6a21e2c1876d1660d56121dfa72d2e559290b",
+          "generatedWith": "ImageGen",
+          "sourceBounds": [
+            166,
+            165,
+            1088,
+            1089
+          ],
+          "sourceCell": [
+            1254,
+            1254
+          ],
+          "orientation": "nose south"
+        }
+      ],
+      "sha256": "eea9252cf0f9a82dc3a10c1d8b356db9f42cd7c6b217f4bca19e4d3fc93bfc3b",
+      "gunSockets": [
+        [
+          55.33,
+          98.22
+        ],
+        [
+          72.22,
+          98.22
+        ]
+      ],
+      "tailSockets": [
+        [
+          [
+            47.57,
+            13.01
+          ],
+          [
+            80.1,
+            13.01
+          ]
+        ]
+      ]
     }
   }
 }

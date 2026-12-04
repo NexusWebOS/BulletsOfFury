@@ -10,7 +10,7 @@ const S811={base:{spawn:spawnEnemy,draw:drawEnemy,entry:enemyEntrySweep,frenzy:e
  aliases:{s8interceptor:'interceptor',s8spread:'interceptor',s8needlejet:'imp',mm1003_impharrow:'imp',s8scout:'hexpyre',mm1003_hexpyre:'hexpyre',s8voidjet:'voidjet',s8laserharrier:'harrier',s8hellwing:'hellwing',s8parasite:'parasite',s8crescent:'crescent',s8hunter:'hunter',s8stalker1003:'hunter',s8skull:'skull',s8symbiote:'symbiote',s8gunship:'warp',s8warpsentinel:'warp',s8carrier:'carrier',s8deathorb:'deathorb',s8manta:'blue',mm1003_bluehybrid:'blue',mm1003_furnacemaw:'furnacemaw',s8furnacemaw:'furnacemaw',s8bomber:'bomber',s8tentacle:'tentacle'},
  retired:new Set(['s8leech','s8gravity1003','s8razor','s8solar','s8prism1003','ll18raptor','ll18spear','ll18herald','ll18brood']),
  defs:{
- interceptor:{hp:44,book:['laser-burst','beam'],theme:'void',speed:120},imp:{hp:30,book:['depth-spin','hell-burst'],theme:'fire'},
+ interceptor:{hp:44,book:['laser-burst','beam'],theme:'void',speed:120},imp:{hp:30,book:['hell-burst','depth-spin'],theme:'fire',speed:174},
  hexpyre:{hp:70,book:['flamethrower','fire-orbs','fire-beam'],theme:'fire'},voidjet:{hp:420,absolute:true,book:['dark-orbs','dark-beam','missiles'],theme:'void',heavy:true},
  harrier:{hp:110,book:['beam','laser-burst'],theme:'void'},hellwing:{hp:95,book:['hell-burst','missiles','turbo'],theme:'fire',speed:165},
  parasite:{hp:66,book:['void-needles','pincer'],theme:'void'},crescent:{hp:88,book:['laser-burst','sweep'],theme:'void',speed:155},
@@ -64,7 +64,9 @@ drawEnemyShieldLayer=function(e){if(!e?._s811)return S811.base.shield.apply(this
 function s811Guns(e,role='gun'){return s811M(e).modules.map((m,i)=>({m,i})).filter(q=>q.m.role===role).map(q=>({...s811Part(e,q.i).tip,index:q.i}));}
 function s811Mounts(e,dt,track){const A=e._s811,M=s811M(e),T=targetShip(e.x,e.y);M.modules.forEach((m,i)=>{if(A.angles[i]==null)A.angles[i]=A.head;if(!track)return;const p=s811Point(e,m.mount),want=A.head+clamp(s1aAngle(Math.atan2(T.y-p.y,T.x-p.x)-A.head),-.72,.72);A.angles[i]+=clamp(s1aAngle(want-A.angles[i]),-2.6*dt,2.6*dt);});}
 function s811LaneWidth(attack){return /flame/.test(attack)?Math.ceil(S811_ART.banks.flame.width*245/S811_ART.banks.flame.length):/beam/.test(attack)?22:20;}
-function s811Shot(e,p,kind,speed=4.2,silent=false){if(!s811Live(e))return null;const theme=S811.defs[e._s811.model].theme,physical=kind==='missile'||kind==='bomb',orb=/orb/.test(kind),native=physical?'emissile':orb?'s8pair':'s8needle';
+function s811Shot(e,p,kind,speed=4.2,silent=false){
+ if(s811LightPass(e._s811)&&(p.x<camLeftX()+6||p.x>camRightX()-6||p.y<viewTopY()+6||p.y>VH-6))return null;
+ if(!s811Live(e))return null;const theme=S811.defs[e._s811.model].theme,physical=kind==='missile'||kind==='bomb',orb=/orb/.test(kind),native=physical?'emissile':orb?'s8pair':'s8needle';
  const b=eShootT(p.x,p.y,p.angle,speed,kind==='bomb'?'s8rift':native,{owner:e,noMuzzle:true,silent:true,w:orb?22:physical?12:8,h:orb?22:physical?28:22});if(!b||b.dead||b._ai27Held)return null;
  Object.assign(b,{_s811Kind:kind,_s811Theme:theme,_s811Owner:e,_noArsenal:true,_weaponProof:!(physical||orb),_shootable:physical||orb,_energyOrdnance:!physical,homing:false});
  if(physical){b.hp=kind==='bomb'?3:2;b.life=8;b.spd=speed;b.turn=.06;}if(orb){b.hp=3;b.life=7;}
@@ -72,8 +74,11 @@ function s811Shot(e,p,kind,speed=4.2,silent=false){if(!s811Live(e))return null;c
  if(!silent)combatAudio0927(e,physical?'enemyMissile':orb?'combatEnergy0927':kind==='bone'?'enemyMachineGunHeavy':'enemyHeavyLaser',.075);
  s811Log(e,'shot',{kind,theme,index:p.index,x:p.x,y:p.y,angle:p.angle,attack:e._s811.attack});return b;}
 enemyOrdnanceCanIntercept=function(b){return b?._s811Kind?b._s811Kind==='missile'||b._s811Kind==='bomb'||/orb/.test(b._s811Kind):S811.base.intercept.apply(this,arguments);};
-function s811Start(e){const A=e._s811,D=S811.defs[A.model],r=s811Rank(),T=targetShip(e.x,e.y);if(D.heavy&&s811Live(S811.heavy)&&S811.heavy!==e)return;
- if(D.heavy)S811.heavy=e;A.attack=D.book[A.cycle%D.book.length];A.target={x:T.x,y:T.y};A.start={x:e.x,y:e.y};A.warm=A.attack==='turbo'?1.15:A.attack==='grasp'?1.1:[1.02,.90,.82][r];A.committed=false;s811Phase(e,'tell');
+function s811LightPass(A){return A.model==='interceptor'||A.model==='imp';}
+function s811Start(e){
+ if(!regularJetAttackRoom(e,42))return;const A=e._s811,D=S811.defs[A.model],r=s811Rank(),T=targetShip(e.x,e.y);if(D.heavy&&s811Live(S811.heavy)&&S811.heavy!==e)return;
+ if(D.heavy)S811.heavy=e;A.attack=D.book[A.cycle%D.book.length];A.target={x:T.x,y:T.y};A.start={x:e.x,y:e.y};A.warm=A.attack==='turbo'?1.15:A.attack==='grasp'?1.1:[1.02,.90,.82][r];if(s811LightPass(A)&&/burst/.test(A.attack))A.warm=[.77,.69,.62,.55,.50][target17Rank()];
+ A.committed=false;s811Phase(e,'tell');
  A.lanes=s811Guns(e).map(p=>({...p,angle:p.angle,width:s811LaneWidth(A.attack),len:/flame/.test(A.attack)?245:1000}));
  if(A.model==='hunter'&&A.attack==='blue-beam')A.lanes.push({...s811Point(e,s811M(e).eyes[0]),width:18,len:1000});
  if(['grasp','lash','pincer','turbo'].includes(A.attack))A.lanes=[{x:e.x,y:e.y,angle:Math.atan2(T.y-e.y,T.x-e.x),width:A.attack==='grasp'?90:62,len:Math.min(650,Math.hypot(T.x-e.x,T.y-e.y)+80)}];
@@ -98,9 +103,18 @@ function s811Tick(e,dt){if(!s811Live(e))return;const A=e._s811,D=S811.defs[A.mod
  s811Mounts(e,dt,A.phase==='entry'||A.phase==='recover'||A.phase==='tell'&&A.t<A.warm*.5);
  if(A.attack==='radial-beam'&&A.phase==='tell'){A.angles=M.modules.map((_,i)=>Math.PI/4+i*TAU/4);A.lanes=s811Guns(e).map((p,i)=>({...p,angle:A.angles[i],width:18,len:1000}));}
  const entryY=PLAY.y+Math.max(125,M.span*.54);
+ const light=s811LightPass(A),tier=target17Rank();
+ if(light&&(A.phase==='alien-exit'||A.cycle>=(A.model==='interceptor'||tier>=2?2:1))){
+  if(A.phase!=='alien-exit'){s811Cancel(e);s811Phase(e,'alien-exit');A.exitSide=e.x<(camLeftX()+camRightX())/2?-1:1;}
+  const side=A.exitSide,speed=91+Math.min(A.t,1)*87;
+  A.head=Math.atan2(226+tier*12,side*speed);
+  e.x+=side*speed*dt;e.y+=(226+tier*12)*dt;
+  if(e.y>VH+M.span||e.x<camLeftX()-M.span||e.x>camRightX()+M.span)e.dead=true;
+  return;
+ }
  if(A.phase==='launch'){const u=clamp(A.t/.65,0,1),p=s811Live(A.launchOwner)?s811Point(A.launchOwner,s811M(A.launchOwner).bay):A.launchPoint;A.depth=.45+.55*u;e.x=p.x+A.launchSide*(20+u*40);e.y=p.y+u*105;e.w=M.span*.90*A.depth;e.h=M.span*.94*A.depth;if(u>=1){A.depth=1;s811Phase(e,'recover');}return;}
  if(A.phase==='entry'){
-  if(D.speed){s811Fly(e,A.home,entryY+8,D.speed,3,dt);}else e.y+=85*dt;
+  if(D.speed){s811Fly(e,A.home,entryY+8,light?204+tier*12:D.speed,3,dt);}else e.y+=(A.model==='harrier'||A.model==='voidjet'?121+tier*9:85)*dt;
   if(e.y>entryY&&e.x>camLeftX()+60&&e.x<camRightX()-60){A.head=Math.PI/2;s811Start(e);}
  }else if(A.phase==='tell'){
   if(A.model==='hunter'&&A.t<A.warm*.5){const want=Math.atan2(A.target.y-e.y,A.target.x-e.x);A.head+=clamp(s1aAngle(want-A.head),-dt*2.6,dt*2.6);}
@@ -119,11 +133,23 @@ function s811Tick(e,dt){if(!s811Live(e))return;const A=e._s811,D=S811.defs[A.mod
  }else if(A.phase==='bombing'){
   s811Fly(e,A.home+Math.sin(A.age*1.3)*125,VH+230,165,1.7,dt);A.drop-=dt;if(A.drop<=0&&e.y<VH-120){s811Bomb(e);A.drop=[.62,.50,.40][r];}if(e.y>VH+M.span)e.dead=true;
  }else if(A.phase==='fire'){
-  if(D.speed)s811Fly(e,A.home+Math.sin(A.t*1.3)*125,PLAY.y+160+Math.sin(A.t)*28,D.speed*.65,1.4,dt);
+  if(light){
+   const slide=(A.home<(camLeftX()+camRightX())/2?1:-1)*Math.sin(A.t*3)*26;
+   e.x+=clamp(A.start.x+slide-e.x,-66*dt,66*dt);
+   e.y+=(88+tier*8)*dt;
+  }else if(D.speed)s811Fly(e,A.home+Math.sin(A.t*1.3)*125,PLAY.y+160+Math.sin(A.t)*28,D.speed*.65,1.4,dt);
   if(A.beat<=0){let ports=s811Guns(e);if(!ports.length)ports=[{...s811Point(e,[128,159]),index:0}];const atk=A.attack,kind=atk==='bone-burst'||atk==='bone-fan'?'bone':atk==='fire-orbs'||atk==='magma-fire'?'fire-orb':atk==='magma-void'||atk==='dark-orbs'||atk==='core-burst'?'dark-orb':atk==='hell-burst'?'hell-slug':atk==='blue-fan'?'blue-laser':'laser';
    ports.forEach((p,i)=>{const offsets=/fan/.test(atk)?[-.20,0,.20]:[0];offsets.forEach((a,j)=>s811Shot(e,{...p,angle:p.angle+a},kind,/orb/.test(kind)?2.5:kind==='bone'?4.7:5.0,i>0||j>0));});A.beat=turretInterval15(/orb/.test(kind)?.38:.20,/orb/.test(kind)?[.38,.32,.27][r]:[.20,.17,.14][r]);A.round++;
    if(A.round>=(/orb/.test(kind)?[3,4,5][r]:[5,6,8][r]))s811Finish(e);}
  }else if(A.phase==='recover'){
+  if(light){
+   const y=Math.min(VH-155,(A.start?.y??e.y)+92);
+   e.x+=clamp(A.home-e.x,-63*dt,63*dt);
+   e.y+=clamp(y-e.y,-55*dt,62*dt);
+   A.head=Math.PI/2;
+   if(A.t>=[.92,.84,.76,.68,.62][tier])s811Start(e);
+   return;
+  }
   if(D.speed)s811Fly(e,A.home,entryY,Math.min(160,D.speed),3,dt);else{e.x+=Math.sin(A.age*1.4)*10*dt;e.y+=Math.cos(A.age*1.7)*5*dt;}
   if(A.t>[1.15,.95,.8][r]&&e.y>PLAY.y+55&&e.y<VH*.58){A.head+=clamp(s1aAngle(Math.PI/2-A.head),-dt*3,dt*3);if(Math.abs(s1aAngle(A.head-Math.PI/2))<.20)s811Start(e);}
  }

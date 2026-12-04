@@ -278,9 +278,20 @@ let fb2Flights=[],fb2RoleSerial=0;
 function fb2Warm(){for(const k of ['fb2_stealth_red','fb2_stealth_green','fb2_stealth_orange','warn_escape_arrow_0916','lz_bomb','bmfx_alert_green_impact_imminent','bmfx_alert_yellow_impact_imminent','bmfx_alert_red_impact_imminent'])try{XART.rdy(k);}catch(_w){}}
 function fb2FlightPlan(direction,role){
  const L=camLeftX(),R=camRightX(),T=targetShip((L+R)/2,VH/2),side=direction==='east'||direction==='west';
- const y=side?clamp(T.y-[150,130,110][fr27Difficulty()],viewTopY()+80,VH*.56):0;
- const x=side?0:clamp(T.x+(fb2RoleSerial%2?-60:60),L+60,R-60);
- const q={direction,role:role||FB2_ROLES[fb2RoleSerial++%3],x,y,t:0,warn:[1.55,1.35,1.2][fr27Difficulty()],id:'fb2flight-'+(++fb2Flights._n||(fb2Flights._n=1))};
+ let y=side?clamp(T.y-[150,130,110][fr27Difficulty()],viewTopY()+80,VH*.56):0;
+ let x=side?0:clamp(T.x+(fb2RoleSerial%2?-60:60),L+60,R-60);
+ const collisions=(a,b)=>fb2Flights.some(q=>q.direction===direction&&
+  (side?Math.abs(q.y-b)<80:Math.abs(q.x-a)<92));
+ let delay=0;
+ if(collisions(x,y)){
+  for(const offset of [1,-1,2,-2]){
+   const a=side?x:clamp(x+offset*98,L+60,R-60);
+   const b=side?clamp(y+offset*90,viewTopY()+66,VH*.56):y;
+   if(!collisions(a,b)){x=a;y=b;break;}
+  }
+  if(collisions(x,y))delay=.6;
+ }
+ const q={direction,role:role||FB2_ROLES[fb2RoleSerial++%3],x,y,t:-delay,warn:[1.55,1.35,1.2][fr27Difficulty()],id:'fb2flight-'+(++fb2Flights._n||(fb2Flights._n=1))};
  fb2Warm();fb2Flights.push(q);combatWarningTick(q,q.id,0,q.warn);return q;
 }
 fb2Flights._n=0;

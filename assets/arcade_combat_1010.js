@@ -5,7 +5,7 @@ const AC10={base:{spawn:spawnEnemy,volc:volcTick,ice:s3IceTick,shield:enemyShiel
  small:{2:new Set(['ash','skim','disc','eye','lance']),3:new Set(['s3mine','s3interceptor'])},load:stageLoadBegin};
 for(const bank of Object.values(AC10_JET_ART))for(const a of bank)XART._src[a.key]=a.path;
 stageLoadBegin=function(n,keys){const bank=n===2?AC10_JET_ART.fire:n===3?AC10_JET_ART.ice:[];
- return AC10.load.call(this,n,[...(keys||[]),...bank.map(a=>a.key),...(n===2?['efx_geyser_fire']:[])]);};
+ return AC10.load.call(this,n,[...(keys||[]),...bank.map(a=>a.key),...(n===2?['efx_geyser_fire',AC10_VENT.key]:[])]);};
 function ac10Small(e){return !!AC10.small[run.stage]?.has(e.type)&&!e._af10Jet;}
 enemyShieldAutoEquip=function(e){if(ac10Small(e)){delete e._esh;return null;}return AC10.base.shield.apply(this,arguments);};
 function ac10Ram(e,dt){delete e._esh;delete e._s2Act;delete e._s3Act;e.armed=false;e.shoots=false;e.fireCd=999;
@@ -47,24 +47,49 @@ drawEnemy=function(e){const q=e._af10Jet;if(q&&!e.dead&&e._dyingT==null){const b
  const r=AC10.base.draw.apply(this,arguments);const z=e._ac10Ram;
  if(z?.phase==='tell')drawBossRetina(e,z.x,z.y,clamp(1-z.t/(z.tell||.6),0,1)*TAU,1);
  if(q?.phase==='tell')drawBossRetina(e,e.x+Math.cos(q.aim)*160,e.y+Math.sin(q.aim)*160,q.cd/(q.warm||.7)*TAU,1);return r;};
-/* Only mountain vents become horizontal. Player/weapon geysers retain their
-   original vertical damage volumes and rendering. Upper-side launch is fixed. */
-s2VentSpawn=function(side,y){const v=AC10.base.ventSpawn.call(this,side,y??PLAY.y+PLAY.h*.20);v._ac10Side=true;v.x=side<0?camLeftX()+8:camRightX()-8;return v;};
-function ac10VentEdge(side){return side<0?camLeftX()+8:camRightX()-8;}
+/* Horizontal mountain vents use pre-oriented frames from the original fire reel. */
+const AC10_VENT={key:'ac10_side_vent_fire_1203',length:218,width:108,frames:8};
+XART._src[AC10_VENT.key]='assets/game/levels/stage_02/effects/side_vent_fire_1203.png';
+function ac10VentEdge(side){return side<0?camLeftX():camRightX();}
+s2VentSpawn=function(side,y){
+ const v=AC10.base.ventSpawn.call(this,side,y??PLAY.y+PLAY.h*.20);
+ v._ac10Side=true;v.x=ac10VentEdge(side);return v;
+};
 s2VentTick=function(dt){
  for(const v of s2Vents)if(v._ac10Side&&!v.done)v.x=ac10VentEdge(v.side);
  const release=s2Vents.filter(v=>v._ac10Side&&!v.done&&v.t+dt>=(v.warn||S2VENT.warn)),before=new Set(geysers);
- const r=AC10.base.ventTick.apply(this,arguments);for(const v of release){const g=geysers.find(g=>!before.has(g)&&g.hostile&&Math.abs(g.x-v.x)<1&&Math.abs(g.y-v.y)<1);
-  if(g){g.horizontal=true;g.side=v.side;}}
- return r;};
-geyserTick=function(dt){const horiz=geysers.filter(g=>g.horizontal),vertical=geysers.filter(g=>!g.horizontal);geysers=vertical;
- const r=AC10.base.geyser.apply(this,arguments);for(const g of horiz){g.x=ac10VentEdge(g.side);g.t+=dt;g.h=Math.min(GEYSER_H,g.h+GEYSER_GROW*dt);
-  const end=g.x-g.side*g.h,l=Math.min(g.x,end),right=Math.max(g.x,end),lane=geyserLane(g)*.75;
-  if(g.t<g.life)for(const seat of seatList())withSeat(seat,()=>{if(!player.dead&&player.x>l&&player.x<right&&Math.abs(player.y-g.y)<lane)playerHit('Mountain fire geyser');});}
- geysers.push(...horiz.filter(g=>g.t<g.life+.2));return r;};
-efxDraw=function(){const all=geysers,horiz=all.filter(g=>g.horizontal);geysers=all.filter(g=>!g.horizontal);
+ const result=AC10.base.ventTick.apply(this,arguments);
+ for(const v of release){
+  const g=geysers.find(entry=>!before.has(entry)&&entry.hostile&&Math.abs(entry.x-v.x)<1&&Math.abs(entry.y-v.y)<1);
+  if(g){g.horizontal=true;g.side=v.side;}
+ }
+ return result;
+};
+geyserTick=function(dt){
+ const horiz=geysers.filter(g=>g.horizontal);
+ geysers=geysers.filter(g=>!g.horizontal);
+ const result=AC10.base.geyser.apply(this,arguments);
+ for(const g of horiz){
+  g.x=ac10VentEdge(g.side);g.t+=dt;g.h=Math.min(GEYSER_H,g.h+GEYSER_GROW*dt);
+  const end=g.x-g.side*g.h,left=Math.min(g.x,end),right=Math.max(g.x,end),lane=geyserLane(g)*.75;
+  if(g.t<g.life)for(const seat of seatList())withSeat(seat,()=>{
+   if(!player.dead&&!player.out&&player.x>left&&player.x<right&&Math.abs(player.y-g.y)<lane)playerHit('Mountain fire geyser');
+  });
+ }
+ geysers.push(...horiz.filter(g=>g.t<g.life+.2));return result;
+};
+function ac10DrawSideVent(g){
+ if(g.h<=0||!XART.rdy(AC10_VENT.key))return;
+ const B=AC10_VENT,fromLeft=g.side<0,frame=Math.floor(g.t*14)%B.frames;
+ const edge=ac10VentEdge(g.side),root=fromLeft?Math.floor(edge):Math.ceil(edge);
+ const extent=Math.ceil(g.h),visible=clamp(Math.ceil(B.length*g.h/GEYSER_H),1,B.length);
+ const thickness=Math.round(GEYSER_H*107/236),sourceX=frame*B.length+(fromLeft?0:B.length-visible);
+ ctx.drawImage(XART.get(B.key),sourceX,fromLeft?0:B.width,visible,B.width,
+  fromLeft?root:root-extent,Math.round(g.y-thickness/2),extent,thickness);
+}
+efxDraw=function(){
+ const all=geysers;
+ geysers=all.filter(g=>!g.horizontal);
  try{AC10.base.fx.apply(this,arguments);}finally{geysers=all;}
- for(const g of horiz){const key='efx_geyser_fire';if(!XART.rdy(key))continue;const im=XART.get(key),fw=im.width/8,fh=im.height,frac=Math.max(.02,g.h/GEYSER_H),sh=fh*frac,w=GEYSER_H*fw/fh;
-  ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.side<0?Math.PI/2:-Math.PI/2);ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(im,Math.floor(g.t*14)%8*fw,fh-sh,fw,sh,-w/2,-g.h,w,g.h);ctx.restore();}
+ for(const g of all)if(g.horizontal)ac10DrawSideVent(g);
 };

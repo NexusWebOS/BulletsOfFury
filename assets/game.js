@@ -14427,10 +14427,11 @@ function buildStagePlan(stageNum){
       {type:'sharddart',fx:.52,ai:{kind:'charge',slowY:VH*.42,forkY:VH*.56}},
       {type:'sharddart',fx:.78,ai:{kind:'curve',dir:-1,slowY:VH*.48}}
     ],.24));
-    add(5.5, ()=> encounterRipple([
-      {type:'s3interceptor',fx:.20},{type:'s3interceptor',fx:.44},
-      {type:'s3interceptor',fx:.68},{type:'s3interceptor',fx:.84}
-    ],.34));
+    let diamondLaunched=false;
+    add(5.5,()=>{
+      if(diamondLaunched||bossActive||subBossActive)return;
+      diamondLaunched=true;i31DiamondWave({type:'s3interceptor',dive:'ac10icejet'});
+    });
 
     /* Green circles live in the outside water lanes.  They are separated left/right rather than
        stacked, so a pair never shares a hitbox or reads as one fused barge. */
@@ -35252,9 +35253,13 @@ function updatePlay(dt){
     // pressure — they linger by design. Counting them against the dispatch cap starved the later
     // waves on stage 1, so they are excluded here.
     let _liveN=0;
+    const _highwayAtScrollEnd=run.stage===4&&mapScroll>0&&mapScroll>=levelScrollRange()-.01;
     for(const _e of enemies){
       if(_e.dead || _e._dyingT!=null) continue;
       if(_e._tur || _e._bunker || _e._mini) continue;
+      // Unreachable fixtures above the end of the highway cannot hold the wave queue.
+      if(_highwayAtScrollEnd&&(_e._modTurret||_e.type==='s4barrel')&&
+         _e.y+Math.max(_e.h||0,_e._drawH||0)/2<viewTopY())continue;
       /* PROPS ARE SCENERY, NOT PRESSURE (drop 0809n). Barrels, fuel tanks, crates and
          river mines sit where they are placed and wait to be shot - exactly the case the
          exclusion above was written for. Counting them would starve the queue far worse
@@ -35903,7 +35908,9 @@ function updatePlay(dt){
     // must not be pinned to the edge — otherwise a "straight across" run bends and rides the wall.
     const _stormCrossing=e.pattern==='s6storm'&&(e._cp22Dash||['s6bomber','s6skimmer','s6dart'].includes(e._s6storm)||e._s6storm==='s6cyclone'&&e._phase==='charge');
     const _aiCrosser = _stormCrossing || (!!e._gf113&&!e._gf113.released) || (e.pattern==='jetmaneuver' && e._jetManeuver?.mode==='bomb') || !!e._s6Strike || !!e._s1aFlight || !!e._fb9Swoop || (e.pattern==='ai' && e._ai && (e._ai.kind==='sweep'||e._ai.kind==='diag'||e._ai.kind==='curve'));
-    const _racerDrifting=_aiCrosser || (e.pattern==='racer' && (e._phase==='cross'||e._phase==='curl'||e._phase==='dive'||e._phase==='flee')) || e.pattern==='topgun' || e.pattern==='sideswirl' || e.pattern==='jetflyby' || e.pattern==='loopcharge';
+    // Stage 2 side skimmers handle their own offscreen return and exit.
+    const _sideSkimmer=!!e._v31?.sidePass;
+    const _racerDrifting=_sideSkimmer || _aiCrosser || (e.pattern==='racer' && (e._phase==='cross'||e._phase==='curl'||e._phase==='dive'||e._phase==='flee')) || e.pattern==='topgun' || e.pattern==='sideswirl' || e.pattern==='jetflyby' || e.pattern==='loopcharge';
     const _wW=(typeof worldWidth==='function')?worldWidth():VW;   // wide stages: clamp to the WORLD, not the 480 camera
     /* ============================================================
        ⚠ THIS PIN WAS TELEPORTING EVERY SIDE ENTRY ONTO THE SCREEN (drop 0811o)
@@ -36143,7 +36150,7 @@ function updatePlay(dt){
     if(e.hp<=0 && !e.dead){ killEnemy(e); }
     // off-screen cull — but racers legitimately spawn below the screen and fly UP, so don't cull
     // one while it's still entering (flyin) or has never yet come on-screen.
-    const _racerEntering = (!!e._gf113&&!e._gf113.released&&e._gf113.phase!=='exit') || (e.pattern==='racer' && (e._phase==null || e._phase==='cross' || e._phase==='curl' || e._phase==='dive'))
+    const _racerEntering = _sideSkimmer || (!!e._gf113&&!e._gf113.released&&e._gf113.phase!=='exit') || (e.pattern==='racer' && (e._phase==null || e._phase==='cross' || e._phase==='curl' || e._phase==='dive'))
       || (e.pattern==='sideswirl' && e._phase!=='dive')
       || (e.pattern==='jetflyby' && e._phase!=='exit')
       || (e._s8mega==='s8spread' && ((e._side>0&&e.x<0)||
@@ -37308,7 +37315,11 @@ function updatePlay(dt){
       /* COLLISION, NOT TARGETING: this asks whether the unit touches THE seat swapped in by withSeat. It must read player, never targetShip. */
       if(Math.abs(e.x-player.x)<(e.w/2+_hx) && Math.abs(e.y-player.y)<(e.h/2+_hy)){
         if(specialActive('juggernaut')){ hitEnemy(e,999); juggernautRamImpact(e.x,e.y); shake=Math.max(shake,7); }
-        else { playerHit(); break; }
+        else {
+          playerHit();
+          if(e.type==='ac10icejet'&&e._i31?.phase==='dive')killEnemy(e);
+          break;
+        }
       }
     }
     if(boss && bossActive && !boss.dead && (!boss._hammer||hammerOnPlayerPlane(boss)) && !(boss._vile&&typeof vile25PatternOwnsContact==='function'&&vile25PatternOwnsContact(boss)) && (typeof target17BossContact==='function'?target17BossContact(boss,player.x,player.y-6):bossHitTest(player.x,player.y-6))){

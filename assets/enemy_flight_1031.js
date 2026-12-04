@@ -50,16 +50,91 @@ modularJetPoint=function(e,side){if(!r46Model(e)||!e._modJet)return R46.base.jet
 air17Ports=function(e){if(!r46Model(e))return R46.base.ports.apply(this,arguments);
  if(e._modJet)return[-1,1].map(s=>modularJetPoint(e,s)).filter(p=>!p._disabled);
  return['port','starboard'].map(k=>r46Point(e,k));};
-function r46Fly(e,tx,ty,speed,turn,dt){const A=e._r46,want=Math.atan2(ty-e.y,tx-e.x);A.head+=clamp(s1aAngle(want-A.head),-turn*dt,turn*dt);e.x+=Math.cos(A.head)*speed*dt;e.y+=Math.sin(A.head)*speed*dt;e.spin=A.head-Math.PI/2;}
-s4ChaseTick=function(e,dt){if(!r46Model(e)||!['s4interceptor','s4rocket'].includes(e.type))return R46.base.chase.apply(this,arguments);
- const A=e._r46,C=air17State(e);A.routeAge=(A.routeAge||0)+dt;e.shoots=false;e.fireCd=e._fcd=999;e._s4Act=null;e._frFlight=false;
- if(e.type==='s4rocket')C.role='rocketeer';
- if(A.homeX==null){A.homeX=clamp(e.x,camLeftX()+110,camRightX()-110);A.side=e.x<worldWidth()/2?1:-1;}
- if(A.routeAge<1.8)r46Fly(e,A.homeX,PLAY.y+110,140,2.2,dt);
- else if(A.routeAge<11.0){const t=(A.routeAge-1.8)*.86,tx=clamp(A.homeX+Math.sin(t)*A.side*135,camLeftX()+85,camRightX()-85),ty=PLAY.y+135+Math.sin(t*.72)*50;
-  r46Fly(e,tx,ty,['tell','fire'].includes(C.phase)?78:112,2.2,dt);
- }else{r46Fly(e,A.homeX-A.side*130,VH+180,215,1.9,dt);if(e.y>VH+110)e.dead=true;}
- air17Tick(e,dt);
+const R46_HIGHWAY_PACE={
+ easy:{entry:153,strafe:68,bank:54,exit:230,withdraw:276,warm:.83},
+ normal:{entry:174,strafe:78,bank:62,exit:252,withdraw:302,warm:.75},
+ hard:{entry:190,strafe:88,bank:70,exit:273,withdraw:330,warm:.67},
+ furious:{entry:210,strafe:98,bank:78,exit:295,withdraw:362,warm:.59},
+ insanity:{entry:224,strafe:110,bank:86,exit:315,withdraw:386,warm:.53}
+};
+function s4HighwayPace(){return R46_HIGHWAY_PACE[diffKey]||R46_HIGHWAY_PACE.normal;}
+function s4HighwayWithdraw(e,A,time,dt,speed){
+ A.withdrawSide??=e.x<(camLeftX()+camRightX())/2?-1:1;
+ // The turn gains speed as the nose swings away, then becomes a straight climb.
+ const progress=clamp(time/.44,0,1),travel=lerp(96,speed,progress);
+ A.head=Math.PI/2-A.withdrawSide*Math.PI*progress;
+ e.vx=Math.cos(A.head)*travel/60;e.vy=Math.sin(A.head)*travel/60;
+ e.x+=e.vx*60*dt;e.y+=e.vy*60*dt;e.spin=A.head-Math.PI/2;
+ if(e.y<viewTopY()-Math.max(e.h,e._drawH||0)*.68-23)e.dead=true;
+}
+function r46HighwayRocketLock(e,P){
+ const A=e._r46,C=air17State(e),count=Math.min(2,air17Ports(e).length);
+ if(!count)return false;
+ C.missile=true;C.target={x:e.x,y:VH+700};
+ for(let i=0;i<count;i++){
+  enemyLockOn(e,P.warm+i*.17,{fire:L=>{
+   if(!r46Live(e)||A.route!=='lock')return;
+   const ports=air17Ports(e),p=ports[i%ports.length];if(!p)return;
+   const before=AIR17.shots;
+   C.shot=i;air17Emit(e);
+   if(AIR17.shots>before){
+    r46Flash(e,{...p,angle:Math.PI/2},true);
+    r46Log(e,'highway-missile',{rail:i,lock:L.id,x:p.x,y:p.y});
+   }
+  }});
+ }
+ A.route='lock';A.hold=0;A.lockTime=P.warm+(count-1)*.17+.11;
+ return true;
+}
+s4ChaseTick=function(e,dt){
+ if(!r46Model(e)||!['s4interceptor','s4rocket'].includes(e.type))return R46.base.chase.apply(this,arguments);
+ if(e._stagger>0){e._stagger=Math.max(0,e._stagger-dt);return;}
+ if(e._frozen||e._mercuryLock>0||e._shieldStun>0)return;
+ const A=e._r46,C=air17State(e),P=s4HighwayPace(),rocket=e.type==='s4rocket';
+ A.routeAge=(A.routeAge||0)+dt;e.shoots=false;e.fireCd=e._fcd=999;e._s4Act=null;e._frFlight=false;
+ if(rocket)C.role='rocketeer';else C.role='gunner';
+ if(!A.route){
+  A.route='approach';A.side=e.x<(camLeftX()+camRightX())/2?-1:1;
+  A.homeX=clamp(e.x,camLeftX()+74,camRightX()-74);
+  A.homeY=PLAY.y+Math.max(105,e.h*.72);
+ }
+ if(A.route==='approach'){
+  const lane=clamp(A.homeX,camLeftX()+74,camRightX()-74);
+  const dx=clamp(lane-e.x,-P.entry*.63*dt,P.entry*.63*dt);
+  const dy=Math.min((P.entry+(rocket?32:0))*dt,Math.max(0,A.homeY-e.y));
+  e.x+=dx;e.y+=dy;
+  const head=rocket?Math.PI/2:Math.PI/2-clamp(dx/Math.max(.001,P.entry*dt),-.34,.34);
+  A.head+=clamp(s1aAngle(head-A.head),-3.4*dt,3.4*dt);
+  if(Math.abs(e.x-lane)<1&&e.y>=A.homeY-.01){
+   A.route=rocket?'release-lane':'strafe';A.hold=0;A.head=Math.PI/2;C.delay=0;
+   r46Log(e,A.route,{x:e.x,y:e.y});
+  }
+ }else if(A.route==='strafe'){
+  // Each jet rakes its own half of the road, even while it crosses toward the shoulder.
+  const limit=(camLeftX()+camRightX())/2+A.side*74;
+  const dx=-A.side*Math.min(P.bank*dt,Math.max(0,A.side*(e.x-limit)));
+  e.x+=dx;e.y+=P.strafe*dt;
+  A.head=Math.PI/2-clamp(dx/(P.strafe*dt),-.31,.31);
+  A.hold+=dt;air17Tick(e,dt);
+  if(C.phase==='recover'||A.hold>2.85||e.y>VH*.67){
+   A.route='breakaway';C.phase='recover';r46Log(e,'breakaway',{x:e.x,y:e.y});
+  }
+ }else if(A.route==='breakaway'){
+  const angle=Math.PI/2-A.side*.58;
+  A.head+=clamp(s1aAngle(angle-A.head),-4.2*dt,4.2*dt);
+  e.x+=Math.cos(A.head)*P.exit*dt;e.y+=Math.sin(A.head)*P.exit*dt;
+  if(e.y>VH+100)e.dead=true;
+ }else if(A.route==='release-lane'){
+  e.y+=62*dt;A.hold+=dt;
+  if(!air17Blocked(e)&&regularJetAttackRoom(e,38)&&eb11Ready(e)&&r46HighwayRocketLock(e,P))return;
+  if(A.hold>1.02){A.route='withdraw';A.hold=0;}
+ }else if(A.route==='lock'){
+  e.y+=56*dt;A.hold+=dt;
+  if(A.hold>=A.lockTime){A.route='withdraw';A.hold=0;r46Log(e,'withdraw',{x:e.x,y:e.y});}
+ }else{
+  A.hold+=dt;s4HighwayWithdraw(e,A,A.hold,dt,P.withdraw);
+ }
+ e.spin=A.head-Math.PI/2;
 };
 ai27Begin=function(e,dt){r46Attach(e);if(r46Eligible(e))e._r46BulletStart=eBullets.length;if(e._r46){const A=e._r46;A.beforeX=e.x;A.beforeY=e.y;A.age+=dt;A.dt=dt;A.first=eBullets.length;}return R46.base.beginAI.apply(this,arguments);};
 ai27End=function(e,old){const r=R46.base.endAI.apply(this,arguments),A=e?._r46;
@@ -77,7 +152,9 @@ ai27End=function(e,old){const r=R46.base.endAI.apply(this,arguments),A=e?._r46;
  for(let i=A.first||0;i<eBullets.length;i++){const b=eBullets[i];if(!b||b.dead||b._r46Owner)continue;b._r46Owner=e;r46Log(e,'shot',{kind:b.kind,x:b.x,y:b.y});}
  return r;
 };
-function r46Pose(e){const A=e._r46,M=r46Model(e);let kind='idle',value=(efxClock*.9)%1;
+function r46Pose(e){const A=e._r46,M=r46Model(e);
+ if(run.stage===4&&['s4interceptor','s4rocket'].includes(e.type)||run.stage===5&&e.type==='s5interceptor')return{kind:'idle',row:M.banks.idle.row,frame:0};
+ let kind='idle',value=(efxClock*.9)%1;
  if(M.id.startsWith('bf_')){const p=bf22State(e,'idle',0);kind=p.kind;value=p.value;}
  else{const req=e._air13Motion;
   if(req){kind=req.kind;value=req.t/req.dur;}else if(e._s8Roll){kind='roll';value=e._s8Roll.t/e._s8Roll.dur;}

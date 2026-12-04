@@ -110,11 +110,19 @@ function missionJetNose(e){
  return{x:e.x+Math.cos(a)*size*.41,y:e.y+Math.sin(a)*size*.41,angle:a};
 }
 const S6_OPENING_GUN_LEAD=[.52,.46,.40];
+const S6_FLEET_SORTIE={
+ easy:{entry:362,attack:226,lead:.53,bank:.22,anticipation:0},
+ normal:{entry:420,attack:250,lead:.48,bank:.30,anticipation:0},
+ hard:{entry:483,attack:273,lead:.44,bank:.41,anticipation:.11},
+ furious:{entry:548,attack:298,lead:.40,bank:.50,anticipation:.16},
+ insanity:{entry:597,attack:320,lead:.38,bank:.54,anticipation:.19}
+};
+function s6FleetGunLead(j,rank){return j._s611Run?.pace?.lead??S6_OPENING_GUN_LEAD[rank];}
 function s6OpeningGunPoint(j){return j._mission29||j._s611Run?missionJetNose(j):p2OpeningNose(j);}
 function s6OpeningGunTick(j,dt,rank){
  if(j.dead||j._dyingT!=null)return;
  const flight=j._mission29||j._s611Run;
- const lead=S6_OPENING_GUN_LEAD[rank],G=j._openingGun||(j._openingGun={age:0,next:0,remaining:rank===2?3:2,flash:0});
+ const lead=s6FleetGunLead(j,rank),G=j._openingGun||(j._openingGun={age:0,next:0,remaining:rank===2?3:2,flash:0});
  G.flash=Math.max(0,G.flash-dt);
  if(!G.remaining)return;
  const p=s6OpeningGunPoint(j);
@@ -137,7 +145,7 @@ function s6OpeningGunDraw(j,rank){
  }else if(G.remaining>0&&G.age>0&&!G.fired){
   const len=480;
   combatWarningDraw(j,{x:p.x,y:p.y,ex:p.x+Math.cos(a)*len,ey:p.y+Math.sin(a)*len,len,
-   progress:G.age/S6_OPENING_GUN_LEAD[rank],width:17,fieldOnly:true});
+   progress:G.age/s6FleetGunLead(j,rank),width:17,fieldOnly:true});
  }
 }
 function s6FlightEase(x){const u=clamp(x,0,1);return u*u*(3-2*u);}
@@ -145,7 +153,12 @@ s6StrikeTick=function(e,dt){const A=e._mission29||e._s611Run;if(!A)return MISSIO
  A.t+=dt;A.age+=dt;e._s6Strike.t=A.t;
  const L=camLeftX(),R=camRightX(),T=viewTopY(),n=A.n;
  const visible=e.x>L+22&&e.x<R-22&&e.y>T+26&&e.y<VH-38;
- const speedIn=(A.fast?[510,630,740]:[350,455,570])[n],speedFire=[235,275,315][n],speedOut=[480,560,670][n];
+ const fleet=e._s611Run;
+ if(fleet&&!A.pace){
+  A.pace=S6_FLEET_SORTIE[diffKey]||S6_FLEET_SORTIE.normal;
+  A.entryLane=e.x;
+ }
+ const speedIn=A.pace?.entry??(A.fast?[510,630,740]:[350,455,570])[n],speedFire=A.pace?.attack??[235,275,315][n],speedOut=[480,560,670][n];
  let speed=speedIn;
  if(A.phase==='approach'){
   if(visible)A.visible+=dt;
@@ -155,7 +168,17 @@ s6StrikeTick=function(e,dt){const A=e._mission29||e._s611Run;if(!A)return MISSIO
   const u=s6FlightEase((A.visible-.025)/.235),v=s6FlightEase(A.visible/.26);
   const bank=A.profile===1?-.44*Math.sin(Math.PI*u)+.42*v:A.profile===2?.21*u+.20*v:.57*u;
   A.heading=A.startHeading+A.turn*bank;
-  if(A.read){
+  if(A.read&&fleet){
+   if(A.runAim==null){
+    const anticipation=A.pace.anticipation,lead=clamp((p._vx||0)*anticipation,-44,44);
+    const lane=clamp(A.entryLane,L+47,R-47);
+    const tx=clamp(lerp(A.read.x,lane,.30)+lead-(A.profile===2?A.turn*32:0),
+      Math.max(L+35,lane-38),Math.min(R-35,lane+38));
+    const ty=Math.max(e.y+148,A.read.y),bank=A.profile===0?A.pace.bank*.60:A.pace.bank;
+    A.runAim=clamp(s1aAngle(Math.atan2(ty-e.y,tx-e.x)-A.startHeading),-bank,bank);
+   }
+   A.heading=A.startHeading+A.runAim*s6FlightEase(A.visible/.25);
+  }else if(A.read){
    const leadX=n?clamp((p.x-A.read.x)*.85,-62,62):0,leadY=n?clamp((p.y-A.read.y)*.55,-35,35):0;
    const bracket=A.profile===2?-A.flank*58:0;
    const x=clamp(p.x+leadX+bracket,L+50,R-50);
@@ -169,9 +192,9 @@ s6StrikeTick=function(e,dt){const A=e._mission29||e._s611Run;if(!A)return MISSIO
  }else if(A.phase==='attack'){
   speed=speedFire;s6OpeningGunTick(e,dt,n);
   const G=e._openingGun;
-  if((G&&!G.remaining&&G.flash<=0)||A.age>S6_OPENING_GUN_LEAD[n]+.47){
+  if((G&&!G.remaining&&G.flash<=0)||A.age>s6FleetGunLead(e,n)+.47){
    A.phase='exit';A.age=0;e._openingGun=null;
-   A.depart=Math.PI/2-A.turn*.64;
+   A.depart=Math.PI/2-A.turn*(fleet ? .12 : .64);
   }
  }else{
   const u=s6FlightEase(A.age/.42);

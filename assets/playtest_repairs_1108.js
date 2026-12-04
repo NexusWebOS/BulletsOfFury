@@ -275,14 +275,8 @@ PR118.base.dlgSys=dlgBox;
 dlgBox=function(o){if(o&&/^(SHIP )?SYSTEMS?$/i.test(String(o.who||'')))return PR118.base.dlgSys.call(this,{...o,portrait:false,portraitKey:'system_avatar_1109'});return PR118.base.dlgSys.apply(this,arguments);};
 /* Razorback half-circle: it left the hull centre along the hull's heading. It now leaves the main gun along the turret, which tracks the player. */
 function pr118RzbWaves(){for(const b of [subBoss,boss]){const R=b?._rzb;if(!R||b.dead)continue;for(const w of R.waves||[]){if(w._pr118||!(w.arc>2))continue;w._pr118=1;const m=rzbFwd(b,R.turret,(142-(R.recoil||0))*rzbScale(b));w.x=m.x;w.y=m.y;w.a=R.turret;}}}
-/* Stage 1 delta jets: faster, on a corkscrew. Applied as an offset so it rides on whichever flight owner moves them. */
-function pr118S1Jets(dt){if(run.stage!==1||!(dt>0))return;for(const e of enemies){if(!/^s1jetdelta/.test(e.type||''))continue;const S=e._pr118Sp||(e._pr118Sp={t:0,ox:0,oy:0,dir:e.x<(camLeftX()+camRightX())/2?1:-1,ph:(e.x*7+e.y)%6.28,px:e.x,py:e.y});
-  if(e.dead||e._dyingT!=null||e._fb9Swoop||e._s1Kamikaze||e._s1Rush)continue;S.t+=dt;
-  const R=Math.min(1,S.t/.7)*38,a=S.ph+S.t*5.2*S.dir,nx=Math.cos(a)*R,ny=Math.sin(a)*R+S.t*72;
-  e.x=clamp(e.x-S.ox+nx,camLeftX()+18,camRightX()-18);e.y+=ny-S.oy;S.ox=nx;S.oy=ny;
-  const dx=e.x-S.px,dy=e.y-S.py;S.px=e.x;S.py=e.y;if(Math.hypot(dx,dy)>.4&&typeof gf113SetHead==='function')gf113SetHead(e,Math.atan2(dy,dx));}}
 PR118.base.playNov9=updatePlay;
-updatePlay=function(dt){const out=PR118.base.playNov9.apply(this,arguments);if(state===GS.PLAY){pr118RzbWaves();pr118S1Jets(dt);}return out;};
+updatePlay=function(dt){const out=PR118.base.playNov9.apply(this,arguments);if(state===GS.PLAY)pr118RzbWaves();return out;};
 /* Campaign map: decode its art during the stage-clear flow and hold black until it can draw, so it never opens on empty ocean. */
 function pr118MapKeys(){return Object.keys(XART._src).filter(k=>/^cm2_/.test(k));}
 PR118.base.setStateMap=setState;
