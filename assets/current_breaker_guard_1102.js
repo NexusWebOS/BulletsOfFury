@@ -23,7 +23,7 @@ function cbgLiquid(e){const p=cbgPhase(e);return !!p&&CBG_LIQUID.has(p);}
 // HP scale applied once, at the same moment CB112 claims the actor. Recomputed through S911's own shared-curve call
 // with the scaled definition (not rounded-value x4), so Hard/Furious stay within 1 HP of Normal x1.15/x1.3225.
 cb112Init=function(e){const fresh=!e._cb112,q=CBG.base.init.apply(this,arguments);
- if(fresh&&cbgOn()&&!e._cbgHp){e._cbgHp=true;const D=S911.defs[e._s911?.model],full=Number.isFinite(e.maxhp)&&e.hp>=e.maxhp;
+ if(fresh&&!e._cb112Boss&&cbgOn()&&!e._cbgHp){e._cbgHp=true;const D=S911.defs[e._s911?.model],full=Number.isFinite(e.maxhp)&&e.hp>=e.maxhp;
   const hp=D&&D.hp?Math.ceil(difficultyHealthBaseline15(D.hp*CBG_HP,D.hp*CBG_HP*[1,1.24,1.5][s911Rank()])*(coopActive()?1.5:1)):e.hp*CBG_HP;
   e.hp=full||!Number.isFinite(e.maxhp)?hp:e.hp*hp/e.maxhp;e.maxhp=e._maxhp=hp;if(Number.isFinite(e.maxHp))e.maxHp=hp;}return q;};
 // The roller counter calls hitEnemy from inside cb112Effects; mark that window so depth still takes it.
@@ -35,7 +35,7 @@ hitEnemy=function(e){if(!cbgOn()||!cb112Live(e))return CBG.base.hit.apply(this,a
  return CBG.base.hit.apply(this,arguments);};
 spaceTargets=function(){const a=CBG.base.targets.apply(this,arguments);return cbgOn()?a.filter(t=>!cbgDepth(t)):a;};
 _lockTargets=function(){const a=CBG.base.locks.apply(this,arguments);return cbgOn()?a.filter(t=>!cbgDepth(t)):a;};
-s911Draw=function(e){const r=CBG.base.draw.apply(this,arguments);if(!cbgOn()||!cb112Live(e)||e._dyingT!=null)return r;const q=e._cb112;if(!q)return r;
+s911Draw=function(e){const r=CBG.base.draw.apply(this,arguments);if(!cbgOn()||!cb112Live(e))return r;const q=e._cb112;if(!q)return r;
  if(q.phase==='tidal'&&q.round>0&&q.next-q.t<.6&&q.next<=3.75){const u=1-(q.next-q.t)/.6;for(const p of s911Guns(e))cb112Warn(e,p.x,p.y,Math.PI/2,u,150);}
  if(q.phase==='depth-spin'&&q.next-q.t<.35&&q.next<=6.1){const ports=s911Guns(e),p=ports[q.round%2],T=targetShip(e.x,e.y);if(p)cb112Warn(e,p.x,p.y,Math.atan2(T.y-p.y,T.x-p.x),1-(q.next-q.t)/.35,44);}
  return r;};

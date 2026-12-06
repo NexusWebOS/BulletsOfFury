@@ -5,13 +5,26 @@ const S3K_BASE={book:er26Book,set:er26Set,combat:er26Combat,shot:er26Shot,
   shape:mr27Shape,tick:mr27Tick,beamStart:l23BossBeamStart,beamTick:l23BossBeamTick,
   break:ordnanceBreak1002,update:updatePlay,effects:drawEffects,thermoBurst:s3ThermoBurstOrb};
 const S3K_MUZZLE=wm26Draw;
+// Native alpha-weighted barrel pivots of the six 256px cells in each ballistic reel.
+const S3K_BALLISTIC_BASES={
+  spread:[[131.105641,230],[129.288814,230],[136.591733,256],[126.312622,230],[125.004842,230],[123.982283,230]],
+  shotgun:[[131.589172,229],[129.379058,229],[127.952966,229],[126.328538,229],[124.798583,229],[123.838721,229]]
+};
 wm26Draw=function(g,family,x,y,angle,progress,size,color){
   if(family!=='spread'&&family!=='shotgun')return S3K_MUZZLE.apply(this,arguments);
-  const n=WM26_REELS[family].n,fi=Math.floor(clamp(progress||0,0,.999)*n),im=wm26Art(family,fi,color),raw=wm26Art(family,fi,null);
-  if(!im||!raw)return false;const p=wm26Pixels('s3k-muzzle-'+family+'-'+fi,raw),h=size||WM26_REELS[family].size,w=h*im.width/im.height;
+  const reel=WM26_REELS[family],fi=Math.floor(clamp(progress||0,0,.999)*reel.n),im=wm26Art(family,fi,color);
+  if(!im)return false;
+  const base=reel.key==='d27_'+family+'_'&&reel.n===6?S3K_BALLISTIC_BASES[family][fi]:null;
+  let baseX,baseY;
+  if(base){baseX=base[0]/256;baseY=base[1]/256;}
+  else{
+    const raw=wm26Art(family,fi,null);if(!raw)return false;
+    const p=wm26Pixels('s3k-muzzle-'+reel.key+fi,raw);baseX=p.baseX;baseY=p.bottom;
+  }
+  const h=size||reel.size,w=h*im.width/im.height;
   g.save();g.imageSmoothingEnabled=false;g.globalCompositeOperation='source-over';g.shadowBlur=0;
   g.translate(x,y);g.rotate((angle==null?-Math.PI/2:angle)+Math.PI/2);
-  g.drawImage(im,-w*p.baseX,-h*p.bottom,w,h);g.restore();return true;
+  g.drawImage(im,-w*baseX,-h*baseY,w,h);g.restore();return true;
 };
 function s3kOwns(b){return !!b&&run.stage===3&&['frostcruiser','cryospear'].includes(b._ship);}
 function enemyOrdnanceElement(q){

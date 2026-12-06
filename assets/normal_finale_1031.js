@@ -34,7 +34,7 @@ campApply=function(s){const out=NF100.base.apply.apply(this,arguments);if(!out)r
  if(done){run.stage=5;run.mode=done.mode||'campaign';coopOn=!!done.coop;if(coopOn&&done.p2){for(const k of ['pilot','score','lives','weapon','wlevel'])if(done.p2[k]!=null)run2[k]=done.p2[k];const i=PILOTS.findIndex(p=>p.key===run2.pilot);if(i>=0)p2Index=i;}}return out;};
 campAutoLabel=function(){const a=campReadAuto();return a?.normalComplete100?(a.diff==='easy'?'AUTO  EASY COMPLETE':'AUTO  NORMAL COMPLETE'):NF100.base.label.apply(this,arguments);};
 openStageSelect=function(){if(NF100.resume){NF100.resume=null;return nf100Open(false);}return NF100.base.map.apply(this,arguments);};
-beginStage=function(n){if(n>=6&&n<=8&&nf100Ends()&&!debugFight&&!run._gp4StageX){nf100Log('normal-stage-blocked',{stage:n,diff:diffKey});return nf100Open(false);}return NF100.base.begin.apply(this,arguments);};
+beginStage=function(n){if(n>=6&&n<=8&&nf100Ends()&&!debugFight&&!debugFightStarting&&!run._gp4StageX){nf100Log('normal-stage-blocked',{stage:n,diff:diffKey});return nf100Open(false);}return NF100.base.begin.apply(this,arguments);};
 campBeginFresh=function(){NF100.resume=null;run._normalComplete100=null;return NF100.base.fresh.apply(this,arguments);};
 startRun=function(){NF100.current=null;NF100.resume=null;run._normalComplete100=null;return NF100.base.start.apply(this,arguments);};
 bofStorageResetKeepSaves=function(){let bytes;try{bytes=localStorage.getItem(NF100.key);}catch(_){}const out=NF100.base.reset.apply(this,arguments);if(bytes)try{localStorage.setItem(NF100.key,bytes);}catch(_){}return out;};

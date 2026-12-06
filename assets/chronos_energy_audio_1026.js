@@ -11,8 +11,7 @@ for(const [role,file]of Object.entries(CF49_SOURCES)){
   if(!slots[i])slots[i]={el:new window.Audio(),uri,attached:false,used:0};return Snd._touchVoice(slots[i]);}});
  Snd.pools[key]={list,slots,i:0};Snd.TAME[key]={g:['rage_charge','wave_charge','gather_charge','wave_full'].includes(role)?1.8:1.25,native:true,min:0};
 }
-function chronosEnergyStopRole(role){for(const v of Snd.pools[CF49.keys[role]].slots)if(v?.el){
- v.el._bofEpoch=(v.el._bofEpoch||0)+1;try{v.el.pause();v.el.loop=false;v.el.currentTime=0;}catch(e){}}}
+function chronosEnergyStopRole(role){Snd.stopCue(CF49.keys[role]);}
 function chronosEnergyStop(){for(const role in CF49.keys)chronosEnergyStopRole(role);CF49.owner=null;chronosEnergyMusicMix();}
 function chronosEnergyPlay(b,token,role,cycle=0){
  if(!b||b.dead||!c25Own(b)||!token||state!==GS.PLAY)return false;
@@ -28,13 +27,16 @@ function chronosEnergyPlay(b,token,role,cycle=0){
 }
 // Lightning keeps every strike; its backing level leaves room for the foreground tell.
 function chronosEnergyLightningGain(b){
- if(CF49.owner!==b||Snd.vol.sfx<=0)return 1;
- const active=Object.entries(CF49.keys).some(([role,key])=>role!=='wave_tail'&&Snd.pools[key].slots.some(v=>v?.attached&&!v.el.paused&&!v.el.ended));
- return active?.24:1;
+ return CF49.owner===b&&chronosEnergyForeground()?.24:1;
 }
 
-function chronosEnergyForeground(){return state===GS.PLAY&&Snd.vol.sfx>0&&CF49.owner&&!CF49.owner.dead&&
- Object.entries(CF49.keys).some(([role,key])=>role!=='wave_tail'&&Snd.pools[key].slots.some(v=>v?.attached&&!v.el.paused&&!v.el.ended));}
+const CF49_FOREGROUND=new Set(Object.values(CF49.keys));
+function chronosEnergyForeground(){
+ if(state!==GS.PLAY||Snd.vol.sfx<=0||!CF49.owner||CF49.owner.dead)return false;
+ if(typeof AL116!=='undefined')for(const v of AL116.active)if(!v.echo&&CF49_FOREGROUND.has(v.name))return true;
+ for(const key of CF49_FOREGROUND)if(Snd.pools[key].slots.some(v=>v?.attached&&!v.el.paused&&!v.el.ended))return true;
+ return false;
+}
 const chronosEnergyBaseMusicDuck=pauseMusicDuck;
 pauseMusicDuck=function(){return chronosEnergyBaseMusicDuck()*(chronosEnergyForeground()?.22:1);};
 function chronosEnergyMusicMix(){
@@ -77,7 +79,7 @@ c33Sound=function(name,b,gain){const h=b?._hammer,R=h?.c30;
 };
 stageLoadBegin=function(n,keys){if(n===5)Snd.prepare(Object.values(CF49.keys));return CF49.base.load.apply(this,arguments);};
 updatePlay=function(dt){const out=CF49.base.update.apply(this,arguments),b=CF49.owner;
- if(b&&(b!==boss||b.dead||run.stage!==5||!b._hammer._hf22Charge&&!b._hammer.c30))chronosEnergyStop();
+ if(b&&(b!==boss||b.dead||run.stage!==5||!b._hammer._hf22Charge&&!b._hammer.c30&&b._ca1205?.transform!=='rage'))chronosEnergyStop();
  chronosEnergyMusicMix();return out;};
 setState=function(next){if(next!==GS.PLAY)chronosEnergyStop();return CF49.base.state.apply(this,arguments);};
 globalThis.BOF_CHRONOS_ENERGY_AUDIO=CF49;

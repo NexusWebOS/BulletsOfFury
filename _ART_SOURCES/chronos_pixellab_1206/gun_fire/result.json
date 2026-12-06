@@ -1,0 +1,12 @@
+{
+ "job_id": "205f605e-6928-450e-a19b-74f5a08c9ab5",
+ "status": "completed",
+ "frames": 7,
+ "download_url": "https://api.pixellab.ai/mcp/images/205f605e-6928-450e-a19b-74f5a08c9ab5/download?index=0",
+ "asset": {
+  "id": "314ec271-d599-5a0a-8f6d-fb37cebcf148",
+  "type": "image",
+  "status": "saved"
+ },
+ "charged_generations": 3.0
+}

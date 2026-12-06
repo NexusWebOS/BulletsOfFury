@@ -4,7 +4,7 @@
    Canvas policy: even frame dimensions, shared pivots and proportional scales. */
 const SG10={clock:0,launchUnit:null,fx:[],debris:[],decals:[],masks:new Map(),events:[],
  kinds:{siegesonic:'sonic',siegedeviator:'deviator',siegedevastator:'devastator'},
- specs:{sonic:{name:'SONIC SIEGE TANK',width:240,hp:1.15,color:'#65e6ff'},
+ specs:{sonic:{name:'SONIC SIEGE TANK',width:202,hp:1.15,color:'#65e6ff'},
   deviator:{name:'DEVIATOR MISSILE TANK',width:200,hp:1.03,color:'#90ed75'},
   devastator:{name:'DEVASTATOR ASSAULT TANK',width:154.5,hp:.95,color:'#ff6452'}},
  routes:{SONIC:'siegesonic',ORDOS:'siegedeviator',HARK:'siegedevastator'},
@@ -47,6 +47,7 @@ function sg10Mask(a){
 function sg10PartCell(b,m){
  const S=b._sg10,p=S.parts[m.id],ratio=m.id==='hull'?b.hp/b.maxhp:p.hp/p.maxhp;
  let bank=S.unit+'_'+m.part,index=['pod','reactor','sensor'].includes(m.part)?0:Math.floor(S.time*16)%16;
+ if(m.id==='trackL'||m.id==='trackR')index=((Math.floor((S.trackTravel||0)*.48)%16)+16)%16;
  if(m.id==='weapon')index=S.attack?Math.min(15,Math.floor(S.attack.t/S.attack.life*16)):0;
  if(ratio<.67){bank+='_damage';index=ratio<.34?1:0;}
  return {bank,index,a:SG10_ART[bank][index]};
@@ -179,14 +180,33 @@ function sg10Detonate(q,hazard=true){
  sg10Burst(unit,'impact',q.x,q.y,.18,.5);sg10Decal(unit,q.x,q.y,charged?.9:.3);
  sg10Sfx(q._sg10Owner,'razorbackPressure',.1);shake=Math.max(shake,charged?6:2);sg10Log('detonation',{unit,charged,hazard});
 }
+function sg10DriveTo(b,y,sourceY){const S=b._sg10;
+ if(!groundTrafficRazorbackLegal(b,b.x,y,sourceY))return false;
+ const next=y-S.centerY;S.trackTravel=(S.trackTravel||0)+next-b.y;b.y=next;return true;
+}
 function sg10Tick(b,dt){
  const S=b._sg10;b.t+=dt;S.time+=dt;b.flash=Math.max(0,b.flash-dt);for(const p of Object.values(S.parts))p.flash=Math.max(0,p.flash-dt);
  if(b.dead){b.dying+=dt;if(b.dying>=2.5){continueRewardResolve(b,b.x,b._drawY,'miniboss');dropPowerup(b.x,b._drawY,'weapon');subBoss=null;subBossActive=false;subBossDone=true;}return;}
  if(!sg10Ready(b))return;
- if(b.enter){S.arrival+=dt;b.y=Math.min(b.ty,b.y+135*dt);sg10Sync(b);if(b.y>=b.ty){b.enter=false;S.rest=1.15;}return;}
- const crippled=(S.parts.trackL.gone?1:0)+(S.parts.trackR.gone?1:0),span=Math.max(0,(viewW()-b.w)/2-20),mid=camLeftX()+viewW()/2;
- const goal=mid+Math.sin(S.time*.65)*span*.75,move=(crippled===2?0:crippled?24:48)*dt;
- if(!S.attack||S.attack.t<S.attack.warn*.6)b.x+=clamp(goal-b.x,-move,move);sg10Sync(b);
+ const sourceY=groundTrafficSourceY(),hullY=b.y+S.centerY;
+ if(b.enter){
+  S.arrival+=dt;
+  if(!S.trackEntry){
+   if((S.retry||0)>S.arrival)return;
+   const entry=groundTrafficBossEntry(b,b.x,b.ty+S.centerY,sourceY);
+   if(!entry){S.retry=S.arrival+.5;return;}
+   S.trackEntry=entry;b.x=entry.start.x;b.y=entry.start.y-S.centerY;
+  }
+  const goal=S.trackEntry.goal.y,next=Math.min(goal,b.y+S.centerY+85*dt);
+  sg10DriveTo(b,next,sourceY);
+  sg10Sync(b);
+  if(b.y+S.centerY>=goal-.5){b.enter=false;S.rest=1.15;S.trackHome=b.y+S.centerY;}
+  return;
+ }
+ const crippled=(S.parts.trackL.gone?1:0)+(S.parts.trackR.gone?1:0),move=(crippled===2?0:crippled?16:36)*dt;
+ const goal=(S.trackHome??hullY)+Math.sin(S.time*.65)*54,next=hullY+clamp(goal-hullY,-move,move);
+ if(!S.attack||S.attack.t<S.attack.warn*.6)sg10DriveTo(b,next,sourceY);
+ sg10Sync(b);
  S.rest-=dt;if(!S.attack&&S.rest<=0)sg10StartAttack(b);
  const A=S.attack;if(A){A.t+=dt;
   while(A.emitted<A.count&&A.t>=A.warn+A.emitted*A.spacing){sg10Release(b,A,A.emitted);A.emitted++;}

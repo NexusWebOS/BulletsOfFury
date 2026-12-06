@@ -16,19 +16,23 @@ function eh7Frame(theme,variant,width){
  function empty(r,x){const p=local(r);g.clearRect(...p);g.drawImage(im,x,r[1],4,r[3],...p);return p;}
  const hp=empty(d.hp,d.emptyX),shield=d.shield?empty(d.shield,d.emptyX):null;
  if(d.nameErase)empty(d.nameErase,d.nameEmptyX);
- const frame={canvas:cv,hp,shield,source:im,def:d,w,h};
+ const frame={canvas:cv,hp,shield,source:im,def:d,w,h,hpTint:a.hpTint,stackedHP:a.stackedHP};
  // Resizing cannot accumulate an unbounded set of derived canvases.
  if(EH7.cache.size>=24)EH7.cache.delete(EH7.cache.keys().next().value);
  EH7.cache.set(id,frame);return frame;
 }
-function eh7Meter(frame,well,source,frac,x,y){
+function eh7Meter(frame,well,source,frac,x,y,fill=null){
  const f=Number.isFinite(frac)?clamp(frac,0,1):0;if(!well||!f)return;
  ctx.save();ctx.beginPath();ctx.rect(x+well[0],y+well[1],well[2]*f,well[3]);ctx.clip();
- ctx.drawImage(frame.source,frame.def.litX,source[1],4,source[3],x+well[0],y+well[1],well[2],well[3]);ctx.restore();
+ if(fill)ctx.drawImage(fill,x+well[0],y+well[1],well[2],well[3]);
+ else ctx.drawImage(frame.source,frame.def.litX,source[1],4,source[3],x+well[0],y+well[1],well[2],well[3]);
+ ctx.restore();
 }
 function eh7Paint(frame,x,y,frac,shield){
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(frame.canvas,x,y);
- eh7Meter(frame,frame.hp,frame.def.hp,frac,x,y);
+ if(frame.stackedHP)eh7Meter(frame,frame.hp,frame.def.hp,1,x,y);
+ const hpFill=frame.hpTint?xartPalette('bmbar_fill_solid',frame.hpTint):null;
+ eh7Meter(frame,frame.hp,frame.def.hp,frac,x,y,hpFill);
  if(frame.shield)eh7Meter(frame,frame.shield,frame.def.shield,shield,x,y);
  ctx.restore();
 }

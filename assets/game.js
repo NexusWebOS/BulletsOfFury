@@ -5580,10 +5580,7 @@ let _tankMask=null, _tankMaskKey=null;
 function _buildTankMask(){
   const cfg=_levelCfg();
   if(_tankMask && cfg && _tankMaskKey===cfg.master) return _tankMask.invalid?null:_tankMask;   // cache (or injected mask) wins
-  if(!cfg||typeof XART==='undefined'||!XART.rdy(cfg.master)) return null;
-  const img=XART.get(cfg.master);
-  const c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight;
-  const x=c.getContext('2d'); x.drawImage(img,0,0);
+  if(!cfg) return null;
   /* TAINT FALLBACK (drop 0801bl). getImageData throws SecurityError on a file://
      page, and this used to just `return null`. tankDrivable then fails CLOSED for
      movement and OPEN for spawning — so under taint tanks SPAWNED anywhere,
@@ -5610,29 +5607,21 @@ function _buildTankMask(){
     const E=TK&&TK[String((typeof run!=='undefined'&&run)?run.stage:1)];
     if(E && !E.invalid && E.bits){
       try{
-        const bin=atob(E.bits); const u=new Uint8Array(bin.length);
-        for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+        const bin=atob(E.bits);
         const bb=new Uint8Array(E.gw*E.gh);
-        for(let i=0;i<bb.length;i++) bb[i]=(u[i>>3]>>(7-(i&7)))&1;
+        if(bin.length<Math.ceil(bb.length/8)) throw new Error('Incomplete tank terrain mask');
+        for(let i=0;i<bb.length;i++) bb[i]=(bin.charCodeAt(i>>3)>>(7-(i&7)))&1;
         _tankMask={cell:E.cell,gw:E.gw,gh:E.gh,bits:bb}; _tankMaskKey=cfg.master;
         return _tankMask;
       }catch(e){}
     }
   }
+  if(typeof XART==='undefined'||!XART.rdy(cfg.master)) return null;
+  const img=XART.get(cfg.master);
+  const c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight;
+  const x=c.getContext('2d'); x.drawImage(img,0,0);
   let d=null; try{ d=x.getImageData(0,0,c.width,c.height).data; }catch(err){ d=null; }
   if(!d){
-    const TK=(typeof window!=='undefined')?window.BOFTK:null;
-    const E=TK&&TK[String((typeof run!=='undefined'&&run)?run.stage:1)];
-    if(E && !E.invalid && E.bits){
-      try{
-        const bin=atob(E.bits); const u=new Uint8Array(bin.length);
-        for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
-        const bb=new Uint8Array(E.gw*E.gh);
-        for(let i=0;i<bb.length;i++) bb[i]=(u[i>>3]>>(7-(i&7)))&1;
-        _tankMask={cell:E.cell,gw:E.gw,gh:E.gh,bits:bb}; _tankMaskKey=cfg.master;
-        return _tankMask;
-      }catch(e){}
-    }
     // no baked mask for this stage (the runtime classifier rejects it too) -> fail open, as before
     _tankMask={cell:8,gw:1,gh:1,bits:null,invalid:true}; _tankMaskKey=cfg.master;
     return null;
@@ -11165,7 +11154,7 @@ const STAGES = [
      Left alone - Mike named this track for stage 9, and repointing that key would silently
      change stage 8's music instead. Worth him confirming which stage 8 should play. */
   {n:9, name:'STAGE 9', sub:'THE VELOCITY VOID',       bg:'space',  music:'lordofshadows',
-   length:42, boss:'voidhorizon', bonus:true},
+   length:42, boss:'currentbreaker', bonus:true},
 ];
 /* the campaign is stages 1..8; a bonus stage lives in the table but not in the run order */
 const CAMPAIGN_STAGES = STAGES.filter(function(s){ return !s.bonus; }).length;
@@ -14033,6 +14022,11 @@ function buildStagePlan(stageNum){
         e.y=cursor-half;
         e._tankQueueY=e.y;
         e._lvlY=null;                              // tankInit derives it from this corrected row
+        if(typeof groundTrafficBeginEntry==='function'){
+          e._trackQueue=null;
+          if(!groundTrafficLegal(e,e.x,e.y))groundTrafficBeginEntry(e);
+        }
+        e._tankQueueY=Math.min(e._tankQueueY,e.y);
         cursor=e.y-half-24;                        // 24px of daylight between square hitboxes
       }
     };
@@ -14716,8 +14710,7 @@ function buildStagePlan(stageNum){
                    spawnEnemy('tsplit',W9*.50,-118,{_stagger:.32});});          // halves into two needles
     add(36.90,()=>s9MeteorShower(W9*.55,5));
     add(37.80,()=>{spawnEnemy('s9prism',W9*.32,-132,{_s9Role:'beam'});spawnEnemy('s9beacon',W9*.68,-126,{_s9Role:'orb',_stagger:.17});spawnEnemy('s9comet',-86,VH*.18,{_side:1,_s9Role:'slider',_stagger:.30});});
-    add(38.85,()=>{spawnEnemy('s9gunship',W9*.50,-140,{_s9Role:'beam'});spawnEnemy('s9singularity',W9*.24,-112,{_s9Role:'orb',_stagger:.20});
-                   spawnEnemy('cbreak',W9*.72,-124,{_stagger:.38});});          // the heaviest weaver
+    add(38.85,()=>{spawnEnemy('s9gunship',W9*.50,-140,{_s9Role:'beam'});spawnEnemy('s9singularity',W9*.24,-112,{_s9Role:'orb',_stagger:.20});});
     add(curStage.length-2.1,()=>{pair('s9interceptor',.18,.82,{_s9Role:'kamikaze'});s9MeteorShower(W9*.50,6);});
     return _planSorted(P,stageNum);
   }
@@ -17360,15 +17353,14 @@ function stage4ShieldDeflectBullet(b,shot){
      way too tough." This used to mirror the shot's velocity off the field's normal, mark it
      _enemyReflected and push it 12px clear, so every round the player put into the shield came
      back at them as a hostile one - at close range that is a wall of your own fire. The contact
-     test above is unchanged; only the outcome is. The round dies here with the same impact burst
-     it always drew, on the shield-HIT cue rather than the ricochet. It is still marked so a
-     round already inside the field on the frame it breaks cannot be counted twice.
+     test above is unchanged. Each absorbed round adds one authored shield impact
+     and the shield-hit cue. Keep the marker so a round cannot be counted twice.
 
      Deliberately scoped to stage 4's carrier field. The energy-shield ENEMIES (enemyShieldIntercept,
      CF_EnemyShieldFX) still reflect from their plate shields - that is a different mechanic on
      other stages and was not what he named. */
   H.hit=.18;shot._s4DeflectedBy=b;shot._bossDmg=0;shot.dead=true;
-  explode(shot.x,shot.y,11,'blue');if(typeof fxBurst==='function')fxBurst(shot.x,shot.y,18,{color:'#9ef7ff',rings:1});
+  enemyShieldImpact(b,shot,ENEMY_SHIELD_FAMILY.bubble_volt,false);
   stage4WarfareSound('shieldHit','shieldHitLight');shake=Math.max(shake,1.5);return true;
 }
 /* Electrical generators are boss-relative objectives, never camera/terrain anchors.
@@ -19559,6 +19551,7 @@ function rzbMissile(b,p,a,straight){
   stageRevisionCue(b,'razorbackRocket',.10);
 }
 function razorbackMove(b,dt){
+  if(run.stage===1&&typeof groundTrafficRazorbackStep==='function')return groundTrafficRazorbackStep(b,dt);
   const R=b._rzb, dx=R.tgt.x-b.x, dy=R.tgt.y-b.y, d=Math.hypot(dx,dy), oldA=R.a,hyper=R.speedMul||1;
   const top=((R.attack==='ram' && R.at>1)?330:92)*RZB_S*RZB_MOVE*hyper;
   const speed=Math.min(d*1.7*RZB_MOVE*hyper,top);
@@ -19596,7 +19589,10 @@ function razorbackUpdate(b,dt){
   if(R.state==='arrival'){
     R.tgt={x:R.homeX==null?(typeof worldWidth==='function'?worldWidth():VW)/2:R.homeX, y:VH*0.27};
     razorbackMove(b,dt);
-    if(R.pt>3.2 || Math.abs(b.y-R.tgt.y)<3) razorbackEnter(b,'guns');
+    const track=typeof groundTrafficRazorbackStep==='function'&&run.stage===1;
+    if(track&&!R.trackSpawn)return;
+    if(Math.abs(b.y-(R.trackSpawn?.y??R.tgt.y))<3||
+       (track?R.pt>5.5&&b.y>=viewTopY()+b.h*.5:R.pt>3.2))razorbackEnter(b,'guns');
     return;
   }
   const P=player;
@@ -19778,10 +19774,14 @@ function razorbackDraw(b){
   // treads scroll by the distance each side actually travelled
   const tr=rzbImg(R.furious?'rzbf_tread':'rzb_tread');
   if(tr){ ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(R.a);
+    const tw=tr.width*.62*S,th=tr.height*.62*S;
     for(const side of [-1,1]){ ctx.save(); ctx.beginPath(); ctx.rect((side*81-19)*S,-98*S,38*S,218*S); ctx.clip();
       const off=((R.travel[side<0?'left':'right']*0.65)%42+42)%42;
-      for(let j=-4;j<6;j++){ const tw=tr.width*0.62*S, th=tr.height*0.62*S;
-        ctx.drawImage(tr, side*81*S-tw/2, (j*65+off)*S-th/2, tw, th); }
+      for(let j=-4;j<6;j++){
+        const y=(j*65+off)*S-th/2;
+        if(y+th<-98*S-1||y>120*S+1)continue;
+        ctx.drawImage(tr,side*81*S-tw/2,y,tw,th);
+      }
       ctx.restore(); }
     ctx.restore(); }
   for(let n=0;n<4;n++){
@@ -24914,6 +24914,10 @@ function spawnBoss(kind){
     case 'warhive': warhiveInit(b); break;
     case 'rebelsquad': rebelSquadInit(b,hpBase); break;
     case 'tidalfusion': s9FusionBossInit(b,hpBase); break;
+    case 'currentbreaker':
+      b.name='CURRENT BREAKER'; b._cb112Boss=true;
+      if(typeof cb112BossInit==='function')cb112BossInit(b);
+      break;
     case 'voidhorizon': s9VoidHorizonInit(b); b.mini=false; break;
     case 'infernoreaver': case 'cryospear': case 'voidbat':
     case 'tidalsovereign': case 'warpsentinel':   // stage 9's bonus pair (0822ab)
@@ -33589,6 +33593,7 @@ function warmStage(n){
   _warmed[n]=1;
   const want=[], seen={};
   const add=k=>{ if(k && !seen[k] && XART._src[k]){ seen[k]=1; want.push(k); } };
+  if(n===4)for(let i=0;i<3;i++)add('nes_hit_'+(ENEMY_SHIELD_FAMILY.bubble_volt.hit+i));
   /* Index once per stage instead of scanning 24,000+ entries for every family.
      Prefix membership is unchanged; the loader retains its native priorities. */
   const sourceKeys=Object.keys(XART._src).sort();
@@ -34810,26 +34815,27 @@ function sepClearAircraft(e){
 function enemySeparate(dt){
   if(typeof window!=='undefined' && window.__sepOff) return;      // probe_stack.py's A/B switch
   if(typeof enemies==='undefined' || enemies.length<2) return;
+  const trafficVehicle=typeof groundTrafficVehicle==='function'?groundTrafficVehicle:null;
   for(let pass=0; pass<SEP_PASS; pass++){
     for(let a=0;a<enemies.length;a++){
       const A=enemies[a]; if(!sepEligible(A)) continue;
+      const trafficA=trafficVehicle&&trafficVehicle(A);
+      const groundA=trafficA||sepGrounded(A), movableA=sepMovable(A);
       for(let b=a+1;b<enemies.length;b++){
         const B=enemies[b]; if(!sepEligible(B)) continue;
-        let movA=sepMovable(A), movB=sepMovable(B);
+        const dx=B.x-A.x, dy=B.y-A.y;
+        const ox=(A.w+B.w)*0.5+SEP_GAP-Math.abs(dx), oy=(A.h+B.h)*0.5+SEP_GAP-Math.abs(dy);
+        if(ox<=0 || oy<=0) continue;
+        const trafficB=trafficVehicle&&trafficVehicle(B);
+        if(trafficA&&trafficB)continue;
+        let movA=movableA, movB=sepMovable(B);
         /* Aircraft crossing a tank column must yield in the flight plane; the tank keeps its
            authored eight-way ground route. Splitting the correction between them made the road
            unit fight its terrain classifier and let later pair passes push the jet back over it.
            Treat the grounded partner as the fixed obstacle for this one contact only. */
-        const groundA=sepGrounded(A), groundB=sepGrounded(B);
-        // Tank pairs reserve their full authored hulls through the shared traffic owner.
-        if(typeof groundTrafficVehicle==='function'&&groundTrafficVehicle(A)&&groundTrafficVehicle(B))continue;
+        const groundB=trafficB||sepGrounded(B);
         if(groundA!==groundB){ if(groundA) movA=false; else movB=false; }
         if(!movA && !movB) continue;                    // two immovables: nothing to do
-        /* THE SAME BOX TEST probe_stack.py MEASURES WITH, deliberately — a fix and its
-           measurement that compute overlap differently can both be green and disagree. */
-        const dx=B.x-A.x, dy=B.y-A.y;
-        const ox=(A.w+B.w)*0.5+SEP_GAP-Math.abs(dx), oy=(A.h+B.h)*0.5+SEP_GAP-Math.abs(dy);
-        if(ox<=0 || oy<=0) continue;
         const bothAir = !groundA && !groundB && !A._naval && !B._naval;
         const vt=(typeof viewTopY==='function')?viewTopY():0;
         const eitherHidden=(A.y+(A.h||0)*0.5<=vt)||(B.y+(B.h||0)*0.5<=vt);
@@ -35363,7 +35369,7 @@ function updatePlay(dt){
        so counting them against this gate let a surviving barrel dump do the same. */
     let _sbLive=0;
     for(const _se of enemies){ if(_se.dead || _se._dyingT!=null || _se._prop) continue; _sbLive++; }
-    if(SB && !(typeof currentBreakerPending112==='function'&&currentBreakerPending112()) && _sbScrollOK && _sbWaveOK && !subBossTriggered && !subBossDone && stageTimer>=curStage.length*SB.at && _sbLive<=9){
+    if(SB && _sbScrollOK && _sbWaveOK && !subBossTriggered && !subBossDone && stageTimer>=curStage.length*SB.at && _sbLive<=9){
       subBossTriggered=true; warnT=2.4; warnKind='sub';
         (Audio.SFX.alertDanger||Audio.SFX.bossAlarm)();
       story=null;_bossCard=null;
@@ -35401,7 +35407,7 @@ function updatePlay(dt){
       if(chance(lifeDropChance(.02))){ dropPowerup(rnd(camLeftX()+40,camRightX()-40), -10, 'life'); }
     }
     // trigger boss (via WARNING)
-    if(!globalThis.BOF_REGULAR_WAVE_REVIEW && !(typeof currentBreakerPending112==='function'&&currentBreakerPending112()) && !bossWarned && stageTimer>=curStage.length && !(typeof carrierAssaultPending111==='function'&&carrierAssaultPending111()) && (run.stage!==1||typeof damAssaultReady1002!=='function'||damAssaultReady1002()) && enemies.length<=7 && (run.stage!==6||!s6Wing||s6Wing.route&&(s6Wing.routeFightT||0)>=32) && (run.stage!==7||mapScroll>=(typeof s7mEndScroll==='function'?s7mEndScroll():levelScrollRange()-610)-8)){
+    if(!globalThis.BOF_REGULAR_WAVE_REVIEW && !bossWarned && stageTimer>=curStage.length && !(typeof carrierAssaultPending111==='function'&&carrierAssaultPending111()) && (run.stage!==1||typeof damAssaultReady1002!=='function'||damAssaultReady1002()) && enemies.length<=7 && (run.stage!==6||!s6Wing||s6Wing.route&&(s6Wing.routeFightT||0)>=32) && (run.stage!==7||mapScroll>=(typeof s7mEndScroll==='function'?s7mEndScroll():levelScrollRange()-610)-8)){
       bossWarned=true; warnT=2.4; warnKind='boss';
       /* the new klaxon, with bossAlarm behind it. 2.60s TAME gate - a warning that can retrigger
          is not a warning. */
@@ -37161,8 +37167,8 @@ function updatePlay(dt){
       const spd=(b.spd||2.7)*(DIFF?DIFF.ebSpeed:1); b.vx=Math.cos(ang)*spd; b.vy=Math.sin(ang)*spd; b.ang=ang;
       }
       for(const pb of pBullets){ if(pb.dead||b._weaponProof) continue;
-        if(pb.kind==='beam'){ if(Math.abs(pb.x-b.x)<((pb.w||14)/2+b.w/2) && b.y<=(pb.bot!=null?pb.bot:player.y) && b.y>=(pb.top!=null?pb.top:PLAY.y)){ b.dead=true; if(b._s6Opening)s6OpeningMissileImpact(b);else if(b._s7warden)combatAtlasFx(b.x,b.y,'cfx_stage7_warden_projectiles',4,3,8,4,{life:.34,hpx:112,wpx:126,blend:'lighter'});else if(/^s5/.test(b.kind||''))combatAtlasFx(b.x,b.y,'cfx_stage5_xeno_projectiles',4,3,8,4,{life:.30,hpx:102,wpx:116,blend:'lighter'});else if(b.kind==='s1jungleMissile') s1CombatImpact(b.x,b.y,false,46); else if(run.stage===4&&(boss&&boss._s4war||subBoss&&subBoss._s4war))stage4InterceptFeedback(b);else if(typeof enemyOrdnanceElement!=='function'||!enemyOrdnanceElement(b))explode(b.x,b.y,7,'red'); break; } }
-        else if(pb.kind==='flame'?flameHit(pb,b.x,b.y,b.w,b.h):pb.kind==='firewhip'&&pb.reach&&pb.duration?fireWhipTouches(pb,b,(pb.t||0)/pb.duration,(pb.t||0)/pb.duration):Math.abs(pb.x-b.x)<((pb.w||4)/2+b.w/2) && Math.abs(pb.y-b.y)<((pb.h||8)/2+b.h/2)){ b.dead=true; if(b._s6Opening)s6OpeningMissileImpact(b);else if(b._s7warden)combatAtlasFx(b.x,b.y,'cfx_stage7_warden_projectiles',4,3,8,4,{life:.34,hpx:112,wpx:126,blend:'lighter'});else if(/^s5/.test(b.kind||''))combatAtlasFx(b.x,b.y,'cfx_stage5_xeno_projectiles',4,3,8,4,{life:.30,hpx:102,wpx:116,blend:'lighter'});else if(b.kind==='s1jungleMissile') s1CombatImpact(b.x,b.y,false,46); else if(typeof enemyOrdnanceElement!=='function'||!enemyOrdnanceElement(b))explode(b.x,b.y,7,'red'); if(!pb.pierce) pb.dead=true; break; }
+        if(pb.kind==='beam'){ if(Math.abs(pb.x-b.x)<((pb.w||14)/2+b.w/2) && b.y<=(pb.bot!=null?pb.bot:player.y) && b.y>=(pb.top!=null?pb.top:PLAY.y)){ b.dead=true; if(b._s6Opening)s6OpeningMissileImpact(b);else if(b._s7warden)combatAtlasFx(b.x,b.y,'cfx_stage7_warden_projectiles',4,3,8,4,{life:.34,hpx:112,wpx:126,blend:'lighter'});else if(/^s5/.test(b.kind||''))combatAtlasFx(b.x,b.y,'cfx_stage5_xeno_projectiles',4,3,8,4,{life:.30,hpx:102,wpx:116,blend:'lighter'});else if(b.kind==='s1jungleMissile') s1CombatImpact(b.x,b.y,false,46); else if(run.stage===4&&(boss&&boss._s4war||subBoss&&subBoss._s4war))stage4InterceptFeedback(b);else if(!b._ownInterceptFX&&(typeof enemyOrdnanceElement!=='function'||!enemyOrdnanceElement(b)))explode(b.x,b.y,7,'red'); break; } }
+        else if(pb.kind==='flame'?flameHit(pb,b.x,b.y,b.w,b.h):pb.kind==='firewhip'&&pb.reach&&pb.duration?fireWhipTouches(pb,b,(pb.t||0)/pb.duration,(pb.t||0)/pb.duration):Math.abs(pb.x-b.x)<((pb.w||4)/2+b.w/2) && Math.abs(pb.y-b.y)<((pb.h||8)/2+b.h/2)){ b.dead=true; if(b._s6Opening)s6OpeningMissileImpact(b);else if(b._s7warden)combatAtlasFx(b.x,b.y,'cfx_stage7_warden_projectiles',4,3,8,4,{life:.34,hpx:112,wpx:126,blend:'lighter'});else if(/^s5/.test(b.kind||''))combatAtlasFx(b.x,b.y,'cfx_stage5_xeno_projectiles',4,3,8,4,{life:.30,hpx:102,wpx:116,blend:'lighter'});else if(b.kind==='s1jungleMissile') s1CombatImpact(b.x,b.y,false,46); else if(!b._ownInterceptFX&&(typeof enemyOrdnanceElement!=='function'||!enemyOrdnanceElement(b)))explode(b.x,b.y,7,'red'); if(!pb.pierce) pb.dead=true; break; }
       }
       if(b.dead){if(typeof ordnanceBreak1002==='function')ordnanceBreak1002(b);continue;}
     }
@@ -37925,6 +37931,10 @@ function triggerVictory(){
    BOSS LOGIC
    ============================================================ */
 function bossHitTest(x,y){
+  if(boss?._cb112Boss&&typeof cb112BossContact==='function'){
+    if(!cb112BossContact(boss,x,y))return false;
+    _lastHitX=x;_lastHitY=y;return true;
+  }
   if(boss&&boss._s7mod)return s7mAt(boss,x,y)!==null;
   if(!boss) return false;
   if(boss._vile&&boss._v24&&boss._v24.pattern&&boss._v24.pattern.type==='mirror'&&boss._v24.pattern.t<.9)return false;
@@ -37941,18 +37951,16 @@ function bossHitTest(x,y){
   if(boss._rebels)return rebelSquadHitTest(boss,x,y);
   if(boss._hammer){
     if(boss._noHit||boss.dead)return false;const h=boss._hammer;boss._hammerModuleHit=null;
-    const head=hammerHeadPoint(boss),hammerX=head.x,hammerY=head.y;
-    if(hammerWeaponTargetable(boss)&&dist2(x,y,hammerX,hammerY)<34*34){boss._hammerModuleHit='hammer';return true;}
-    /* ⚠ THE RAISED HAMMER SITS INSIDE THE TOP OF THE BODY'S 72px CIRCLE (0928, measured: head y 107,
-       body centre 174). Anything fired upward entered the body circle first, so during the heal no
-       round and no missile could ever reach the hammer from below - Mike's "shooting the missile into
-       his hammer didnt ... stop the healing". While the heal charges, rounds in the column under the
-       hammer pass the body and the hammer itself (+/-40px) is what they hit - so the missile is seen
-       to fly into the hammer, not to burst on the hull in front of the pilot. */
-    const _R=h.recovery;
-    if(_R&&_R.status==='charging'&&hammerWeaponTargetable(boss)&&Math.abs(x-hammerX)<40&&y>hammerY-40&&y<boss.y+72){
-      if(y<=hammerY+40){boss._hammerModuleHit='hammer';return true;}
-      return false;}
+    if(hammerWeaponTargetable(boss)){
+      const head=hammerHeadPoint(boss),hammerX=head.x,hammerY=head.y;
+      if(dist2(x,y,hammerX,hammerY)<34*34){boss._hammerModuleHit='hammer';return true;}
+      /* During recovery, rounds in the column under the raised hammer pass the
+         body circle so they can reach the actual weapon. */
+      if(h.recovery?.status==='charging'&&Math.abs(x-hammerX)<40&&y>hammerY-40&&y<boss.y+72){
+        if(y<=hammerY+40){boss._hammerModuleHit='hammer';return true;}
+        return false;
+      }
+    }
     if(['chain_warn','chaingun','chain_cool'].includes(h.state)&&!h.chainDestroyed&&hammerBlasterHit(boss,x,y)){boss._hammerModuleHit='chaingun';return true;}
     const r=h.state==='ball'?54:72*hammerDepthScale(boss);return dist2(x,y,boss.x,boss.y)<r*r;
   }
@@ -38006,6 +38014,7 @@ function hitBoss(dmg){
   /* MECH: route the hit to whichever component is under the impact, so shooting an arm breaks
      THAT arm. Front-to-back, so the topmost piece takes it. During assembly nothing is hittable. */
   if(!boss||boss.dead) return;
+  if(boss._cb112Boss&&boss._noHit&&!boss._cb112Counter)return;
   if(boss._vile&&boss._vCloneHit!=null){const _ci=boss._vCloneHit;boss._vCloneHit=null;
     if(boss._v24&&boss._v24.pattern&&_ci!==boss._v24.pattern.real){vile25FakeHit(boss,_ci);return;}}
   if(boss.kind==='damkeeper'&&boss._ovIntro&&!boss._ovIntro.done)return;
@@ -39677,12 +39686,13 @@ function bossDie(){
   /* Only the actual Stage-9 boss death grants Laser Mist. Entering the stage, seeing the boss,
      or exhausting continues on it never touches this flag. */
   if(run.stage===9&&typeof laserMistUnlock==='function')laserMistUnlock();
-  if(run.stage===5&&boss&&boss._hammer&&typeof chaingunUnlock==='function')chaingunUnlock();
+  if(run.stage===5&&boss&&boss._hammer&&!boss._ca1205&&typeof chaingunUnlock==='function')chaingunUnlock();
   if(run.stage===4&&typeof yuriLightningOrbGrantStage4==='function')yuriLightningOrbGrantStage4();
   /* the debrief names the boss you just beat, and by then the object is gone - so the name is
      taken here, at the one moment it is certainly correct, rather than re-derived from a kind. */
   try{ if(boss&&boss.name) run._lastBossName=String(boss.name); }catch(_bn){}
   boss.dead=true; boss.dying=0; boss._blasted=false; bossActive=false; bossDefeated=true;
+  if(boss._cb112Boss&&typeof s911Cancel==='function')s911Cancel(boss);
   if(run.stage===4)stage4DefeatStart(boss);
   /* Side cores are real destructible units, but none may linger after their carrier dies. */
   if(boss._s4war&&boss._s4war.coreTurrets)for(const t of boss._s4war.coreTurrets){
@@ -40848,6 +40858,7 @@ function updateBoss(dt){
      has to run for a beat AFTER the merge so the Sovereign teleports out of the ring, never
      advanced. Measured: ringT stayed at 0.00 through the whole tidal phase. The tick returns FALSE
      on 'tidal', so this line's early-return behaviour is identical; only the clock now runs. */
+  if(b._cb112Boss&&!b.dead&&typeof cb112BossTick==='function'){cb112BossTick(b,dt);return;}
   if(b._s9rift&&!b.dead){s9VoidHorizonTick(b,dt);return;}
   if(b._s9fusion && s9FusionBossTick(b,dt)) return;
   /* ⚠ THE RAKE NEEDS A TICK ON EVERY PATH THAT CAN OWN ONE (drop 0812o). shipBossManoeuvre ticks
@@ -45013,6 +45024,7 @@ function drawBoss(){
   _bossFade = 1;
 }
 function drawBossInner(){
+  if(boss?._cb112&&boss._cb112Boss){s911Draw(boss);return;}
   if(boss&&boss._s9rift){s9VoidHorizonDraw(boss);return;}
   if(boss&&boss._hammer){hammerBossDraw(boss);return;}
   if(boss&&boss._whv){warhiveDraw(boss);return;}
@@ -49195,7 +49207,7 @@ function tankInit(e){
     const order=Math.max(0,e._order|0);
     e._burstCd=.46+order*.26;e._shotCd=.62+order*.34;
   } else e._dir8=(Math.random()*8)|0;
-  if(e._lvlY==null) e._lvlY=((typeof levelSrcY==='function')?levelSrcY():0)+e.y;
+  if(e._lvlY==null) e._lvlY=(typeof groundTrafficSourceY==='function'?groundTrafficSourceY():levelSrcY())+e.y;
 }
 function tankPickDir(e){
   const base=(e._dir8==null?0:e._dir8), turns=[1,-1,2,-2,3,-3,4,0];
@@ -49229,6 +49241,7 @@ function tankDriveStep(e,dist){
   return true;
 }
 function tankMotionTick(e,dt,maxSpd){
+  if(typeof groundTrafficWaiting==='function'&&groundTrafficWaiting(e,dt))return;
   if(!e._tank) tankInit(e);
   e._phT-=dt;
   if(e._phase==='drive'){
@@ -49248,10 +49261,12 @@ function tankMotionTick(e,dt,maxSpd){
       e._phase='drive'; e._phT=rnd(1.6,3.2);
     }
   }
-  if(typeof _lastScrollDy!=='undefined') e.y += _lastScrollDy;
-  tankDriveStep(e,e._spd*dt);
+  if(typeof groundTrafficSourceY==='function'&&groundTrafficVehicle(e))e.y=e._lvlY-groundTrafficSourceY();
+  else if(typeof _lastScrollDy!=='undefined')e.y+=_lastScrollDy;
+  const trackDistance=e._spd*dt;
+  const moved=tankDriveStep(e,trackDistance);
   if(e._recoil>0) e._recoil-=dt;                         // draw-only kick; never moves the footprint
-  e._wheelT += Math.abs(e._spd)*dt*0.25;                    // wheels/tracks roll with the hull
+  if(moved) e._wheelT+=Math.abs(trackDistance)*.25;       // halt the tracks when a road or hull blocks the move
   /* Do not collapse a staged tank file back onto y=-80. Stage-1 files carry their own entry
      rows; preserving each lower bound keeps their padded square hitboxes distinct off-screen. */
   const vt=(typeof viewTopY==='function')?viewTopY():0;
@@ -52657,10 +52672,11 @@ function _drawEffectsInner(){
   // Resolve shared particle plates/tints once per frame, not once per spark.
   // Image decode cannot complete midway through this synchronous draw.
   const particlePlates=new Map();
+  const particleComposite=ctx.globalCompositeOperation;
   const matrix=typeof ctx.getTransform==='function'&&ctx.getTransform();
   const clip=matrix&&matrix.b===0&&matrix.c===0&&matrix.a>0&&matrix.d>0&&
     !ctx.shadowBlur&&!ctx.shadowOffsetX&&!ctx.shadowOffsetY&&(!ctx.filter||ctx.filter==='none')&&
-    ctx.globalCompositeOperation==='source-over'?
+    particleComposite==='source-over'?
     {left:(-matrix.e-2)/matrix.a,right:(cv.width-matrix.e+2)/matrix.a,
      top:(-matrix.f-2)/matrix.d,bottom:(cv.height-matrix.f+2)/matrix.d}:null;
   // particles
@@ -52741,7 +52757,6 @@ function _drawEffectsInner(){
         ctx.globalAlpha=1;continue;
       }
     }
-    ctx.globalAlpha=a;
     /* MIKE'S OWN SHOCKWAVE AND SHRAPNEL (drop 0801ev). Mike: "your not using our
      shockwave and decal graphics i gave you, or shrapnel."
 
@@ -52751,22 +52766,17 @@ function _drawEffectsInner(){
 
      Preference order is now: Mike's plate if it is registered, the DeathFX plate
      otherwise. Nothing is lost if a set is missing. */
-  const _shockK = 'ngm_shock_'+Math.max(0,Math.min(7,Math.floor((Math.max(0,p.t)/p.life)*8)));
-  const _shrapK = 'ndbr_'+(((p._seed||0)+Math.floor(p.t*14))%8);
-  const _dfx = p.flashring
-      ? ((XART._src && XART._src[_shockK]) ? _shockK
-         : ('nring_'+Math.max(0,Math.min(7,Math.floor((Math.max(0,p.t)/p.life)*8)))))
-      : p.chunk
-      ? ((XART._src && XART._src[_shrapK]) ? _shrapK : null)
-      : null;
-  const _dfxOld = p.flashring ? ('nring_'+Math.max(0,Math.min(7,Math.floor((Math.max(0,p.t)/p.life)*8))))
-               : p.chunk     ? p._ck
-               :               p._sk;
+    const frame=Math.min(7,Math.floor(age*8));
+    let _dfx=null;
+    if(p.flashring){
+      const ringFrame=Math.max(0,frame),shock='ngm_shock_'+ringFrame;
+      _dfx=XART._src?.[shock]?shock:'nring_'+ringFrame;
+    }else if(p.chunk){
+      _dfx='ndbr_'+(((p._seed||0)+Math.floor(p.t*14))%8);
+    }
     const _pk = (_dfx && typeof XART!=='undefined' && XART._src && XART._src[_dfx] && XART.rdy(_dfx))
               ? _dfx
-              : ( p.flashring ? ('nx_small_'+Math.min(7,Math.floor((p.t/p.life)*8)))
-                : p.chunk     ? (SMOKE_FAM+'_'+Math.min(7,Math.floor((p.t/p.life)*8)))
-                :               ('nx_small_'+Math.min(7,Math.floor((p.t/p.life)*8))) );
+              : (p.chunk&&!p.flashring?SMOKE_FAM:'nx_small')+'_'+frame;
     const _plateKey=_pk+'|'+(p.color||'');
     let _plate=particlePlates.get(_plateKey);
     if(_plate===undefined){
@@ -52775,10 +52785,12 @@ function _drawEffectsInner(){
       particlePlates.set(_plateKey,_plate);
     }
     if(_plate){
-      ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=a*0.92;
+      ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.92;
       ctx.drawImage(_plate,p.x-size/2,p.y-size/2,size,size);
-      ctx.restore();
+      ctx.globalCompositeOperation=particleComposite;ctx.globalAlpha=1;
+      continue;
     }
+    ctx.globalAlpha=a;
     /* THE FAKE DECALS ARE GONE (drop 0801de). Mike: "when enemies dies, Ive
        noticed these fake decals?" They were canvas primitives — a stroked arc for
        the shockwave, a filled RECTANGLE for every piece of debris, a filled
@@ -52793,7 +52805,7 @@ function _drawEffectsInner(){
        Every particle keeps its existing physics; only the pixels change. Falls
        back to the old primitive if a frame has not decoded yet, so a cold loader
        never drops a death. */
-    else if(p.flashring){
+    if(p.flashring){
       const _rf=Math.min(7, Math.max(0, Math.floor((p.t/p.life)*8)));
       const _rk='nring_'+_rf;
       const _ri=(typeof XART!=='undefined'&&XART._src&&XART._src[_rk]&&XART.rdy(_rk))
@@ -58221,6 +58233,7 @@ function bossAttack(){
    commits the projectile to that launch heading.  The interceptor is intentionally projectile-
    free: it circles once and becomes the projectile, matching Mike's Fire-Shark specification.
    ============================================================ */
+const S3_ICE_PLATE_SCALE=1.9;
 const S3ICE={
   s3mine:       {art:'mine',       hp:18,w:42,h:42,score:700},
   s3interceptor:{art:'interceptor',hp:15,w:38,h:40,score:760},
@@ -58243,6 +58256,8 @@ function stage3Muzzle(e,ox,oy,scale,life,fam){
 }
 function s3IceTick(e,dt){
   const K=e._s3ice,I=S3ICE[K]; if(!I) return;
+  const tracked=K==='s3tank'||K==='s3crawler'||K==='s3artillery';
+  if(tracked&&typeof groundTrafficWaiting==='function'&&groundTrafficWaiting(e,dt))return;
   e._s3t=(e._s3t||0)+dt;
   const W=worldWidth(),aim=(p)=>aimPlayer(p.x,p.y);
   const fire=(p,a,sp,kind,opts)=>{
@@ -58312,15 +58327,17 @@ function s3IceTick(e,dt){
     }
     if(e.x<-60||e.x>W+60)e.dead=true;
   }else if(K==='s3crawler'){
-    // ICE CRAWLER: plants its claws, follows slowly, then lobs a fixed three-shell mortar fan.
-    if(e.y<VH*.32)e.y+=43*dt;else{const dx=clamp(targetShip(e.x,e.y).x-e.x,-1,1);e.x+=dx*32*dt;}
+    // The crawler advances on its treads and braces to fire from its lane.
+    if(typeof groundTrafficTrack==='function')groundTrafficTrack(e,e._s3Act?0:26,dt);
+    else if(e.y<VH*.32)e.y+=43*dt;
     if(!e._s3Act&&(e._fcd=(e._fcd==null?1.1:e._fcd)-dt)<=0){
       e._fcd=rnd(2.2,2.9)/DIFF.eFire;
       queue(()=>{const p=s3Hardpoint(e,0,.31),a=aim(p);for(const o of [-.24,0,.24])fire(p,a+o,1.65,'s3mortar',{silent:o!==0,accel:.65,max:3.1});stage3Muzzle(e,0,.31,.92,.17);shake=Math.max(shake,2);},.76,.42);
     }
   }else if(K==='s3tank'){
     // SNOW TANK: terrain-locked heavy cannon; one obvious shell and two slower crystal escorts.
-    if(e.y<VH*.27)e.y+=46*dt;else e.y+=emplaceStep(e,dt);
+    if(typeof groundTrafficTrack==='function')groundTrafficTrack(e,e._s3Act?0:36,dt);
+    else if(e.y<VH*.27)e.y+=46*dt;else e.y+=emplaceStep(e,dt);
     if(!e._s3Act&&(e._fcd=(e._fcd==null?1.2:e._fcd)-dt)<=0){
       e._fcd=rnd(2.6,3.3)/DIFF.eFire;
       queue(()=>{const p=s3Hardpoint(e,0,.46),a=aim(p);fire(p,a,2.1,'s3shell',{accel:1.15,max:4.7});
@@ -58335,7 +58352,8 @@ function s3IceTick(e,dt){
     }
   }else if(K==='s3artillery'){
     // FROST ARTILLERY: long bore tell and a descending three-lane barrage, fixed at release.
-    if(e.y<VH*.20)e.y+=38*dt;else e.y+=emplaceStep(e,dt);
+    if(typeof groundTrafficTrack==='function')groundTrafficTrack(e,e._s3Act?0:22,dt);
+    else if(e.y<VH*.20)e.y+=38*dt;else e.y+=emplaceStep(e,dt);
     if(!e._s3Act&&(e._fcd=(e._fcd==null?1.3:e._fcd)-dt)<=0){
       e._fcd=rnd(3.2,4.0)/DIFF.eFire;
       queue(()=>{const p=s3Hardpoint(e,0,.49),a=aim(p);for(const o of [-.17,0,.17])fire(p,a+o,1.45,'s3mortar',{silent:o!==0,accel:.9,max:4.0,szMul:1.18});stage3Muzzle(e,0,.49,1.12,.19);shake=Math.max(shake,5);},.90,.52);
@@ -58352,7 +58370,7 @@ function drawS3Ice(e){
     const st=frac<=.35?'critical':'damaged';key='s3dmg_'+I.art+'_'+st+'_'+(Math.floor((e.t||0)*9)%8);
   }else key='s3atk_'+I.art+'_0';
   if(!XART.rdy(key)){key=nefArtFor(e);if(!XART.rdy(key))return false;}
-  const im=XART.get(key),dh=e.h*1.9,dw=dh*(im.naturalWidth/im.naturalHeight);
+  const im=XART.get(key),dh=e.h*S3_ICE_PLATE_SCALE,dw=dh*(im.naturalWidth/im.naturalHeight);
   e._drawW=dw;e._drawH=dh;
   ctx.save();ctx.translate(e.x,e.y);if(e.spin)ctx.rotate(e.spin);
   ctx.drawImage(im,-dw/2,-dh/2,dw,dh);
@@ -70036,6 +70054,7 @@ MENU_BACK[GS.DEBUG]=GS.TITLE;
 MENU_BACK[GS.HELP]=GS.TITLE;   // BACK / Esc / pad-B leaves HELP the way it leaves every other menu
 var debugUnlocked=false;
 var debugFight=null;            // {stage, role:'mini'|'boss', kind, name, t, spawned}
+let debugFightStarting=false;
 var _bmHost=false;
 try{ const _q=new URLSearchParams(location.search); _bmHost=(_q.get('bossmode')==='1'); if(_q.get('debug')==='1'||_bmHost) debugUnlocked=true; }catch(_dq){}
 const debugMenu={row:0, col:1, pilot:0, autoRec:false, overrides:false, sceneOverlay:false, msg:'', msgT:0};
@@ -70095,8 +70114,8 @@ function debugOpen(){
   debugMenu.msgT=0; drawDebugMenu._md=true; setState(GS.DEBUG);
 }
 /* ---- the fight list: one entry per authored slot, straight off STAGES and SUBBOSS ------------ */
-const DEBUG_BOSS_NAMES={spacebomber:'TEMPEST SPACE ECLIPSE',siegebomber:'ECLIPSE SIEGE BOMBER',chromehammer:'CHROMIUM HAMMER',warhive:'WARHIVE CARRIER', razorback:'RAZORBACK SIEGE TANK', tempestleviathan:'TEMPEST LEVIATHAN', tempestbrothers:'TEMPEST LEVIATHAN BROTHERS', damkeeper:'JUNGLE OVERLORD-X', vileexistence:'BLACK COCOON', tidalfusion:'WARP SENTINELS',
-  voidhorizon:'EVENT HORIZON', chaosharrier:'CHAOS HARRIER', quadlaser:'QUAD-LASER GUNSHIP', hellwing:'HELLWING DEATH CARRIER',
+const DEBUG_BOSS_NAMES={spacebomber:'TEMPEST SPACE ECLIPSE',siegebomber:'ECLIPSE SIEGE BOMBER',chromehammer:'CHRONOS',warhive:'WARHIVE CARRIER', razorback:'RAZORBACK SIEGE TANK', tempestleviathan:'TEMPEST LEVIATHAN', tempestbrothers:'TEMPEST LEVIATHAN BROTHERS', damkeeper:'JUNGLE OVERLORD-X', vileexistence:'BLACK COCOON', tidalfusion:'WARP SENTINELS',
+  currentbreaker:'CURRENT BREAKER', voidhorizon:'EVENT HORIZON', chaosharrier:'CHAOS HARRIER', quadlaser:'QUAD-LASER GUNSHIP', hellwing:'HELLWING DEATH CARRIER',
   dreadnought:'HELLFIRE GUNSHIP', wargod:'THE WAR GOD', spider:'ARACHNON MK-IX', leviathan:'LEVIATHAN CORE',
   ironrev:'IRON REVENANT', cesspool:'CESSPOOL LEVIATHAN', unitybreaker:'UNITY BREAKER', magmacolossus:'MAGMA COLOSSUS'};
 function debugBossName(kind){
@@ -70130,7 +70149,9 @@ function debugStartFight(entry, opts){
   if(opts.pilot){ const i=PILOTS.findIndex(function(p){ return p.key===opts.pilot; }); if(i>=0) pilotIndex=i; }
   else pilotIndex=clamp(debugMenu.pilot|0,0,PILOTS.length-1);
   coopOn=false; PENDING_STAGE=1;
-  startRun(entry.stage);                               // the stage as play builds it
+  debugFightStarting=true;
+  try{startRun(entry.stage);}                          // the stage as play builds it
+  finally{debugFightStarting=false;}
   debugFight={stage:entry.stage, role:entry.role, kind:entry.kind, name:entry.name, t:0, spawned:false};
   debugJump(entry);
   setState(GS.PLAY);
@@ -74553,6 +74574,7 @@ function drawWorld(dt){
     ctx.translate(Math.sin(cameraShakePhase*36)*impact*.48,Math.sin(cameraShakePhase*29+1.1)*impact*.42);
   }
   drawBG(dt);
+  if(typeof groundTrafficAlign==='function')groundTrafficAlign();
   if(run.stage===6&&typeof ca111DrawOverflight==='function')ca111DrawOverflight(true);
   if(typeof drawS7FinalPortalWorld==='function')drawS7FinalPortalWorld();
   /* ⚠ THE OLD PARALLAX CLOUD LAYER IS GONE (0819f) — the pack ships four cloud families and

@@ -1,0 +1,3 @@
+"use strict";
+// Built by _BUILD_SOURCE/tidal_jet_1202/build.py.
+const TIDAL_JET_ART={"hull":{"key":"ts58_jet_hull","path":"assets/game/levels/stage_09/boss/tidal_jet_1202/pressure-jet.webp","cw":320,"ch":256,"cols":4,"frames":36,"pivot":[160,128]},"rupture":{"key":"ts58_jet_break","path":"assets/game/levels/stage_09/boss/tidal_jet_1202/pressure-break.webp","cw":320,"ch":320,"cols":4,"frames":48,"pivot":[160,160]},"mounts":[[86,126],[160,104],[232,126],[160,211]],"bounds":[[13,11,120,229],[119,5,200,194],[199,11,308,229],[141,186,180,251]],"durations":[0.055,0.06,0.07,0.075,0.08,0.09,0.1,0.11,0.13,0.15,0.185,0.22]};

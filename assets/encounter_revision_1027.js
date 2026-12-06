@@ -8,11 +8,14 @@ for(const a of Object.values(ER28_ART))XART._src[a.key]=a.path;
 function er28Blit(name,f,x,y,hit=false){const a=ER28_ART[name+(hit?'_hit':'')]||ER28_ART[name];if(!a||!XART.rdy(a.key))return false;
  f=((f|0)%a.frames+a.frames)%a.frames;ctx.drawImage(XART.get(a.key),(f%a.cols)*a.cw,Math.floor(f/a.cols)*a.ch,a.cw,a.ch,Math.round(x-a.pivot[0]),Math.round(y-a.pivot[1]),a.cw,a.ch);return true;}
 function er28Dir(a){return((Math.round(a*64/TAU)%64)+64)%64;}
-function er28AlphaAt(name,f,x,y){const a=ER28_ART[name];if(!a||!XART.rdy(a.key))return false;const px=Math.floor(x+a.pivot[0]),py=Math.floor(y+a.pivot[1]);if(px<0||py<0||px>=a.cw||py>=a.ch)return false;
+function er28AlphaAt(name,f,x,y){const a=ER28_ART[name];if(!a)return false;const px=Math.floor(x+a.pivot[0]),py=Math.floor(y+a.pivot[1]);
+ if(!(px>=0&&py>=0&&px<a.cw&&py<a.ch)||!XART.rdy(a.key))return false;
  f=((f|0)%a.frames+a.frames)%a.frames;
  const packed=typeof BOF_CONTACT_MASKS!=='undefined'&&BOF_CONTACT_MASKS.get(a.key);
  if(packed&&packed.width===a.cw&&packed.height===a.ch&&packed.frames===a.frames&&packed.directions===1)return bofContactMaskPixel(packed,f,0,py*a.cw+px);
- const id=name+':'+f;let alpha=ER28.alpha.get(id);if(!alpha){const c=document.createElement('canvas');c.width=a.cw;c.height=a.ch;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(XART.get(a.key),f%a.cols*a.cw,Math.floor(f/a.cols)*a.ch,a.cw,a.ch,0,0,a.cw,a.ch);const data=g.getImageData(0,0,a.cw,a.ch).data;alpha=Uint8Array.from({length:a.cw*a.ch},(_,i)=>data[i*4+3]);ER28.alpha.set(id,alpha);}return alpha[py*a.cw+px]>48;}
+ const id=name+':'+f;let alpha=ER28.alpha.get(id);if(!alpha){const c=document.createElement('canvas');c.width=a.cw;c.height=a.ch;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(XART.get(a.key),f%a.cols*a.cw,Math.floor(f/a.cols)*a.ch,a.cw,a.ch,0,0,a.cw,a.ch);const data=g.getImageData(0,0,a.cw,a.ch).data;
+  alpha=new Uint8Array(a.cw*a.ch);for(let i=0;i<alpha.length;i++)alpha[i]=data[i*4+3];ER28.alpha.set(id,alpha);
+ }return alpha[py*a.cw+px]>48;}
 stageLoadBegin=function(n,keys){const names=Object.keys(ER28_ART).filter(k=>n===6?/rook|carrier|hull|clean/.test(k):n===7?/tank|warden|core|canister|rear|front|toxic/.test(k):n===8?/^(head_|herald_|death_ball|pentagram|tornado|nuke|lightning|code_round|dark|red_flash)/.test(k):false);
  return ER28.base.load.call(this,n,[...(keys||[]),...names.map(k=>ER28_ART[k].key)]);};
 function er28Stage6Boss(){return run.stage===6&&!!(boss&&!boss.dead&&['warhive','thunderhead','rebelsquad'].includes(boss.kind));}

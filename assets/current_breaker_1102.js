@@ -1,7 +1,7 @@
 "use strict";
 /* CB112: Current Breaker's authored liquid arsenal. Native HP, damage,
    shared cues, defensive clears, hit flashes and death remain the owners. */
-const CB112={base:{plan:buildStagePlan,spawn:spawnEnemy,tick:s911Tick,visual:s911Visual,guns:s911Guns,draw:s911Draw,shot:s911Projectile,
+const CB112={base:{spawn:spawnEnemy,tick:s911Tick,visual:s911Visual,guns:s911Guns,draw:s911Draw,shot:s911Projectile,
  play:updatePlay,targets:_lockTargets,cancel:s911Cancel,bg:drawBG,load:stageLoadBegin,begin:beginStage,
  intercept:enemyOrdnanceCanIntercept,break:ordnanceBreak1002},balls:[],fx:[],events:[],serial:0};
 for(const B of Object.values(CB112_ART.banks))XART._src[B.key]=B.path;
@@ -11,6 +11,23 @@ function cb112Log(e,event,data={}){CB112.events.push({id:e?._s911?.id,event,t:ef
 function cb112Set(e,phase){const q=e._cb112;Object.assign(q,{phase,t:0,beat:0,round:0,flightNext:null,from:{x:e.x,y:e.y}});e._s911.phase=phase;e._s911.t=0;e._s911.attack=phase;cb112Log(e,'phase',{phase});}
 function cb112Init(e){if(e._cb112)return e._cb112;const q=e._cb112={age:0,t:0,phase:'entry',scale:1,dark:0,human:false,cycleDone:false,home:clamp(e.x,camLeftX()+100,camRightX()-100),baseW:e.w,baseH:e.h,entryY:e.y};
  e._noBodyContact=true;cb112Set(e,'entry');return q;}
+function cb112BossInit(b){
+ const M=S911_ART.models.current;
+ b.x=worldWidth()/2;b.y=viewTopY()-M.span*.68;
+ b.w=M.extent[0]*M.span/256+10;b.h=M.extent[1]*M.span/256+10;
+ b._s911={id:++S911.serial,model:'current',head:Math.PI/2,fired:[],beams:[],lanes:[]};
+ b._noHit=true;
+ b._spaceContact=shot=>cb112BossContact(b,shot.x,shot.y,Math.min(12,Math.max(shot.w||0,shot.h||0)/2));
+ cb112Init(b);
+}
+function cb112BossContact(b,x,y,radius=0){
+ return !b.dead&&!b._noHit&&s911OpaqueAt(b,x,y,radius);
+}
+function cb112BossTick(b,dt){
+ cb112Tick(b,dt);
+ b.enter=b._cb112.phase==='entry'||b._cb112.phase==='transform';
+ b._noHit=cbgLiquid(b)||cbgDepth(b)||!s9fOnScreen(b);
+}
 function cb112Scale(e){return s911M(e).span/256*(e._cb112?.scale??1);}
 function cb112Point(e,p){const k=cb112Scale(e);return{x:e.x+(p[0]-192)*k,y:e.y+(p[1]-192)*k,angle:Math.PI/2};}
 function cb112Action(e){const q=e._cb112,t=q.t;if(q.phase==='grenade-charge')return 0;
@@ -60,15 +77,21 @@ function cb112Intercept(dt){for(const b of eBullets)if(!b.dead&&b._cb112Wave){co
  }}}
 function cb112Effects(dt){for(const f of CB112.fx)f.t+=dt;CB112.fx=CB112.fx.filter(f=>f.t<f.life);
  for(const F of CB112.balls){if(F.done)continue;if(!cb112Live(F.e)){F.done=true;if(F.q)F.q.dead=true;continue;}F.t+=dt;
- if(F.returning){const r=F.returning;r.t+=dt;const u=clamp(r.t/.72,0,1);F.x=lerp(r.x,F.e.x,u);F.y=lerp(r.y,F.e.y,u);F.size=lerp(r.size,12,u);if(u>=1){F.done=true;const before=F.e.hp,save=_dmgBullet,src=_dmgSrc,seat=_shooter;_dmgBullet=null;_dmgSrc='missile';shooterSet(r.seat);try{hitEnemy(F.e,22);}finally{_dmgBullet=save;_dmgSrc=src;shooterSet(seat);}cb112Splash(F.e,F.e.x,F.e.y,82);cb112Log(F.e,'roller-counter-hit',{id:F.id,damage:before-F.e.hp});}}
+ if(F.returning){const r=F.returning;r.t+=dt;const u=clamp(r.t/.72,0,1);F.x=lerp(r.x,F.e.x,u);F.y=lerp(r.y,F.e.y,u);F.size=lerp(r.size,12,u);if(u>=1){F.done=true;const before=F.e.hp,save=_dmgBullet,src=_dmgSrc,seat=_shooter;_dmgBullet=null;_dmgSrc='missile';shooterSet(r.seat);try{
+  if(F.e===boss){
+   const hitX=_lastHitX,hitY=_lastHitY;
+   _lastHitX=boss.x;_lastHitY=boss.y;boss._cb112Counter=true;
+   try{hitBoss(22);}finally{boss._cb112Counter=false;_lastHitX=hitX;_lastHitY=hitY;}
+  }else hitEnemy(F.e,22);
+ }finally{_dmgBullet=save;_dmgSrc=src;shooterSet(seat);}cb112Splash(F.e,F.e.x,F.e.y,82);cb112Log(F.e,'roller-counter-hit',{id:F.id,damage:before-F.e.hp});}}
  else if(F.q){F.size=Math.min(58,12+F.t*24);F.q.w=F.q.h=F.size*.65;F.x=F.q.x;F.y=F.q.y;if(F.q.dead||!eBullets.includes(F.q)){F.done=true;cb112Splash(F.e,F.x,F.y,85);}}
  }CB112.balls=CB112.balls.filter(F=>!F.done);}
-function cb112Warn(e,x,y,angle,progress,width=80,len=900){combatWarningDraw(e,{x,y,ex:x+Math.cos(angle)*len,ey:y+Math.sin(angle)*len,width,progress:clamp(progress,0,1),fieldOnly:true});}
+function cb112Warn(e,x,y,angle,progress,width=80,len=900){combatWarningDraw(e,{x,y,ex:x+Math.cos(angle)*len,ey:y+Math.sin(angle)*len,width,len,progress:clamp(progress,0,1),fieldOnly:true});}
 function cb112Tick(e,dt){if(!cb112Live(e))return;const q=cb112Init(e),A=e._s911;q.age+=dt;q.t+=dt;q.beat-=dt;A.age=q.age;A.t=q.t;A.head=A.head??Math.PI/2;e.shoots=e.armed=false;
  const dark=['grenade-charge','grenades'].includes(q.phase)?.61:0;q.dark+=clamp(dark-q.dark,-dt*1.7,dt*1.7);
- if(bossActive||subBossActive||bossDefeated||q.age>64){if(q.phase!=='retreat'){s911Cancel(e);cb112Set(e,'retreat');}}
+ if(!e._cb112Boss&&(bossActive||subBossActive||bossDefeated||q.age>64)){if(q.phase!=='retreat'){s911Cancel(e);cb112Set(e,'retreat');}}
  const cx=(camLeftX()+camRightX())/2,homeY=PLAY.y+150;
- if(q.phase==='entry'){A.head=Math.PI/2;q.entryY+=170*dt;const taper=clamp((homeY-q.entryY)/65,0,1);e.x=q.home+Math.sin(q.age*8)*22*taper;e.y=q.entryY+Math.cos(q.age*8)*11*taper;if(q.entryY>=homeY){e.y=homeY;if(!s911Live(S911.heavy)||S911.heavy===e){S911.heavy=e;cb112Set(e,'transform');cb112Cue(e,'cfComboWater',.5);}}}
+ if(q.phase==='entry'){A.head=Math.PI/2;q.entryY+=170*dt;const taper=clamp((homeY-q.entryY)/65,0,1);e.x=q.home+Math.sin(q.age*8)*22*taper;e.y=q.entryY+Math.cos(q.age*8)*11*taper;if(q.entryY>=homeY){e.y=homeY;if(e._cb112Boss||!s911Live(S911.heavy)||S911.heavy===e){if(!e._cb112Boss)S911.heavy=e;cb112Set(e,'transform');cb112Cue(e,'cfComboWater',.5);}}}
  else if(q.phase==='transform'||q.phase==='reform'){if(q.t>(q.phase==='transform'?2.65:1.9)){q.human=A.human=true;cb112Set(e,q.phase==='transform'?'grenade-charge':'tidal-charge');}}
  else if(q.phase==='grenade-charge'){q.interval=turretInterval15(.44);if(q.t>.95){cb112Set(e,'grenades');q.next=q.interval*.60;}}
  else if(q.phase==='grenades'){if(q.t>=q.next){const n=q.round,index=n%2?0:1,p=s911Guns(e)[index];cb112Grenade(e,p);cb112Cue(e,'cfComboWater',.15);q.round++;q.next+=q.interval;}if(q.t>5.2)cb112Set(e,'flight-launch');}
@@ -96,14 +119,13 @@ function cb112Tick(e,dt){if(!cb112Live(e))return;const q=cb112Init(e),A=e._s911;
  else if(q.phase==='depth-linger'){if(q.t>2.2){A.head=-Math.PI/2;cb112Set(e,'depth-return-exit');}}
  else if(q.phase==='depth-return-exit'){e.y-=310*dt;if(e.y<viewTopY()-120){e.y=viewTopY()-180;e.x=cx;A.head=Math.PI/2;cb112Set(e,'front-arrive');}}
  else if(q.phase==='front-arrive'){q.scale=Math.min(1,q.scale+dt*.65);e.y+=250*dt;if(e.y>=homeY){e.y=homeY;q.scale=1;cb112Set(e,'flight-return');}}
- else if(q.phase==='flight-return'){if(q.t>.42){q.cycleDone=true;s911Cancel(e);cb112Set(e,'retreat');cb112Log(e,'arsenal-complete');}}
+ else if(q.phase==='flight-return'){if(q.t>.42){q.cycleDone=true;s911Cancel(e);cb112Set(e,e._cb112Boss?'grenade-charge':'retreat');cb112Log(e,'arsenal-complete');}}
  else if(q.phase==='retreat'){q.dark=Math.max(0,q.dark-dt*2);e.y-=200*dt;if(e.y<viewTopY()-190)e.dead=true;}
  if(!['entry','transform','reform','marble','marble-settle'].includes(q.phase))q.human=A.human=true;
  if(['transform','reform','grenade-charge','grenades','tidal-charge','tidal','depth-charge'].includes(q.phase)){e.x+=Math.sin(q.age*1.7)*9*dt;e.y+=Math.cos(q.age*2.1)*4*dt;}
  e.w=q.baseW*q.scale;e.h=q.baseH*q.scale;A.phase=q.phase;A.t=q.t;
 }
 s911Tick=function(e,dt){return cb112Own(e)?cb112Tick(e,dt):CB112.base.tick.apply(this,arguments);};
-function currentBreakerPending112(){return run.stage===9&&!run._gp4StageX&&(warnKind==='sub'||CB112.planned&&!CB112.dispatched&&stageTimer>=11.9||enemies.some(e=>cb112Live(e)&&e._cb112&&e._cb112.age<64));}
 function cb112Flow(B,f,x,y,size,t){if(!B)return;ctx.save();ctx.globalCompositeOperation='lighter';v31Blit(B,f,Math.PI/2+Math.floor(t*24)%4*TAU/4,x,y,size,null,.45+.4*pxgStep(.5+.5*Math.sin(t*8)));ctx.restore();}
 function cb112FlightWarnings(e){const q=e._cb112,north=q.phase==='flight-warn-n',M=s911M(e),k=cb112Scale(e),ports=M.flightPalms[north?4:0],origin=north?VH+160:viewTopY()-160,dy=610/60*(north?-1:1),edge=north?VH-40:PLAY.y+40,first=Math.floor((edge-origin)/dy)+1,interval=turretInterval15(.30);q.warnLanes=[];
  cb112Warn(e,q.lane,north?VH:PLAY.y,north?-Math.PI/2:Math.PI/2,q.t/.85,65);
@@ -111,7 +133,7 @@ function cb112FlightWarnings(e){const q=e._cb112,north=q.phase==='flight-warn-n'
  // distance. This prevents accumulated half-frame errors in the side lanes.
  for(let n=0;n<5;n++){const tick=first+Math.ceil(n*interval*60-1e-7),y=origin+dy*tick,x0=q.lane+Math.sin(tick/60*7)*4;if(y<PLAY.y+40||y>VH-40)continue;ports.forEach((p,i)=>{const x=x0+(p[0]-128)*k,yy=y+(p[1]-128)*k;if(yy<PLAY.y+15||yy>VH-15)return;const angle=i?0:Math.PI,len=i?camRightX()-x+30:x-camLeftX()+30;cb112Warn(e,x,yy,angle,q.t/.85,110,len);q.warnLanes.push({x,y:yy,angle,width:110});});}
 }
-s911Draw=function(e){if(!cb112Own(e))return CB112.base.draw.apply(this,arguments);const q=e._cb112;if(!q)return CB112.base.draw(e);const v=cb112Visual(e)[0],hit=e.flash>0?hitFlashColor(e):null,dying=e._dyingT!=null;
+s911Draw=function(e){if(!cb112Own(e))return CB112.base.draw.apply(this,arguments);const q=e._cb112;if(!q)return CB112.base.draw(e);const v=cb112Visual(e)[0],hit=e.flash>0?hitFlashColor(e):null,dying=e.dead||e._dyingT!=null;
  v31Blit(v.B,v.f,v.angle,e.x,e.y,v.B.cell*v.scale,hit);if(!hit&&!dying)cb112Flow(v.flow,v.f,e.x,e.y,v.B.cell*v.scale,q.age);
  const ports=s911Guns(e);if(!dying&&['grenade-charge','grenades','tidal-charge','tidal','depth-charge'].includes(q.phase)){
   const both=/tidal|depth/.test(q.phase),n=Math.floor(q.t/(q.interval||.44)),chosen=n%2?0:1;
@@ -126,15 +148,13 @@ s911Projectile=function(b){if(b?._cb112Roller){const F=b._cb112Roller;v31Blit(CB
  return CB112.base.shot.apply(this,arguments);};
 drawNavalFlashes=(()=>{const base=drawNavalFlashes;return function(){const r=base.apply(this,arguments);for(const f of CB112.fx)v31Blit(S911_ART.banks.water_splash,Math.min(7,Math.floor(f.t/f.life*8)),Math.PI/2,f.x,f.y,f.size);
  for(const F of CB112.balls)if(F.returning&&!F.done){v31Blit(CB112_ART.banks.roller,Math.floor(F.t*32)%16,Math.PI/2,F.x,F.y,F.size);cb112Flow(CB112_ART.banks.roller_flow,Math.floor(F.t*32)%16,F.x,F.y,F.size,F.t);}return r;};})();
-drawBG=function(){const r=CB112.base.bg.apply(this,arguments);const dark=Math.max(0,...enemies.filter(cb112Live).map(e=>e._cb112?.dark||0));if(dark>0){ctx.save();ctx.fillStyle='rgba(0,3,13,'+dark+')';ctx.fillRect(camLeftX(),viewTopY(),viewW(),VH-viewTopY());ctx.restore();}return r;};
+drawBG=function(){const r=CB112.base.bg.apply(this,arguments);const dark=Math.max(bossActive&&boss?._cb112Boss?boss._cb112?.dark||0:0,...enemies.filter(cb112Live).map(e=>e._cb112?.dark||0));if(dark>0){ctx.save();ctx.fillStyle='rgba(0,3,13,'+dark+')';ctx.fillRect(camLeftX(),viewTopY(),viewW(),VH-viewTopY());ctx.restore();}return r;};
 enemyOrdnanceCanIntercept=function(b){return b?._cb112Roller?false:CB112.base.intercept.apply(this,arguments);};
 ordnanceBreak1002=function(b){if(b?._cb112Roller){const F=b._cb112Roller;if(!F.done&&!F.returning){F.done=true;cb112Splash(F.e,b.x,b.y,100);}return;}return CB112.base.break.apply(this,arguments);};
 _lockTargets=function(){const list=CB112.base.targets.apply(this,arguments);for(const F of CB112.balls)if(!F.done&&!F.returning&&F.q&&!F.q.dead){const b=F.q;F.target=F.target||retinaDynamicPiece(b,'cb112-roller-'+F.id,'Counterable water roller',()=>({x:b.x,y:b.y,hp:1,dead:F.done||!!F.returning||b.dead}),(d,shot)=>cb112Weapon(F,shot),58,58);F.target.w=F.target.h=F.size*.8;list.push(F.target);}return list;};
 s911Cancel=function(e){const r=CB112.base.cancel.apply(this,arguments);if(cb112Own(e)){for(const b of eBullets)if(b._s911Owner===e)b.dead=true;for(const F of CB112.balls)if(F.e===e){F.done=true;if(F.q)F.q.dead=true;}}return r;};
-updatePlay=function(dt){const at=stageTimer,hold=run.stage===9&&!run._gp4StageX&&!subBossDone&&!subBossTriggered&&!subBossActive&&warnT<=0&&stageTimer>=curStage.length*(SUBBOSS[9]?.at||.45)&&currentBreakerPending112();cb112Intercept(dt);const r=CB112.base.play.apply(this,arguments);if(hold&&stageTimer>at)stageTimer=at;cb112Effects(dt);return r;};
+updatePlay=function(dt){cb112Intercept(dt);const r=CB112.base.play.apply(this,arguments);cb112Effects(dt);return r;};
 stageLoadBegin=function(n,keys){return CB112.base.load.call(this,n,n===9?[...(keys||[]),...Object.values(CB112_ART.banks).map(b=>b.key)]:keys);};
-beginStage=function(){CB112.balls=[];CB112.fx=[];CB112.events=[];CB112.planned=CB112.dispatched=false;return CB112.base.begin.apply(this,arguments);};
-spawnEnemy=function(){const e=CB112.base.spawn.apply(this,arguments);if(cb112Live(e)){CB112.dispatched=true;cb112Init(e);}return e;};
-buildStagePlan=function(stage){const plan=CB112.base.plan.apply(this,arguments);if(stage!==9||run._gp4StageX)return plan;
- const wave=plan.find(w=>Math.abs(w.t-12.05)<.001&&String(w.fn).includes('cbreak'));if(wave){CB112.planned=true;wave._currentBreaker112=true;const native=wave.fn;wave.fn=function(){const r=native.apply(this,arguments);if(!CB112.dispatched){if(waveIdx>0)waveIdx--;_waveGap=.25;}return r;};}return plan;};
-globalThis.BOF_CURRENT_BREAKER_1102={state:CB112,art:CB112_ART,weapon:cb112Weapon,pending:currentBreakerPending112};
+beginStage=function(){CB112.balls=[];CB112.fx=[];CB112.events=[];return CB112.base.begin.apply(this,arguments);};
+spawnEnemy=function(){const e=CB112.base.spawn.apply(this,arguments);if(cb112Live(e))cb112Init(e);return e;};
+globalThis.BOF_CURRENT_BREAKER_1102={state:CB112,art:CB112_ART,weapon:cb112Weapon};

@@ -33,7 +33,9 @@ s7mSet=function(b,mode){if(!df55Own(b))return DF55.base.set.apply(this,arguments
   Object.assign(A,{mode,from:{x:b.x,y:b.y},phase:'warn',cd:0,round:0,guns:{gunL:0,gunR:.028},barrels:{gunL:0,gunR:1},hits:new Set()});
   M.warn=mode==='dc40-guns'?1.15:mode==='df55-roof'?.40:1.25;M.df55TopAge=99;
   if(mode==='dc40-ram'){
-   Object.assign(A,{end:{x:clamp(player.x,camLeftX()+100,camRightX()-100),y:VH-124},back:{x:camLeftX()+viewW()/2,y:Math.min(VH*.43,VH-245)},dash:.55});
+   const side=DC40_ART.body.cw*.5,front=DC40_ART.body.ch-DC40_ART.body.pivot[1];
+   const x=clamp(b.x,side+8,worldWidth()-side-8),y=VH-front-28;
+   Object.assign(A,{end:{x,y},back:{x,y:Math.min(b.y,y)},dash:.55});
    b._s4MiniSafe=true;combatAudio0927(b,'bossWeaponCharge',.20);
   }else b._s4MiniSafe=false;
   df55Log('attack-start',{mode,armed:df55Armed(b),x:b.x,y:b.y});

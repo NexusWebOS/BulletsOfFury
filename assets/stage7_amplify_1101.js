@@ -34,7 +34,7 @@ function s711Attach(e,model){
  if(model==='tank'||model==='crawler'){
   e.ground=true;e._groundTraffic=true;e._groundTrafficSize={w:M.spanWorld*(model==='crawler'?.82:.64),h:M.spanWorld*.96};
   if(model==='crawler')e.x=e.x<worldWidth()/2?worldWidth()*.17:worldWidth()*.83;
-  groundTrafficPlaceEntry(e);e._s711.anchor={x:e.x,y:levelSrcY()+e.y};
+  groundTrafficBeginEntry(e);
  }
  if(ground){e._s711.model='ground';e._s711.weapon=e._modTurret.weapon;e._s711.head=e._modTurret.angle||Math.PI/2;e._s711.anchor={x:e._modTurret.mapX??e.x,y:e._modTurret.mapY??levelSrcY()+e.y};e.w=e.h=58;e._drawW=e._drawH=76;e.art=S711_ART.banks.ground_base.key;}
  e._s711.hullHP=e.hp;s711Log(e,'spawn',{model:e._s711.model,hp:e.hp,shield:e._esh?.max||0});return e;
@@ -84,7 +84,7 @@ function s711Ground(e,dt){const A=e._s711,r=s711Rank(),T=targetShip(e.x,e.y);e.y
  }else if(A.phase==='recover'&&A.t>[1.45,1.12,.85][r])s711Tell(e,'tell',A.weapon==='mg'?.58:.85);
  if(e.y>VH+110)e.dead=true;
 }
-function s711Tank(e,dt){const A=e._s711,r=s711Rank(),M=s711M(e);e._lvlY=(e._lvlY??levelSrcY()+e.y)+18*dt;e.y=e._lvlY-levelSrcY();
+function s711Tank(e,dt){const A=e._s711,r=s711Rank(),M=s711M(e);groundTrafficTrack(e,A.phase==='fire'?0:28,dt);A.travel=e._trackTravel||0;
  if(!s711Ready(e))return;if(A.phase==='entry')s711Phase(e,'fire');
  if(A.phase==='fire'&&A.beat<=0){const ps=A.model==='crawler'?M.mouths:M.guns;ps.forEach((p,i)=>s711Shot(e,s711Point(e,p),'slug',5.0,i>0,i));A.beat=turretInterval15(.18,[.18,.14,.105][r]);if(++A.round>=[6,9,12][r])s711Phase(e,'recover');}
  if(A.phase==='recover'&&A.t>[1.25,1.0,.8][r])s711Phase(e,'fire');
@@ -190,8 +190,8 @@ function s711Air(e,dt){if(['missilejet','crescent'].includes(e._s711.model))retu
  if(A.age>30||A.phase==='exit'&&(e.y<-170||e.x<camLeftX()-220||e.x>camRightX()+220))e.dead=true;
 }
 function s711Tick(e,dt){if(!s711Live(e))return;const A=e._s711;A.age+=dt;A.t+=dt;A.beat-=dt;e.shoots=e.armed=false;
- if(bossActive||subBossActive||bossDefeated){if(!A.cancelled){s711Cancel(e);A.cancelled=true;}if(['ground','tank','crawler'].includes(A.model)){if(A.model==='ground')e.y=A.anchor.y-levelSrcY();else e.y=(e._lvlY??levelSrcY()+e.y)-levelSrcY();}else e.y-=180*dt;if(e.y<-220||e.y>VH+160)e.dead=true;return;}
- if(A.model==='crawler'){const row=e._lvlY??levelSrcY()+e.y;A.travel=(A.travel||0)+(A.lastWalk?Math.hypot(e.x-A.lastWalk.x,row-A.lastWalk.y):0);A.lastWalk={x:e.x,y:row};}
+ if(bossActive||subBossActive||bossDefeated){if(!A.cancelled){s711Cancel(e);A.cancelled=true;}if(A.model==='ground')e.y=A.anchor.y-levelSrcY();else if(A.model==='tank'||A.model==='crawler'){if(!e._trackQueue&&e._lvlY!=null)e.y=e._lvlY-groundTrafficSourceY();}else e.y-=180*dt;if(e.y<-220||e.y>VH+160)e.dead=true;return;}
+ if(groundTrafficWaiting(e,dt))return;
  if(e._stagger>0){e._stagger=Math.max(0,e._stagger-dt);return;}
  if(A.model==='ground')s711Ground(e,dt);else if(A.model==='tank'||A.model==='crawler')s711Tank(e,dt);else if(A.model==='brood')s711Brood(e,dt);else s711Air(e,dt);
  if(e.dead)s711Cancel(e);

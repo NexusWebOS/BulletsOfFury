@@ -31,8 +31,9 @@ function mt18Frame(p){if(p.phase==='tell')return 1;
  if(p.phase==='reload')return clamp(9+Math.floor(p.t/.12),9,15);return 0;}
 function mt18Log(kind,e,p){MT18.events.push({kind,side:p?.side,age:e._mt18.age});if(MT18.events.length>120)MT18.events.shift();}
 function mt18Tick(e,dt){const A=e._mt18;if(e.dead||e._dyingT!=null)return;
+ const lastTrack=e._wheelT||0;
  tankMotionTick(e,dt,TANK_SPD);A.age+=dt;A.hullFlash=Math.max(0,A.hullFlash-dt);
- if(Math.abs(e._spd||0)>.5)A.wheel+=dt*14;
+ A.wheel+=Math.max(0,(e._wheelT||0)-lastTrack);
  const rank=mt18Rank(),warm=[1.1,.95,.8][rank];
  for(const p of A.parts){p.flash=Math.max(0,p.flash-dt);if(p.hp<=0)continue;
   if(e._frozen||e._mercuryLock>0||e._stagger>0){p.cool=Math.max(.5,p.cool);continue;}

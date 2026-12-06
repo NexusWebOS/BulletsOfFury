@@ -24,7 +24,7 @@ spawnEnemy=function(type,x,y,opt={}){const e=S411.base.spawn.apply(this,argument
  e.pattern='s4chase';e._s4chase=e.type;e._frFlight=false;e.shoots=e.armed=false;e.fireCd=e._fcd=999;e.fk=null;e.spin=0;e._noSep=true;e.ground=m.ground;
  const f=m.ground?m.footprint.map(v=>v*m.side/192):[m.side*.73,m.side*.78];
  e.w=f[0]*.9;e.h=f[1]*.9;e._drawW=f[0];e._drawH=f[1];
- if(m.ground){e._groundTraffic=true;e._groundTrafficSize={w:f[0],h:f[1]};groundTrafficPlaceEntry(e);groundTrafficReserve(e,enemies.filter(o=>o!==e&&groundTrafficVehicle(o)));e._s411.lane=e.x;e._lvlY=levelSrcY()+e.y;}
+ if(m.ground){e._groundTraffic=true;e._groundTrafficSize={w:f[0],h:f[1]};groundTrafficBeginEntry(e);e._s411.lane=e.x;e._lvlY=groundTrafficSourceY()+e.y;}
  s411Log(e,'spawn',{model,hp,footprint:f});return e;
 };
 eb11OwnsRoute=function(e){return s411Own(e)||!!e?._s411Straight||S411.base.route.apply(this,arguments);};
@@ -54,8 +54,9 @@ s4ChaseTick=function(e,dt){if(!s411Own(e))return S411.base.chase.apply(this,argu
  const A=e._s411,m=s411M(e),rank=ai27Level(),T=targetShip(e.x,e.y);A.age+=dt;A.t+=dt;A.cd-=dt;e.shoots=false;e._s4Act=null;e.fireCd=e._fcd=999;
  if(e._frozen||e._mercuryLock>0||e._shieldStun>0||e._stagger>0)return;
  if(m.ground){
-  const speed={tanker:114,tractor:62,missiletruck:40,sam:35}[A.model],next=e.y+speed*dt;
-  if(groundTrafficLegal(e,A.lane,next))groundTrafficSet(e,A.lane,next);else groundTrafficSet(e,A.lane,e.y);
+  if(groundTrafficWaiting(e,dt))return;
+  const speed={tanker:90,tractor:48,missiletruck:36,sam:30}[A.model];
+  groundTrafficTrack(e,A.phase==='tell'||A.phase==='fire'||A.phase==='lock'?0:speed,dt);
   A.head=Math.PI/2;e.spin=0;
   if(A.model!=='tanker'&&s411Visible(e)&&T.y>e.y+45){
    if(A.phase==='wait'&&A.cd<=0){if(A.model==='tractor'){s411Mode(e,'tell');Audio.SFX.bossWeaponCharge?.();}else s411Salvo(e,A.model==='sam'?3:2);}
@@ -97,10 +98,11 @@ s4ChaseTick=function(e,dt){if(!s411Own(e))return S411.base.chase.apply(this,argu
 };
 function s411Blit(B,f,x,y,size,color=null){if(!B||!XART.rdy(B.key))return false;const r=B.cells[clamp(f|0,0,B.frames-1)],im=color?xartTint(B.key,color,1):XART.get(B.key);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,...r,x-size/2,y-size/2,size,size);ctx.restore();return true;}
 drawEnemy=function(e){if(!s411Own(e)||e.dead)return S411.base.draw.apply(this,arguments);const A=e._s411,m=s411M(e);let B=m.banks.sequence||m.banks.heading,f=0;
- if(m.ground){if(A.model==='tractor')f=A.phase==='fire'?4+Math.floor(A.t*22)%4:Math.floor(A.age*12)%4;
-  else if(A.model==='tanker')f=Math.floor(A.age*14)%8;
-  else if(A.model==='sam')f=A.phase==='lock'?Math.min(3,A.launched):A.phase==='recover'?Math.min(6,4+Math.floor(A.t*3)):Math.floor(A.age*8)%2?0:7;
-  else f=A.phase==='lock'?Math.min(2,A.launched):A.phase==='recover'?3+Math.min(1,Math.floor(A.t*3)):5+Math.floor(A.age*10)%3;
+ if(m.ground){const tread=Math.floor((e._trackTravel||0)*.45);
+  if(A.model==='tractor')f=A.phase==='fire'?4+Math.floor(A.t*22)%4:tread%4;
+  else if(A.model==='tanker')f=tread%8;
+  else if(A.model==='sam')f=A.phase==='lock'?Math.min(3,A.launched):A.phase==='recover'?Math.min(6,4+Math.floor(A.t*3)):tread%2?0:7;
+  else f=A.phase==='lock'?Math.min(2,A.launched):A.phase==='recover'?3+Math.min(1,Math.floor(A.t*3)):5+tread%3;
  }else{f=s1aDir(A.head,16);if(f===0&&A.phase==='fire'){B=m.banks.attack;f=Math.floor(A.t*20)%4;}}
  if(e._dyingT!=null){B=m.banks.sequence||m.banks.heading;f=0;}
  if(e._esh)drawEnemyShieldLayer(e,false);

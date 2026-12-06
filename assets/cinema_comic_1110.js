@@ -35,7 +35,8 @@ d1110Keys=function(rows,p=run.pilot){const keys=CB1110.base.keys(rows,p);
 function cb1110WarmSpace(p=run.pilot){const keys=d1110Active(p).map(pk=>D1110_ART.banks[cb1110Space(pk)].key);
  for(const h of [398,484])for(const style of ['slash','impact','stack'])keys.push(D1110_ART.banks[cb1110Gutter(style,h)].key);
  keys.push('nbret_'+p);let ready=true;for(const k of keys)if(!XART.rdy(k))ready=false;return ready;}
-hf17Warm=function(){const native=CB1110.base.warm.apply(this,arguments),comic=cb1110WarmSpace();return native&&comic;};
+hf17Warm=function(){const native=CB1110.base.warm.apply(this,arguments);
+ return H3.ending?.boss?._ca1205?native:cb1110WarmSpace()&&native;};
 stageLoadBegin=function(n,keys){const added=n===5?d1110Active().map(pk=>D1110_ART.banks[cb1110Space(pk)].key):[];return CB1110.base.load.call(this,n,[...(keys||[]),...added]);};
 function cb1110Panels(style,h){const M=h/2;
  const poly=(pts,box)=>({pts,box});
@@ -103,7 +104,7 @@ function cb1110ChronosDraw(e){const F=e.hf17,pk=run.pilot,frame=cb1110FinisherFr
  if(line)cb1110Caption({who:'CHRONOS',text:line},{shown:F.shown});ctx.restore();
  CB1110.last={id:'chronos-finisher',pilot:pk,bank:cb1110Space(pk),frame,phase:F.phase,comic:style,impacts:F.impacts,coOp:d1110Active()};
 }
-h3EndingDraw=function(){const e=H3.ending,F=e?.hf17;if(!F)return CB1110.base.endingDraw.apply(this,arguments);
+h3EndingDraw=function(){const e=H3.ending,F=e?.hf17;if(!F||e.boss?._ca1205)return CB1110.base.endingDraw.apply(this,arguments);
  if(F.phase!=='after')return cb1110ChronosDraw(e);
  if(['welcome','descent'].includes(e.phase)){
   d1110Viewport();const slots=cb1110Panels('slash',484);ctx.save();ctx.setTransform(SS,0,0,SS,0,0);ctx.fillStyle='#03070d';ctx.fillRect(0,0,912,512);cb1110Clip(slots[0],box=>cb1110Cover(cb1110Space(run.pilot),5,box));

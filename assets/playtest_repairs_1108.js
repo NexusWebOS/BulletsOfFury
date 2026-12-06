@@ -480,13 +480,23 @@ drawBullets=function(){if(run.stage===1&&state===GS.PLAY)for(const e of enemies)
    underneath: sampled on water, the dam face and the reservoir. Before a unit comes into view it moves to the
    nearest drivable lane on its row. If there is none, or it ends up illegal on screen, it is retired
    without a kill or a reward. */
-function pr118GroundLegal(e){const sy=levelSrcY()+e.y,F=groundTrafficFootprint(e),h=F.w*.35;return tankDrivable(e.x,sy,false)&&tankDrivable(e.x-h,sy,false)&&tankDrivable(e.x+h,sy,false);}
+function pr118GroundLegal(e,x=e.x,sy=groundTrafficSourceY()+e.y,F=groundTrafficFootprint(e)){
+ return groundTrafficTerrain(x,sy,F,1);
+}
 function pr118GroundSweep(dt){if(run.stage!==1||bossDefeated)return;const top=viewTopY();
+ const sourceY=groundTrafficSourceY(),width=worldWidth();
  for(const e of enemies){if(e.dead||e._dyingT!=null||!groundTrafficVehicle(e)||e._boss||e._amini)continue;
   if(e.y<top-140)continue;
-  if(pr118GroundLegal(e)){e._pr118Bad=0;continue;}
-  if(e.y<top+6){let moved=false;const x0=e.x;for(let d=20;d<=320&&!moved;d+=20)for(const s of[-1,1]){e.x=x0+s*d;if(e.x>40&&e.x<worldWidth()-40&&pr118GroundLegal(e)){moved=true;break;}}
-   if(moved){pr118Log('ground-relane',{type:e.type,from:x0|0,to:e.x|0});continue;}e.x=x0;e.dead=true;e.hp=0;pr118Log('ground-removed',{type:e.type});continue;}
+  const F=groundTrafficFootprint(e),sy=sourceY+e.y;
+  if(pr118GroundLegal(e,e.x,sy,F)){e._pr118Bad=0;continue;}
+  if(e.y<top+6){const x0=e.x;let lane;
+   for(let d=20;d<=320&&lane==null;d+=20)for(const s of [-1,1]){
+    const x=x0+s*d;
+    if(x>40&&x<width-40&&pr118GroundLegal(e,x,sy,F)&&groundTrafficCanPlace(x,e.y,F.w,F.h,e)){lane=x;break;}
+   }
+   if(lane!=null){groundTrafficSet(e,lane,e.y);pr118Log('ground-relane',{type:e.type,from:x0|0,to:lane|0});continue;}
+   e.dead=true;e.hp=0;pr118Log('ground-removed',{type:e.type});continue;
+  }
   e._pr118Bad=(e._pr118Bad||0)+dt;
   if(e._pr118Bad>.35){e.dead=true;e.hp=0;e.shoots=false;if(typeof groundTargetingCancel==='function')groundTargetingCancel(e);if(typeof unitDeathFX==='function')unitDeathFX(e,'tank','red');pr118Log('ground-retired',{type:e.type,x:e.x|0,y:e.y|0});}
  }

@@ -32,6 +32,7 @@ function ui20Radio(){if(state!==GS.PLAY)return null;
  if(sa14Storm(boss)&&bossActive&&boss?._st18?.radio){const q=boss._st18.radio;return {who:q.who,text:q.text,age:q.t,duration:q.duration};}return null;}
 function ui20CombatRadioDraw(){
  if(state!==GS.PLAY||story||fb2TalkActive()||h3RebelIntro()||s6Opening?.radio)return;
+ if(boss?._ca1205&&fb2IntroActive())return; // C34 owns the first-contact portrait panel.
  const q=ui20Radio();if(!q||run.stage===5&&typeof c113Who==='function'&&c113Who(q.who))return;
  h3Radio(q.who,q.text,Math.min(q.text.length,q.shown??Math.floor((q.age||0)*38)),VH*.76);
 }

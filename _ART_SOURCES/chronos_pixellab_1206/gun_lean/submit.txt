@@ -1,0 +1,13 @@
+id: 8603571f-d72f-41c8-9816-0f46daba10bb
+job_id: 8603571f-d72f-41c8-9816-0f46daba10bb
+action: banking to the right while gliding sideways: the whole body tilts and leans toward the right, the left shoulder rises and the right shoulder dips, legs swing out and trail to the left, both fists keep gripping the gun
+frames: 6
+size: 128x216px
+transparent: True — auto (input has transparency)
+asset_id: d2f3fc68-8e0d-5ab4-a80b-96e75074672a
+asset_status: pending (saved when generation completes)
+cost: 3 generations
+status: processing (~30-180s)
+
+hint: get_image(job_id="8603571f-d72f-41c8-9816-0f46daba10bb")
+without get_image: GET https://api.pixellab.ai/mcp/images/8603571f-d72f-41c8-9816-0f46daba10bb/download (423 + Retry-After until ready; ?index=N for the Nth of several images)

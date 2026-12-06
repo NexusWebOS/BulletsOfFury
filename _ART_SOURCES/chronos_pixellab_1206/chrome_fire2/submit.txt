@@ -1,0 +1,14 @@
+id: 624ee99c-e8fb-4e65-942e-ae50ca093c2b
+job_id: 624ee99c-e8fb-4e65-942e-ae50ca093c2b
+action: rapid recoil shudder while holding a firing gun: only the shoulders, upper arms and fists jolt back and forth a few pixels, the torso stays braced and upright; the chest core keeps glowing exactly as bright as the first frame; no muzzle flash, no fire, no smoke, no sparks, no added effects
+frames: 6
+size: 128x216px
+transparent: True — auto (input has transparency)
+last_frame: yes (interpolating to it)
+asset_id: 3a0a3eae-9f6d-578a-86de-8dbcc33cdac9
+asset_status: pending (saved when generation completes)
+cost: 3 generations
+status: processing (~30-180s)
+
+hint: get_image(job_id="624ee99c-e8fb-4e65-942e-ae50ca093c2b")
+without get_image: GET https://api.pixellab.ai/mcp/images/624ee99c-e8fb-4e65-942e-ae50ca093c2b/download (423 + Retry-After until ready; ?index=N for the Nth of several images)

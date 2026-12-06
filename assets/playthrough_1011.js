@@ -253,10 +253,14 @@ repair30ChromiumActivationDraw=function(b){if(!pt11Ready('hammer_core'))return P
  const f=8+Math.min(7,Math.floor(clamp(b._hammer.t/FR27_ACT.end,0,.999)*8));
  return pt11Plate('hammer_core',f,b.x,b.y,HM10.bodyScale,0,b.flash);
 };
+function pt11DropChaingun(b,x=b.x,y=b.y+60){
+ if(b._hammer._pt11PartDropped)return;
+ b._hammer._pt11PartDropped=true;
+ powerups.push({kind:'pt11chain',x:clamp(x,camLeftX()+36,camRightX()-36),y:clamp(y,PLAY.y+60,VH-100),t:0,w:38,h:38,vy:.8,bob:0,_fcHold:1});
+ PT11.radio={t:0,text:'Bring that back in one piece when you get home. Good luck.'};pt11Log('chaingun-salvage-dropped');
+}
 hammerBossModuleBreak=function(b,which){const was=b._hammer.chainDestroyed,r=PT11.base.break.apply(this,arguments);
- if(which==='chaingun'&&!was&&b._hammer.chainDestroyed&&!b._hammer._pt11PartDropped){b._hammer._pt11PartDropped=true;
-  powerups.push({kind:'pt11chain',x:clamp(b.x,camLeftX()+36,camRightX()-36),y:clamp(b.y+60,PLAY.y+60,VH-100),t:0,w:38,h:38,vy:.8,bob:0,_fcHold:1});
-  PT11.radio={t:0,text:'Bring that back in one piece when you get home. Good luck.'};pt11Log('chaingun-salvage-dropped');}
+ if(which==='chaingun'&&!was&&b._hammer.chainDestroyed)pt11DropChaingun(b);
  return r;
 };
 applyPowerup=function(p){if(p.kind!=='pt11chain')return PT11.base.pickup.apply(this,arguments);

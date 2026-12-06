@@ -201,11 +201,12 @@ function rings(src,dx,dy,dw,dh,r,t){
   ctx.globalCompositeOperation=sv;ctx.globalAlpha=sa;ctx.imageSmoothingEnabled=sm;
 }
 ctx.drawImage=function(im,...a){
-  if(S.on&&S.b&&VIS)VIS.set(S.b,(VIS.get(S.b)||0)+1);
+  if(!S.on)return rawDraw.call(this,im,...a);
+  if(S.b&&pendingFallback)pendingFallback.delete(S.b);
   // Thunderhead storm sprites already contain authored glow/fringes. Preserve their
   // pixels and avoid re-reading/recolouring every new animation cell at runtime.
-  if(S.on&&(S.b?._th114Owner||S.b?._ss116||S.b?._rw117Owner))return rawDraw.call(this,im,...a);
-  if(!S.on||!im||a.some(v=>!Number.isFinite(v)))return rawDraw.call(this,im,...a);
+  if(S.b?._th114Owner||S.b?._ss116||S.b?._rw117Owner)return rawDraw.call(this,im,...a);
+  if(!im||a.some(v=>!Number.isFinite(v)))return rawDraw.call(this,im,...a);
   const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;if(!iw||!ih)return rawDraw.call(this,im,...a);
   let [sx,sy,sw,sh,dx,dy,dw,dh]=norm(im,a);const big=Math.abs(dw*dh)>16,t=clockNow();
   const body=big&&this.globalAlpha>=.8&&S.bodyDone<2;
@@ -235,7 +236,7 @@ ctx.drawImage=function(im,...a){
 };
 /* primitive fills under a requested blur get the same stepped rings */
 ctx.fillRect=function(x,y,w,h){
-  if(S.on&&S.b&&VIS)VIS.set(S.b,(VIS.get(S.b)||0)+1);
+  if(S.on&&S.b&&pendingFallback)pendingFallback.delete(S.b);
   if(S.on&&S.glow>0&&cfg.glow&&Number.isFinite(x+y+w+h)){const r=S.glow,n=r>=10?3:2,amp=[.4,.2,.1],sa=this.globalAlpha,sv=this.globalCompositeOperation;
     this.globalCompositeOperation='lighter';
     for(let k=n;k>=1;k--){const g=Math.max(1,Math.round(k*r/(n+1)));this.globalAlpha=sa*amp[k-1];rawFillRect.call(this,x-g,y-g,w+g*2,h+g*2);}
@@ -244,7 +245,7 @@ ctx.fillRect=function(x,y,w,h){
   return rawFillRect.call(this,x,y,w,h);
 };
 ctx.fill=function(){
-  if(S.on&&S.b&&VIS)VIS.set(S.b,(VIS.get(S.b)||0)+1);
+  if(S.on&&S.b&&pendingFallback)pendingFallback.delete(S.b);
   if(S.on&&S.glow>0&&cfg.glow&&!arguments.length){const r=S.glow,sa=this.globalAlpha,sv=this.globalCompositeOperation,ss=this.strokeStyle,lw=this.lineWidth,lj=this.lineJoin;
     this.globalCompositeOperation='lighter';this.strokeStyle=this.fillStyle;this.lineJoin='miter';
     for(const [k,al] of [[1,.36],[.55,.2]]){this.lineWidth=Math.max(2,Math.round(r*k))*2;this.globalAlpha=sa*al;this.stroke();}
@@ -253,7 +254,7 @@ ctx.fill=function(){
   return rawFill.apply(this,arguments);
 };
 const rawStroke=ctx.stroke;
-ctx.stroke=function(){if(S.on&&S.b&&VIS)VIS.set(S.b,(VIS.get(S.b)||0)+1);return rawStroke.apply(this,arguments);};
+ctx.stroke=function(){if(S.on&&S.b&&pendingFallback)pendingFallback.delete(S.b);return rawStroke.apply(this,arguments);};
 Object.defineProperty(ctx,'shadowBlur',{configurable:true,
   get(){return BLUR.get.call(this);},
   set(v){if(S.on&&cfg.glow){S.glow=v>0?Math.min(18,v):0;if(v>0){S.col=this.shadowColor||'#ffffff';S.stat.converted++;}BLUR.set.call(this,0);return;}BLUR.set.call(this,v);}});
@@ -344,14 +345,14 @@ const original=drawBullets,ITER=Array.prototype[Symbol.iterator];
 /* Yuri's Lightning Orb/Bolt art is lazy: the first shots of a session drew the white fallback ring
    for ~0.5 s while the PNGs decoded. Ten tiny files; ask for them up front. */
 if(typeof XART!=='undefined'&&XART._touch)for(let i=1;i<=5;i++){try{XART._touch('ylo_orb_'+i);XART._touch('ylo_bolt_'+i);}catch(e){}}
-let cur=null,depth=0,PS=null,ES=null,DONE=null,VIS=null;
+let cur=null,depth=0,PS=null,ES=null,DONE=null,pendingFallback=null,reelsReady=null;
 function begin(b,enemy){
   const t=clockNow(),h=b&&!b.dead&&!b._th114Owner&&!b._ss116&&!b._rw117Owner?hist(b):null,first=!DONE.has(b);DONE.add(b);
   S.on=true;S.b=b;S.enemy=enemy;S.glow=0;S.col=null;S.hueArea=0;S.bodyDone=0;S.hue=null;S.phase=h?h.phase*2:0;S.graze=false;
   if(enemy&&cfg.graze&&h&&typeof player!=='undefined'&&player&&!player.dead){const d=Math.hypot(b.x-player.x,b.y-player.y);S.graze=d<26&&d>6;}
   if(h&&first&&cfg.trails){const fam=family(b);if(fam)trail(b,h,fam,t);}
   if(h&&first&&enemy&&cfg.pop)pop(b,h,t);
-  if(VIS&&!VIS.has(b))VIS.set(b,0);
+  if(first&&pendingFallback)pendingFallback.add(b);
   cur={b,h,t,first};
 }
 function end(){
@@ -375,23 +376,35 @@ function watched(){
    browser queues the sheet behind hundreds of stage images, so for that stretch a live enemy round
    was simply invisible. Any round the chain visited this frame without a single draw call gets a
    pixel-glow orb in its own colour (or a hot enemy red) until its art arrives. */
+const fallbackPixels=Array.from({length:6},(_,i)=>{
+  const r=i+3,pixels=[];
+  for(let y=-r-2;y<=r+2;y++)for(let x=-r-2;x<=r+2;x++){
+    const d=Math.hypot(x,y);
+    if(d<=r*.45)pixels.push([x,y,1]);
+    else if(d<=r)pixels.push([x,y,2]);
+    else if(d<=r+2&&(x+y)%2===0)pixels.push([x,y,3]);
+  }
+  return pixels;
+});
 function fallbackOrb(b,enemy){
   const h=HIST.get(b),col=(h&&h.hue)||(enemy?'#ff5a6e':'#9ff6ff'),t=clockNow();
   const r=Math.max(3,Math.min(8,Math.round(Math.min(b.w||10,b.h||10)/2)));
   ctx.save();ctx.globalCompositeOperation='lighter';
   const step=STEPS[3+((Math.floor(t*12+(h?h.phase:0))%3+3)%3)];
-  for(let y=-r-2;y<=r+2;y++)for(let x=-r-2;x<=r+2;x++){const d=Math.hypot(x,y);
-    if(d<=r*.45)px(b.x+x,b.y+y,1,'#ffffff',.95);else if(d<=r)px(b.x+x,b.y+y,1,col,.85);else if(d<=r+2&&(x+y)%2===0)px(b.x+x,b.y+y,1,col,.35*step);}
+  for(const [x,y,layer] of fallbackPixels[r-3]){
+    px(b.x+x,b.y+y,1,layer===1?'#ffffff':col,layer===1?.95:layer===2?.85:.35*step);
+  }
   ctx.restore();S.stat.fallback=(S.stat.fallback||0)+1;const fk=(S.stat.fallbackKinds=S.stat.fallbackKinds||{});const kk=b.kind+(b._hb25Chaos?'/hb25':'')+(b._target17Art?'/t17':'');fk[kk]=(fk[kk]||0)+1;
 }
 drawBullets=function(){
-  if(window.PFX13_OFF)return original.apply(this,arguments);
-  PS=new Set(pBullets);ES=new Set(eBullets);DONE=new WeakSet();depth=0;VIS=new Map();
+  if(window.PFX13_OFF||(!pBullets.length&&!eBullets.length))return original.apply(this,arguments);
+  PS=new Set(pBullets);ES=new Set(eBullets);DONE=new WeakSet();depth=0;
+  pendingFallback=cfg.fallback?new Set():null;reelsReady=Object.create(null);
   Array.prototype[Symbol.iterator]=watched;
   try{return original.apply(this,arguments);}
   finally{Array.prototype[Symbol.iterator]=ITER;end();depth=0;S.on=false;
-    if(cfg.fallback)for(const [b,n] of VIS)if(n===0&&b&&!b.dead&&!(b._launchDelay>0)&&!b.hidden&&!b.invisible)fallbackOrb(b,ES.has(b));
-    PS=ES=null;VIS=null;}
+    if(pendingFallback)for(const b of pendingFallback)if(b&&!b.dead&&!(b._launchDelay>0)&&!b.hidden&&!b.invisible)fallbackOrb(b,ES.has(b));
+    PS=ES=null;pendingFallback=reelsReady=null;}
 };
 /* ---- reel corrections (second review) ----
    - s6omega: its eight authored frames draw the canister at three widths (46/42/32 px in an 80 px
@@ -410,7 +423,13 @@ const REEL_HOLD=[[/^s6mb_omegabomb-(hostile|reflected)_\d+$/,k=>k.replace(/_\d+$
   [/^(s9lattice|s7spore)_\d+$/,bloomHold]];
 if(typeof XART!=='undefined'){
   const remap=k=>{if(!S.on||!cfg.reels||typeof k!=='string')return k;for(const [re,f] of REEL_HOLD)if(re.test(k))return f(k,S.b);return k;};
-  for(const fn of ['get','raw','rdy']){const base=XART[fn];if(typeof base==='function')XART[fn]=function(k){const r=[].slice.call(arguments);r[0]=remap(k);return base.apply(this,r);};}
+  for(const fn of ['get','raw','rdy']){const base=XART[fn];if(typeof base==='function')XART[fn]=function(k){
+    if(!S.on||!cfg.reels)return base.apply(this,arguments);
+    const mapped=remap(k);
+    if(mapped===k)return base.apply(this,arguments);
+    if(arguments.length===1)return base.call(this,mapped);
+    const args=Array.from(arguments);args[0]=mapped;return base.apply(this,args);
+  };}
   try{XART._touch('bfx_cryo_m_2');XART._touch('s6mb_omegabomb-hostile_0');XART._touch('s6mb_omegabomb-reflected_0');}catch(e){}
 }
 /* - Premium boss-projectile reels (`bpfx_proj_<family>_0..7`): drawBossProjectileArt draws a frame only
@@ -427,7 +446,7 @@ if(typeof drawBossProjectileArt==='function'){
   drawBossProjectileArt=function(b,family){
     if(window.PFX13_OFF||!cfg.reels)return baseArt.apply(this,arguments);
     if(b&&b._target17Element==='dark'&&b._heraldPart1003)return false;
-    if(family&&!ready(family))return false;
+    if(family&&!(reelsReady?(reelsReady[family]??(reelsReady[family]=ready(family))):ready(family)))return false;
     return baseArt.apply(this,arguments);
   };
 }

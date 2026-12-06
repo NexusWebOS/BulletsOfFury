@@ -6,11 +6,14 @@ const ARMOR17={base:{spawn:spawnEnemy,tick:modularTankTick,draw:drawModularTank,
 function armor17Road(x,y){const s=levelSrcY()+y;
  return [-42,0,42].every(dx=>[-42,0,42].every(dy=>tankDrivable(x+dx,s+dy,false)));}
 function armor17Place(e){const W=worldWidth(),c=W*.5;
+ if(typeof groundTrafficPlaceEntry==='function')return groundTrafficPlaceEntry(e);
  for(const x of [e.x,c,c-52,c+52,c-104,c+104,c-156,c+156])if(armor17Road(x,e.y)){e.x=x;return true;}return false;
 }
 spawnEnemy=function(){const start=enemies.length,r=ARMOR17.base.spawn.apply(this,arguments);
  for(const e of enemies.slice(start))if(run.stage===4&&e._modTank===4){
   delete e._r30;e.w=88;e.h=104;e._drawW=88;e._drawH=104;e._noSep=true;e.ground=true;
+  // The source hull is 194px wide at a 104/228 world scale. Reserve its painted treads.
+  e._groundTrafficSize={w:89,h:112};
   e.pattern='armor17';e.shoots=false;e.vx=e.vy=0;e._kick=e._recoil=0;
   const rank=target17Rank(),mul=coopActive()?1.5:1;
   e._armor17={age:0,hull:Math.round(difficultyHealthBaseline15(30,24+rank*6)*mul),hullFlash:0,parts:[
@@ -18,7 +21,8 @@ spawnEnemy=function(){const start=enemies.length,r=ARMOR17.base.spawn.apply(this
    {id:'rackL',hp:Math.round(difficultyHealthBaseline15(15,12+rank*3)*mul),dx:-32,dy:4,w:22,h:40,phase:'rest',t:0,cool:2.2,flash:0},
    {id:'rackR',hp:Math.round(difficultyHealthBaseline15(15,12+rank*3)*mul),dx:32,dy:4,w:22,h:40,phase:'rest',t:0,cool:2.8,flash:0}]};
   for(const p of e._armor17.parts)p.maxhp=p.hp;e.maxhp=e._maxhp=e.hp=e._armor17.hull+e._armor17.parts.reduce((s,p)=>s+p.hp,0);
-  e._armor17.maxHull=e._armor17.hull;e._armor17.placed=armor17Place(e);e._modAngle=Math.PI/2;
+  e._armor17.maxHull=e._armor17.hull;e._modAngle=Math.PI/2;
+  if(typeof groundTrafficBeginEntry==='function')groundTrafficBeginEntry(e);else e._armor17.placed=armor17Place(e);
   enc30Warm(4);a17Warm(['tankHull','tankTurret','tankShell']);
  }return r;
 };
@@ -32,9 +36,12 @@ function armor17Touches(e,p,x,y,pad=0){const s=armor17Shape(e,p),dx=x-s.x,dy=y-s
 modularTankMuzzle=function(e){return e?._armor17?armor17TurretPoint(e):ARMOR17.base.muzzle.apply(this,arguments);};
 sandTankTick=function(e){if(e?._armor17)return;return ARMOR17.base.sand.apply(this,arguments);};
 function armor17Tick(e,dt){const A=e._armor17,rank=target17Rank();A.age+=dt;
- if(!A.placed){A.placed=armor17Place(e);if(!A.placed){e.y+=24*dt;return;}}
- const speed=e.y<PLAY.y+100?35:14,next=e.y+speed*dt;
- if(armor17Road(e.x,next))e.y=next;
+ if(typeof groundTrafficWaiting==='function'){if(groundTrafficWaiting(e,dt))return;}
+ else if(!A.placed){A.placed=armor17Place(e);if(!A.placed)return;}
+ const braced=A.parts.some(p=>p.hp>0&&(p.phase==='tell'||p.phase==='fire'));
+ const speed=braced?0:e.y<PLAY.y+100?35:14,next=e.y+speed*dt;
+ if(typeof groundTrafficTrack==='function')groundTrafficTrack(e,speed,dt);
+ else if(armor17Road(e.x,next))e.y=next;
  A.hullFlash=Math.max(0,A.hullFlash-dt);e._recoil=Math.max(0,(e._recoil||0)-dt);if(Number.isFinite(A.poseAge))A.poseAge+=dt;
  for(const p of A.parts){p.flash=Math.max(0,p.flash-dt);if(p.hp<=0)continue;
   if(e._stagger>0||e._frozen||e._mercuryLock>0||e.y<PLAY.y+40||e.y>VH-45){p.phase='rest';p.cool=Math.max(.5,p.cool);continue;}
@@ -59,7 +66,7 @@ function armor17Tick(e,dt){const A=e._armor17,rank=target17Rank();A.age+=dt;
 modularTankTick=function(e,dt){return e?._armor17?armor17Tick(e,dt):ARMOR17.base.tick.apply(this,arguments);};
 drawModularTank=function(e){if(!e?._armor17)return ARMOR17.base.draw.apply(this,arguments);
  if(e.dead||e._dyingT!=null)return false;const A=e._armor17;
- a17Blit('tankHull',A.age*18,e.x,e.y,104,A.hullFlash);
+ a17Blit('tankHull',(e._trackTravel||0)*.48,e.x,e.y,104,A.hullFlash);
  for(const p of A.parts){const m=armor17Mount(e,p);if(p.hp<=0){whvPartFx(e,m,0,true,.28,p.dx);continue;}
   if(p.id==='turret')a17Blit('tankTurret',A.poseAge<1?Math.min(15,Math.floor(A.poseAge*16)):12,m.x,m.y,104,p.flash,e._modAngle-Math.PI/2);
   else enc30Cell(p.id==='rackL'?'tank_pod_l':'tank_pod_r',0,m.x,m.y,22,40,p.flash>0?'#ffffff':null);

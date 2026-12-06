@@ -1,0 +1,14 @@
+id: 18c44773-d36b-4d49-9e92-99cb6a2e1958
+job_id: 18c44773-d36b-4d49-9e92-99cb6a2e1958
+action: firing the heavy rotary gun nonstop: shoulders, arms and fists shudder with rapid hard recoil, upper body braced and pushed slightly back, the chest core blazes
+frames: 6
+size: 128x216px
+transparent: True — auto (input has transparency)
+last_frame: yes (interpolating to it)
+asset_id: ebcc8c54-634d-5171-b640-78dec2883c5f
+asset_status: pending (saved when generation completes)
+cost: 3 generations
+status: processing (~30-180s)
+
+hint: get_image(job_id="18c44773-d36b-4d49-9e92-99cb6a2e1958")
+without get_image: GET https://api.pixellab.ai/mcp/images/18c44773-d36b-4d49-9e92-99cb6a2e1958/download (423 + Retry-After until ready; ?index=N for the Nth of several images)

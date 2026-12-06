@@ -1,3 +1,7 @@
+## December6,2026 — Chronos living body (PixelLab) and committed fighter charge (CM1206, Claude Code)
+
+Took over the uncommitted CA1205 Chronos rebuild. Gun and Chromium forms were one frozen stance cell; PixelLab loops made from those exact cells now play: hover (8), fire recoil (6), glide lean (3 + mirror). One rejected fire job invented blasts and darkened the core. assets/chronos_motion_1206.js is draw/silhouette only; the rotor, shot origin, lamp light and hit spans follow per-frame measured offsets. window.CM1206_OFF=1 restores the stance. Fighter charge no longer steers after its warning commits: Furious charge hits went 25->0 for a telegraph-respecting pilot (all hits 38->7). Edge full fights: Normal 309s/6 hits, Furious 336s/7, no errors. test_fl 8973 ok, exit 0. Builder/helper/QA: _BUILD_SOURCE/build_chronos_motion_1206.py, chronos_pixellab_1206.py, tools/qa/chronos_1206/. Details: docs/CHRONOS_MOTION_1206.md. No commit/push.
+
 ## November11,2026 — Helicopter crashes into the dam under a white fade
 
 Mike corrected Stage1's death exit: the spinning helicopter now hits the actual

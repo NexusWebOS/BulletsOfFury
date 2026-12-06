@@ -1,0 +1,14 @@
+id: dd27960c-4c16-43b5-8d20-b2ee2cf56ec6
+job_id: dd27960c-4c16-43b5-8d20-b2ee2cf56ec6
+action: hovering in place: a gentle slow bob up and down, the glowing chest core pulses brighter and dimmer, shoulders rise and fall with a heavy breath, both fists stay locked on the gun grip in front of the hips
+frames: 8
+size: 128x216px
+transparent: True — auto (input has transparency)
+last_frame: yes (interpolating to it)
+asset_id: 910e42fa-2093-562b-bc4f-3a5c91ff7625
+asset_status: pending (saved when generation completes)
+cost: 4 generations
+status: processing (~30-180s)
+
+hint: get_image(job_id="dd27960c-4c16-43b5-8d20-b2ee2cf56ec6")
+without get_image: GET https://api.pixellab.ai/mcp/images/dd27960c-4c16-43b5-8d20-b2ee2cf56ec6/download (423 + Retry-After until ready; ?index=N for the Nth of several images)

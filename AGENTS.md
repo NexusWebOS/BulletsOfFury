@@ -56,6 +56,10 @@ current Git state and runtime before relying on them.
 
 ## Combat warnings and audio
 
+- Regular fighter jets, including kamikaze variants, pursue live players and fire from
+  their authored nose or gun mounts as they become visible and throughout the viable
+  attack pass. Keep visible approaches, room to evade and finite exits.
+
 - Ordinary enemy bullets, including boat spread fire, cannot be intercepted by
   player weapons. Use `enemyOrdnanceCanIntercept` for offensive cancellation,
   including Chromium and rollers; `_weaponProof` alone is insufficient before

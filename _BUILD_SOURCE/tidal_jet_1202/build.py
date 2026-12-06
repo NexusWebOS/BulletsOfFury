@@ -1,10 +1,11 @@
 """Export the modular Tidal hull and its five gameplay concepts from lossless masters."""
+import argparse
 import json
 import textwrap
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 from scipy.ndimage import label
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,6 +22,41 @@ MODELS = [
     ('05-undertow','Undertow','Cut off the returning rain','The flank pumps send water overhead. Dodge the marked returns, then follow a spent pump to its exposed casing.'),
 ]
 NEAREST = Image.Resampling.NEAREST
+HULL_SIZE = (320, 256)
+BREAK_SIZE = (320, 320)
+BREAK_PIVOT = (160, 160)
+BREAK_MOUNTS = [(86, 126), (160, 104), (232, 126), (160, 211)]
+BREAK_DURATIONS = [.055, .060, .070, .075, .080, .090, .100, .110, .130, .150, .185, .220]
+
+# Hand-registered edges follow the nacelle housing and the narrower centre keel.
+PORT = [(0, 0), (119, 0), (119, 83), (117, 90), (117, 119),
+        (113, 131), (112, 255), (0, 255)]
+KEEL_EDGE = [(120, 0), (120, 80), (123, 85), (130, 92), (134, 98),
+             (133, 111), (128, 118), (122, 124), (122, 189)]
+
+# End-on metal receiver with a beveled opening, drawn in the original ship palette.
+RECEIVER = (
+    "......dddddddddd",
+    "....ddgggggggggg",
+    "...dggmmmmmmmmmm",
+    "..dgmhhhhhhhhhhh",
+    ".dgmhmmmmmmmmmmm",
+    "dgmhmmgggggggggg",
+    "dgmhmgdddddddddd",
+    "dgmhmgdccccccccc",
+    "dgmhmgdcbbbbbbbb",
+    "dgmhmgdcbbbbbbbb",
+    "dgmhmgdccccccccc",
+    "dgmhmgdddddddddd",
+    "dgmhmmgggggggggg",
+    ".dgmhmmmmmmmmmmm",
+    "..dgmhhhhhhhhhhh",
+    "...dggmmmmmmmmmm",
+    "....ddgggggggggg",
+    "......dddddddddd",
+)
+METAL = {'d': '#101729', 'g': '#374457', 'm': '#677689', 'h': '#bfccdc',
+         'c': '#24c1c5', 'b': '#143b53'}
 
 
 def cutout(path):
@@ -95,31 +131,160 @@ def board(i, slug, name, action, desc):
     panel.save(ART/(slug+'.png'))
 
 
+def masked(image, points):
+    mask = Image.new('L', image.size)
+    ImageDraw.Draw(mask).polygon(points, fill=255)
+    result = image.copy()
+    result.putalpha(ImageChops.multiply(image.getchannel('A'), mask))
+    return result
+
+
+def white_flash(image):
+    flash = Image.new('RGBA', image.size, 'white')
+    flash.putalpha(image.getchannel('A'))
+    return flash
+
+
+def reflect(points):
+    return [(318-x, y) for x, y in points]
+
+
+def assemble_parts(hull):
+    port = masked(hull, PORT)
+    starboard = masked(hull, reflect(PORT))
+    keel = masked(hull, KEEL_EDGE + list(reversed(reflect(KEEL_EDGE))))
+    pump = masked(hull, [(133, 186), (185, 186), (185, 255), (133, 255)])
+    receiver = Image.new('RGBA', (len(RECEIVER[0]), len(RECEIVER)))
+    for y, row in enumerate(RECEIVER):
+        for x, color in enumerate(row):
+            if color != '.':
+                receiver.paste(METAL[color], (x, y, x+1, y+1))
+
+    # Bolted nacelle connectors slide into the two independently finished sockets.
+    plug = ImageOps.mirror(receiver.crop((0, 0, 8, 18)))
+    port.alpha_composite(plug, (112, 96))
+    starboard.alpha_composite(ImageOps.mirror(plug), (199, 96))
+    keel.alpha_composite(receiver, (119, 96))
+    keel.alpha_composite(ImageOps.mirror(receiver), (184, 96))
+
+    # Reuse the ship's machined engine ring for the aft split and dry socket.
+    collar = hull.crop((69, 184, 104, 197))
+    keel.alpha_composite(collar, (142, 181))
+    pump.alpha_composite(hull.crop((74, 199, 100, 207)), (146, 187))
+    return [port, keel, starboard, pump]
+
+
+def rotor_frame(part, center, phase):
+    x, y = center
+    bounds = (x-13, y-13, x+13, y+13)
+    rotor = part.crop(bounds).rotate(phase*45, resample=NEAREST)
+    mask = Image.new('L', rotor.size)
+    ImageDraw.Draw(mask).ellipse((1, 1, 24, 24), fill=255)
+    result = part.copy()
+    result.paste(rotor, bounds[:2], mask)
+    assert result.getchannel('A').tobytes() == part.getchannel('A').tobytes()
+    return result
+
+
+def fracture_parts(parts):
+    # These splits follow the actual wing roots, fans, canisters and jet casing.
+    port_wing = [(0, 0), (61, 0), (60, 49), (53, 69), (49, 89),
+                 (58, 112), (62, 137), (0, 147)]
+    port_head = [(61, 0), (128, 0), (128, 105), (102, 107),
+                 (64, 106), (49, 89), (53, 69), (60, 49)]
+    keel_crown = [(117, 0), (203, 0), (201, 68), (189, 79),
+                  (166, 84), (149, 79), (133, 75), (117, 72)]
+    pump_flange = [(128, 182), (193, 182), (188, 203), (163, 210), (135, 204)]
+    keel_canister = [(179, 79), (202, 69), (207, 135), (180, 152), (171, 117)]
+    pieces = [(port_wing, port_head), (keel_crown, keel_canister),
+              (reflect(port_wing), reflect(port_head)), (pump_flange,)]
+    results = []
+    for part, outlines in zip(parts, pieces):
+        remainder = part.copy()
+        shards = []
+        for outline in outlines:
+            shard = masked(remainder, outline)
+            remainder.putalpha(ImageChops.subtract(remainder.getchannel('A'), shard.getchannel('A')))
+            shards.append(shard)
+        shards.append(remainder)
+        results.append(shards)
+    return results
+
+
+def bake_breaks(parts):
+    hot = Image.open(ROOT/'assets/game/shared/final_effects_1021/explosion_chain_burst.webp').convert('RGBA')
+    water = Image.open(OLD/'grenade_burst.png').convert('RGBA')
+    shards = fracture_parts(parts)
+    sheet = Image.new('RGBA', (BREAK_SIZE[0]*4, BREAK_SIZE[1]*len(BREAK_DURATIONS)))
+    for i, (part, mount) in enumerate(zip(parts, BREAK_MOUNTS)):
+        side = (-1, 0, 1, 0)[i]
+        ox, oy = BREAK_PIVOT[0]-mount[0], BREAK_PIVOT[1]-mount[1]
+        for frame in range(len(BREAK_DURATIONS)):
+            cell = Image.new('RGBA', BREAK_SIZE)
+            if frame == 0:
+                cell.alpha_composite(white_flash(part), (ox, oy))
+            elif frame <= 2:
+                cell.alpha_composite(part, (ox+side*frame*5, oy+frame*(3 if i==3 else 1)))
+            elif frame < 10:
+                age = frame-2
+                paths = [(-1, -2, -6), (1, 1, 8), (0, 3, 5)] if not side else [
+                    (side*3, -1, -side*9), (side, -3, side*10), (side, 4, -side*4)]
+                for shard, (vx, vy, turn) in zip(shards[i], paths):
+                    bounds = shard.getbbox()
+                    if bounds is None:
+                        continue
+                    piece = shard.crop(bounds)
+                    pose = piece.rotate(turn*age, resample=NEAREST, expand=True)
+                    x = ox+bounds[0]+(piece.width-pose.width)//2+side*8+vx*age
+                    y = oy+bounds[1]+(piece.height-pose.height)//2+vy*age
+                    cell.alpha_composite(pose, (x, y))
+            if frame >= 2:
+                f = frame-2
+                size = (104, 142, 104, 72)[i]
+                blast = hot.crop((f%8*256, f//8*256, f%8*256+256, f//8*256+256))
+                blast = blast.resize((size, size), NEAREST)
+                water_f = min(15, f*2)
+                spray = water.crop((water_f%8*160, water_f//8*160, water_f%8*160+160, water_f//8*160+160))
+                spray_size = (144, 164, 144, 96)[i]
+                spray = spray.resize((spray_size, spray_size), NEAREST)
+                centre = (BREAK_PIVOT[0]+side*10, BREAK_PIVOT[1]+(14 if i==3 else -14))
+                cell.alpha_composite(spray, (centre[0]-spray_size//2, centre[1]-spray_size//2+18))
+                cell.alpha_composite(blast, (centre[0]-size//2, centre[1]-size//2))
+            bounds = cell.getbbox()
+            assert bounds and bounds[0] > 0 and bounds[1] > 0
+            assert bounds[2] < BREAK_SIZE[0] and bounds[3] < BREAK_SIZE[1]
+            sheet.paste(cell, (i*BREAK_SIZE[0], frame*BREAK_SIZE[1]))
+    sheet.save(OUT/'pressure-break.webp', lossless=True, exact=True)
+
+
 def build_jet():
-    sprite=fit_sprite(cutout(ART/'masters/01-twin-keel.png'),(302,246))
-    hull=Image.new('RGBA',(320,256))
-    center(hull,sprite,160,128)
-    # Cut at the slip joints between each bolt-on engine and the central keel.
-    parts=[(0,0,117,256),(117,0,203,188),(203,0,320,256),(117,188,203,256)]
-    partsheet=Image.new('RGBA',(320*4,256*9))
-    rotors=[(86,66),(232,66)]
-    for phase in range(8):
-        body=hull.copy()
-        for cx,cy in rotors:
-            disc=13
-            rect=(cx-disc,cy-disc,cx+disc,cy+disc)
-            patch=hull.crop(rect).rotate(phase*45,resample=NEAREST)
-            mask=Image.new('L',patch.size)
-            ImageDraw.Draw(mask).ellipse((1,1,disc*2-2,disc*2-2),fill=255)
-            body.paste(patch,rect[:2],mask)
-        for col,(left,top,right,bottom) in enumerate(parts):
-            piece=body.crop((left,top,right,bottom))
-            partsheet.paste(piece,(col*320+left,phase*256+top))
-            if phase==0:
-                white=Image.new('RGBA',piece.size,'white')
-                white.putalpha(piece.getchannel('A'))
-                partsheet.paste(white,(col*320+left,8*256+top))
-    partsheet.save(OUT/'pressure-jet.webp',lossless=True,exact=True)
+    sprite = fit_sprite(cutout(ART/'masters/01-twin-keel.png'), (302, 246))
+    hull = Image.new('RGBA', HULL_SIZE)
+    hull.alpha_composite(sprite, (160-sprite.width//2, 128-sprite.height//2))
+    parts = assemble_parts(hull)
+    w, h = HULL_SIZE
+    sheet = Image.new('RGBA', (w*4, h*9))
+    for i, part in enumerate(parts):
+        for phase in range(8):
+            frame = rotor_frame(part, (86, 66) if i==0 else (232, 66), phase) if i in (0, 2) else part
+            sheet.paste(frame, (i*w, phase*h))
+        sheet.paste(white_flash(part), (i*w, 8*h))
+    sheet.save(OUT/'pressure-jet.webp', lossless=True, exact=True)
+    bake_breaks(parts)
+    def bank(name, file, size, pivot, frames):
+        return dict(key='ts58_'+name, path=(OUT/file).relative_to(ROOT).as_posix(),
+                    cw=size[0], ch=size[1], cols=4, frames=frames, pivot=pivot)
+
+    spec = dict(hull=bank('jet_hull', 'pressure-jet.webp', HULL_SIZE, (160, 128), 36),
+                rupture=bank('jet_break', 'pressure-break.webp', BREAK_SIZE, BREAK_PIVOT, 4*len(BREAK_DURATIONS)),
+                mounts=BREAK_MOUNTS, bounds=[part.getbbox() for part in parts], durations=BREAK_DURATIONS)
+    (ROOT/'assets/tidal_jet_art_1204.js').write_text(
+        '"use strict";\n// Built by _BUILD_SOURCE/tidal_jet_1202/build.py.\n'
+        'const TIDAL_JET_ART='+json.dumps(spec, separators=(',', ':'))+';\n',
+        encoding='utf-8', newline='\n')
+
+
+def build_relief():
     source=Image.open(ART/'masters/pressure-relief.png').convert('RGBA')
     # Preserve relative size and the common seat of all four authored sprays.
     sheet=Image.new('RGBA',(96*4,96))
@@ -136,7 +301,12 @@ def build_jet():
 
 
 if __name__=='__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--concepts', action='store_true', help='Also rebuild the five concept boards.')
+    args = parser.parse_args()
     OUT.mkdir(exist_ok=True,parents=True)
-    for i,model in enumerate(MODELS):
-        board(i,*model)
+    if args.concepts:
+        for i,model in enumerate(MODELS):
+            board(i,*model)
+        build_relief()
     build_jet()
