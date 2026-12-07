@@ -67,7 +67,11 @@ hammerBossTick = function (b, dt) {
   const once = (id, fn) => { if (!K.sfx[id]) { K.sfx[id] = true; fn(); } };
   switch (R.phase) {
     case 'kame_up':
-      if (c35DepthFlight(b, R, .42)) { R.scale = .42; K.x0 = b.x; K.y0 = b.y; c30Phase(b, 'kame_strafe'); }
+      if (c35DepthFlight(b, R, .42)) {
+        R.scale = .42; K.x0 = b.x; K.y0 = b.y;
+        if (b._ca1205) { c30Phase(b, 'kame_charge'); K.sfx = {}; c46Log('charge'); }
+        else c30Phase(b, 'kame_strafe');
+      }
       break;
     case 'kame_strafe': {
       const span = (camRightX() - camLeftX()) * .34;

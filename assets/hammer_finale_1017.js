@@ -26,7 +26,26 @@ function ce110Emit(F,x,y,large=false){if(F.blasts.length>=20)return;const family
 const CO110={keys:["overload-00-0", "overload-00-1", "overload-01-0", "overload-01-1", "overload-02-0", "overload-02-1", "overload-03-0", "overload-03-1", "overload-04-0", "overload-04-1", "overload-05-0", "overload-05-1", "overload-06-0", "overload-06-1", "overload-07-0", "overload-07-1", "overload-08-0", "overload-08-1", "overload-09-0", "overload-09-1", "overload-10-0", "overload-10-1", "overload-11-0", "overload-11-1", "overload-12-0", "overload-12-1", "overload-13-0", "overload-13-1", "overload-14-0", "overload-14-1", "overload-15-0", "overload-15-1", "overload-16-0", "overload-16-1", "overload-17-0", "overload-17-1", "overload-18-0", "overload-18-1", "overload-19-0", "overload-19-1", "overload-20-0", "overload-20-1", "overload-21-0", "overload-21-1", "overload-22-0", "overload-22-1", "overload-23-0", "overload-23-1", "overload-24-0", "overload-24-1", "overload-25-0", "overload-25-1", "overload-26-0", "overload-26-1", "overload-27-0", "overload-27-1", "overload-28-0", "overload-28-1", "overload-29-0", "overload-29-1", "overload-30-0", "overload-30-1", "overload-31-0", "overload-31-1", "overload-32-0", "overload-32-1", "overload-33-0", "overload-33-1", "overload-34-0", "overload-34-1", "overload-35-0", "overload-35-1", "overload-36-0", "overload-36-1", "overload-37-0", "overload-37-1", "overload-38-0", "overload-38-1", "overload-39-0", "overload-39-1", "piece-00", "piece-01", "piece-02", "piece-03", "piece-04", "piece-05", "piece-06", "piece-07", "piece-08", "piece-09", "piece-10", "piece-11", "piece-12", "piece-13", "piece-14", "piece-15", "piece-16", "piece-17", "boss-heavy-mega", "dracodia-surge-mega", "stage5-core-mega"],stats:{poses:{},redSteps:{},coreFlashes:0,cookoff:0,mega:0,maxCookoff:0},duration:5.2,sizes:[296, 304, 312, 318, 324, 330, 334, 340, 344, 350, 354, 360, 364, 368, 372, 378, 382, 386, 390, 394, 398, 404, 408, 412, 416, 420, 424, 428, 432, 436, 440, 444, 448, 452, 456, 458, 462, 466, 470, 474]};
 for(const k of CO110.keys)XART._src['co110_'+k]='assets/game/levels/stage_05/boss/chronus_overload_1110/'+k+'.png';
 function co110Warm(){let ready=true;for(const k of CO110.keys)if(!XART.rdy('co110_'+k))ready=false;return ready;}
-function co110Blit(key,frame,size,x,y){const k='co110_'+key;if(!XART.rdy(k))return;const im=XART.get(k);ctx.drawImage(im,frame*size,0,size,size,Math.round(x-size/2),Math.round(y-size/2),size,size);}
+const co110EndingCells=new Map();
+function co110PrepareEndingCells(){
+ if(typeof createImageBitmap!=='function'||co110EndingCells.size)return;
+ for(const key of CO110.keys.filter(key=>key.endsWith('-mega')||key.startsWith('piece-'))){
+  const size=key.startsWith('piece-')?256:480,source=XART.raw('co110_'+key),cells=[];
+  if(!source?.decode)continue;
+  co110EndingCells.set(key,cells);
+  // Decode the authored breakup and explosion cells before a whole volley becomes visible.
+  source.decode().then(async()=>{
+   for(let f=0;f<source.naturalWidth/size;f++)
+    cells[f]=await createImageBitmap(source,f*size,0,size,size);
+  }).catch(()=>{});
+ }
+}
+function co110Blit(key,frame,size,x,y){
+ const px=Math.round(x-size/2),py=Math.round(y-size/2),cell=co110EndingCells.get(key)?.[frame];
+ if(cell){ctx.drawImage(cell,px,py,size,size);return;}
+ const k='co110_'+key;if(!XART.rdy(k))return;
+ ctx.drawImage(XART.get(k),frame*size,0,size,size,px,py,size,size);
+}
 function co110Body(e){const F=e.hf17;if(F.phase==='engulf'&&F.t<.12&&e.boss.flash>0){ce110Body(e);return;}const t=F.phase==='burst'?CO110.duration:F.t,i=Math.min(39,Math.floor(t/CO110.duration*39)),flash=t>=1.25&&Math.floor((t-1.25)*10+(t-1.25)**2*2)%2===0?1:0,q=ce110Offset(F);
  co110Blit('overload-'+String(i).padStart(2,'0')+'-'+flash,0,480,F.core.x+q[0],F.core.y+q[1]);CO110.stats.poses[i]=(CO110.stats.poses[i]||0)+1;CO110.stats.redSteps[Math.min(10,Math.floor(t/1.25*10))]=true;if(flash)CO110.stats.coreFlashes++;
 }
@@ -35,7 +54,7 @@ function co110DrawBlasts(F){for(const f of F.blasts||[]){const frame=Math.min(13
 function co110Mega(F,x,y){const n=F.blasts.length;ce110Emit(F,x,y,true);if(F.blasts.length>n){F.blasts[F.blasts.length-1].mega=true;CO110.stats.mega++;}}
 
 function hf17Warm(){const a=ce110Warm(),b=co110Warm();return a&&b;}
-stageLoadBegin=function(n,keys){return HF17.base.load.call(this,n,[...(keys||[]),...(n===5?Object.values(HF17_ART).flat().map(a=>a.key):[])]);};
+stageLoadBegin=function(n,keys){if(n===5)co110PrepareEndingCells();return HF17.base.load.call(this,n,[...(keys||[]),...(n===5?Object.values(HF17_ART).flat().map(a=>a.key):[])]);};
 beginStage=function(n){const r=HF17.base.begin.apply(this,arguments);HF17.events=[];HF17.last=HF17.earth=null;if(n===5)hf17Warm();return r;};
 function hf17Log(event,data={}){HF17.events.push({event,...data});if(HF17.events.length>160)HF17.events.shift();}
 function hf17Core(F){const a=HF17_ART.stunned[0],k=240/208;return{x:F.anchor.x+(127-a.pivot[0])*k,y:F.anchor.y+(145-a.pivot[1])*k};}

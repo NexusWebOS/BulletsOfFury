@@ -12,6 +12,14 @@ for(const [role,file]of Object.entries(CF49_SOURCES)){
  Snd.pools[key]={list,slots,i:0};Snd.TAME[key]={g:['rage_charge','wave_charge','gather_charge','wave_full'].includes(role)?1.8:1.25,native:true,min:0};
 }
 function chronosEnergyStopRole(role){Snd.stopCue(CF49.keys[role]);}
+function chronosEnergyCueAge(b,role){
+ if(CF49.owner!==b)return null;
+ const name=CF49.keys[role],clock=Snd._ctx?.currentTime;
+ if(Number.isFinite(clock)&&typeof AL116!=='undefined')
+  for(const v of AL116.active)if(v.name===name&&!v.echo)return Math.max(0,clock-v.startedAt);
+ for(const v of Snd.pools[name].slots)if(v?.attached&&!v.el.paused&&!v.el.ended&&v.el.currentTime>0)return v.el.currentTime;
+ return null;
+}
 function chronosEnergyStop(){for(const role in CF49.keys)chronosEnergyStopRole(role);CF49.owner=null;chronosEnergyMusicMix();}
 function chronosEnergyPlay(b,token,role,cycle=0){
  if(!b||b.dead||!c25Own(b)||!token||state!==GS.PLAY)return false;

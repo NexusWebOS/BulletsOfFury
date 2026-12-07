@@ -257,7 +257,10 @@ function pt11DropChaingun(b,x=b.x,y=b.y+60){
  if(b._hammer._pt11PartDropped)return;
  b._hammer._pt11PartDropped=true;
  powerups.push({kind:'pt11chain',x:clamp(x,camLeftX()+36,camRightX()-36),y:clamp(y,PLAY.y+60,VH-100),t:0,w:38,h:38,vy:.8,bob:0,_fcHold:1});
- PT11.radio={t:0,text:'Bring that back in one piece when you get home. Good luck.'};pt11Log('chaingun-salvage-dropped');
+ const radio={t:0,text:'Bring that back in one piece when you get home. Good luck.'};
+ if(b._ca1205)b._ca1205.salvageRadio={...radio,duration:3.20};
+ else PT11.radio=radio;
+ pt11Log('chaingun-salvage-dropped');
 }
 hammerBossModuleBreak=function(b,which){const was=b._hammer.chainDestroyed,r=PT11.base.break.apply(this,arguments);
  if(which==='chaingun'&&!was&&b._hammer.chainDestroyed)pt11DropChaingun(b);
@@ -271,11 +274,12 @@ drawPowerups=function(){const all=powerups,parts=all.filter(p=>p.kind==='pt11cha
  try{PT11.base.powerDraw.apply(this,arguments);}finally{powerups=all;}
  for(const p of parts)iconDraw('micon_chaingun_1',p.x,p.y,38,true);
 };
-updatePlay=function(dt){const r=PT11.base.play.apply(this,arguments);if(PT11.radio&&!BOFCinematicDirector.live){PT11.radio.t+=dt;if(PT11.radio.t>5.5)PT11.radio=null;}return r;};
+updatePlay=function(dt){const r=PT11.base.play.apply(this,arguments),q=PT11.radio;
+ if(q&&!BOFCinematicDirector.live){q.t+=dt;if(q.t>(q.duration??5.5))PT11.radio=null;}return r;};
 beginStage=function(){PT11.radio=null;return PT11.base.begin.apply(this,arguments);};
 drawWorld=function(dt){const r=PT11.base.world.apply(this,arguments),q=PT11.radio;
  if(q&&run.stage===5&&state===GS.PLAY&&!BOFCinematicDirector.live)dlgBox({who:'DECKER',portrait:'decker',full:q.text,shown:q.text.slice(0,Math.floor(q.t*34)),forceShown:true,
-  tint:'#d9e8ff',fade:Math.min(1,q.t*4,(5.5-q.t)*3),pw:VW*.94,ph:VH*.20,x:VW*.03,y:VH*.68,screenSpace:true});return r;
+  tint:'#d9e8ff',fade:Math.min(1,q.t*4,((q.duration??5.5)-q.t)*3),pw:VW*.94,ph:VH*.20,x:VW*.03,y:VH*.68,screenSpace:true});return r;
 };
 
 /* Harrier: physical cannon pools, sixteen hinge-registered recoil frames and

@@ -6,7 +6,7 @@ const BOF_CONTACT_MASKS = new Map();
 const BOF_CONTACT_REQUESTS = new Set();
 
 function bofContactMaskWarm(stage){
-  if(![1,8,9].includes(stage)||BOF_CONTACT_REQUESTS.has(stage)||
+  if(![1,5,8,9].includes(stage)||BOF_CONTACT_REQUESTS.has(stage)||
      typeof fetch!=='function'||typeof DecompressionStream!=='function')return;
   BOF_CONTACT_REQUESTS.add(stage);
   const number=String(stage).padStart(2,'0');

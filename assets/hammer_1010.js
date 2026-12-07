@@ -7,7 +7,12 @@ const HM10={version:1,bodyScale:.70,events:[],draws:{},drawing:null,base:{init:h
  cell:fr27Cell,effect:archEffectBlit,load:stageLoadBegin}};
 for(const bank of Object.values(HM10_ART))for(const a of bank)XART._src[a.key]=a.path;
 function hm10Log(event,data={}){HM10.events.push({event,...data});if(HM10.events.length>160)HM10.events.shift();}
-function hm10Warm(){for(const bank of Object.values(HM10_ART))for(const a of bank)XART.rdy(a.key);}
+function hm10Warm(){
+ // Warm the registered sheets. Asking for every cell here builds hundreds of canvases on spawn.
+ const roots=new Set();
+ for(const bank of Object.values(HM10_ART))for(const a of bank)roots.add(XART.root(a.key));
+ for(const key of roots)XART.rdy(key);
+}
 function hm10Ready(){return Object.values(HM10_ART).every(bank=>bank.every(a=>XART.rdy(a.key)));}
 stageLoadBegin=function(n,keys){return HM10.base.load.call(this,n,[...(keys||[]),...([5,8].includes(n)?Object.values(HM10_ART).flat().map(a=>a.key):[])]);};
 hammerBossInit=function(b){const r=HM10.base.init.apply(this,arguments);b._hammer.hm10={age:0,wallAge:0,wallOn:false,wallBreak:99,hits:[]};hm10Warm();return r;};

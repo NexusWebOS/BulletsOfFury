@@ -56,12 +56,18 @@ def pack(stage, banks):
         if key in entries:
             continue
         offset = len(pixels)
+        min_channel = bank.get("minChannel")
         with Image.open(ROOT / bank["path"]) as image:
-            alpha = np.asarray(image.convert("RGBA").getchannel("A"))
+            rgba = image.convert("RGBA")
+            alpha = np.asarray(rgba.getchannel("A"))
+            bright = np.asarray(rgba)[:, :, :3].max(axis=2) > min_channel if min_channel is not None else None
         for x, y, width, height in art_layout(bank):
             cell = alpha[y : y + height, x : x + width]
             assert cell.shape == (height, width) and width % 2 == height % 2 == 0, key
-            opaque = (cell > threshold).ravel()
+            opaque = cell > threshold
+            if bright is not None:
+                opaque &= bright[y : y + height, x : x + width]
+            opaque = opaque.ravel()
             packed = np.packbits(opaque, bitorder="little")
             assert np.array_equal(np.unpackbits(packed, count=opaque.size, bitorder="little"), opaque)
             pixels.extend(packed.tobytes())
@@ -77,6 +83,16 @@ def pack(stage, banks):
     print(f"Stage {stage}: {len(entries)} banks, {len(pixels):,} packed bytes, {len(compressed):,} on disk")
 
 
+def pack_chronos_wave():
+    directory = Path("assets/game/shared/combat/chronos_wave_1025")
+    source = directory / "wave_smooth.png"
+    with Image.open(ROOT / source) as image:
+        pixels = np.asarray(image.convert("RGBA"))
+    # Preserve the old runtime recolor, including the original alpha and cell layout.
+    Image.fromarray(pixels[:, :, [2, 0, 0, 3]]).save(ROOT / directory / "wave_smooth_red.png")
+    pack(5, [(dict(key="c41_wave", path=source, cw=320, ch=640, cols=8, frames=28, minChannel=150), 180)])
+
+
 def main():
     stage_one = []
     stage_one_sources = {
@@ -90,6 +106,7 @@ def main():
             width, height = image.size
         stage_one.append((dict(key=key, path=path, cw=width, ch=height, cols=1, frames=1), 140))
     pack(1, stage_one)
+    pack_chronos_wave()
     stage_eight = registry("stage8_amplify_art_1101.js", "S811_ART")
     pack(8, [(bank, 80) for bank in model_banks(stage_eight, ("spin",))] + [(stage_eight["banks"]["flame"], 80)])
     stage_nine = registry("stage9_amplify_art_1101.js", "S911_ART")

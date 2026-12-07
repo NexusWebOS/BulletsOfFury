@@ -57,7 +57,7 @@ function al116Start(buffer,name,volume,cfg,born,epoch){
   shelf.type='highshelf';shelf.frequency.value=2600;shelf.gain.value=-6;
   src.connect(lp);lp.connect(shelf);tail=shelf;nodes.push(lp,shelf);
  }
- const v={name,src,gain,nodes,cfg,volume,priority,at:performance.now()};gain.gain.value=al116Level(v);tail.connect(gain);
+ const v={name,src,gain,nodes,cfg,volume,priority,at:performance.now(),startedAt:c.currentTime};gain.gain.value=al116Level(v);tail.connect(gain);
  const bus=typeof aq112Bus==='function'?aq112Bus():null;gain.connect(bus?.input||c.destination);
  src.onended=()=>al116End(v);AL116.active.add(v);src.start();AL116.stats.starts++;
  al116Log({name,delay:performance.now()-born,at:born,contextTime:c.currentTime,baseLatency:c.baseLatency||0,outputLatency:c.outputLatency||0});

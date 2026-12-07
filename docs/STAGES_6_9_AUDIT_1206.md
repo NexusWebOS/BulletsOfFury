@@ -95,7 +95,7 @@ Lives per minute in **waves** (skilled):
 
 ## Pacing
 
-### P1. Stage 6 is long and empty
+### P1. Stage 6 is long and empty (fixed by PS1206)
 - **Length:** 9–12 minutes of game time.
 - **Dead air:** 36–40% of the stage (176–222 s) has no enemy and no round on screen, and the stage clock is frozen about 70% of the time.
 - **Where the holds are:**
@@ -129,7 +129,7 @@ The Herald miniboss (57–134 s) is also fine.
 ### P3. Siege Fortress kill time ranges from 33 s to 363 s (fixed by FW1206)
 *Correction:* the first write-up stated the core opens while 2 or more batteries are dead. In the actual Stage 6 miniboss (`fortress_red_1028.js` + `stage6_reactor_1018.js`), the reactor hatch opens only after **all eight modules** are down (six laser batteries and two passive turbines) and then **stays open**. Normal/Hard only (Furious swaps in Razorwake). The real issue was readability and vertical reach: the hull hovered at `y ~ 72`, putting the turbines (`y ~ 45`) and open core (`y ~ 69`) above a low-held short-range weapon such as the flamethrower, with no on-screen module counter. Fixed by `assets/fortress_window_1206.js` (FW1206); see below.
 
-## Stalling enemies
+## Stalling enemies (fixed by BC1206 & PS1206)
 
 | Enemy | Stage | Behaviour |
 |---|---|---|
@@ -292,3 +292,30 @@ New last-loaded layer `assets/fortress_window_1206.js` (`window.FW1206_OFF=1` di
 Visual screenshots verified across all phases (arrival/8 left, batteries down/2 left, reactor open flash, settled core + warning lanes, reactor red lightning firing). `node --check assets/fortress_window_1206.js`, `node --check assets/game.js`, and `node _BUILD_SOURCE/test_fl.js`: BUILD OK, 0 errors, exit 0. No hand playtest.
 
 **Re-probe** (December 7, same probe, current layer): Normal MG ON 27.5 s, Hard MG ON 28.0 s, Normal Flamethrower ON 18.0 s; Normal Flamethrower OFF stalled again with both turbines alive, and this time Normal MG OFF also stalled for 90 s with one turbine left (the first run killed in 28.0 s). That is the original 33–363 s spread, and with the layer on every case killed in 18–28 s. Furious still spawns Razorwake (`fwOwned: false`). 0 errors in every case. Video: `tools/qa/stages_1206/record_fortress.py` → `D:/BOF-work/videos_1206/Stage6_SiegeFortress_Normal_Flame_FW1206.mp4` (23 s, Normal, Flamethrower lv3 held at y=300, invulnerable pilot): batteries down at 8.1 s, reactor open at 13.8 s, kill at 17.8 s. The same recording held at y≈402 never damaged a module, so a flamethrower still has to come up to about y=300 to reach the batteries; the layer only brings the turbines and core into that reach.
+
+## Stage 6 pacing/holds & Stages 6/8 stalling enemies (PS1206)
+
+Mike approved fixing P1 (Stage 6 pacing/holds) and the Stages 6 & 8 stalling enemies. New last-loaded layer `assets/pacing_stalls_1206.js` (`window.PS1206_OFF=1` disables it; `assets/game.js` untouched; `BC1206` strategic carrier fights are never cut short):
+
+1. **Stage 6 opening hold (`s6Opening`):** keeps every radio line, decloak, missile intercept, carrier flyover and assault wave, while speeding `flyover` (1.45×) and `depart` (1.5×), capping post-launch `intercept` at 4.2 s, and tightening inter-wave gaps in `missionAssaultStart` (lane warnings untouched).
+2. **Stage 6 Cloud Carrier holds (`pair-top`, `pair-bottom`) & `cloudcarrierbay`:** caps `CC111.nextFire` queue slack (≤ 0.45 s) and closed bay rest so visible bays open and fire briskly (multiple simultaneous warning/beam lanes confirmed in screenshots), and caps Cloud Carrier station time at 20 s (28 s if the exposed hull is actively being burned down), departing cleanly via `CC111`'s native `exit` path so `CA111` releases `stageTimer`.
+3. **Stage 6 dead air & wave fire:** feeds light fighter escorts (`s6dart`/`s6skimmer`) during `overflight`/`pair-top`/`pair-bottom` set-pieces and fills > 2.2 s empty-sky gaps during regular waves; raises Normal (1.45×) and Hard (1.30×) storm-fighter fire cadence (preserving N < H < F); caps hovering storm units (`s6lancer`/`s6mine`/`s6buoy`/`s6thunder`/`s6turbine`) at 16 s on screen.
+4. **Stalling enemies (Stages 6 & 8):**
+   - `xelite_*` aces (excluding Warhive `hivewing`): stay in-viewport and exit cleanly after 14 s on screen (`xelite_glacierlance`).
+   - Stage 8 `S811` units (`s8interceptor`, `s8voidjet`, `s8scout`, `s8gunship`, etc.): keep `A.home` inside the live camera viewport, free `S811.heavy` when its holder is idle/recovering, guide parked `entry`/`recover` units into `regularJetAttackRoom`, and trigger `S811`'s native cancel + upward withdrawal after 14 s light / 20 s heavy (7.5–8.5 s if silent).
+   - Stage 8 transferred Sentinels (`_ts58Sentinel`, typed `s8gunship`): withdraw cleanly after 20 s or on miniboss/boss arrival.
+
+**Probe** (`tools/qa/stages_1206/probe_pacing_stalls_1206.py`, real Edge, screenshots in `_shots/pacing_stalls_1206/`):
+
+| Case | Metric | OFF | ON | Errors |
+|---|---|---|---|---|
+| Stage 6 Normal (180 s) | Opening end / Siege Fortress spawn | 49 s / 166.4 s | **39 s / 114.4 s** (−52 s) | 0 |
+| Stage 6 Normal (180 s) | Wave dead air / clock frozen / wave rps | 63 s (38.0%) / 130 s / 0.88 | **28 s (24.6%) / 78 s / 1.25** | 0 |
+| Stage 6 Hard (180 s) | Opening end / Siege Fortress / wave rps | — | 40 s / 114.6 s / **2.21** | 0 |
+| `xelite_glacierlance` (no player fire) | Clears screen | Never (>40 s) | **21 s** (74 shots, exit at 14 s) | 0 |
+| Stage 8 Normal (110 s) | `s8interceptor` max parked / `maxOn` | 12.1 s / 15.6 s | **2.6 s / 6.1 s** | 0 |
+| Stage 8 Normal (110 s) | `s8voidjet` neverFired / wave rps / dead air | 1 / 2.30 / 8.1% | **0 / 4.12 / 3.1%** | 0 |
+| Stage 8 Hard (110 s) | `s8interceptor` max parked / wave rps | — | **2.7 s / 5.12** | 0 |
+| Stage 8 `_ts58Sentinel` (`s8gunship`, no fire) | Clears screen | Never (>40 s) | **22 s** (64 shots, exit at 20 s) | 0 |
+
+`node --check assets/pacing_stalls_1206.js`, `node --check assets/game.js`, and `node _BUILD_SOURCE/test_fl.js`: BUILD OK, 0 errors, exit 0. No hand playtest.

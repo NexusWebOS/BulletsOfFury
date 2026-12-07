@@ -33419,6 +33419,7 @@ function _stageLoadDecode(im){
 }
 function stageLoadBegin(n,keys){
   if(typeof XART==='undefined'||!XART.raw)return 0;
+  scPrepareArt();
   const seen={},roots=[];
   for(const logical of ['alert_critical_1024',...(keys||[])]){
     const root=(XART.root?XART.root(logical):logical);
@@ -42641,7 +42642,8 @@ function furyShipPlume(pose,x,y,size,t){
  let cy=51,sx=1,sy=1;
  if(pitch!=null){cy=[48,31,15,0,-22,-35,-43,-34,0,0,20,46][pitch];sy=[1,.85,.5,.22,-.5,-.85,-1,-.85,0,0,.5,.9][pitch];}
  if(roll!=null)sx=[1,.85,.24,.85,1,.85,.24,.85][roll];
- const im=furyShipCanvas('thrusters_'+String(4+(Math.floor(t*12)&1)).padStart(2,'0'),null);if(!im)return;
+ const key='thrusters_'+String(4+(Math.floor(t*12)&1)).padStart(2,'0');
+ const im=l5FlightBitmaps.get('fury_'+key)||furyShipCanvas(key,null);if(!im)return;
  ctx.save();ctx.translate(x,y);ctx.scale(size/128,size/128);ctx.globalCompositeOperation='lighter';
  ctx.translate(0,cy);ctx.scale(sx,sy);
  // Both authored exhaust cells start at row 61 (alpha > 32).
@@ -43671,12 +43673,14 @@ function drawNewEnemyArt(e){
      unit now stops drawing entirely and the class explosion carries the whole death. */
   if(e._dyingT!=null) return true;
   let st=enemyArtState(e);
-  let key=base+'_'+st;
-  if(typeof XART==='undefined' || !XART.rdy(key)){ key=base+'_idle'; if(!XART.rdy(key)) return false; }
-  const im=XART.get(key);
+  let key=base+'_'+st,im=l5FlightBitmaps.get(key);
+  if(!im){
+    if(!XART.rdy(key)){key=base+'_idle';if(!XART.rdy(key))return false;}
+    im=XART.get(key);
+  }
   // uniform canvas: draw at e.w footprint; height from canvas aspect (1:1)
   const _foot = TURRET_ART.has(base) ? TURRET_FOOT : ((e._foot!=null)?e._foot:ENEMY_ART_FOOT);
-  const dw=(e._bodyW||e.w)*_foot, dh=dw*(im.naturalHeight/im.naturalWidth);
+  const dw=(e._bodyW||e.w)*_foot, dh=dw*(im.height/im.width);
   e._drawW=dw; e._drawH=dh;
   const t=tintColor(e);
   ctx.save(); ctx.translate(e.x, e.y + (e._navBob||0) + (typeof volcHover==='function'?volcHover(e):0));   // boats bob vertically; volcanic units levitate
@@ -52486,9 +52490,9 @@ function drawPowerups(){
       /* the authored pickup art (drop 0801q): pack2 / box5 / crate10, plus the breakable supply
          box. Drawn at its own aspect — the 2-pack is VERTICAL, the crate is wide. */
       const _mk={missilepack2:'nmb_pack2',missilepack:'nmb_box5',missilepack10:'nmb_crate10'}[p.kind];
-      if(_mk && typeof XART!=='undefined' && XART.rdy(_mk)){
-        const im=XART.get(_mk);
-        const _h=p.h*1.6, _w=_h*(im.naturalWidth/im.naturalHeight);
+      const im=l5FlightBitmaps.get(_mk)||(XART.rdy(_mk)?XART.get(_mk):null);
+      if(im){
+        const _h=p.h*1.6, _w=_h*(im.width/im.height);
         const _bob=Math.sin((p.t||0)*3)*3;
         lateShadowImage(ctx,im, p.x-_w/2, p.y-_h/2+_bob, _w, _h);
         continue;
@@ -52904,11 +52908,12 @@ function drawPlayerImpactEffects(){
            current elemental feedback is the target sprite's own red/light-blue hit flash. */
         continue;
       }
-      if(!XART.rdy(p.key)) continue;
+      const spark=l5FlightBitmaps.get(p.key);
+      if(!spark&&!XART.rdy(p.key)) continue;
       if(p.target && !p.target.dead){p.x=p.target.x+p.ox;p.y=p.target.y+p.oy;}
-      const im=(p.pal&&typeof xartPalette==='function'&&xartPalette(p.key,p.pal))||XART.get(p.key), k=clamp(p.t/p.dur,0,1);
+      const im=(p.pal&&typeof xartPalette==='function'&&xartPalette(p.key,p.pal))||spark||XART.get(p.key), k=clamp(p.t/p.dur,0,1);
       const s=p.size*(0.55+0.45*Math.min(1,k*3));          // snap open, then hold
-      const w=s*(im.naturalWidth/Math.max(1,im.naturalHeight)), h=s;
+      const w=s*(im.width/Math.max(1,im.height)), h=s;
       ctx.save();
       ctx.globalAlpha=clamp(1-k,0,1);
       ctx.globalCompositeOperation='lighter';
@@ -57306,6 +57311,27 @@ function l5FieldUpdate(dt){
    ============================================================ */
 let l5Rocks=[], l5RockT=0;
 const L5ROCK_HOT='#ff9330', L5ROCK_CRIT='#ff3020';
+const l5FlightBitmaps=new Map();
+let l5PreparingFlightArt=false;
+function l5PrepareFlightArt(){
+  if(l5PreparingFlightArt||typeof createImageBitmap!=='function')return;
+  l5PreparingFlightArt=true;
+  furyShipWarm();
+  const keys=Object.keys(XART._src).filter(key=>/^np5_ast_\d+$|^ns9c_sm_/.test(key));
+  keys.push('fury_thrusters_04','fury_thrusters_05','nwp_kin_hit_spark','nwp_kin_metal_impact',
+    'nmb_pack2','nmb_box5','nmb_crate10',...Array.from({length:8},(_,i)=>'nsr_comet_'+i));
+  const sources=new Map();
+  for(const key of keys){
+    const rect=BOFX.cells[key],root=rect?'nca_'+rect[0]:key;
+    if(!sources.has(root)){
+      const source=XART.raw(root);
+      sources.set(root,source?.decode?.().then(()=>source)||Promise.resolve(source));
+    }
+    sources.get(root).then(source=>source&&createImageBitmap(source,...(rect?rect.slice(1):[]))).then(bitmap=>{
+      if(bitmap)l5FlightBitmaps.set(key,bitmap);
+    }).catch(()=>{});
+  }
+}
 function l5RockTier(frac){ return frac>0.66 ? null : (frac>0.33 ? L5ROCK_HOT : L5ROCK_CRIT); }
 function _rockTinted(idx, col){
   drawStageSelect._rockCache = drawStageSelect._rockCache || {};
@@ -57416,8 +57442,9 @@ function l5RocksDraw(){
     if(r.dead) continue;
     if(r._dieT>=0)continue;
     const k='np5_ast_'+r.idx;
-    if(!XART.rdy(k)) continue;
-    const im=XART.get(k), w=im.naturalWidth*r.sc, h=im.naturalHeight*r.sc;
+    const im=l5FlightBitmaps.get(k)||(XART.rdy(k)?XART.get(k):null);
+    if(!im) continue;
+    const w=im.width*r.sc, h=im.height*r.sc;
     const frac=r.hp/r.maxhp;
     // sustained heat tint by damage tier, then a brighter pulse of the same colour on hit
     const tier=l5RockTier(frac);
@@ -59954,8 +59981,8 @@ function drawShockRings(){
   for(const s of shockRings){
     const f = clamp(s.t/s.life, 0, 1);
     const k = s.fam+'_'+clamp(Math.floor(f*8),0,7);
-    if(!XART.rdy(k)) continue;
-    const im = XART.get(k);
+    const im=l5FlightBitmaps.get(k)||(XART.rdy(k)?XART.get(k):null);
+    if(!im)continue;
     const rad = s.r0 + (s.r1-s.r0)*f;
     const a = 1.0 - f*f;                      // holds bright, then drops off fast
     ctx.save();
@@ -76201,16 +76228,37 @@ function _twMix(prim, fb, text, H, sp){
   }
   return Math.max(0,t-s);
 }
+const scReadyArt=new Map();
+let scPreparingArt=false;
+function scPrepareArt(){
+  if(scPreparingArt||typeof createImageBitmap!=='function')return;
+  scPreparingArt=true;
+  const keys=['nbt_1','statpanel_full_0916','statpanel_0916','statscreen','nui_bframe_large'];
+  const fills=new Set([...SC_ROWS,...SC_CONCEPT].map(row=>row.fill));
+  for(const fill of fills)for(let frame=0;frame<8;frame++)keys.push('nui_fill_'+fill+'_large_'+frame);
+  const decoded=new Map();
+  for(const key of keys){
+    const cell=BOFX.cells[key],root=cell?'nca_'+cell[0]:key;
+    if(!decoded.has(root)){
+      const source=XART.raw(root);
+      decoded.set(root,source?.decode?.().then(()=>source)||Promise.resolve(source));
+    }
+    decoded.get(root).then(source=>source&&createImageBitmap(source,...(cell?cell.slice(1):[]))).then(bitmap=>{
+      if(bitmap)scReadyArt.set(key,bitmap);
+    }).catch(()=>{}); // Keep the ordinary atlas fallback on hosts without a usable bitmap.
+  }
+}
+function scArtImage(key){return scReadyArt.get(key)||(XART.rdy(key)?XART.get(key):null);}
 function scBar(x, y, w, h, filled, total, type, glow, animT){
-  const fk='nui_bframe_large';
-  if(XART.rdy(fk)) ctx.drawImage(XART.get(fk), x, y, w, h);
+  const frame=scArtImage('nui_bframe_large');
+  if(frame) ctx.drawImage(frame, x, y, w, h);
   else { ctx.strokeStyle='#5a6472'; ctx.lineWidth=1; ctx.strokeRect(x,y,w,h); }
   if(filled<=0) return;
   const inx=x+w*0.035, iny=y+h*0.22, inw=w*0.930, inh=h*0.56;
   /* step the width so it advances segment by segment, not continuously */
   const fw=inw*(Math.min(filled,total)/total);
   const key='nui_fill_'+type+'_large_'+(Math.floor((animT||0)*10)%8);
-  const im=XART.rdy(key)?XART.get(key):null;
+  const im=scArtImage(key);
   ctx.save();
   ctx.beginPath(); ctx.rect(inx, iny, fw, inh); ctx.clip();
   if(im) ctx.drawImage(im, inx, iny, inw, inh);
@@ -76484,7 +76532,7 @@ function scFillBar(x,y,w,h,type,frac,animT){
     const inx=x, iny=y, inw=w, inh=h;
     const fw=inw*Math.min(1,frac);
     const key='nui_fill_'+type+'_large_'+(Math.floor((animT||0)*10)%8);
-    const im=XART.rdy(key)?XART.get(key):null;
+    const im=scArtImage(key);
     ctx.save();
     ctx.beginPath(); ctx.rect(inx, iny, fw, inh); ctx.clip();
     /* ⚠ MEASURED, AFTER MIKE CALLED THE TYPE UNREADABLE (drop 0904af). I assumed the FONT was the
@@ -76968,6 +77016,7 @@ function scFinishTally(R){
 function drawStageClear(dt){
   const t=stateT;
   if(!drawStageClear._init){
+    ctx.setTransform(SS,0,0,SS,0,0);
     drawStageClear._init=true; computeStageResults();
     /* Same key as the fly-off. Snd.startMusic deliberately no-ops when that exact track is already
        playing, so this is both a safe direct-state fallback and a gapless continuation. */
@@ -76995,7 +77044,14 @@ function drawStageClear(dt){
 
   /* ---- backdrop: the level you just cleared, dimmed, so the screen belongs to the stage ---- */
   ctx.fillStyle='#05070c'; ctx.fillRect(0,0,(typeof cutsceneViewWidth==='function')?cutsceneViewWidth():VW,VH);
-  if(typeof drawBootBackdrop==='function'){ try{ ctx.save(); ctx.globalAlpha=0.20; drawBootBackdrop(dt); ctx.restore(); }catch(e){} }
+  ctx.save();ctx.globalAlpha=.20;
+  const backdrop=scReadyArt.get('nbt_1');
+  if(backdrop){
+    // The original cover crop, drawn from a small prepared bitmap instead of a cold UI atlas.
+    const scale=Math.max(VW/backdrop.width,VH/backdrop.height),w=backdrop.width*scale,h=backdrop.height*scale;
+    ctx.drawImage(backdrop,(VW-w)/2,(VH-h)/2,w,h);
+  }else if(typeof drawBootBackdrop==='function')drawBootBackdrop(dt);
+  ctx.restore();
 
   /* ---- the panel, fitted, and every coordinate below is relative to it ---- */
   /* THE PANEL GREW (drop 0807o). Mike: "if you need to scale up the stat window to make it fill
@@ -77032,11 +77088,12 @@ function drawStageClear(dt){
      score row, sign-off - which is why the SC_SLOTS fractions map onto either one. The art is
      NOT deleted: it stays registered at X._src['statpanel_cf'] as the backup plate for Cole's
      dialogue window, per the same instruction. */
+  const fallbackPanel=scReadyArt.get('statscreen');
   if(scFullOn()){
     /* EDGE TO EDGE. The viewport is set to this plate's own aspect while the debrief is up (see
        _setCinematicViewport), so filling it costs no distortion and leaves no background showing.
        The bays are fractions of the plate, so they follow it exactly. */
-    const im=XART.get('statpanel_full_0916');
+    const im=scArtImage('statpanel_full_0916');
     const slide=1-Math.pow(1-Math.min(1,t/0.32),3);
     const W=(typeof cutsceneViewWidth==='function')?cutsceneViewWidth():VW;
     ctx.save(); ctx.globalAlpha=slide; ctx.imageSmoothingEnabled=false;
@@ -77049,8 +77106,8 @@ function drawStageClear(dt){
   else if(scPlateOn()){
     /* ONE PLATE, CONTAIN-FITTED. Stretching it would pull the corner brackets and the LED strips
        out of shape, which is the same reason the old concept plate was letterboxed. */
-    const im=XART.get('statpanel_0916');
-    const IW=im.naturalWidth, IH=im.naturalHeight;
+    const im=scArtImage('statpanel_0916');
+    const IW=im.width, IH=im.height;
     /* ⚠ THE PLATE LEAVES THE BOTTOM BAND ALONE. PASSWORD and the CONTINUE prompt are drawn under
        the panel, so a plate fitted to the full height pushes them off the screen - which is what
        the first cut did. 0.88 of the height keeps them on it. */
@@ -77062,9 +77119,9 @@ function drawStageClear(dt){
     ctx.restore();
     px=x; py=y; pw=w; ph=h;                 // the bays are fractions of the plate, so publish ITS rect
   }
-  else if(XART.rdy('statscreen')){
-    const im=XART.get('statscreen');
-    const IW=im.naturalWidth, IH=im.naturalHeight;
+  else if(fallbackPanel||XART.rdy('statscreen')){
+    const im=fallbackPanel||XART.get('statscreen');
+    const IW=im.width, IH=im.height;
     const ML=264/1496, MR=270/1496, MT=171/980, MB=171/980;      // measured margins
     const slide=1-Math.pow(1-Math.min(1,t/0.32),3);
     const oy=py-(1-slide)*40;

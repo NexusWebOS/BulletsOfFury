@@ -2,19 +2,57 @@
 /* Main Stage 5 Chronos. First contact, native inventory, rage attack clocks and
    the orbital finish keep their established owners. Challenge copies are separate. */
 const CA1205={base:{plane:hammerOnPlayerPlane,spawn:spawnBoss,tick:updateBoss,draw:drawBoss,impact:hitBoss,test:bossHitTest,
- targets:retinaBossTargets,weapon:hammerWeaponTargetable,round:drawCombatFinalProjectile,
+ targets:retinaBossTargets,weapon:hammerWeaponTargetable,round:drawCombatFinalProjectile,laserDraw:hammerLaserDraw,
  intercept:enemyOrdnanceCanIntercept,load:stageLoadBegin,scenery:drawBG,rocks:l5RocksDraw,theme:eh7Theme,health:bossHealthFraction,
- lock:cycleLock,world:drawWorld,state:setState},events:[]};
+ lock:cycleLock,world:drawWorld,state:setState,paint:eh7Paint,missileAim:fr27HammerAim},events:[]};
 const CA1205_TIER=['easy','normal','hard','furious','insanity'];
 const CA1205_REEL='chronus-transform',CA1205_ROTOR_FRAMES=36;
-Object.assign(CA1205_ART,CA1206_ROTARY_ART,CA1208_STRIKE_ART);
+Object.assign(CA1205_ART,CA1206_ROTARY_ART,CA1208_STRIKE_ART,CA1212_ART);
 const CA1205_UNFOLD=CA1205_ART.unfold_identity,CA1205_STANCE=CA1205_UNFOLD.count-1;
 const CA1205_UNFOLD_MS=CA1205_UNFOLD.ends[CA1205_STANCE],CA1205_UNFOLD_TIME=CA1205_UNFOLD_MS/1000;
 const CA1205_AIRS=CA1205_ART.chromium_fighter.angles;
 const CA1205_STRAIGHT=CA1205_AIRS.indexOf(0);
 const CA1205_FLIGHT_SOCKET=80;
 const CA1205_JET_UNIT=.88;
-const CA1205_GATE={chromium:.49,ship:.24};
+const CA1205_GATE={chromium:.49,rage:.25};
+const CA1212_MORPH_TIME=1.12,CA1212_WALL_Y=116,CA1212_HEAL_AT=2.30;
+const CA1212_RAGE_KNEEL=[0,.21,.45,1.28,1.66,2.04,2.37,2.61];
+const CA1225_RAGE_RISE=2.78,CA1225_RAGE_RELEASE=8.76,CA1225_RAGE_END=9.64;
+const CA1225_RAGE_STRIKES=[2.63,3.26,3.93,4.52,5.08,5.56,6.02,6.40,6.71,6.99,7.23,7.45,7.65,7.83,7.99,8.13,8.28,8.42,8.58,CA1225_RAGE_RELEASE];
+const CA1225_RAGE_LANES=[.24,.71,.13,.84,.34,.61,.19,.77];
+const CA1225_LIGHT_PULSE=[0,1,2,1,0,1,2,1];
+// Times in the decoded charge and release recordings. The release attack
+// begins at .04 s and reaches its first vocal crest from .10 to .20 s.
+const CA1226_RAGE_CHARGE_CUE=2.17,CA1226_RAGE_RELEASE_CUE=8.61,CA1226_RAGE_CREST=.15;
+const CA1226_CHARGE_RINGS=[.46,.88,1.21,2.47,3.15,4.18,4.57,5.24,5.62,5.93,6.19,6.37];
+const CA1226_RELEASE_RINGS=[.15,.32,.51,.72];
+const CA1226_RING_LIFE=.62,CA1226_RING_HEIGHT=[58,36,68,22];
+const CA1227_RELEASE_LIGHT=[[0,5],[.16,3],[.22,5],[.36,2],[.44,5],[.57,3],[.68,2],[.79,1],[.84,0]];
+// Visual-only plasma paths ending at authored fractions of the arena.
+const CA1227_RELEASE_BURSTS=[
+ [.00,.13,.19],[.00,.87,.19],[.03,.27,.43],[.03,.73,.43],
+ [.07,.09,.34],[.07,.92,.37],[.12,.38,.55],[.12,.62,.54],
+ [.16,.16,.59],[.16,.84,.61],[.22,.25,.77],[.22,.75,.78],
+ [.28,.10,.81],[.28,.91,.82],[.33,.49,.84]
+];
+const CA1227_RELEASE_TRAVEL=.20,CA1227_RELEASE_BLOOM=.44;
+const CA1229_GLOW_WAVES=[[.015,.48,.035,.30],[.21,.48,.020,.54],[.46,.51,.065,.40]];
+// Strike lanes are committed against the camera at the roar, including the
+// off-center forks. The final three volleys each share one native thunder cue.
+const CA1229_STORM=[[.035,[.095,.895]],[.14,[.24,.72,.93]],[.24,[.08,.43,.82]],
+ [.42,[.16,.56,.91]],[.61,[.06,.33,.66,.94]]];
+const CA1229_BOLT_LIFE=.20;
+const CA1229_TRAVEL_RINGS=[[.035,.12,.29],[.035,.88,.29],[.14,.18,.50],[.16,.82,.48],
+ [.27,.07,.62],[.30,.93,.59],[.43,.27,.74],[.46,.73,.79],[.58,.08,.70],[.62,.92,.77]];
+const CA1229_TRAVEL_RING_LIFE=.61;
+const CA1227_WAVE_THRUST=[3,4,5,6,7,8,9,10,11],CA1227_WAVE_FIRE=11,CA1227_WAVE_RECOVER=12;
+const CA1212_REGULAR_UNIT=.85;
+const CA1223_RAGE_RATE=2;
+const CA1223_REGULAR_BOOK=['laser','flyby','wave','twin','laser','ship','twin','laser','flyby','wave','laser','ship'];
+const CA1223_RAGE_BOOK=['twin','flyby','laser','wave'];
+const CA1219_FIRE_RANGE=168;
+const CA1219_ROUTE_RANGE=CA1219_FIRE_RANGE+22,CA1219_ROUTE_TOP=72;
+const CA1220_STRAFE_OPEN=.58;
 const CA1206_YAW_STEPS=16,CA1206_YAW_STEP=Math.PI/8;
 const CA1206_SPIN_ROWS=[.012,.105,.187,.818,.909,.977];
 const CA1206_ARMOR_BOOK=['bank','spin','burst','sweep','track','bank','spin'];
@@ -49,11 +87,60 @@ const CA1205_CHROMIUM_STORM=[
 const CA1205_REPAIR_RAISE=1.04,CA1205_REPAIR_END=5.16;
 const CA1205_CUES=['hammerChaingun','bossWeaponCharge','combatServo0927','combatEnergy0927',
  'combatModule0927',CF48.key,'shieldUp','shieldBreakCombat','jetDash','combatOrb0927',
- 'hammerThrow','hammerImpact','hammerEradCharge','fusionBeam','laserBeamEnd','enemyMissile','expBig'];
+ 'hammerThrow','hammerImpact','hammerEradCharge','fusionBeam','laserBeamEnd','enemyMissile','enemyLaser','laserCannon','expBig'];
 for(const [name,a] of Object.entries(CA1205_ART))XART._src['ca1205_'+name]=a.path;
+const ca1221ArtCells=new Map(),ca1221LampCells=new WeakMap();
+const ca1221ShipCells=new Map();
+let ca1221ArtStarted=false;
+function ca1221PrepareArt(){
+ if(ca1221ArtStarted||typeof createImageBitmap!=='function')return;
+ ca1221ArtStarted=true;
+ const [shipWidth,shipHeight]=SF1111_ART[CA1205_REEL].cell;
+ // The opening holds on cell zero. Keep the compositor from decoding the entire reel on arrival.
+ for(const material of ['regular','hit']){
+  const key=`sf1111_${CA1205_REEL}_${material}`,source=XART.raw(key);
+  if(!source?.decode)continue;
+  source.decode().then(()=>createImageBitmap(source,0,0,shipWidth,shipHeight)).then(image=>{
+   ca1221ShipCells.set(material,image);
+  }).catch(()=>{});
+ }
+ for(const name of ['activation_gun','chromium_hover','chromium_hover_hit','unfold_identity','gun48',
+  'rotary_round','rotary_actor_tracer','strike_aim_tracer','twin_charge_field','twin_charge_coil',
+  'rage_unarmed_actor','rage_twin_actor','rage_cannon_blast','rage_twin_down_blaster','rage_reactor_beam','rage_twin_charge_field',
+  'rage_kneel','rage_ignite','rage_wave_actor','rage_wave_actor_blue_lamps','rage_unarmed_actor_blue_lamps',
+  'rage_twin_actor_blue_lamps','rage_kneel_blue_lamps','rage_ignite_blue_lamps',
+  'rage_unit_1015','rage_fire_ring_rear','rage_fire_ring_front',
+  'rage_release_core','rage_release_burst','rage_release_spark',
+  'rage_release_glow_sweep','rage_release_red_lightning','rage_release_travel_ring',
+  'rage_wave_actor_far','rage_wave_actor_far_hit','rage_wave_actor_far_blue_lamps','rage_wave_orb',
+  'rage_ignite_ember_glow','rage_unarmed_actor_ember_glow','rage_twin_actor_ember_glow',
+  'rage_wave_actor_ember_glow','rage_wave_actor_far_ember_glow']){
+  const a=CA1205_ART[name],source=XART.raw('ca1205_'+name),cells=[];
+  if(!source?.decode)continue;
+  ca1221ArtCells.set(name,cells);
+  source.decode().then(async()=>{
+   const count=Math.min(a.count??Infinity,a.cols*Math.floor(source.naturalHeight/a.h));
+   for(let f=0;f<count;f++)cells[f]=await createImageBitmap(source,f%a.cols*a.w,Math.floor(f/a.cols)*a.h,a.w,a.h);
+  }).catch(()=>{});
+ }
+ const lamps=XART.raw('ca1205_chromium_lamps_3');
+ if(!lamps?.decode)return;
+ lamps.decode().then(async()=>{
+  for(const art of Object.values(CA1205_ART))for(const entry of Object.values(art.lamps||{})){
+   if(!entry||entry[0]!==3||ca1221LampCells.has(entry))continue;
+   const [,,sy,w,h,,,boost]=entry;
+   ca1221LampCells.set(entry,await createImageBitmap(lamps,entry[1],sy,w*8,h*(boost?2:1)));
+  }
+ }).catch(()=>{});
+}
 
 function ca1205Own(b){return !!b?._ca1205;}
-function ca1205RevealLayer(b){return ca1205Own(b)&&!!(b._ca1205.entry||b._ca1205.transform);}
+function ca1205RevealLayer(b){
+ const Q=b?._ca1205;
+ if(!Q)return false;
+ const phase=b._hammer.c30?.phase;
+ return !!(Q.entry||Q.transform||Q.form==='rage'&&['kame_charge','kame_thrust','kame_fire'].includes(phase));
+}
 function ca1205InBackgroundFlight(Q){
  return !!(Q?.rotary?.scene||Q?.hover?.launched&&!Q.hover.caught);
 }
@@ -61,25 +148,59 @@ function ca1205Log(b,event,data={}){
  const Q=b._ca1205;CA1205.events.push({event,form:Q.form,t:b.t,hp:b.hp,...data});
  if(CA1205.events.length>260)CA1205.events.shift();
 }
+function ca1228RageLight(Q){
+ if(Q.transform==='rage')return Q.rageAudio.light;
+ const R=boss?._hammer?.c30;
+ const pulse=2-Math.abs(2-Math.floor(Q.lightClock*10)%4);
+ switch(R?.phase){
+  case 'kame_charge':case 'gather':return Math.min(5,1+Math.floor(R.t*1.6)+pulse);
+  case 'kame_thrust':case 'thrust':return 4+Number(pulse===2);
+  case 'kame_fire':case 'beam':return R.t<.14||pulse===2?5:4;
+  case 'kame_recover':case 'recover':return Math.max(2,4-Math.floor(R.t*6));
+  default:return Q.timer<.12?1:2+pulse;
+ }
+}
 function ca1205Atlas(name,frame,x,y,unit=1){
- const a=CA1205_ART[name],key='ca1205_'+name;
- if(!XART.rdy(key))return;
+ const a=CA1205_ART[name],key='ca1205_'+name,cell=ca1221ArtCells.get(name)?.[frame];
+ if(!cell&&!XART.rdy(key))return false;
  const left=Math.round(x-a.pivot[0]*unit),top=Math.round(y-a.pivot[1]*unit);
- const lamps=a.lamps?.[frame],Q=lamps&&!boss?.dead?boss?._ca1205:null;
+ const lamps=a.lamps?.[frame],eyes=CA1212_EYES[name];
+ const eyeArt=eyes&&CA1205_ART[eyes],eye=eyeArt?.marks[frame];
+ const Q=(lamps||eye||a.rageGlow)&&!boss?.dead?boss?._ca1205:null;
+ const rageLight=Q&&(eyeArt?.ladder||a.rageGlow)?ca1228RageLight(Q):0;
  const snap=Q||a.pixelSnap,smooth=snap&&ctx.imageSmoothingEnabled;
  if(snap)ctx.imageSmoothingEnabled=false;
- ctx.drawImage(XART.get(key),frame%a.cols*a.w,Math.floor(frame/a.cols)*a.h,a.w,a.h,
-  left,top,a.w*unit,a.h*unit);
- if(!Q){if(snap)ctx.imageSmoothingEnabled=smooth;return;}
- const [page,sx,sy,w,h,dx,dy,boost]=lamps;
- const lightKey='ca1205_chromium_lamps_'+page;
- if(XART.rdy(lightKey)){
-  const beat=(Q.lightClock-Q.lightOrigin)*8/CA1205_ASSEMBLY.lightPeriod;
-  const phase=((Math.floor(beat)%8)+8)%8;
-  const row=boost&&Q.lightCharge>=.42?1:0;
-  ctx.drawImage(XART.get(lightKey),sx+phase*w,sy+row*h,w,h,left+dx*unit,top+dy*unit,w*unit,h*unit);
+ if(cell)ctx.drawImage(cell,left,top,a.w*unit,a.h*unit);
+ else ctx.drawImage(XART.get(key),frame%a.cols*a.w,Math.floor(frame/a.cols)*a.h,a.w,a.h,left,top,a.w*unit,a.h*unit);
+ if(name==='rage_ignite'&&rageLight){
+  const [dx,dy,start]=CA1205_ART.rage_unit_1015.marks[frame];
+  ca1205Atlas('rage_unit_1015',start+rageLight,left+dx+a.pivot[0],top+dy+a.pivot[1]);
+ }
+ if(a.rageGlow&&rageLight){
+  const [dx,dy,start]=CA1205_ART[a.rageGlow].marks[frame];
+  const level=rageLight>=5?2:rageLight>=3?1:0;
+  ca1205Atlas(a.rageGlow,start+level,left+dx*unit,top+dy*unit,unit);
+ }
+ if(!Q){if(snap)ctx.imageSmoothingEnabled=smooth;return true;}
+ const beat=(Q.lightClock-Q.lightOrigin)*8/CA1205_ASSEMBLY.lightPeriod;
+ const phase=((Math.floor(beat)%8)+8)%8;
+ if(lamps){
+  const [page,sx,sy,w,h,dx,dy,boost]=lamps,key='ca1205_chromium_lamps_'+page;
+  const strip=ca1221LampCells.get(lamps);
+  if(strip||XART.rdy(key)){
+   const row=boost&&Q.lightCharge>=.42?1:0;
+   ctx.drawImage(strip||XART.get(key),(strip?0:sx)+phase*w,(strip?0:sy)+row*h,w,h,left+dx*unit,top+dy*unit,w*unit,h*unit);
+  }
+ }
+ if(eye&&XART.rdy('ca1205_'+eyes)){
+  const [dx,dy,start]=eye,art=eyeArt;
+  const f=start+(art.ladder?rageLight:art.steps?.[phase]??phase);
+  const light=ca1221ArtCells.get(eyes)?.[f],x=Math.round(left+dx*unit),y=Math.round(top+dy*unit);
+  if(light)ctx.drawImage(light,x,y,art.w*unit,art.h*unit);
+  else ctx.drawImage(XART.get('ca1205_'+eyes),f%art.cols*art.w,Math.floor(f/art.cols)*art.h,art.w,art.h,x,y,art.w*unit,art.h*unit);
  }
  ctx.imageSmoothingEnabled=smooth;
+ return true;
 }
 function ca1205Angle(heading){return CA1205_AIRS[heading]*Math.PI/180;}
 function ca1205Heading(degrees){return clamp(Math.round(degrees/10)+CA1205_STRAIGHT,0,CA1205_AIRS.length-1);}
@@ -105,6 +226,10 @@ function ca1205ShotPoint(b,bank=b._ca1205.form==='ship'?'gun48':'actor'){
  }
  const heading=Q.flight?.heading??CA1205_STRAIGHT,a=ca1205Angle(heading),dx=Math.sin(a),dy=Math.cos(a);
  const unit=Q.flight||Q.transform==='ship'?CA1205_JET_UNIT:1;
+ if(b._hammer.chainDestroyed){
+  const x=Math.round(b.x+96*unit*dx),y=Math.round(b.y+96*unit*dy);
+  return {x,y,muzzleX:x,muzzleY:y,bank,heading,unit};
+ }
  const m=(CA1205_FLIGHT_SOCKET-Math.min(3,Q.flash*33))*unit,bore=m+CA1205_ART.gun48.bore*unit;
  return{x:Math.round(b.x+dx*m),y:Math.round(b.y+dy*m),muzzleX:Math.round(b.x+dx*bore),
   muzzleY:Math.round(b.y+dy*bore),bank,heading,unit};
@@ -166,7 +291,10 @@ function ca1205Actor(b){
   const R=Q.repair;
   const pose=R.stunned?'repair_down':'shield_pose';
   const frame=R.stunned?ca1205DownPose(R):ca1205ShieldPose(R);
-  ca1205Atlas(hit?pose+'_hit':pose,frame,b.x,b.y,CA1205_CHROME_SCALE);
+  const p=ca1212RepairAnchor(b);
+  ca1205Atlas(hit?pose+'_hit':pose,frame,p.x,p.y,CA1205_CHROME_SCALE);
+  if(!hit&&!R.stunned)ca1205Atlas('held_rotor',f,p.x,p.y,CA1205_CHROME_SCALE);
+  return;
  }else if(Q.form==='chromium'){
   ca1205Atlas(hit?'chromium_identity_hit':'chromium_identity',hit?0:6,b.x,b.y,CA1205_CHROME_SCALE);
  }else{
@@ -175,8 +303,18 @@ function ca1205Actor(b){
  if(!hit&&!Q.repair?.stunned)ca1205Atlas('held_rotor',f,b.x,b.y,Q.form==='chromium'?CA1205_CHROME_SCALE:1);
  ca1205Muzzle(b,ca1205ShotPoint(b,'actor'));
 }
-function ca1205Ship(b){sf1111Blit(sf1111Sample(CA1205_REEL,0,'regular'),b.x,b.y,b.flash>0);}
-function ca1205Fighter(b){ca1205Atlas(ca1205WhiteFlash(b)?'fighter_hit':'chromium_fighter',b._ca1205.flight?.heading??CA1205_STRAIGHT,b.x,b.y,CA1205_JET_UNIT);}
+function ca1205Ship(b){
+ const image=ca1221ShipCells.get(b.flash>0?'hit':'regular');
+ if(!image){sf1111Blit(sf1111Sample(CA1205_REEL,0,'regular'),b.x,b.y,b.flash>0);return;}
+ const [px,py]=SF1111_ART[CA1205_REEL].pivot;
+ ctx.drawImage(image,Math.round(b.x-px),Math.round(b.y-py));
+ SF1111.draws[CA1205_REEL]=(SF1111.draws[CA1205_REEL]||0)+1;
+}
+function ca1205Fighter(b){
+ const hit=ca1205WhiteFlash(b),graphite=b._hammer.chainDestroyed;
+ const bank=graphite?(hit?'graphite_fighter_hit':'graphite_fighter'):(hit?'fighter_hit':'chromium_fighter');
+ ca1205Atlas(bank,b._ca1205.flight?.heading??CA1205_STRAIGHT,b.x,b.y,CA1205_JET_UNIT);
+}
 function ca1205Morph(b,u,chrome=false){
  const elapsed=Math.min(CA1205_UNFOLD_MS-.01,clamp(u,0,1)*CA1205_UNFOLD_MS);
  const f=CA1205_UNFOLD.ends.findIndex(end=>elapsed<end);
@@ -193,7 +331,7 @@ function ca1205Bounds(b){
  b._drawY=b.y;
 }
 function ca1205Protect(b,next){
- const Q=b._ca1205;Q.transform=next;Q.timer=0;Q.attack='wait';Q.strike=-1;Q.flash=0;Q.repair=null;Q.rotary=null;Q.peel=null;b._noHit=true;
+ const Q=b._ca1205;Q.transform=next;Q.timer=0;Q.attack='wait';Q.strike=-1;Q.flash=0;Q.repair=null;Q.rotary=null;Q.peel=null;Q.regularAttack=null;b._noHit=true;
  Q.payload=null;
  if(next==='chromium'){
   // Align the dialogue and live pose lamps to the baked assembly's first beat.
@@ -201,7 +339,7 @@ function ca1205Protect(b,next){
   const mid=(camLeftX()+camRightX())*.5;
   Q.assembly={x:b.x,y:b.y,toX:clamp(b.x,mid-38,mid+38),toY:viewTopY()+184,lock:0,strike:0,channels:[]};
  }
- if(next==='rage')Q.rageAudio={};
+ if(next==='rage')Q.rageAudio={light:0,strikes:[],rings:[],chargeRing:0,releaseRing:0,accentAt:-1};
  for(const q of eBullets)if(q._ca1205Owner===b)q.dead=true;
  Snd.stopCue('hammerChaingun');
  combatAudio0927(b,'combatServo0927',.26);ca1205Log(b,'transform',{next});
@@ -211,9 +349,12 @@ function ca1205SetForm(b,next){
  if(next==='chromium'){Q.assembly=null;Q.next=.64-Q.rank*.075;}
  b._noHit=false;b.enter=false;ca1205Bounds(b);
  if(next==='ship')ca1205FlightStart(b,true);
+ if(next==='regular'){Q.flight=null;Q.next=.52;Q.regularAttack=null;}
  if(next==='rage'){
-  Q.flight=null;Q.rageTell=null;b._hammer._hf22Red=true;
-  bossPhaseMusic(5,3);chronosRageRings(b);c30Start(b);cf50Sync(b);
+  Q.flight=null;Q.ragePending=false;b._hammer._hf22Red=true;
+  bossPhaseMusic(5,3);
+  if(Q.rageAudio?.handoffAt==null)chronosRageRings(b);
+  c30Start(b);cf50Sync(b);
  }else b._hammer.state='arsenal';
  combatAudio0927(b,'combatEnergy0927',.25);ca1205Log(b,'combat');
 }
@@ -386,13 +527,52 @@ function ca1205MarkRound(q,b){
   _shootable:false,_s3kOriginalProof:false});
  return q;
 }
+function ca1219FireRoom(x,y,spread=0){
+ const p=targetShip(x,y);
+ return p.dead||p.out||dist2(x,y,p.x,p.y)>=(CA1219_FIRE_RANGE+spread)**2;
+}
+function ca1219RangedY(x,y,dx,dy){
+ const range=CA1219_ROUTE_RANGE;
+ let ceiling=y;
+ for(const seat of seatList()){
+  const p=seatShip(seat);
+  if(!p||p.dead||p.out)continue;
+  const side=Math.abs(x+dx-p.x);
+  if(side<range)ceiling=Math.min(ceiling,p.y-dy-Math.sqrt(range*range-side*side));
+ }
+ return Math.min(y,Math.max(viewTopY()+CA1219_ROUTE_TOP,ceiling));
+}
+function ca1219RakeLane(x,dx,dy){
+ // Shift to a flank if climbing alone would push the armor behind the HUD.
+ const muzzleY=viewTopY()+CA1219_ROUTE_TOP+dy,p=targetShip(x+dx,muzzleY);
+ const rise=Math.max(0,p.y-muzzleY),range=CA1219_ROUTE_RANGE;
+ if(p.dead||p.out||rise>=range)return x;
+ const center=p.x-dx,side=Math.sqrt(range*range-rise*rise);
+ if(Math.abs(x-center)>=side)return x;
+ const left=camLeftX()+92,right=camRightX()-92;
+ const preferred=center+Math.sign(x-center||1)*side;
+ if(preferred>=left&&preferred<=right)return preferred;
+ return clamp(2*center-preferred,left,right);
+}
+function ca1219AdvanceRotary(Q,pulsed){
+ Q.volley++;Q.next+=Q.interval;
+ if(pulsed&&Q.volley<Q.rounds&&Q.volley%Q.pulse===0)Q.next+=.18-Q.rank*.021;
+}
 function ca1205Fire(b){
  const Q=b._ca1205,rank=Q.rank,F=Q.flight,m=ca1205ShotPoint(b),ship=Q.form==='ship';
  const a=m.angle??ca1205Angle(m.heading),crossX=Math.cos(a),crossY=-Math.sin(a);
  const dive=ship&&F.state==='charge';
  const speed=(dive?10.4:ship?8.25:Q.form==='chromium'?8.35:7.80)+rank*.54;
  const rails=rank>=2?(dive?[-15,0,15]:[-11,0,11]):[-5,5];
+ const pulsed=!ship&&Q.move==='burst';
+ // Range is managed by movement. Once the FOV has committed, every counted volley fires.
  Q.flash=.075;
+ if(ship&&b._hammer.chainDestroyed){
+  for(const n of rails)ca1212LaserRound(b,m.muzzleX+n*crossX,m.muzzleY+n*crossY,m.heading,speed*.85);
+  if(Q.volley===0)combatAudio0927(b,'enemyLaser',.29);
+  Q.volley++;Q.next+=Q.interval*1.65;
+  return;
+ }
  // All rails stay parallel to the current bore angle.
  for(const n of rails){
   const q=ca1205MarkRound(eShootT(m.muzzleX+n*crossX,m.muzzleY+n*crossY,Math.PI/2-a,speed,'mg',
@@ -402,14 +582,12 @@ function ca1205Fire(b){
   else if(m.yaw!=null)q._ca1206Tracer=m.yaw;
   else q._ca1205Tracer=m.heading;
  }
- const pulsed=!ship&&Q.move==='burst';
  if(Q.volley===0||pulsed&&Q.volley%Q.pulse===0){
   combatAudio0927(b,'hammerChaingun',.22);
   ca1205Log(b,'burst',{move:ship?'fighter '+F.state:Q.move,rounds:(pulsed?Q.pulse:Q.rounds)*rails.length,
    x:m.muzzleX,y:m.muzzleY,heading:m.heading,yaw:m.yaw,aimSlot:m.aimSlot});
  }
- Q.volley++;Q.next+=Q.interval;
- if(pulsed&&Q.volley<Q.rounds&&Q.volley%Q.pulse===0)Q.next+=.18-rank*.021;
+ ca1219AdvanceRotary(Q,pulsed);
 }
 function ca1205Tell(b,m,progress){
  const color=l23FovPhase(clamp(progress,0,1)),i=['green','yellow','red'].indexOf(color);
@@ -425,10 +603,10 @@ function ca1207Glide(b,x,y,speed,dt){
 }
 function ca1207Ease(u){return u*u*(3-2*u);}
 function ca1207LaneX(x){return clamp(x,camLeftX()+84,camRightX()-84);}
-function ca1207PeelAway(b){
+function ca1207PeelAway(b,expose=false){
  const Q=b._ca1205,left=camLeftX(),right=camRightX(),mid=(left+right)/2;
  const direction=b.x<mid?1:-1;
- Q.peel={x:clamp(b.x+direction*(65+Q.rank*14),left+88,right-88),y:Math.max(viewTopY()+91,b.y-52)};
+ Q.peel={x:clamp(b.x+direction*(65+Q.rank*14),left+88,right-88),y:Math.max(viewTopY()+91,b.y-52),expose};
  Q.attack='recover';Q.beat=0;Q.next=.56-Q.rank*.103;
 }
 function ca1207PeelTick(b,dt,speedFactor=1){
@@ -436,7 +614,13 @@ function ca1207PeelTick(b,dt,speedFactor=1){
  ca1207Glide(b,ca1207LaneX(Q.peel.x),Q.peel.y,(255+Q.rank*47)*speedFactor,dt);
  Q.next-=dt;
  if(Q.next>0)return;
- Q.peel=null;Q.rotary=null;ca1205StartAttack(b);
+ const expose=Q.peel.expose;
+ Q.peel=null;Q.rotary=null;
+ if(expose){
+  Q.attack='strafe-open';Q.beat=0;Q.recoveryY=b.y;Q.flash=0;
+  ca1205Log(b,'strafe recovery',{move:Q.move,duration:CA1220_STRAFE_OPEN});return;
+ }
+ ca1205StartAttack(b);
 }
 function ca1206StartRotary(b){
  const Q=b._ca1205,spin=Q.move==='spin',left=camLeftX(),right=camRightX(),mid=(left+right)/2,top=viewTopY();
@@ -537,28 +721,42 @@ function ca1205StartAttack(b){
  const L=camLeftX()+92,R=camRightX()-92,mid=(L+R)*.5,direction=b.x<=mid?1:-1;
  const top=viewTopY(),across=Q.move==='sweep',tracking=Q.move==='track';
  const approach=tracking?(target.x<=mid?109:-109):-direction*63;
- Q.from=across?(direction>0?L:R):clamp(target.x+approach,L,R);
- Q.to=across?(direction>0?R:L):clamp(target.x+direction*(tracking?26:81),L,R);
- Q.fromY=top+(across?103:119);Q.toY=Q.fromY+(tracking?28:35+rank*7);
+ const dx=m.muzzleX-b.x,dy=m.muzzleY-b.y;
+ const from=across?(direction>0?L:R):clamp(target.x+approach,L,R);
+ const to=across?(direction>0?R:L):clamp(target.x+direction*(tracking?26:81),L,R);
+ Q.from=ca1219RakeLane(from,dx,dy);
+ const flank=Q.move==='burst'&&Q.from!==from;
+ const away=Q.from<target.x?-1:1;
+ Q.to=ca1219RakeLane(flank?clamp(Q.from+away*52,L,R):to,dx,dy);
+ Q.fromY=top+(across?88:99);Q.toY=Q.fromY+(tracking?16:20+rank*3);
  Q.attack='position';ca1205Log(b,'warning',{move:Q.move});
 }
 function ca1205GroundTick(b,dt){
  const Q=b._ca1205;Q.beat+=dt;
  if(Q.rotary){ca1206RotaryTick(b,dt);return;}
  if(Q.attack==='recover'&&Q.peel){ca1207PeelTick(b,dt);return;}
+ if(Q.attack==='strafe-open'){
+  const u=clamp(Q.beat/CA1220_STRAFE_OPEN,0,1);
+  b.y=Q.recoveryY+5*Math.sin(Math.PI*u)**2;ca1205Bounds(b);
+  if(u===1)ca1205StartAttack(b);
+  return;
+ }
+ const m=ca1205ShotPoint(b),dx=m.muzzleX-b.x,dy=m.muzzleY-b.y;
  if(Q.attack==='position'){
   Q.from=ca1207LaneX(Q.from);Q.to=ca1207LaneX(Q.to);
-  ca1207Glide(b,Q.from,Q.fromY,392+Q.rank*39,dt);
-  if(dist2(b.x,b.y,Q.from,Q.fromY)<1){Q.attack='warn';Q.beat=0;combatAudio0927(b,'bossWeaponCharge',.45);}
+  const y=ca1219RangedY(Q.from,Q.fromY,dx,dy);
+  ca1207Glide(b,Q.from,y,392+Q.rank*39,dt);
+  if(dist2(b.x,b.y,Q.from,y)<1){Q.attack='warn';Q.beat=0;combatAudio0927(b,'bossWeaponCharge',.45);}
   return;
  }
  if(Q.attack==='warn'){
   if(Q.move==='track'&&Q.beat<Q.warn*.53){
    const p=targetShip(b.x,b.y);
-   Q.to=clamp(p.x,camLeftX()+92,camRightX()-92);
+   Q.to=ca1219RakeLane(clamp(p.x,camLeftX()+92,camRightX()-92),dx,dy);
   }
   const lean=clamp(Q.beat/Q.warn,0,1)*.16;
-  ca1207Glide(b,ca1207LaneX(lerp(Q.from,Q.to,lean)),lerp(Q.fromY,Q.toY,lean),240+Q.rank*32,dt);
+  const x=ca1219RakeLane(ca1207LaneX(lerp(Q.from,Q.to,lean)),dx,dy),y=lerp(Q.fromY,Q.toY,lean);
+  ca1207Glide(b,x,ca1219RangedY(x,y,dx,dy),240+Q.rank*32,dt);
   combatWarningTick(b,'ca1205-ground',Q.beat,Q.warn);
   if(Q.beat>=Q.warn){
    Q.from=b.x;Q.fromY=b.y;Q.attack='fire';Q.beat=0;Q.next=0;ca1205Fire(b);
@@ -568,10 +766,11 @@ function ca1205GroundTick(b,dt){
  if(Q.attack==='fire'){
   const pause=Q.move==='burst'?2*(.18-Q.rank*.021):0;
   const u=ca1207Ease(clamp(Q.beat/((Q.rounds-1)*Q.interval+pause),0,1));
-  ca1207Glide(b,ca1207LaneX(lerp(Q.from,Q.to,u)),lerp(Q.fromY,Q.toY,u),505+Q.rank*37,dt);
+  const x=ca1207LaneX(lerp(Q.from,Q.to,u)),y=lerp(Q.fromY,Q.toY,u);
+  ca1207Glide(b,x,ca1219RangedY(x,y,dx,dy),505+Q.rank*37,dt);
   Q.next-=dt;
   while(Q.next<=0&&Q.volley<Q.rounds)ca1205Fire(b);
-  if(Q.volley>=Q.rounds)ca1207PeelAway(b);
+  if(Q.volley>=Q.rounds)ca1207PeelAway(b,true);
   return;
  }
  const center=(camLeftX()+camRightX())*.5,destX=center+Math.sin(Q.timer*1.45)*118;
@@ -585,7 +784,7 @@ function ca1205FlightStart(b,first=false){
  const side=first?(p.x<b.x?-1:1):(pass%2?-1:1);
  const F=Q.flight={state:first?'aim':'entry',t:0,pass,speed:first?240:430+Q.rank*30,
   degrees:first?0:side*36,heading:first?CA1205_STRAIGHT:ca1205Heading(side*36),hit:new Set(),
-  ordnance:pass%3===2?'bomb':'missile'};
+  ordnance:(b._hammer.chainDestroyed?pass%2===1:pass%3===2)?'bomb':'missile'};
  if(!first){
   b.x=clamp(center-side*(200+pass%3*25),camLeftX()+55,camRightX()-55);
   b.y=viewTopY()-208;
@@ -602,13 +801,28 @@ function ca1205VisibleGun(b){
  return m.muzzleY>viewTopY()+16&&m.muzzleY<PLAY.y+PLAY.h-12&&
   m.muzzleX>camLeftX()+12&&m.muzzleX<camRightX()-12;
 }
+function ca1212FighterReturn(b,F,dt=0){
+ const Q=b._ca1205,mid=(camLeftX()+camRightX())*.5;
+ if(F.state!=='return'){
+  Q.payload=null;Q.flash=0;
+  for(const q of eBullets)if(q._ca1205Owner===b&&q._ca1208Payload)q.dead=true;
+  F.state='return';F.t=0;F.heading=CA1205_STRAIGHT;b.x=mid;b.y=viewTopY()-161;ca1205Bounds(b);
+  combatAudio0927(b,'jetDash',.24);return;
+ }
+ b.y=Math.min(viewTopY()+132,b.y+(350+Q.rank*33)*dt);ca1205Bounds(b);
+ if(b.y>=viewTopY()+132)ca1205Protect(b,'regular');
+}
 function ca1205FlightTick(b,dt){
  const Q=b._ca1205,F=Q.flight;F.t+=dt;
  const p=targetShip(b.x,b.y),target=F.ordnance==='missile'&&F.state==='aim'&&F.payloadTell?F.payloadTell.aim:p;
  const top=viewTopY(),bottom=PLAY.y+PLAY.h;
  const warning=F.warning;
+ if(F.state==='return'){ca1212FighterReturn(b,F,dt);return;}
  if(F.state==='hidden'){
-  if(F.t>=.36-Q.rank*.048)ca1205FlightStart(b);
+  if(F.t>=.36-Q.rank*.048){
+   if(b._hammer.chainDestroyed&&(Q.ragePending||F.pass>=1))ca1212FighterReturn(b,F);
+   else ca1205FlightStart(b);
+  }
   return;
  }
  if(F.state==='entry'){
@@ -693,8 +907,22 @@ function ca1205DownPose(R){
 function ca1205Core(b){
  const R=b._ca1205?.repair,A=CA1205_ART;
  const [dx,dy]=R?.stunned?A.repair_down.sockets[ca1205DownPose(R)]:A.chromium_identity.core;
- return {x:b.x+dx*CA1205_CHROME_SCALE,y:b.y+dy*CA1205_CHROME_SCALE};
+ const p=ca1212RepairAnchor(b);
+ return {x:p.x+dx*CA1205_CHROME_SCALE,y:p.y+dy*CA1205_CHROME_SCALE};
 }
+function ca1212RepairAnchor(b){
+ const R=b._ca1205.repair;
+ if(!R||R.stunned||R.age<CA1205_REPAIR_RAISE)return b;
+ const t=R.age-CA1205_REPAIR_RAISE,amp=clamp(t*5,0,1)*clamp((CA1205_REPAIR_END-R.age)*9,0,1)*(1+clamp(t,0,1));
+ return {x:b.x+Math.round(Math.sin(t*84)*amp),y:b.y+Math.round(Math.sin(t*105)*amp*.75)};
+}
+function ca1212WallFrame(R){
+ if(R.age<CA1205_SHIELD_START||R.age>=CA1205_REPAIR_END||R.stunned)return -1;
+ if(R.age<CA1205_REPAIR_RAISE)
+  return Math.min(7,Math.floor((R.age-CA1205_SHIELD_START)*8/(CA1205_REPAIR_RAISE-CA1205_SHIELD_START)));
+ return 8+Math.floor((R.age-CA1205_REPAIR_RAISE)*12)%4;
+}
+function ca1212WallPoint(b){return {x:b.x,y:b.y+CA1212_WALL_Y};}
 function ca1205CoreOpen(b){
  const R=b._ca1205.repair;
  return !!(R&&!R.stunned&&R.age>=CA1205_REPAIR_RAISE&&R.age<CA1205_REPAIR_END);
@@ -723,7 +951,7 @@ function ca1205Counter(b,shot,dmg){
  const p=ca1205Core(b);
  if(!Number.isFinite(shot.x+shot.y)||dist2(p.x,p.y,shot.x,shot.y)>34*34)return false;
  const Q=b._ca1205,R=Q.repair;
- R.stunned=true;R.recover=0;R.impact=p;R.originY=b.y;Q.attack='stun';
+ R.stunned=true;R.recover=0;R.impact=p;R.wall=ca1212WallPoint(b);R.originY=b.y;Q.attack='stun';
  const damage=ca1205CoreDamage(b,dmg,shot);
  ca1205MarkHit(b,.22);shake=Math.max(shake,8);
  PT11.radio={t:0,text:'His shield is down!'};
@@ -753,13 +981,15 @@ function ca1205RepairTick(b,dt){
   if(R.recover<CA1205_REPAIR_RETURN)return;
   ca1205Log(b,'repair recovered');
  }else{
-  b.y+=clamp(viewTopY()+132-b.y,-118*dt,118*dt);ca1205Bounds(b);
+  const mid=(camLeftX()+camRightX())*.5;
+  b.y+=clamp(viewTopY()+151-b.y,-118*dt,118*dt);
+  b.x+=clamp(mid-b.x,-175*dt,175*dt);ca1205Bounds(b);
   if(R.age-dt<CA1205_SHIELD_START&&R.age>=CA1205_SHIELD_START){
    combatAudio0927(b,'shieldUp',.30);ca1205Log(b,'shield deployed');
   }
   if(R.age-dt<CA1205_REPAIR_RAISE&&R.age>=CA1205_REPAIR_RAISE)
    PT11.radio={t:0,text:'Missile his exposed core!'};
-  if(R.age>=2.30&&R.age<CA1205_REPAIR_END){
+  if(R.age>=CA1212_HEAL_AT&&R.age<CA1205_REPAIR_END){
    const healed=Math.max(0,Math.min(dt*b.maxhp*(.035+Q.rank*.005),R.cap-b.hp));
    b.hp+=healed;R.credited+=healed;
   }
@@ -772,9 +1002,9 @@ function ca1205RepairTick(b,dt){
 function ca1205DrawRepair(b){
  const R=b._ca1205.repair,p=ca1205Core(b);
  if(R.stunned){
-  if(R.recover<.40){
-   const frame=Math.min(7,Math.floor(R.recover/.40*8));
-   ca1205Atlas('repair_shield_break',frame,R.impact.x,R.impact.y);
+  if(R.recover<.52){
+   const frame=12+Math.min(3,Math.floor(R.recover/.52*4));
+   ca1205Atlas('lower_shield_wall',frame,R.wall.x,R.wall.y);
   }
   if(R.coreFlash>0){
    const count=CA1205_ART.repair_core_hit.count;
@@ -784,20 +1014,34 @@ function ca1205DrawRepair(b){
   if(ca1205CoreDownOpen(R))drawBossRetina(b,p.x,p.y,R.recover*4,.72);
   return;
  }
+ const wall=ca1212WallPoint(b),frame=ca1212WallFrame(R);
  if(R.age>=CA1205_REPAIR_END){
   const t=R.age-CA1205_REPAIR_END;
-  if(t<.36)ca1205Atlas('repair_shield_raise',7-Math.floor(t/.36*8),p.x,p.y);
- }else if(R.age>=CA1205_SHIELD_START&&R.age<CA1205_REPAIR_RAISE){
-  const u=(R.age-CA1205_SHIELD_START)/(CA1205_REPAIR_RAISE-CA1205_SHIELD_START);
-  ca1205Atlas('repair_shield_raise',Math.min(7,Math.floor(u*8)),p.x,p.y);
- }else if(R.age>=CA1205_REPAIR_RAISE){
-  ca1205Atlas('repair_shield',Math.floor(R.age*17)%CA1205_ART.repair_shield.count,p.x,p.y);
-  if(R.flash>0)ca1205Atlas('repair_shield_hit',0,p.x,p.y);
+  if(t<.36)ca1205Atlas('lower_shield_wall',7-Math.floor(t/.36*8),wall.x,wall.y);
+ }else if(frame>=0)ca1205Atlas(ca1205WhiteFlash(R)?'lower_shield_wall_hit':'lower_shield_wall',frame,wall.x,wall.y);
+ if(ca1205CoreOpen(b)){
+  drawBossRetina(b,p.x,p.y,R.age*4,.56);
+  if((R.age-CA1205_REPAIR_RAISE)%.48<.34)bossShootGraphic(p.x,Math.max(viewTopY()+113,p.y-64));
  }
- if(ca1205CoreOpen(b))drawBossRetina(b,p.x,p.y,R.age*4,.86);
 }
+fr27HammerAim=function(shot,target){
+ const b=target?._retinaOwner;
+ if(!ca1205Own(b)||!ca1205CoreOpen(b)||shot.kind!=='gmiss')
+  return CA1205.base.missileAim.apply(this,arguments);
+ const p=ca1212WallPoint(b);
+ let route=shot._frHammerRoute;
+ if(route?.owner!==b){
+  const side=shot.x>=p.x?1:-1;
+  const l=camLeftX()+20,r=camRightX()-20;
+  const use=p.x+side*191>r||p.x+side*191<l?-side:side;
+  route=shot._frHammerRoute={owner:b,x:p.x+use*191,y:Math.max(shot.y-10,p.y+82),phase:shot.y<p.y-60?2:0};
+ }
+ if(route.phase===0&&Math.abs(shot.x-route.x)<13)route.phase=1;
+ if(route.phase===1&&shot.y<p.y-62)route.phase=2;
+ return route.phase===2?null:{x:route.x,y:route.phase===0?route.y:p.y-95};
+};
 
-const CA1205_BALL={curl:1.46,roll:5.20,minCounterRoll:3,unfold:1.10,settle:.17,coreY:19,edge:75,radius:52};
+const CA1205_BALL={curl:1.46,roll:5.20,minCounterRoll:3,unfold:1.10,settle:.17,coreY:19,edge:75,radius:52,enragedSpeed:1.36};
 function ca1205BallPose(A){
  const folds=CA1205_ART.spike_fold.count,rolls=CA1205_ART.spike_roll.count;
  if(A.t<CA1205_BALL.curl)return ['spike_fold',Math.min(folds-1,Math.floor(A.t/CA1205_BALL.curl*folds))];
@@ -823,18 +1067,60 @@ function ca1205StartBall(b){
  Snd.stopCue('hammerChaingun');
  combatAudio0927(b,'bossWeaponCharge',.38);ca1205Log(b,'spike ball curl');
 }
+const CA1212_BALL_DEPLOY=.62,CA1212_BALL_FIRE=1.02,CA1212_BALL_RETRACT=.34;
+function ca1212BallMount(b,G){
+ const yaw=ca1206Yaw(G.heading+Math.round((G.sweep||0)/CA1206_YAW_STEP)),a=yaw*CA1206_YAW_STEP;
+ const out=clamp(Math.min(G.age/CA1212_BALL_DEPLOY,(CA1212_BALL_DEPLOY+CA1212_BALL_FIRE+CA1212_BALL_RETRACT-G.age)/CA1212_BALL_RETRACT),0,1);
+ const radius=8+46*ca1207Ease(out),bore=CA1205_ART.ball_counter_gun.bore;
+ const x=b.x+Math.sin(a)*radius,y=b.y+CA1205_BALL.coreY+Math.cos(a)*radius;
+ return {yaw,a,x,y,muzzleX:Math.round(x+Math.sin(a)*bore),muzzleY:Math.round(y+Math.cos(a)*bore)};
+}
+function ca1212ArmBall(b,A){
+ const Q=b._ca1205;
+ if(A.gun||A.t<(A.counterReady||0)||A.t>CA1205_BALL.curl+CA1205_BALL.roll-1.45)return;
+ const p=targetShip(b.x,b.y);
+ A.gun={age:0,next:CA1212_BALL_DEPLOY,heading:ca1206Yaw(Math.round(Math.atan2(p.x-b.x,p.y-b.y-CA1205_BALL.coreY)/CA1206_YAW_STEP)),flash:0,bursts:0};
+ combatAudio0927(b,'combatServo0927',.31);
+ ca1205Log(b,'spike counter deploy');
+}
+function ca1212BallGunTick(b,A,dt){
+ const G=A.gun,Q=b._ca1205;
+ if(!G)return;
+ G.age+=dt;G.flash=Math.max(0,G.flash-dt);
+ if(G.age<CA1212_BALL_DEPLOY){
+  combatWarningTick(b,'ca1212-spike-counter',G.age,CA1212_BALL_DEPLOY);
+  return;
+ }
+ if(G.age>=CA1212_BALL_DEPLOY+CA1212_BALL_FIRE+CA1212_BALL_RETRACT){
+  A.gun=null;A.counterReady=A.t+.53;return;
+ }
+ if(G.age>=CA1212_BALL_DEPLOY+CA1212_BALL_FIRE)return;
+ const t=G.age-CA1212_BALL_DEPLOY;
+ G.sweep=Math.sign(A.vx||1)*t*(4.8+Q.rank*.52);
+ if(G.age<G.next)return;
+ const m=ca1212BallMount(b,G),v=6.7+Q.rank*.58;
+ G.next+=.144-Q.rank*.016;
+ if(m.muzzleX<camLeftX()||m.muzzleX>camRightX()||m.muzzleY<viewTopY()||m.muzzleY>PLAY.y+PLAY.h)return;
+ for(const rail of Q.rank>=2?[-7,7]:[0]){
+  const socket={muzzleX:m.muzzleX+Math.cos(m.a)*rail,muzzleY:m.muzzleY-Math.sin(m.a)*rail};
+  ca1206RotaryRound(b,socket,Math.sin(m.a)*v,Math.cos(m.a)*v);
+ }
+ if(G.bursts++===0){combatAudio0927(b,'hammerChaingun',.30);ca1205Log(b,'spike counter fire',{x:m.muzzleX,y:m.muzzleY,yaw:m.yaw});}
+ G.flash=.075;
+}
 function ca1205BallTick(b,dt){
  const Q=b._ca1205,A=Q.ball;
  A.t+=dt;
  if(A.t<CA1205_BALL.curl){combatWarningTick(b,'ca1205-spike',A.t,CA1205_BALL.curl);return;}
  if(A.end!=null){
   const u=clamp((A.t-A.end)/CA1205_BALL.unfold,0,1);
+  if(A.gun)ca1212BallGunTick(b,A,dt);
   b.x=lerp(A.from.x,(camLeftX()+camRightX())*.5,u*u*(3-2*u));
   b.y=lerp(A.from.y,viewTopY()+139,u*u*(3-2*u));ca1205Bounds(b);
   if(u>=1){
    Q.ball=null;Q.attack='recover';Q.next=.31;ca1205Log(b,'spike ball unfolded');
    if(b.hp<=b.maxhp*CA1205_HOVER_GATE&&!Q.hoverUsed)ca1205HoverStart(b);
-   else if(b.hp<=b.maxhp*CA1205_GATE.chromium)ca1205Protect(b,'ship');
+   else if(b.hp<=b.maxhp*CA1205_GATE.chromium)ca1205BreakGun(b);
   }
   return;
  }
@@ -842,7 +1128,8 @@ function ca1205BallTick(b,dt){
   combatAudio0927(b,'hammerThrow',.25);ca1205Log(b,'spike ball launch');A.launched=true;
  }
  const coreY=CA1205_BALL.coreY,from={x:b.x,y:b.y+coreY},B=ca1205BallBounds();
- b.x+=A.vx*dt;b.y+=A.vy*dt;A.angle+=Math.sign(A.vx)*Math.hypot(A.vx,A.vy)*dt/39;
+ const travel=dt*(A.enraged?CA1205_BALL.enragedSpeed:1);
+ b.x+=A.vx*travel;b.y+=A.vy*travel;A.angle+=Math.sign(A.vx||A.vy)*Math.hypot(A.vx,A.vy)*travel/39;
  const bounce=b.x<B.l||b.x>B.r||b.y<B.t||b.y>B.b;
  if(bounce){
   if(b.x<B.l||b.x>B.r)A.vx=-A.vx;
@@ -852,9 +1139,11 @@ function ca1205BallTick(b,dt){
   ca1205Log(b,'spike ball ricochet',{deflected:A.deflected});
  }
  b20HitSegment(b,from,{x:b.x,y:b.y+coreY},CA1205_BALL.radius,'Chronos spiked ball',A.hit);
+ ca1212BallGunTick(b,A,dt);
  const rolling=A.t-CA1205_BALL.curl;
  if(rolling>=CA1205_BALL.roll||bounce&&A.deflected&&rolling>=CA1205_BALL.minCounterRoll){
   A.end=A.t;A.from={x:b.x,y:b.y};
+  if(A.gun){A.gun.age=Math.max(A.gun.age,CA1212_BALL_DEPLOY+CA1212_BALL_FIRE);A.gun.flash=0;}
  }
  ca1205Bounds(b);
 }
@@ -867,8 +1156,19 @@ function ca1205BallDraw(b){
   combatWarningDraw(b,{x:b.x,y,ex:b.x+A.vx*t,ey:y+A.vy*t,width:104,
    progress:A.t/CA1205_BALL.curl,fieldOnly:true});
  }
+ const G=A.gun,m=G&&ca1212BallMount(b,G);
+ if(m){
+  if(G.age<CA1212_BALL_DEPLOY)
+   combatWarningDraw(b,{x:m.muzzleX,y:m.muzzleY,ex:m.muzzleX+Math.sin(m.a)*420,ey:m.muzzleY+Math.cos(m.a)*420,
+    width:54,progress:G.age/CA1212_BALL_DEPLOY,fieldOnly:true});
+  const gun=efxClock-(G.hitAt??-1)<.073?'ball_counter_gun_hit':'ball_counter_gun';
+  ca1205Atlas(gun,m.yaw*4+Math.floor(G.age*22)%4,m.x,m.y);
+ }
  const [bank,frame]=ca1205BallPose(A);
- ca1205Atlas(ca1205WhiteFlash(b)?bank+(bank==='spike_roll'&&A.glance?'_glance':'_hit'):bank,frame,b.x,b.y);
+ const palette=A.enraged?bank+'_enraged':bank;
+ const key=ca1205WhiteFlash(b)?(A.glance?palette+'_glance':bank+'_hit'):palette;
+ ca1205Atlas(key,frame,b.x,b.y);
+ if(m&&G.flash>0)ca1205Atlas('rotary_actor_muzzle',m.yaw*8+Math.min(7,Math.floor((1-G.flash/.075)*8)),m.muzzleX,m.muzzleY);
 }
 const CA1205_HOVER={
  charge:.96,release:1.54,peak:2.17,exit:2.28,reentry:2.48,deep:3.20,first:3.42,
@@ -1056,7 +1356,7 @@ function ca1205HoverTick(b,dt){
   if(t>=H.catch+T.catchSettle){
    Q.hover=null;Q.attack='recover';Q.next=.33;ca1205Bounds(b);
    ca1205Log(b,'chromium hover finished');
-   if(b.hp<=b.maxhp*CA1205_GATE.chromium)ca1205Protect(b,'ship');
+   if(b.hp<=b.maxhp*CA1205_GATE.chromium)ca1205BreakGun(b);
   }
  }
  b._drawY=b.y;
@@ -1106,41 +1406,546 @@ function ca1205HoverDraw(b){
  }
 }
 
+function ca1212LaserRound(b,x,y,heading,speed){
+ const angle=ca1205Angle(heading);
+ const q=ca1205MarkRound(eShootT(x,y,Math.PI/2-angle,speed,'bolt',
+  {silent:true,noMuzzle:true,w:9,h:18,pal:'blue'}),b);
+ q._ca1212Laser=heading;
+ return q;
+}
+function ca1212UnarmedPose(Q){
+ const A=Q.regularAttack;
+ if(!A)return 0;
+ if(A.kind==='flyby')return A.pose;
+ if(A.kind==='wave'){
+  const age=A.t-A.warn;
+  if(age<0){
+   const progress=A.t/A.warn;
+   return A.frames[progress<.22?0:progress<.56?1:2];
+  }
+  return A.frames[age<.19?3:age<A.beamTime?4:5];
+ }
+ if(A.t<A.warn){
+  const u=A.t/A.warn;
+  return A.frames[u<.16?0:u<.54?1:2];
+ }
+ const age=A.t-(A.lastFire??A.warn);
+ if(age<.13)return A.frames[3];
+ if(age<.21)return A.frames[4];
+ return A.frames[A.shots<A.count?2:5];
+}
+function ca1223RageCannons(b){
+ return b?._ca1205?.form==='rage'&&b._hammer.c30?.phase==='cannon_foreground';
+}
+function ca1223CannonUnit(b){return b._ca1205?.form==='rage'?1:CA1212_REGULAR_UNIT;}
+function ca1223CannonFrame(b,key,frame,x,y,unit=1){
+ return ca1205Atlas(b._ca1205.form==='rage'?'rage_'+key:key,frame,x,y,unit);
+}
+function ca1223CannonBody(b,key,frame){
+ const unit=ca1223CannonUnit(b);
+ if(ca1205WhiteFlash(b))ca1205Atlas(key+'_hit',frame,b.x,b.y,unit);
+ else ca1223CannonFrame(b,key,frame,b.x,b.y,unit);
+}
+function ca1224NativeRage(b){
+ return !b?.dead&&b?._ca1205?.form==='rage'&&b._hammer.c30&&!ca1223RageCannons(b);
+}
+function ca1224RagePose(b,release=false){
+ const R=b._hammer.c30;
+ let bank='rage_unarmed_actor',frame=0,k=R.scale;
+ if(R.phase.startsWith('volley_')){
+  bank='rage_twin_actor';
+  const V=R.volley;
+  frame=R.phase==='volley_fire'?(V.dual?5:V.lastSide===0?4:5):R.phase==='volley_warn'?5:0;
+ }else if(release||['kame_charge','kame_thrust','kame_fire','kame_recover','gather','thrust','beam','recover'].includes(R.phase)){
+  bank=k===.42?'rage_wave_actor_far':'rage_wave_actor';
+  if(k===.42)k=1;
+  if(release||R.phase==='kame_fire'||R.phase==='beam')frame=CA1227_WAVE_FIRE;
+  else if(R.phase==='kame_thrust'||R.phase==='thrust'){
+   const i=Math.floor(R.t/C46_T.thrust*CA1227_WAVE_THRUST.length);
+   frame=CA1227_WAVE_THRUST[Math.min(CA1227_WAVE_THRUST.length-1,i)];
+  }else if(R.phase==='kame_recover'||R.phase==='recover')frame=R.t<.13?CA1227_WAVE_FIRE:R.t<.37?CA1227_WAVE_RECOVER:0;
+  else frame=R.t<.20?0:R.t<.40?1:R.t<.63?2:3;
+ }
+ const art=CA1205_ART[bank],source=art.spans?art:CA1205_ART[bank.slice(5)];
+ const palms=bank==='rage_twin_actor'?source.sockets[frame].map(([x,y])=>[x+art.pivot[0],y+art.pivot[1]]):null;
+ return {a:{_ca1224:true,bank,frame,source,palms,key:'ca1205_'+bank,pivot:art.pivot},k,rot:0,kind:bank};
+}
+const ca1224RageBase={pose:ha21Blue,palm:c32Pose,body:ha21Body,hand:c30Hand,aura:c45Aura,glow:cgActive};
+ha21Blue=function(b){return ca1224NativeRage(b)?ca1224RagePose(b):ca1224RageBase.pose.apply(this,arguments);};
+c32Pose=function(b){return ca1224NativeRage(b)?ca1224RagePose(b):ca1224RageBase.palm.apply(this,arguments);};
+ha21Body=function(b,q){
+ if(!q?.a._ca1224)return ca1224RageBase.body.apply(this,arguments);
+ const {bank,frame}=q.a;
+ const hit=bank.startsWith('rage_wave_actor')?bank+'_hit':bank.slice(5)+'_hit';
+ ca1205Atlas(ca1205WhiteFlash(b)?hit:bank,frame,b.x,b.y,q.k);
+ HA21.last=q;HA21.draws[q.kind]=(HA21.draws[q.kind]||0)+1;
+};
+c30Hand=function(b,release=false){
+ if(!ca1224NativeRage(b))return ca1224RageBase.hand.apply(this,arguments);
+ const {a,k}=ca1224RagePose(b,release),socket=a.source.sockets[a.frame];
+ const [dx,dy]=a.palms?socket[0]:socket;
+ return {x:b.x+dx*k,y:b.y+dy*k};
+};
+const ca1227BaseWaveBall=c46Ball;
+c46Ball=function(b,u){
+ if(!ca1224NativeRage(b))return ca1227BaseWaveBall.apply(this,arguments);
+ const point=c30Hand(b),R=b._hammer.c30;
+ if(R.phase==='kame_fire')ca1227ReleaseBurst('rage_release_spark',R.t,.08,point.x,point.y);
+ else ca1205Atlas('rage_wave_orb',Math.floor(clamp(u,0,1)*6),point.x,point.y);
+};
+c45Aura=function(b,a){if(!a?._ca1224)return ca1224RageBase.aura.apply(this,arguments);};
+cgActive=function(b){return !ca1224NativeRage(b)&&ca1224RageBase.glow.apply(this,arguments);};
+function ca1212RegularSocket(b,frame,unit=ca1223CannonUnit(b)){
+ const [x,y]=CA1205_ART.unarmed_actor.sockets[frame];
+ return {muzzleX:Math.round(b.x+x*unit),muzzleY:Math.round(b.y+y*unit)};
+}
+const CA1215_BURST_EXPOSURES=[0,.036,.112,.204,.326,.466,.56];
+const CA1215_TWIN_DIM_IN=.32,CA1215_TWIN_DIM_OUT=.38;
+function ca1215TwinStart(b){
+ const Q=b._ca1205,rank=Q.rank,p=targetShip(b.x,b.y);
+ const deploy=.96-rank*.032,warn=deploy+.71-rank*.038;
+ const count=3+Math.floor(rank/2),interval=.36-rank*.018;
+ const blastEnd=warn+.62,next=blastEnd+.055;
+ const launch=next+(count-1)*interval+.84,travel=1.37-rank*.055;
+ Q.regularAttack={kind:'twin',t:0,to:ca1207LaneX(p.x),deploy,warn,count,interval,
+  blastEnd,beamHits:new Set(),next,shots:0,launch,travel,detonate:launch+travel};
+ Q.attack='twin';
+ combatAudio0927(b,'combatServo0927',.33);
+ ca1205Log(b,'twin wrist deploy');
+}
+function ca1215TwinPose(A){
+ const down=CA1205_ART.twin_actor.down;
+ if(A.t<A.deploy){
+  const step=Math.floor(A.t/A.deploy*5);
+  return step<4?step:down.lower;
+ }
+ if(A.shots===A.count){
+  const rest=A.t-A.lastFire;
+  if(rest>=.19)return rest<.36?down.recoil:down.recover;
+ }
+ return down.lock;
+}
+function ca1215TwinPoint(b,offset){
+ const [x,y]=offset,unit=ca1223CannonUnit(b);
+ return {x:Math.round(b.x+x*unit),y:Math.round(b.y+y*unit)};
+}
+function ca1215TwinPorts(b){
+ const art=CA1205_ART.twin_actor;
+ return art.sockets[art.down.lock].map(offset=>ca1215TwinPoint(b,offset));
+}
+function ca1216CannonFire(b,x,y,heading){
+ const rage=b._ca1205.form==='rage',art=CA1205_ART.cannon_blast,angle=art.angles[heading]*Math.PI/180;
+ const v=(7.1+b._ca1205.rank*.35)*(rage?CA1223_RAGE_RATE:1);
+ const lead=art.hitH/2;
+ const q=ca1205MarkRound(eShootT(x+Math.sin(angle)*lead,y+Math.cos(angle)*lead,Math.PI/2-angle,v,'bolt',
+  {silent:true,noMuzzle:true,w:art.hitW,h:art.hitH,pal:rage?'red':'blue'}),b);
+ if(angle===0)q.vx=0;
+ q._hammerLaser=true;q._ca1216Cannon=heading;q._ca1223Rage=rage;
+}
+function ca1215TwinBeamFrame(A){
+ return A.t>=A.warn&&A.t<A.blastEnd?ca1205BlastFrame(A.t-A.warn,A.blastEnd-A.warn):-1;
+}
+function ca1215TwinVeilFrame(A){
+ const fadeIn=(A.t-A.deploy+CA1215_TWIN_DIM_IN)/(A.warn-A.deploy+CA1215_TWIN_DIM_IN);
+ const fadeOut=(A.blastEnd+CA1215_TWIN_DIM_OUT-A.t)/CA1215_TWIN_DIM_OUT;
+ return Math.round(clamp(Math.min(fadeIn,fadeOut),0,1)*9)-1;
+}
+function ca1216BeamContact(b,A,art,frame,ports,label){
+ for(const seat of seatList())withSeat(seat,()=>{
+  if(player.dead||player.out||player.invuln>0||A.beamHits.has(seat))return;
+  const contact=ports.some(p=>{
+   const row=Math.floor((player.y-(p.y-art.pivot[1]))/4);
+   const span=art.contact[frame][row],x=player.x-(p.x-art.pivot[0]);
+   return span?.length&&x>=span[0]&&x<span[1];
+  });
+  if(!contact)return;
+  A.beamHits.add(seat);playerHit('Chronos '+label);
+  ca1205Log(b,label+' contact',{seat});
+ });
+}
+function ca1215TwinBeamTick(b,A,frame){
+ const ports=ca1215TwinPorts(b);
+ if(!A.blastStarted){
+  A.blastStarted=true;
+  Snd.play('fusionBeam',.69);shake=Math.max(shake,5.2);
+  ca1205Log(b,'twin down blast',{ports});
+ }
+ if(frame>=1&&frame<26)ca1216BeamContact(b,A,CA1205_ART.twin_down_blaster,frame,ports,'twin down blast');
+}
+function ca1215BombPosition(A){
+ const B=A.bomb,u=clamp((A.t-A.launch)/A.travel,0,1),t=Math.pow(u,1.24);
+ return {x:lerp(B.from.x,B.target.x,t),y:lerp(B.from.y,B.target.y,t),u};
+}
+function ca1215BurstFrame(age){
+ let f=0;
+ while(f+1<CA1215_BURST_EXPOSURES.length-1&&age>=CA1215_BURST_EXPOSURES[f+1])f++;
+ return f;
+}
+function ca1215TwinTick(b,A,dt){
+ const Q=b._ca1205,art=CA1205_ART.twin_actor,age=A.t;
+ if(age<A.warn){
+  // Glide into the pose before the charge commits so the warning and sockets stop together.
+  if(age<A.deploy)ca1207Glide(b,A.to,viewTopY()+123,170+Q.rank*25,dt);
+  if(age>=A.deploy){
+   if(!A.charged){
+    A.charged=true;combatAudio0927(b,'bossWeaponCharge',.39);
+    ca1205Log(b,'twin wrist charge',{ports:ca1215TwinPorts(b)});
+   }
+   combatWarningTick(b,'ca1215-twin',age-A.deploy,A.warn-A.deploy);
+  }
+  return;
+ }
+ const beamFrame=ca1215TwinBeamFrame(A);
+ if(beamFrame>=0){ca1215TwinBeamTick(b,A,beamFrame);return;}
+ if(A.shots<A.count&&age>=A.next){
+  const ports=ca1215TwinPorts(b);
+  for(const p of ports)ca1216CannonFire(b,p.x,p.y,CA1205_STRAIGHT);
+  combatAudio0927(b,'laserCannon',.16);
+  if(A.shots===0)ca1205Log(b,'twin wrist fire',{ports,heading:CA1205_STRAIGHT});
+  A.shots++;A.lastFire=age;A.next+=A.interval;Q.flash=.075;
+ }
+ const center=ca1215TwinPoint(b,art.cores[ca1215TwinPose(A)]);
+ if(age>=A.launch-.52&&!A.bomb){
+  const p=targetShip(center.x,center.y),lead=ca1208Lead(p,11);
+  A.bomb={from:center,target:{x:clamp(lead.x,camLeftX()+48,camRightX()-48),
+   y:clamp(lead.y,viewTopY()+236,PLAY.y+PLAY.h-45)},hits:new Set()};
+  combatAudio0927(b,'combatEnergy0927',.42);
+  ca1205Log(b,'twin depth bomb charge',{target:A.bomb.target});
+ }
+ const B=A.bomb;
+ if(!B||age<A.launch)return;
+ if(!B.released){
+  B.released=true;combatAudio0927(b,'combatOrb0927',.43);
+  ca1205Log(b,'twin depth bomb released',{from:B.from,target:B.target});
+ }
+ if(age<A.detonate)return;
+ if(!B.burst){
+  B.burst=true;shake=Math.max(shake,5.2);combatAudio0927(b,'expBig',.58);
+  ca1205Log(b,'twin depth bomb detonated',{target:B.target});
+ }
+ const t=age-A.detonate,frame=ca1215BurstFrame(t),radius=CA1205_ART.twin_aerial_burst.radii[frame];
+ if(frame>=2&&radius>0){
+  for(const seat of seatList())withSeat(seat,()=>{
+   if(player.dead||player.out||player.invuln>0||B.hits.has(seat))return;
+   if(dist2(player.x,player.y,B.target.x,B.target.y)>(radius+4)**2)return;
+   B.hits.add(seat);playerHit('Chronos depth bomb');
+  });
+ }
+ if(t>=CA1215_BURST_EXPOSURES[6]+.23){
+  if(Q.ragePending){ca1205Protect(b,'rage');return;}
+  Q.regularAttack=null;Q.attack='recover';Q.next=.47;
+ }
+}
+function ca1215DrawTwin(b,A){
+ const i=ca1215TwinPose(A),B=A.bomb;
+ const charging=A.t>=A.deploy&&A.t<A.warn,beamFrame=ca1215TwinBeamFrame(A);
+ const since=A.t-(A.lastFire??-1);
+ const ports=charging||beamFrame>=0||since<.18?ca1215TwinPorts(b):[];
+ const chargeFrame=charging?Math.min(11,Math.floor((A.t-A.deploy)/(A.warn-A.deploy)*12)):-1;
+ const beamAge=A.t-A.warn;
+ const residual=beamFrame>=0&&beamAge<.14?11-Math.floor(beamAge/.14*7):-1;
+ const energyFrame=Math.max(chargeFrame,residual);
+ if(energyFrame>=0)ca1223CannonFrame(b,'twin_charge_field',energyFrame,b.x,b.y);
+ if(charging){
+  const progress=(A.t-A.deploy)/(A.warn-A.deploy);
+  for(const p of ports)ca1205Tell(b,{muzzleX:p.x,muzzleY:p.y,heading:CA1205_STRAIGHT},progress);
+ }
+ ca1223CannonBody(b,'twin_actor',i);
+ if(energyFrame>=0)for(const p of ports)ca1223CannonFrame(b,'twin_charge_coil',energyFrame,p.x,p.y);
+ if(charging){
+  const phase=Math.floor(chargeFrame/2);
+  for(const p of ports)ca1223CannonFrame(b,'twin_growing_orb',phase,p.x,p.y);
+ }else if(beamFrame>=0){
+  for(const p of ports)ca1223CannonFrame(b,'twin_down_blaster',beamFrame,p.x,p.y);
+ }else if(since<.18){
+  for(const p of ports){
+   ca1223CannonFrame(b,'cannon_muzzle',Math.floor(since/.18*8),p.x,p.y);
+  }
+ }
+ if(!B)return;
+ if(A.t<A.detonate){
+  const mark=clamp((A.t-(A.launch-.52))/(A.travel+.52),0,1);
+  groundTargetReticleDraw(B.target.x,B.target.y,150,mark,.80);
+ }
+ if(A.t<A.launch){
+  const u=clamp((A.t-A.launch+.52)/.52,0,1);
+  ca1223CannonFrame(b,'twin_growing_orb',Math.floor(u*5),B.from.x,B.from.y);
+ }else if(A.t<A.detonate){
+  const p=ca1215BombPosition(A);
+  ca1223CannonFrame(b,'twin_growing_orb',Math.min(17,5+Math.floor(p.u*13)),p.x,p.y);
+ }else if(A.t-A.detonate<CA1215_BURST_EXPOSURES[6]){
+  ca1223CannonFrame(b,'twin_aerial_burst',ca1215BurstFrame(A.t-A.detonate),B.target.x,B.target.y);
+ }
+}
+function ca1216ReactorBeamFrame(A){
+ const age=A.t-A.warn;
+ if(age<0||age>=A.beamTime)return -1;
+ if(age<.144)return Math.floor(age/.048);
+ if(age>=A.beamTime-.13)return 7+Math.floor((age-A.beamTime+.13)/.065);
+ return 3+Math.floor((age-.144)*21)%4;
+}
+function ca1216ReactorTick(b,A,dt){
+ const Q=b._ca1205;
+ if(A.t<A.warn){
+  if(A.t<A.warn*.26)ca1207Glide(b,A.to,viewTopY()+126,160+Q.rank*24,dt);
+  combatWarningTick(b,'ca1212-wave',A.t,A.warn);
+  return;
+ }
+ const frame=ca1216ReactorBeamFrame(A),pose=ca1212UnarmedPose(Q);
+ const p=ca1212RegularSocket(b,pose);
+ if(!A.released){
+  A.released=true;shake=Math.max(shake,8);
+  Snd.play('fusionBeam',.88);
+  ca1205Log(b,'unarmed wave',{heading:A.heading,x:p.muzzleX,y:p.muzzleY,pose});
+ }
+ if(frame>=1&&frame<7)ca1216BeamContact(b,A,CA1205_ART.reactor_beam,frame,[{x:p.muzzleX,y:p.muzzleY}],'reactor beam');
+ if(A.t>=A.until){
+  if(Q.ragePending){ca1205Protect(b,'rage');return;}
+  Q.regularAttack=null;Q.attack='recover';Q.next=.46-Q.rank*.049;
+ }
+}
+function ca1218CannonFrames(dir,aim=dir){
+ const moves=CA1205_ART.unarmed_actor.moves;
+ if(dir>0)return aim>0?moves.fly_right:moves.fly_right_counter;
+ return aim<0?moves.fly_left:moves.fly_left_counter;
+}
+function ca1218CannonFlybyStart(b){
+ const Q=b._ca1205,dir=Q.flybyDir??1;
+ const left=-124,right=worldWidth()+124,top=viewTopY(),span=right-left;
+ const start=dir>0?left:right,end=dir>0?right:left,pace=span/(250+Q.rank*12);
+ const centre=(camLeftX()+camRightX())/2;
+ const depart=Math.hypot(b.x-start,b.y-(top+104))/490+.15;
+ // Both ends are outside the scrollable world, including the full winged-out pose.
+ const route=[
+  {kind:'depart',x0:b.x,y0:b.y,x1:start,y1:top+104,arc:-25,time:depart,dir:-dir},
+  {kind:'pass',x0:start,y0:top+104,x1:end,y1:top+139,arc:25,time:pace,dir},
+  {kind:'turn',x0:end,y0:top+139,x1:end,y1:top+179,arc:-10,swing:dir*32,time:.43,dir},
+  {kind:'pass',x0:end,y0:top+179,x1:start,y1:top+111,arc:19,time:pace,dir:-dir},
+  {kind:'recover',x0:start,y0:top+111,x1:centre,y1:top+128,arc:-26,time:Math.abs(centre-start)/455+.18,dir}
+ ];
+ Q.flybyDir=-dir;
+ Q.regularAttack={kind:'flyby',t:0,age:0,leg:0,route,pose:0,beat:null,volley:0,lift:0};
+ Q.attack='flyby';Snd.play('jetDash',.61);
+}
+function ca1218FlybyPoint(S,t){
+ const u=clamp(t/S.time,0,1),travel=S.kind==='pass'?u:ca1207Ease(u);
+ const arc=Math.sin(u*Math.PI);
+ return {x:lerp(S.x0,S.x1,travel)+(S.swing??0)*arc,y:lerp(S.y0,S.y1,travel)+S.arc*arc};
+}
+function ca1218CannonBeat(b,A,S){
+ const rank=b._ca1205.rank,warn=.46-rank*.021,interval=.134-rank*.007,count=rank>=2?4:3;
+ const projected=ca1218FlybyPoint(S,A.age+warn+interval*(count-1)*.48);
+ projected.y-=A.lift;
+ const p=targetShip(projected.x,projected.y),target=ca1208Lead(p,10);
+ let plan=null,error=Infinity;
+ for(const side of [S.dir,-S.dir]){
+  const F=ca1218CannonFrames(S.dir,side);
+  for(const [angle,i] of [[0,2],[side*20,4],[side*45,6]]){
+   const o=ca1212RegularSocket(projected,F[i],ca1223CannonUnit(b));
+   const desired=Math.atan2(target.x-o.muzzleX,Math.max(45,target.y-o.muzzleY));
+   const delta=Math.abs(desired-angle*Math.PI/180);
+   if(delta>=error)continue;
+   error=delta;plan={angle,ready:F[i],recoil:F[i+1]};
+  }
+ }
+ const begin=A.age,fire=begin+warn;
+ A.beat={...plan,count,interval,begin,fire,next:fire,end:fire+(count-1)*interval+.092,shots:0};
+ A.volley++;
+ Snd.play('bossWeaponCharge',.66);
+ ca1205Log(b,'cannon flyby warning',{pass:A.leg===1?1:2,volley:A.volley,dir:S.dir,angle:plan.angle,target});
+}
+function ca1218CannonFlybyTick(b,A,dt){
+ const Q=b._ca1205,unit=ca1223CannonUnit(b);
+ A.age+=dt;
+ let S=A.route[A.leg];
+ if(A.age>=S.time){
+  if(A.leg===A.route.length-1){
+   ({x:b.x,y:b.y}=ca1218FlybyPoint(S,S.time));ca1205Bounds(b);b._noHit=false;
+   ca1205Log(b,'cannon flyby complete');
+   if(Q.form==='regular'&&Q.salvageRadio){
+    const radio=PT11.radio=Q.salvageRadio;Q.salvageRadio=null;
+    Q.regularAttack=null;Q.attack='salvage-radio';Q.next=radio.duration+.12;
+    ca1205Log(b,'salvage radio');return;
+   }
+   if(Q.ragePending){ca1205Protect(b,'rage');return;}
+   Q.regularAttack=null;Q.attack='recover';Q.next=.45-Q.rank*.043;
+   return;
+  }
+  A.age-=S.time;S=A.route[++A.leg];A.beat=null;A.volley=0;
+  if(S.kind==='pass')Snd.play('jetDash',.71);
+  ca1205Log(b,'cannon flyby '+S.kind,{leg:A.leg,dir:S.dir,x:S.x0,y:S.y0});
+ }
+ const point=ca1218FlybyPoint(S,A.age),[dx,dy]=CA1205_ART.unarmed_actor.sockets[A.pose];
+ const wanted=S.kind==='pass'?point.y-ca1219RangedY(point.x,point.y,dx*unit,dy*unit):0;
+ A.lift+=clamp(wanted-A.lift,-165*dt,380*dt);
+ b.x=point.x;b.y=point.y-A.lift;ca1205Bounds(b);
+ const left=camLeftX(),right=camRightX();
+ const progress=(S.dir>0?b.x-left:right-b.x)/(right-left);
+ const F=ca1218CannonFrames(S.dir);
+ A.pose=S.kind==='depart'?(A.age<.10?0:F[A.age<.25?1:0]):
+  S.kind==='recover'?(A.age>S.time-.20?0:F[A.age>S.time*.52?1:0]):F[0];
+ if(S.kind==='pass'){
+  // Bring the profile through the edge, open the shoulders, then bank into the firing pose.
+  A.pose=F[progress<-.015||progress>1?0:progress<.045||progress>.92?1:6];
+  if(A.beat&&A.age>=A.beat.end)A.beat=null;
+  if(!A.beat&&A.volley<2&&progress>=[.105,.51][A.volley]&&progress<.75)ca1218CannonBeat(b,A,S);
+  const B=A.beat;
+  if(B){
+   if(A.age<B.fire)combatWarningTick(b,'ca1218-'+A.leg+'-'+A.volley,A.age-B.begin,B.fire-B.begin);
+   else if(B.shots<B.count&&A.age>=B.next){
+    const p=ca1212RegularSocket(b,B.ready);
+    if(p.muzzleX>=left+4&&p.muzzleX<=right-4&&ca1219FireRoom(p.muzzleX,p.muzzleY)){
+     ca1216CannonFire(b,p.muzzleX,p.muzzleY,CA1205_ART.cannon_blast.angles.indexOf(B.angle));
+     if(B.shots%2===0)Snd.play('laserCannon',.72);
+     ca1205Log(b,'cannon flyby fire',{pass:A.leg===1?1:2,volley:A.volley,dir:S.dir,angle:B.angle,
+      x:p.muzzleX,y:p.muzzleY,pose:B.ready,shot:B.shots});
+     B.lastFire=A.age;Q.flash=.075;
+    }
+    B.shots++;B.next+=B.interval;
+   }
+   const recoil=A.age-(B.lastFire??-1);
+   A.pose=recoil>=.027&&recoil<.084?B.recoil:B.ready;
+  }
+ }
+ const [minX,maxX]=CA1205_ART.unarmed_actor.xBounds[A.pose];
+ b._noHit=b.x+maxX*unit<left||b.x+minX*unit>right;
+}
+function ca1212RegularTick(b,dt){
+ const Q=b._ca1205,rank=Q.rank,left=camLeftX(),right=camRightX(),top=viewTopY(),rage=Q.form==='rage';
+ if(rage)dt*=CA1223_RAGE_RATE;
+ const A=Q.regularAttack;
+ if(A){
+  A.t+=dt;
+  if(A.kind==='twin'){ca1215TwinTick(b,A,dt);return;}
+  if(A.kind==='wave'){ca1216ReactorTick(b,A,dt);return;}
+  if(A.kind==='flyby'){ca1218CannonFlybyTick(b,A,dt);return;}
+  if(A.t<A.warn){
+   ca1207Glide(b,A.to,top+126,160+rank*24,dt);
+   combatWarningTick(b,'ca1212-'+A.kind,A.t,A.warn);return;
+  }
+  if(A.shots<A.count&&A.t>=A.next){
+   const p=ca1212RegularSocket(b,A.frames[3]),a=A.heading;
+   ca1216CannonFire(b,p.muzzleX,p.muzzleY,a);
+   combatAudio0927(b,'laserCannon',.16);
+   if(A.shots===0){
+    ca1205Log(b,'unarmed laser',{heading:a,x:p.muzzleX,y:p.muzzleY,pose:A.frames[3]});
+   }
+   A.shots++;A.next+=A.interval;A.lastFire=A.t;Q.flash=.075;
+  }
+  if(A.t>=A.until){Q.regularAttack=null;Q.attack='recover';Q.next=.54-rank*.062;}
+  return;
+ }
+ const mid=(left+right)*.5;
+ ca1207Glide(b,mid+Math.sin(Q.timer*1.8)*98,top+127+Math.sin(Q.timer*2.3)*11,178+rank*24,dt);
+ Q.next-=dt;
+ if(Q.next>0)return;
+ if(rage&&Q.rageCannonTurn===CA1223_RAGE_BOOK.length){c30Retreat(b);return;}
+ if(!rage&&Q.ragePending&&!Q.salvageRadio){ca1205Protect(b,'rage');return;}
+ const kind=rage?CA1223_RAGE_BOOK[Q.rageCannonTurn++]:CA1223_REGULAR_BOOK[(Q.unarmedTurn??0)%CA1223_REGULAR_BOOK.length];
+ if(!rage)Q.unarmedTurn=(Q.unarmedTurn??0)+1;
+ if(kind==='ship'){ca1205Protect(b,'ship');return;}
+ if(kind==='twin'){ca1215TwinStart(b);return;}
+ if(kind==='flyby'){ca1218CannonFlybyStart(b);return;}
+ const target=targetShip(b.x,b.y),moves=CA1205_ART.unarmed_actor.moves;
+ if(kind==='wave'){
+  const warn=1.29-rank*.070,beamTime=.75+rank*.047;
+  const to=clamp(b.x+(target.x>=b.x?-82:82),left+95,right-95);
+  Q.regularAttack={kind,frames:moves.center,t:0,to,heading:CA1205_STRAIGHT,warn,beamTime,
+   beamHits:new Set(),until:warn+beamTime+.30};
+  Q.attack=kind;Snd.play('bossWeaponCharge',.86);
+  return;
+ }
+ const side=Q.cannonSide??-1,frames=side<0?moves.left:moves.right;
+ Q.cannonSide=-side;
+ const to=clamp(target.x-side*105,left+95,right-95);
+ const p=ca1212RegularSocket({x:to,y:top+126},frames[3],ca1223CannonUnit(b));
+ const turn=Math.abs(CA1205_STRAIGHT-ca1205Aim(p.muzzleX,p.muzzleY,target));
+ const heading=CA1205_STRAIGHT+side*clamp(turn,2,4);
+ const warn=.91-rank*.068,interval=.34-rank*.018,count=2+Math.floor(rank/2);
+ Q.regularAttack={kind,frames,t:0,to,heading,warn,next:warn,interval,count,shots:0,
+  until:warn+(count-1)*interval+.25};
+ Q.attack=kind;
+ combatAudio0927(b,'bossWeaponCharge',.28);
+}
+function ca1212DrawRegular(b){
+ const Q=b._ca1205,A=Q.regularAttack;
+ if(A?.kind==='twin'){ca1215DrawTwin(b,A);return;}
+ const frame=ca1212UnarmedPose(Q);
+ if(A?.kind==='flyby'){
+  if(b._noHit)return;
+  const B=A.beat,p=ca1212RegularSocket(b,frame);
+  if(B&&A.age<B.fire){
+   const progress=(A.age-B.begin)/(B.fire-B.begin);
+   if(Math.abs(B.angle)===45){
+    const phase=['green','yellow','red'].indexOf(l23FovPhase(progress));
+    ca1205Atlas('rotary_actor_warning',phase*3+(B.angle>0?2:0),p.muzzleX,p.muzzleY);
+   }else ca1205Tell(b,{...p,heading:CA1205_AIRS.indexOf(B.angle)},progress);
+  }
+  ca1223CannonBody(b,'unarmed_actor',frame);
+  const age=A.age-(B?.lastFire??-1);
+  if(age<.096)ca1223CannonFrame(b,'cannon_muzzle',Math.floor(age/.096*8),p.muzzleX,p.muzzleY);
+  return;
+ }
+ const target=A&&ca1212RegularSocket(b,A.frames[3]);
+ if(A&&A.t<A.warn)ca1205Tell(b,{...target,heading:A.heading},A.t/A.warn);
+ ca1223CannonBody(b,'unarmed_actor',frame);
+ if(!A)return;
+ const p=ca1212RegularSocket(b,frame);
+ if(A.kind==='wave'){
+  const age=A.t-A.warn,beam=ca1216ReactorBeamFrame(A);
+  if(age<0){
+   const step=Math.min(11,Math.floor(A.t/A.warn*12));
+   ca1223CannonFrame(b,'reactor_charge',step,p.muzzleX,p.muzzleY);
+  }else if(beam>=0){
+   ca1223CannonFrame(b,'reactor_beam',beam,p.muzzleX,p.muzzleY);
+   const flare=age<.20?Math.floor(age/.05):4+Math.floor((age-.20)*21)%4;
+   ca1223CannonFrame(b,'reactor_muzzle',flare,p.muzzleX,p.muzzleY);
+  }
+  return;
+ }
+ const age=A.t-(A.lastFire??-1);
+ if(frame===A.frames[3]&&age<.13){
+  ca1223CannonFrame(b,'cannon_muzzle',Math.floor(age/.13*8),target.muzzleX,target.muzzleY);
+ }
+}
+function ca1212MorphDraw(b){
+ const Q=b._ca1205,a=CA1205_ART.unarmed_morph;
+ const u=clamp(Q.timer/CA1212_MORPH_TIME,0,1),frame=Math.min(a.count-1,Math.floor(u*a.count));
+ ca1205Atlas('unarmed_morph',Q.transform==='ship'?a.count-1-frame:frame,b.x,b.y,CA1205_JET_UNIT);
+}
+const ca1223NativeRetreat=c30Retreat;
+c30Retreat=function(b){
+ const Q=b?._ca1205,h=b?._hammer,R=h?.c30;
+ // Insert the front-plane cannon set at a native cycle boundary, after the original rage opener.
+ if(Q?.form==='rage'&&h._c46Done&&!b.dead&&R?.scale>=1&&R.cycle!==Q.rageCannonCycle){
+  Q.rageCannonCycle=R.cycle;Q.rageCannonTurn=0;Q.next=0;Q.attack='recover';
+  c30Phase(b,'cannon_foreground');
+  ca1205Log(b,'rage cannon set',{cycle:R.cycle});return;
+ }
+ return ca1223NativeRetreat.apply(this,arguments);
+};
 function ca1205RageTick(b,dt){
  const Q=b._ca1205;
+ if(ca1223RageCannons(b)){
+  c30BudgetTick(b,dt);Q.lightClock+=dt*CA1223_RAGE_RATE;
+  ca1212RegularTick(b,dt);return;
+ }
+ Q.lightClock+=dt;
  const start=eBullets.length;hammerBossTick(b,dt);
  for(let i=start;i<eBullets.length;i++)ca1205MarkRound(eBullets[i],b);
- const phase=b._hammer.c30?.phase;
- if(Q.rank<2||!['kame_strafe','retreat','recover'].includes(phase)){Q.rageTell=null;return;}
- if(!Q.rageTell){
-  if(Q.rageBeat===phase)return;
-  const from=c30Hand(b),p=targetShip(from.x,from.y);
-  Q.rageTell={heading:ca1205Aim(from.x,from.y,p),age:0,next:.63,volleys:0};
-  Q.rageBeat=phase;combatAudio0927(b,'bossWeaponCharge',.36);
- }
- const W=Q.rageTell;W.age+=dt;
- combatWarningTick(b,'ca1205-rage',W.age,.63);
- if(W.age<W.next||W.volleys>=3)return;
- const p=c30Hand(b),a=Math.PI/2-ca1205Angle(W.heading);
- if(W.volleys===0)combatAudio0927(b,'combatOrb0927',.25);
- for(const offset of [-.13,0,.13]){
-  const q=eShootT(p.x,p.y,a+offset,5.2+Q.rank*.48,'bolt',{silent:true,noMuzzle:true,w:14,h:18,pal:'red',tint:'#ff4030'});
-  ca1205MarkRound(q,b);
- }
- W.next+=.13;W.volleys++;
 }
 function ca1205Tick(b,dt){
  const Q=b._ca1205;Q.timer+=dt;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
  Q.flash=Math.max(0,Q.flash-dt);Q.gun.flash=Math.max(0,Q.gun.flash-dt);
  if(Q.form==='rage'){ca1205RageTick(b,dt);return;}
  const firing=Q.attack==='fire'||Q.flight?.state==='charge'||Q.flash>0;
- const hover=Q.hover,charging=Q.attack==='warn'||hover?.phase==='charge'||hover?.phase==='blast charge';
+ const hover=Q.hover,charging=Q.attack==='warn'||ca1205CoreOpen(b)||hover?.phase==='charge'||hover?.phase==='blast charge';
  const casting=hover?.phase==='blast'||(hover?.phase==='wave balls'&&hover.pose>=5&&hover.pose<=9);
  const demand=firing||casting ? 1 : charging ? .66 : 0;
  Q.lightClock+=dt;
  Q.lightCharge+=clamp(demand-Q.lightCharge,-dt*2.5,dt*6.8);
 
- const speed=firing?3.8:2.55;
+ const speed=firing?3.8:Q.attack==='strafe-open'?.70:2.55;
  Q.rotorSpeed+=clamp(speed-Q.rotorSpeed,-dt*6.5,dt*8.8);Q.rotor+=dt*Q.rotorSpeed;
  if(Q.transform){
   const next=Q.transform;
@@ -1154,7 +1959,10 @@ function ca1205Tick(b,dt){
    return;
   }
   if(next==='chromium')ca1205ChromiumTick(b);
-  if(next==='ship'&&Q.timer>=1.48)ca1205SetForm(b,next);
+  if((next==='ship'||next==='regular')&&Q.timer>=CA1212_MORPH_TIME){
+   ca1205SetForm(b,next);
+   if(next==='regular'&&Q.ragePending)ca1205Protect(b,'rage');
+  }
   if(next==='rage')ca1205RageFormingTick(b,dt);
   return;
  }
@@ -1163,60 +1971,201 @@ function ca1205Tick(b,dt){
  if(Q.ball){ca1205BallTick(b,dt);return;}
  if(Q.repair){ca1205RepairTick(b,dt);return;}
  if(Q.form==='ship'){ca1205FlightTick(b,dt);return;}
+ if(Q.form==='regular'){ca1212RegularTick(b,dt);return;}
  ca1205GroundTick(b,dt);
 }
 function ca1205RageFormingTick(b,dt){
- const Q=b._ca1205;
- const cx=(camLeftX()+camRightX())*.5,y=viewTopY()+125;
- const speed=Q.timer<1?280:145;
+ const Q=b._ca1205,t=Q.timer,A=Q.rageAudio;
+ const cx=(camLeftX()+camRightX())*.5,y=viewTopY()+141,speed=t<.4?255:128;
  b.x+=clamp(cx-b.x,-speed*dt,speed*dt);b.y+=clamp(y-b.y,-speed*dt,speed*dt);ca1205Bounds(b);
- const beats=[.46,.93,1.33,1.68,1.98,2.25,2.49,2.7,2.88,3.04,3.18,3.31,3.43];
- while(Q.strike+1<beats.length&&Q.timer>=beats[Q.strike+1]){
-  Q.strike++;Q.strikeAge=Q.timer;
-  if(Q.strike===0)chronosEnergyPlay(b,Q.rageAudio,'rage_charge');
-  if(Q.strike===beats.length-1){
-   chronosEnergyStopRole('rage_charge');chronosEnergyPlay(b,Q.rageAudio,'rage_release');
-   shake=Math.max(shake,9);
-  }
-  chronosLightningStrike(b,Q.rageAudio,'arsenal-rage',Q.strike);
+ if(t>=.45&&!Q.rageKneel){Q.rageKneel=true;combatAudio0927(b,'hammerImpact',.28);ca1205Log(b,'rage kneel',{hp:b.hp});}
+ if(t>=CA1226_RAGE_CHARGE_CUE&&A.chargeAt==null){
+  A.chargeAt=t;chronosEnergyPlay(b,A,'rage_charge');ca1205Log(b,'SSJR charge begins');
  }
- if(Q.timer>=3.8)ca1205SetForm(b,'rage');
+ if(t>=CA1226_RAGE_RELEASE_CUE&&A.releaseCueAt==null){
+  A.releaseCueAt=t;chronosEnergyStopRole('rage_charge');chronosEnergyPlay(b,A,'rage_release');
+ }
+ const releasing=A.releaseCueAt!=null;
+ const cueAt=releasing?A.releaseCueAt:A.chargeAt;
+ const spent=t-(cueAt??t);
+ const role=releasing?'rage_release':'rage_charge';
+ const cueAge=cueAt==null?null:chronosEnergyCueAge(b,role);
+ // With muted, unavailable, or interrupted sound the score still resolves.
+ const sample=cueAge??Math.max(0,spent-.08);
+ const pressure=clamp((t-.55)/(CA1225_RAGE_RELEASE-.55),0,1);
+ const pulse=Math.floor(7*t+1.10*t*t)%CA1225_LIGHT_PULSE.length;
+ while(Q.strike+1<CA1225_RAGE_STRIKES.length&&t>=CA1225_RAGE_STRIKES[Q.strike+1]){
+  const index=Q.strike+1,release=index===CA1225_RAGE_STRIKES.length-1;
+  if(index===0&&!releasing&&sample<CA1226_CHARGE_RINGS[0]&&spent<.58)break;
+  if(release&&sample<CA1226_RAGE_CREST&&spent<.25)break;
+  Q.strike=index;
+  const left=camLeftX(),width=camRightX()-left;
+  const x=release?b.x:left+width*CA1225_RAGE_LANES[index%CA1225_RAGE_LANES.length];
+  A.strikes.push({at:t,x,y:viewTopY()-(release?27:42)+(!release&&index%3===2?67:0)});
+  A.accentAt=t;
+  chronosLightningStrike(b,A,'arsenal-rage',index);
+  if(release){
+   A.releaseAt=t;
+   A.releaseField={x:b.x,y:b.y,left,top:viewTopY(),width,height:viewH(),thunder:2};
+   for(const side of [-1,1])A.strikes.push({at:t,x:b.x+side*83,y:viewTopY()-56});
+   shake=Math.max(shake,9);
+   ca1205Log(b,'SSJR release',{sample,played:cueAge!=null});
+  }else shake=Math.max(shake,1.4+pressure*3.5);
+ }
+ const F=A.releaseField;
+ if(F){
+  const age=t-A.releaseAt;
+  while(F.thunder<CA1229_STORM.length&&age>=CA1229_STORM[F.thunder][0]){
+   chronosLightningStrike(b,A,'arsenal-rage-release',F.thunder++);
+   shake=Math.max(shake,4.5);
+  }
+ }
+ if(cueAt!=null&&(!releasing||A.releaseAt!=null)){
+  const track=releasing?CA1226_RELEASE_RINGS:CA1226_CHARGE_RINGS;
+  const cursor=releasing?'releaseRing':'chargeRing';
+  while(A[cursor]<track.length&&sample>=track[A[cursor]]){
+   const index=A[cursor]++;
+   A.rings.push({at:t,x:b.x,y:b.y+CA1226_RING_HEIGHT[index%4]});
+   A.accentAt=t;
+   ca1205Log(b,'SSJR fire ring',{role,index,sample,played:cueAge!=null});
+  }
+ }
+ const burst=t-A.accentAt<.115;
+ const light=CA1227_RELEASE_LIGHT.findLastIndex(([time])=>A.releaseAt!=null&&t-A.releaseAt>=time);
+ A.light=light>=0?CA1227_RELEASE_LIGHT[light][1]:burst?Math.min(5,2+Math.floor(pressure*4)):
+  Math.min(4,Math.floor(pressure*2)+CA1225_LIGHT_PULSE[pulse]);
+ while(A.strikes.length&&t-A.strikes[0].at>=.18)A.strikes.shift();
+ while(A.rings.length&&t-A.rings[0].at>=CA1226_RING_LIFE)A.rings.shift();
+ if(A.releaseAt!=null&&t-A.releaseAt>=CA1225_RAGE_END-CA1225_RAGE_RELEASE){
+  A.handoffAt=t;ca1205SetForm(b,'rage');
+ }
+}
+function ca1205RageFireRings(A,t,layer){
+ const key='rage_fire_ring_'+layer,count=CA1205_ART[key].count;
+ for(const ring of A.rings){
+  const age=t-ring.at;
+  if(age>=CA1226_RING_LIFE)continue;
+  const frame=Math.floor(age/CA1226_RING_LIFE*count);
+  ca1205Atlas(key,frame,ring.x,ring.y);
+ }
+}
+function ca1227ReleaseBurst(key,t,life,x,y){
+ if(t<0||t>=life)return;
+ ca1205Atlas(key,Math.floor(t/life*CA1205_ART[key].count),x,y);
+}
+function ca1229GlowSweep(F,age){
+ const key='rage_release_glow_sweep';
+ for(const [delay,life,edge,height] of CA1229_GLOW_WAVES){
+  const time=age-delay;
+  if(time<0||time>=life)continue;
+  const u=(time/life)**.72,y=lerp(F.y+14,F.top+height*F.height,u);
+  for(const side of [-1,1]){
+   const lane=side===-1?edge:1-edge;
+   const x=Math.round(lerp(F.x+side*28,F.left+lane*F.width,u));
+   if(side===1)ca1227ReleaseBurst(key,time,life,x,y);
+   else{
+    ctx.save();ctx.translate(2*x,0);ctx.scale(-1,1);
+    ca1227ReleaseBurst(key,time,life,x,y);
+    ctx.restore();
+   }
+  }
+ }
+}
+function ca1229ReleaseStorm(F,age){
+ for(const [at,lanes] of CA1229_STORM){
+  const time=age-at;
+  if(time<0||time>=CA1229_BOLT_LIFE)continue;
+  for(const lane of lanes)
+   ca1227ReleaseBurst('rage_release_red_lightning',time,CA1229_BOLT_LIFE,F.left+lane*F.width,F.top-24);
+ }
+}
+function ca1229ReleaseRings(F,age){
+ for(const [delay,lane,height] of CA1229_TRAVEL_RINGS){
+  const t=age-delay;
+  if(t<0||t>=CA1229_TRAVEL_RING_LIFE)continue;
+  const u=(Math.min(1,t/.47))**.78;
+  const x=lerp(F.x+(lane<.5?-26:26),F.left+lane*F.width,u);
+  const y=lerp(F.y+32,F.top+height*F.height,u);
+  ca1227ReleaseBurst('rage_release_travel_ring',t,CA1229_TRAVEL_RING_LIFE,x,y);
+ }
+}
+function ca1227RageRelease(A,age){
+ const F=A.releaseField;
+ if(!F)return;
+ ctx.save();ctx.beginPath();ctx.rect(camLeftX(),viewTopY(),camRightX()-camLeftX(),viewH());ctx.clip();
+ ca1229ReleaseStorm(F,age);
+ ca1229GlowSweep(F,age);
+ ca1229ReleaseRings(F,age);
+ ca1227ReleaseBurst('rage_release_core',age,.48,F.x,F.y+3);
+ for(const [delay,lane,height] of CA1227_RELEASE_BURSTS){
+  const time=age-delay;
+  if(time<0||time>=CA1227_RELEASE_TRAVEL+CA1227_RELEASE_BLOOM)continue;
+  const x=F.left+lane*F.width,y=F.top+height*F.height;
+  if(time<CA1227_RELEASE_TRAVEL){
+   const u=time/CA1227_RELEASE_TRAVEL;
+   ca1227ReleaseBurst('rage_release_spark',time,CA1227_RELEASE_TRAVEL,lerp(F.x,x,u),lerp(F.y+3,y,u));
+  }else ca1227ReleaseBurst('rage_release_burst',time-CA1227_RELEASE_TRAVEL,CA1227_RELEASE_BLOOM,x,y);
+ }
+ ctx.restore();
 }
 function ca1205DrawRageForming(b){
- const Q=b._ca1205;
- if(Q.timer<.26)ca1205Fighter(b);
- else{
-  const a=c30Row('power_red',Math.floor((Q.timer-.26)/3.54*13));
-  if(XART.rdy(a.key))ctx.drawImage(XART.get(a.key),Math.round(b.x-a.pivot[0]),Math.round(b.y-a.pivot[1]));
+ const Q=b._ca1205,t=Q.timer,A=Q.rageAudio;
+ const release=A.releaseAt==null?-1:t-A.releaseAt;
+ for(const strike of A.strikes){
+  const frame=Math.min(7,Math.floor((t-strike.at)*45)),key='c42_bolt_'+frame;
+  if(XART.rdy(key))ctx.drawImage(XART.get(key),Math.round(strike.x-32),Math.round(strike.y));
  }
- if(Q.gunDrop&&Q.timer<.68){
-  const {x,y,frame,heading}=Q.gunDrop,t=Q.timer,a=CA1205_ART.fighter_rotor;
-  ca1205Atlas('fighter_rotor',heading*a.phases+Math.floor(frame/4),x+110*t,y+95*t+230*t*t,CA1205_JET_UNIT);
+ if(t<CA1225_RAGE_RISE){
+  const frame=CA1212_RAGE_KNEEL.findLastIndex(at=>t>=at);
+  ca1205RageFireRings(A,t,'rear');
+  ca1205Atlas('rage_kneel',frame,b.x,b.y,CA1212_REGULAR_UNIT);
+  if(t>.31){
+   const count=CA1205_ART.rage_fumes.count;
+   for(const side of [-1,1]){
+    const trail=(t+side*.13+.20)%.53;
+    ca1205Atlas('rage_fumes',Math.min(count-1,Math.floor(trail/.53*count)),b.x+side*(17+30*trail),b.y+62-120*trail);
+   }
+  }
+  ca1205RageFireRings(A,t,'front');
+  return;
  }
- if(Q.strike>=0&&Q.timer-Q.strikeAge<.16){
-  const lane=Q.strike===12?0:[-102,88,-68,70,-34,42][Q.strike%6],key='c42_bolt_'+Math.floor((Q.timer-Q.strikeAge)*45);
-  if(XART.rdy(key))ctx.drawImage(XART.get(key),Math.round(b.x+lane-32),Math.round(b.y-236),64,256);
+ if(t>=3.55&&release<.46){
+  const fieldFrame=clamp(Math.floor(3+A.light*1.5)+(Math.floor(t*14)&1),0,11);
+  ca1205Atlas(t<5.72?'twin_charge_field':'rage_twin_charge_field',fieldFrame,b.x,b.y);
  }
+ if(release>=0&&release<.10)ca1205ChromiumVeil(release<.034?11:12);
+ if(release>=0)ca1227RageRelease(A,release);
+ const poseTime=release<0?Math.min(t,CA1225_RAGE_RELEASE-.001):CA1225_RAGE_RELEASE+release;
+ const frame=Math.max(0,CA1205_ART.rage_ignite.exposures.findLastIndex(at=>poseTime>=at));
+ ca1205RageFireRings(A,t,'rear');
+ ca1205Atlas('rage_ignite',frame,b.x,b.y);
+ ca1205RageFireRings(A,t,'front');
 }
 function ca1205Draw(b){
  const Q=b._ca1205;if(b.dead&&!bossDeathAlpha(b.dying||0))return;
  if(Q.rotary?.scene?.phase==='hidden')return;
  if(ca1205RevealLayer(b))CA1205.base.rocks();
  if(Q.form==='rage'){
-  const W=Q.rageTell;
-  if(W&&W.age<.63){
-   const p=c30Hand(b);ca1205Tell(b,{muzzleX:p.x,muzzleY:p.y,heading:W.heading},W.age/.63);
+  const A=Q.rageAudio,tail=!b.dead&&Q.timer<CA1226_RING_LIFE&&A?.handoffAt!=null;
+  const t=(A?.handoffAt??0)+Q.timer;
+  if(tail){
+   ca1227RageRelease(A,t-A.releaseAt);
+   ca1205RageFireRings(A,t,'rear');
   }
-  hammerBossDraw(b);return;
+  if(!b.dead&&ca1223RageCannons(b))ca1212DrawRegular(b);
+  else hammerBossDraw(b);
+  if(tail)ca1205RageFireRings(A,t,'front');
+  return;
  }
  if(Q.transform==='gun'){ca1205Morph(b,Q.timer/CA1205_UNFOLD_TIME);return;}
  if(Q.transform==='chromium'){
   ca1205ChromiumDraw(b);return;
  }
- if(Q.transform==='ship'){ca1205Morph(b,1-Q.timer/1.48,true);return;}
+ if(Q.transform==='ship'||Q.transform==='regular'){ca1212MorphDraw(b);return;}
  if(Q.transform==='rage'){ca1205DrawRageForming(b);return;}
  if(Q.hover&&!b.dead){ca1205HoverDraw(b);return;}
  if(Q.ball&&!b.dead){ca1205BallDraw(b);return;}
+ if(Q.form==='regular'){ca1212DrawRegular(b);return;}
  const m=ca1205ShotPoint(b);
  if(Q.entry==='flyby'){
   ctx.save();ctx.translate(0,Math.round(b.y)*2);ctx.scale(1,-1);ca1205Ship(b);ca1205Gun(b,m);ctx.restore();return;
@@ -1227,7 +2176,9 @@ function ca1205Draw(b){
   ca1205EntryArrows(F);
   if(F.state==='entry')return;
   if(F.state==='aim')ca1205Tell(b,m,F.t/F.warning);
-  ca1205Fighter(b);ca1205Gun(b,m,true);
+  ca1205Fighter(b);
+  if(!b._hammer.chainDestroyed)ca1205Gun(b,m,true);
+  else if(Q.flash>0)ca1205Atlas('strike_ignition',Math.min(3,Math.floor((1-Q.flash/.075)*4)),m.x,m.y,.74);
   return;
  }
  if(Q.attack==='warn'){
@@ -1242,15 +2193,23 @@ function ca1205GunAt(b,x,y){
  return ca1205Mask(a,a.spans[m.heading],m,x,y,CA1205_JET_UNIT);
 }
 function ca1205BreakGun(b){
- const Q=b._ca1205,m=ca1205ShotPoint(b,'gun48');b._hammer.chainDestroyed=true;
- Q.gunDrop={x:m.x,y:m.y,frame:ca1205Rotor(b),heading:m.heading};
- unitDeathFX({x:m.muzzleX,y:m.muzzleY-17,w:48,h:65},'turret','blue');
+ const Q=b._ca1205;
+ if(b._hammer.chainDestroyed)return;
+ const m=ca1205ShotPoint(b,'actor');
+ const x=m.hidden?b.x:m.muzzleX,y=m.hidden?b.y+83:m.muzzleY;
+ b._hammer.chainDestroyed=true;Q.gun.hp=0;b._hammer.chainHP=0;
+ Q.rotary=null;Q.peel=null;Q.ball=null;Q.hover=null;Q.repair=null;Q.flash=0;
+ for(const q of eBullets)if(q._ca1205Owner===b)q.dead=true;
+ Snd.stopCue('hammerChaingun');
+ unitDeathFX({x,y:y-17,w:48,h:65},'turret','blue');
  combatAudio0927(b,'combatModule0927',.3);shake=Math.max(shake,8);
- pt11DropChaingun(b,m.muzzleX,m.muzzleY);
- ca1205Log(b,'gun-broken');ca1205Protect(b,'rage');
+ pt11DropChaingun(b,x,y);
+ ca1205Log(b,'gun-broken',{hp:b.hp});
+ ca1205SetForm(b,'regular');
 }
 function ca1205Damage(b,dmg,part){
  const Q=b._ca1205;if(b.dead||b._noHit||Q.entry||ca1205InBackgroundFlight(Q)||!(dmg>0))return;
+ if(Q.form==='ship'&&['entry','hidden','return'].includes(Q.flight?.state))return;
  if(Q.repair&&!Q.repair.stunned&&Q.repair.age<CA1205_REPAIR_END){
   if(part!=='core'||!ca1205Counter(b,_dmgBullet,dmg)){
    ca1205MarkHit(Q.repair.age<CA1205_REPAIR_RAISE?b:Q.repair,.11);weaponHitSfx('shield');
@@ -1259,35 +2218,41 @@ function ca1205Damage(b,dmg,part){
  }
  if(part==='wounded-core'&&ca1205CoreDownOpen(Q.repair)){ca1205CoreDamage(b,dmg,_dmgBullet);return;}
  const A=Q.ball;
+ const ballMissile=A&&(hammerMissile(_dmgBullet)||_dmgSrc==='missile');
+ if(A)A.glance=!ballMissile;
+ if(part==='ball-gun'&&A?.gun&&efxClock-(A.gun.hitAt??-1)>=.16)A.gun.hitAt=efxClock;
  if(A&&A.t>=CA1205_BALL.curl&&A.end==null){
-  const missile=hammerMissile(_dmgBullet)||_dmgSrc==='missile';
-  A.glance=!missile;ca1205MarkHit(b);
-  if(!missile){weaponHitSfx('shield');return;}
-  if(!A.deflected){
-   const p=targetShip(b.x,b.y),dx=b.x-p.x,dy=b.y-p.y,v=Math.hypot(dx,dy)||1;
-   A.vx=dx/v*310;A.vy=dy/v*310;
-   if(!A.vx&&!A.vy)A.vy=-310;
-   A.deflected=true;A.hit.clear();
-   combatAudio0927(b,'hammerImpact',.35);ca1205Log(b,'spike ball missile deflect');
+  ca1205MarkHit(b);
+  if(!ballMissile){
+   if(!A.enraged)ca1205Log(b,'spike ball enraged');
+   A.enraged=true;ca1212ArmBall(b,A);weaponHitSfx('shield');return;
   }
- }else if(A)A.glance=false;
- const form=Q.form,ship=form==='ship';
- if(ship&&part!=='gun'){ca1205MarkHit(b,.10);weaponHitSfx('shield');return;}
+  const p=seatShip(_dmgBullet?.seat||_shooter),dx=b.x-p.x,dy=b.y-p.y;
+  const length=Math.hypot(dx,dy),speed=Math.hypot(A.vx,A.vy);
+  A.vx=length?dx/length*speed:0;A.vy=length?dy/length*speed:-speed;
+  A.enraged=false;A.deflected=true;A.hit.clear();
+  if(A.gun){A.gun.age=Math.max(A.gun.age,CA1212_BALL_DEPLOY+CA1212_BALL_FIRE);A.gun.flash=0;}
+  combatAudio0927(b,'hammerImpact',.35);ca1205Log(b,'spike ball missile deflect',{speed});
+ }
+ const form=Q.form,unarmed=b._hammer.chainDestroyed;
  const E=elementalDamageResult(b,'boss',_dmgBullet,dmg,_lastHitX,_lastHitY),before=b.hp;
  const needsRepair=form==='chromium'&&!Q.repairUsed;
  const needsBall=form==='chromium'&&Q.repairUsed&&!Q.ballUsed;
  const needsHover=form==='chromium'&&Q.ballUsed&&!Q.hoverUsed;
- const gate=(needsRepair?CA1205_REPAIR_GATE:needsBall?CA1205_BALL_GATE:needsHover?CA1205_HOVER_GATE:CA1205_GATE[form]||0)*b.maxhp;
+ const gate=(needsRepair?CA1205_REPAIR_GATE:needsBall?CA1205_BALL_GATE:needsHover?CA1205_HOVER_GATE:
+  form==='chromium'?CA1205_GATE.chromium:unarmed&&form!=='rage'?CA1205_GATE.rage:0)*b.maxhp;
  b.hp=Math.max(gate,b.hp-E.dmg);if(b.hp>=before)return;
- if(ship){
-  Q.gun.hp=Math.max(0,b.hp-gate);b._hammer.chainHP=Q.gun.hp;ca1205MarkHit(Q.gun);
- }else ca1205MarkHit(b);
+ if(form==='chromium')b._hammer.chainHP=Q.gun.hp=Math.max(0,b.hp-b.maxhp*CA1205_GATE.chromium);
+ ca1205MarkHit(b);
  weaponHitSfx('normal');stageStats.dmgDealt+=before-b.hp;
  if(b.hp>gate||Q.ball||Q.hover||Q.repair)return;
  const next=needsRepair?ca1205RepairStart:needsBall?ca1205StartBall:needsHover?ca1205HoverStart:
-  form==='chromium'?b=>ca1205Protect(b,'ship'):null;
+  form==='chromium'?ca1205BreakGun:null;
  if(next)next(b);
- else if(ship)ca1205BreakGun(b);
+ else if(unarmed&&form!=='rage'){
+  if(form==='ship'||Q.salvageRadio||Q.attack==='salvage-radio'||['twin','wave','flyby'].includes(Q.regularAttack?.kind))Q.ragePending=true;
+  else ca1205Protect(b,'rage');
+ }
  else {ca1205Log(b,'defeat');bossDie();}
 }
 spawnBoss=function(){
@@ -1298,7 +2263,7 @@ spawnBoss=function(){
   b._symEntry=null;b._be=null;b._cin30Spoke=true;
   b._hammer.state='flyby';b._hammer.hammerDestroyed=true;b._hammer.throw=null;b._hammerModuleHit=null;
   b.maxhp=b.hp=Math.round(b.maxhp*[1.08,1.20,1.37,1.60,1.77][rank]);
-  const gunMax=b.maxhp*(CA1205_GATE.chromium-CA1205_GATE.ship);b._hammer.chainHP=b._hammer.chainMax=gunMax;
+  const gunMax=b.maxhp*(1-CA1205_GATE.chromium);b._hammer.chainHP=b._hammer.chainMax=gunMax;
   b._ca1205={form:'ship',entry:'flyby',rank,timer:0,attack:'wait',rotor:0,rotorSpeed:0,flash:0,beat:0,lightClock:0,lightOrigin:0,lightCharge:0,
    pattern:0,volley:0,next:.9,gun:{hp:gunMax,maxhp:gunMax,flash:0}};
   ca1205Bounds(b);ca1205Log(b,'spawn');
@@ -1316,7 +2281,12 @@ bossHitTest=function(x,y){
  const Q=b._ca1205;Q.hitPart=null;
  if(b._noHit||b.dead||Q.entry||ca1205InBackgroundFlight(Q))return false;
  const form=Q.form,ship=form==='ship';
- if(form==='rage')return CA1205.base.test.apply(this,arguments);
+ if(ca1224NativeRage(b)){
+  const {a,k}=ca1224RagePose(b);
+  if(!ca1205Mask(a.source,a.source.spans[a.frame],b,x,y,k))return false;
+  Q.hitPart='hull';_lastHitX=x;_lastHitY=y;return true;
+ }
+ if(form==='rage'&&!ca1223RageCannons(b))return CA1205.base.test.apply(this,arguments);
  if(Q.hover){
   const H=Q.hover,A=CA1205_ART.chromium_hover;
   const foreground=H.age<CA1205_HOVER.release||H.age>=H.catch-.075;
@@ -1326,8 +2296,16 @@ bossHitTest=function(x,y){
  }
  if(Q.ball){
   const [bank,f]=ca1205BallPose(Q.ball),a=CA1205_ART[bank];
-  if(!ca1205Mask(a,a.spans[f],b,x,y))return false;
-  Q.hitPart='ball';_lastHitX=x;_lastHitY=y;return true;
+  const G=Q.ball.gun,m=G&&ca1212BallMount(b,G),gun=CA1205_ART.ball_counter_gun;
+  const hull=ca1205Mask(a,a.spans[f],b,x,y);
+  if(!hull&&!(m&&ca1205Mask(gun,gun.spans[m.yaw*4+Math.floor(G.age*22)%4],m,x,y)))return false;
+  Q.hitPart=hull?'ball':'ball-gun';_lastHitX=x;_lastHitY=y;return true;
+ }
+ if(form==='regular'||ca1223RageCannons(b)){
+  const A=Q.regularAttack,twin=A?.kind==='twin';
+  const a=CA1205_ART[twin?'twin_actor':'unarmed_actor'],f=twin?ca1215TwinPose(A):ca1212UnarmedPose(Q);
+  if(!ca1205Mask(a,a.spans[f],b,x,y,ca1223CannonUnit(b)))return false;
+  Q.hitPart='hull';_lastHitX=x;_lastHitY=y;return true;
  }
  const R0=Q.rotary;
  if(R0?.firePose!=null||R0?.launchPose!=null){
@@ -1345,18 +2323,18 @@ bossHitTest=function(x,y){
   if(!ca1205Mask(a,a.spans[frame],b,x,y,CA1205_CHROME_SCALE))return false;
   Q.hitPart='hull';_lastHitX=x;_lastHitY=y;return true;
  }
- if(ship&&['entry','hidden'].includes(Q.flight?.state))return false;
+ if(ship&&['entry','hidden','return'].includes(Q.flight?.state))return false;
  const R=Q.repair,A=CA1205_ART;
- const a=ship?A.chromium_fighter:R?(R.stunned?A.repair_down:A.shield_pose):
+ const a=ship?(b._hammer.chainDestroyed?A.graphite_fighter:A.chromium_fighter):R?(R.stunned?A.repair_down:A.shield_pose):
   form==='chromium'?A.chromium_identity:CA1205_UNFOLD;
  const spans=ship?a.spans[Q.flight.heading]:R?a.spans[R.stunned?ca1205DownPose(R):ca1205ShieldPose(R)]:a.spans;
  const unit=ship?CA1205_JET_UNIT:form==='chromium'?CA1205_CHROME_SCALE:1;
- const gun=ship&&ca1205GunAt(b,x,y),hull=ca1205Mask(a,spans,b,x,y,unit);
+ const gun=ship&&!b._hammer.chainDestroyed&&ca1205GunAt(b,x,y),hull=ca1205Mask(a,spans,R?ca1212RepairAnchor(b):b,x,y,unit);
  const p=R?ca1205Core(b):null;
  const core=ca1205CoreOpen(b)&&dist2(x,y,p.x,p.y)<=22*22;
  const downCore=ca1205CoreDownOpen(R)&&dist2(x,y,p.x,p.y)<=15*15;
- const shield=R&&!R.stunned&&R.age>=CA1205_SHIELD_START&&R.age<CA1205_REPAIR_END&&
-  ((x-p.x)/119)**2+((y-p.y)/56)**2<=1;
+ const wall=CA1205_ART.lower_shield_wall,wallFrame=R?ca1212WallFrame(R):-1;
+ const shield=wallFrame>=0&&ca1205Mask(wall,wall.spans[wallFrame],ca1212WallPoint(b),x,y);
  if(!hull&&!gun&&!core&&!shield&&!downCore)return false;
  Q.hitPart=core?'core':downCore?'wounded-core':gun?'gun':'hull';_lastHitX=x;_lastHitY=y;return true;
 };
@@ -1380,7 +2358,8 @@ retinaBossTargets=function(b){
    (dmg,shot)=>{if(ca1205CoreDownOpen(Q.repair))ca1205CoreDamage(b,dmg,shot||_dmgBullet);},30,30)];
  }
  if(Q.form!=='ship')return [b];
- if(['entry','hidden'].includes(Q.flight?.state)||!ca1205VisibleGun(b))return [];
+ if(['entry','hidden','return'].includes(Q.flight?.state)||!ca1205VisibleGun(b))return [];
+ if(b._hammer.chainDestroyed)return [b];
  const state=()=>{
   const m=ca1205ShotPoint(b,'gun48'),a=ca1205Angle(m.heading);
   return{x:m.muzzleX-Math.sin(a)*12*CA1205_JET_UNIT,y:m.muzzleY-Math.cos(a)*12*CA1205_JET_UNIT,hp:Q.gun.hp,
@@ -1402,19 +2381,24 @@ cycleLock=function(){
  finally{_lockTargets=targets;}
 };
 enemyOrdnanceCanIntercept=function(q){return (!q?._ca1205Owner||!!q._ca1208Payload)&&CA1205.base.intercept.apply(this,arguments);};
+hammerLaserDraw=function(q){
+ if(q._ca1216Cannon==null)return CA1205.base.laserDraw.apply(this,arguments);
+ ca1205Atlas(q._ca1223Rage?'rage_cannon_blast':'cannon_blast',q._ca1216Cannon,q.x,q.y);
+};
 drawCombatFinalProjectile=function(q){
  if(q?._ca1208Payload)return ca1208DrawRound(q);
- if(q?._ca1210Tracer!=null){
-  ca1205Atlas('strike_aim_tracer',q._ca1210Tracer*4+((q._ph+Math.floor(efxClock*18))&3),q.x,q.y);return true;
+ if(q?._ca1212Laser!=null){
+  ca1205Atlas('unarmed_laser',q._ca1212Laser*4+((q._ph+Math.floor(efxClock*20))&3),q.x,q.y);
+  return true;
  }
- if(q?._ca1206Tracer!=null){
-  ca1205Atlas('rotary_actor_tracer',q._ca1206Tracer*4+((q._ph+Math.floor(efxClock*18))&3),q.x,q.y);return true;
- }
+ const phase=((q?._ph||0)+Math.floor(efxClock*18))&3;
+ if(q?._ca1210Tracer!=null&&ca1205Atlas('strike_aim_tracer',q._ca1210Tracer*4+phase,q.x,q.y))return true;
+ if(q?._ca1206Tracer!=null&&ca1205Atlas('rotary_actor_tracer',q._ca1206Tracer*4+phase,q.x,q.y))return true;
  if(q?._ca1205Wave!=null){
   ca1205Atlas('chromium_waveball',q._ca1205Wave*8+[2,3,4,5,4,3][Math.floor(q.t*12)%6],q.x,q.y);return true;
  }
- if(q?._ca1205Tracer==null)return CA1205.base.round.apply(this,arguments);
- ca1205Atlas('rotary_round',q._ca1205Tracer*4+((q._ph+Math.floor(efxClock*18))&3),q.x,q.y);return true;
+ if(q?._ca1205Tracer!=null&&ca1205Atlas('rotary_round',q._ca1205Tracer*4+phase,q.x,q.y))return true;
+ return CA1205.base.round.apply(this,arguments);
 };
 drawBG=function(){
  const r=CA1205.base.scenery.apply(this,arguments),b=boss;
@@ -1431,13 +2415,26 @@ drawBG=function(){
   const frame=Q.hover.phase==='blast'?3:2;
   ca1205ChromiumVeil(frame);
  }
+ if(Q.regularAttack?.kind==='twin'){
+  const frame=ca1215TwinVeilFrame(Q.regularAttack);
+  if(frame>=0)ca1205ChromiumVeil(frame);
+ }
  if(Q.transform==='rage')
-  cf50DimDraw(Math.round(clamp((b._ca1205.timer-1.35)/2.45,0,1)*15));
+  cf50DimDraw(Math.round(15*clamp((Q.timer-.55)/6.05,0,1)));
  return r;
 };
 drawWorld=function(){
  const r=CA1205.base.world.apply(this,arguments);
- if(state===GS.PLAY&&boss?._ca1205?.transform==='chromium'&&!boss.dead)ca1205ActivationDialogue(boss);
+ const Q=boss?._ca1205;
+ if(state===GS.PLAY&&!boss?.dead){
+  if(Q?.transform==='chromium')ca1205ActivationDialogue(boss);
+  if(Q?.transform==='rage'&&Q.timer>=.56&&Q.timer<2.61){
+   const w=VW*.90,h=94,full=C45_LINE_STOP.join(' ');
+   const shown=full.slice(0,Math.floor((Q.timer-.56)*43));
+   dlgBox({who:'CHRONOS',full,shown,forceShown:true,portraitKey:'c112_chronos_stern',
+    pw:w,ph:h,fixedHeight:true,x:(VW-w)/2,y:VH-h-12,maxBottom:VH-8});
+  }
+ }
  return r;
 };
 setState=function(next){
@@ -1448,19 +2445,55 @@ setState=function(next){
 bossHealthFraction=function(b){
  if(!ca1205Own(b)||b._ca1205.form==='rage')return CA1205.base.health.apply(this,arguments);
  const Q=b._ca1205;
+ if(b._hammer.chainDestroyed)return clamp(b.hp/(b.maxhp*CA1205_GATE.chromium),0,1);
  if(Q.transform==='chromium')return clamp((Q.timer-CA1205_ACT.assemble)/(CA1205_ACT.drop-CA1205_ACT.assemble),0,1);
  if(Q.entry||Q.transform==='gun')return 0;
- // Armor and jet share the blue layer above the purple reserve, which turns red in rage.
- const floor=CA1205_GATE.ship;
+ const floor=CA1205_GATE.chromium;
  return clamp((b.hp/b.maxhp-floor)/(1-floor),0,1);
 };
 eh7Theme=function(b){
- if(ca1205Own(b))return b._ca1205.form==='rage'?'cf50_rage':CA1205_CHROMIUM_HUD;
+ if(ca1205Own(b))return b._ca1205.form==='rage'?'cf50_rage':b._hammer.chainDestroyed?'stage_05':CA1205_CHROMIUM_HUD;
  return CA1205.base.theme.apply(this,arguments);
 };
+eh7Paint=function(frame,x,y,frac,shield){
+ const b=boss;
+ if(!ca1205Own(b)||frame.hpTint!=='#2485ff'||!frame.stackedHP)
+  return CA1205.base.paint.apply(this,arguments);
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(frame.canvas,x,y);
+ eh7Meter(frame,frame.hp,frame.def.hp,1,x,y);
+ const Q=b._ca1205,R=Q.repair,healing=R&&!R.stunned&&R.age>=CA1212_HEAL_AT&&R.age<CA1205_REPAIR_END;
+ if(XART.rdy('ca1205_repair_hud')){
+  const a=CA1205_ART.repair_hud,[dx,dy,w,h]=frame.hp;
+  const phase=healing?[0,1,2,3,4,5,4,3,2,1][Math.floor((R.age-CA1212_HEAL_AT)*19)%10]:
+   [0,1,2,3,4,3,2,1][Math.floor(Q.lightClock*10)%8];
+  const ink=Math.round(a.w*clamp(frac,0,1)),width=Math.round(w*clamp(frac,0,1));
+  if(ink>0&&width>0)ctx.drawImage(XART.get('ca1205_repair_hud'),0,phase*a.h,ink,a.h,x+dx,y+dy,width,h);
+ }else eh7Meter(frame,frame.hp,frame.def.hp,frac,x,y,xartPalette('bmbar_fill_solid',frame.hpTint));
+ if(frame.shield)eh7Meter(frame,frame.shield,frame.def.shield,shield,x,y);
+ ctx.restore();
+};
+const ca1221Badges=['bmfx_badge_green','bmfx_badge_yellow','bmfx_badge_red'];
 stageLoadBegin=function(n,keys){
  if(n!==5)return CA1205.base.load.apply(this,arguments);
+ l5PrepareFlightArt();ca1221PrepareArt();
  Snd.prepare([...CA1205_CUES,...Object.values(CA1205_ACT_VOICE)]);l23FovWarm();
- return CA1205.base.load.call(this,n,[...(keys||[]),...Object.keys(CA1205_ART).map(k=>'ca1205_'+k),
-  'micon_chaingun_1',...Array.from({length:8},(_,i)=>'c42_bolt_'+i)]);
+ return CA1205.base.load.call(this,n,[...(keys||[]),...ca1221Badges,...Object.keys(CA1205_ART).map(k=>'ca1205_'+k),
+  'micon_chaingun_1','boss_shoot_prompt',...Array.from({length:8},(_,i)=>'c42_bolt_'+i)]);
+};
+const ca1221StageReady=stageLoadReady,ca1221HudFrames=new WeakSet();
+stageLoadReady=function(n=run.stage){
+ const ready=ca1221StageReady.apply(this,arguments);
+ if(!ready||n!==5||state===GS.PLAY)return ready;
+ for(const key of ca1221Badges)XART.rdy(key);
+ if(typeof createImageBitmap!=='function')return ready;
+ for(const theme of [CA1205_CHROMIUM_HUD,'stage_05','cf50_rage']){
+  const hud=eh7Frame(theme,'boss',VW-44);
+  if(!hud||ca1221HudFrames.has(hud))continue;
+  ca1221HudFrames.add(hud);
+  createImageBitmap(hud.canvas).then(image=>{hud.canvas=image;}).catch(()=>{});
+  const d=hud.def;
+  createImageBitmap(hud.source,d.litX,d.hp[1],4,d.hp[3]).then(image=>{hud.hpInk=image;}).catch(()=>{});
+ }
+ return ready;
 };

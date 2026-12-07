@@ -23,10 +23,12 @@ function eh7Frame(theme,variant,width){
 }
 function eh7Meter(frame,well,source,frac,x,y,fill=null){
  const f=Number.isFinite(frac)?clamp(frac,0,1):0;if(!well||!f)return;
- ctx.save();ctx.beginPath();ctx.rect(x+well[0],y+well[1],well[2]*f,well[3]);ctx.clip();
+ // A full gauge already fits the well. Avoid a clip/restore flush on its first visible frame.
+ if(f<1){ctx.save();ctx.beginPath();ctx.rect(x+well[0],y+well[1],well[2]*f,well[3]);ctx.clip();}
  if(fill)ctx.drawImage(fill,x+well[0],y+well[1],well[2],well[3]);
+ else if(frame.hpInk&&source===frame.def.hp)ctx.drawImage(frame.hpInk,x+well[0],y+well[1],well[2],well[3]);
  else ctx.drawImage(frame.source,frame.def.litX,source[1],4,source[3],x+well[0],y+well[1],well[2],well[3]);
- ctx.restore();
+ if(f<1)ctx.restore();
 }
 function eh7Paint(frame,x,y,frac,shield){
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(frame.canvas,x,y);

@@ -18,7 +18,8 @@ function ca1208BankPlan(b,p){
   const bore=gun.muzzles[ca1210AimSlot(direction,gun.aimSteps>>1)];
   const dx=(mount[0]+bore[0])*CA1205_CHROME_SCALE,dy=(mount[1]+bore[1])*CA1205_CHROME_SCALE;
   const flank=direction>0?left:right;
-  const y=clamp(aim.y-dy-direction*(aim.x-flank-dx),top+94,top+218);
+  const ceiling=ca1219RangedY(flank,top+145,dx,dy);
+  const y=clamp(aim.y-dy-direction*(aim.x-flank-dx),Math.min(top+84,ceiling),ceiling);
   const x=clamp(aim.x-dx-direction*(aim.y-y-dy),left,right);
   const miss=Math.abs(aim.x-(x+dx+direction*(aim.y-y-dy)));
   const out=-direction*(x-b.x);
@@ -50,16 +51,20 @@ function ca1210AimDash(b,R,dt){
  if(Math.abs(error)<3)return;
  R.aimStep=clamp(R.aimStep+Math.sign(error),0,gun.aimSteps-1);R.aimCooldown=.046;
 }
-function ca1210DashFlight(b,R,time){
+function ca1210DashFlight(b,R,time,dt){
  const u=clamp(time/R.travel,0,1),e=ca1207Ease(u);
  const coast=clamp((time-R.travel)/.54,0,1);
  const lift=18*Math.sin(Math.PI*u)**2+8*Math.sin(Math.PI*coast)**2;
- b.x=ca1207LaneX(lerp(R.holdX,R.x,e));
- b.y=lerp(R.holdY-CA1210_DASH_LIFT,R.y,e)-lift;
+ const x=ca1207LaneX(lerp(R.holdX,R.x,e)),y=lerp(R.holdY-CA1210_DASH_LIFT,R.y,e)-lift;
+ const m=ca1205ShotPoint(b),desired=y-ca1219RangedY(x,y,m.muzzleX-b.x,m.muzzleY-b.y);
+ const old=R.rangeLift??0;
+ R.rangeLift=old+clamp(desired-old,-170*dt,390*dt);
+ b.x=x;b.y=y-R.rangeLift;
  ca1205Bounds(b);
 }
 function ca1210DashTick(b,R,dt){
  const Q=b._ca1205,body=CA1205_ART.strike_hover_body,held=body.held;
+ let flightDt=dt;
  if(Q.attack==='brace'){
   const u=clamp(Q.beat/CA1210_DASH_TURN,0,1);
   // The standing sprite gives way to a low draw and a planted crouch.
@@ -81,7 +86,8 @@ function ca1210DashTick(b,R,dt){
    ca1205Bounds(b);
   }else{
    if(Q.beat-dt<launch)combatAudio0927(b,'jetDash',.25);
-   ca1210DashFlight(b,R,Q.beat-launch);
+   ca1210DashFlight(b,R,Q.beat-launch,dt);
+   flightDt=0;
   }
   const push=.38;
   if(Q.beat<push){
@@ -98,18 +104,14 @@ function ca1210DashTick(b,R,dt){
   ca1205Log(b,'modular dash fire',{direction:R.direction,angle:ca1210GunPoint(b,R).angle});
  }
  if(Q.attack==='fire'){
-  ca1210DashFlight(b,R,CA1210_DASH_LEAD+Q.beat);
+  ca1210DashFlight(b,R,CA1210_DASH_LEAD+Q.beat,flightDt);
   const settle=Math.sin(Math.PI*clamp(Q.beat/.73,0,1));
   R.firePose=ca1209FirePose(R.direction,held+Math.round(settle*(body.poses-1-held)));
   if(Q.beat>.16)ca1210AimDash(b,R,dt);
-  if(Q.volley===0&&Q.beat<.28){
-   const m=ca1210GunPoint(b,R),p=targetShip(m.x,m.y);
-   if(R.direction*(p.x-m.x)<-8)return;
-  }
   Q.next-=dt;
   while(Q.next<=0&&Q.volley<Q.rounds)ca1205Fire(b);
   if(Q.volley>=Q.rounds){
-   Q.flash=0;ca1207PeelAway(b);R.recoverTime=Q.next;Q.next+=CA1210_DASH_SQUARE;
+   Q.flash=0;ca1207PeelAway(b,true);R.recoverTime=Q.next;Q.next+=CA1210_DASH_SQUARE;
   }
   return;
  }
