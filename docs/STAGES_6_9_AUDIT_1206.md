@@ -110,7 +110,9 @@ Lives per minute in **waves** (skilled):
 - Raise the Normal/Hard wave fire.
 - Cut the opening hold.
 
-### P2. Dracodia runs 7–15 minutes on every difficulty
+### P2. Dracodia runs 7–15 minutes on every difficulty — long by design, not a defect
+
+*Mike's decision (December 6): Dracodia's length is intentional; do not shorten the fight or skip copied forms.*
 
 | Run | Normal | Hard | Furious |
 |---|---|---|---|
@@ -118,14 +120,14 @@ Lives per minute in **waves** (skilled):
 | Skilled + Retina | 512 s | 531 s | 573 s |
 | Novice | 747 s | 766 s | — |
 
-Normal is as long as Furious, so the length comes from form scripting (copies, archive, transformations), not HP.
+Normal is as long as Furious because the length comes from form scripting (copies, archive, transformations), not HP.
 
 **Top hits:** optic blast, Luminaire plasma mine, claw throw/claws.
 
-**Fix:** on Normal (and probably Hard), skip one or two copied forms or shorten the transformations. The Herald miniboss (57–134 s) is fine.
+The Herald miniboss (57–134 s) is also fine.
 
-### P3. Siege Fortress kill time ranges from 33 s to 363 s
-The core is open only while 2 or more batteries are dead. With a short-range weapon such as the flamethrower, held low, the boss goes untouched for 150–189 s. That is partly the pilot, but a Contra-style fix is to make the core window obvious (a glow plus an "OPEN" flash) and drift it lower.
+### P3. Siege Fortress kill time ranges from 33 s to 363 s (fixed by FW1206)
+*Correction:* the first write-up stated the core opens while 2 or more batteries are dead. In the actual Stage 6 miniboss (`fortress_red_1028.js` + `stage6_reactor_1018.js`), the reactor hatch opens only after **all eight modules** are down (six laser batteries and two passive turbines) and then **stays open**. Normal/Hard only (Furious swaps in Razorwake). The real issue was readability and vertical reach: the hull hovered at `y ~ 72`, putting the turbines (`y ~ 45`) and open core (`y ~ 69`) above a low-held short-range weapon such as the flamethrower, with no on-screen module counter. Fixed by `assets/fortress_window_1206.js` (FW1206); see below.
 
 ## Stalling enemies
 
@@ -148,12 +150,12 @@ The core is open only while 2 or more batteries are dead. With a short-range wea
 |---|---|---|
 | Warhive (6) | 87–103 s | Good |
 | Rough Riders (6R) | 114 s with Retina (Furious) | Soft-lock without a hint (C1) |
-| Siege Fortress (6) | 33–363 s | Telegraph the core window |
+| Siege Fortress (6) | 33–363 s | Fixed (FW1206: counter, pulse, lowered hull, core glow/SHOOT!) |
 | Dredger (7 mini) | 31–113 s | Good |
 | Sludge Emperor (7) | 87–233 s | Good. Killer is s7acid |
 | Sumpjaw Pair (7F) | 412 s+ | Too much HP (C4) |
 | Herald (8 mini) | 57–134 s | Good |
-| Dracodia (8) | 409–934 s | Too long (P2) |
+| Dracodia (8) | 409–934 s | Long by design, not a defect (P2) |
 | Tidal Sovereign (9 mini) | 155–247 s | Slightly long (13–15k HP) |
 | Current Breaker (9) | 66–103 s | Good |
 
@@ -265,3 +267,28 @@ New last-loaded layer `assets/s6_carrier_fight_1206.js` (`window.BC1206_OFF=1` b
   0 errors. The `SF1111_ART` / connection-refused page errors in the first batch came from running two probe servers at once and did not reappear.
 - **Frames:** `D:/BOF-work/stages_1206/carrier/`.
 - **Not done:** no new art. Broken parts are cuts of the existing hull. No hand playtest.
+
+## Siege Fortress reactor window (FW1206)
+
+Mike approved fixing P3 ("Yes, do Fortress"). Tracing the Stage 6 miniboss (`stage6_carrier_1013.js` → `stage6_reactor_1018.js` → `encounter_revision_1023.js` → `fortress_red_1028.js`; Normal/Hard only, Furious uses Razorwake) corrected the audit note: the reactor opens only once **all eight modules** are down (six laser batteries and two passive turbines) and then stays open.
+
+New last-loaded layer `assets/fortress_window_1206.js` (`window.FW1206_OFF=1` disables it). Presentation and vertical position only — native HP, module budgets, eight-module gate, attacks and death stay untouched:
+- **Module readability:** orange pulse rings on every live battery and turbine plus a `MODULES LEFT N` counter cleanly below the nose tip.
+- **Lowered hull:** once all six laser batteries fall, the hull eases `+60 px` lower (`y ~ 72 → ~132`) so the two remaining passive turbines come into short-range reach; once the reactor opens, it settles `+80 px` lower (`y ~ 152`).
+- **Core alignment:** wraps `er23Fortress` before the reactor attack ticks so reactor aim, warning lanes and red lightning/orb origins match the lowered core (`maxProjDy ≤ 0.3 px`).
+- **Open-reactor telegraph:** `REACTOR OPEN` flash cleanly below the nose, pulsing glow around the open core, and the native `bossShootGraphic` (`SHOOT!`) arrow positioned below the MINIBOSS bar (suppressed while `hudCallout` is active so `SHOOT!` never doubles).
+
+**Probe** (`tools/qa/stages_1206/probe_fortress_1206.py`, real Edge, screenshots in `_shots/fortress_1206/`):
+
+| Case | Result | Hull `y` (init → batteries down → open) | Reactor shot `max |dy|` | Errors |
+|---|---|---|---|---|
+| Normal MG lv3 (ON) | Killed in 27.2 s | 80.2 → 111.3 (+40) / 120.6 (+60) → 143.0 | 0.0 px | 0 |
+| Normal MG lv3 (OFF) | Killed in 28.0 s | 80.2 → 75.8 → 63.0 | 0.3 px | 0 |
+| Hard MG lv3 (ON) | Killed in 29.2 s | 80.2 → 134.8 → 143.0 | 0.3 px | 0 |
+| Normal Flamethrower lv3 at `y=300` (OFF) | Stalled (guns 8.2 s, never opened in 90 s) | 80.2 → 64.7 | — | 0 |
+| Normal Flamethrower lv3 at `y=300` (ON) | Killed in 18.0 s (guns 8.2 s, open 14.3 s) | 80.2 → 120.6 → 157.8 | — | 0 |
+| Furious Stage 6 guard | Spawns Razorwake (`fwOwned: false`, 0 events) | — | — | 0 |
+
+Visual screenshots verified across all phases (arrival/8 left, batteries down/2 left, reactor open flash, settled core + warning lanes, reactor red lightning firing). `node --check assets/fortress_window_1206.js`, `node --check assets/game.js`, and `node _BUILD_SOURCE/test_fl.js`: BUILD OK, 0 errors, exit 0. No hand playtest.
+
+**Re-probe** (December 7, same probe, current layer): Normal MG ON 27.5 s, Hard MG ON 28.0 s, Normal Flamethrower ON 18.0 s; Normal Flamethrower OFF stalled again with both turbines alive, and this time Normal MG OFF also stalled for 90 s with one turbine left (the first run killed in 28.0 s). That is the original 33–363 s spread, and with the layer on every case killed in 18–28 s. Furious still spawns Razorwake (`fwOwned: false`). 0 errors in every case. Video: `tools/qa/stages_1206/record_fortress.py` → `D:/BOF-work/videos_1206/Stage6_SiegeFortress_Normal_Flame_FW1206.mp4` (23 s, Normal, Flamethrower lv3 held at y=300, invulnerable pilot): batteries down at 8.1 s, reactor open at 13.8 s, kill at 17.8 s. The same recording held at y≈402 never damaged a module, so a flamethrower still has to come up to about y=300 to reach the batteries; the layer only brings the turbines and core into that reach.
