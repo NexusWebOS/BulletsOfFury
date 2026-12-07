@@ -1,9 +1,12 @@
 "use strict";
 /* Fusion replaces the SPACE slot only. Shadow Orbs remain available to Dark Matter.
    100%=1.55 seconds; 150%=1.5x; 190..199%=2x; 200%=ordinary ship death,
-   even through shields, invulnerability, or an active pilot ability (Mike). */
+   even through shields, invulnerability, or an active pilot ability (Mike).
+   SA1206 (December 6, 2026, Mike): a held charge now AUTO-RELEASES at 190%, the strongest
+   (2x) shot, instead of running on to the 200% death. The Stage 9 Fusion crate swaps the
+   weapon in by touch, and a pilot holding fire was dying again and again. */
 const FUSION30_BASE={tick:spaceBulletTick,bg:drawBG};
-const FUSION30_FULL=1.55,FUSION30_LIMIT=3.10;
+const FUSION30_FULL=1.55,FUSION30_LIMIT=3.10,FUSION30_AUTO=1.9;
 for(const a of Object.values(FUSION30_ART))XART._src[a.key]=a.path;
 function fusion30Warm(){for(const a of Object.values(FUSION30_ART))XART.rdy(a.key);}
 function fusion30Cell(name,frame,x,y,w,h,g){
@@ -41,6 +44,7 @@ spaceShadowTick=function(dt,firing){
  if(firing){
   if(!run._spaceShadowHeld){run._spaceShadowHeld=true;run._spaceShadowCharge=0;run._spaceShadowAudio=false;run._fusionWarn=0;fusion30Warm();}
   run._spaceShadowCharge=Math.min(FUSION30_LIMIT,(run._spaceShadowCharge||0)+Math.max(0,dt));
+  if(run._spaceShadowCharge>=FUSION30_FULL*FUSION30_AUTO-1e-8){spaceShadowRelease(run._spaceShadowCharge);return true;}
   if(run._spaceShadowCharge>=FUSION30_LIMIT-1e-8){fusion30Overload();return true;}
   if(!run._spaceShadowAudio){try{Snd.loopOn('spaceShadowCharge',.72);}catch(_){spaceWeaponCue('spaceShadowCharge','shadowCharge');}run._spaceShadowAudio=true;}
   if(run._spaceShadowCharge>=FUSION30_FULL*1.5){

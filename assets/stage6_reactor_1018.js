@@ -86,7 +86,7 @@ function s6r18CarrierFall(b){const C=b._carrier17,W=b._whv;
  // Continue the existing owner without awarding stage clear or boss loot.
  // Its falling carrier spawns the authored giant blue Nightwing, with the
  // original evasions, attacks, hit feedback and eventual native defeat path.
- whvDeathStart(b);s6r18Warm();s6WingSay('DECKER','CARRIER GOING DOWN! GIANT BLUE FIGHTER LEAVING THE BAY!');s6r18Log('carrier-fall',b);
+ whvDeathStart(b);s6WingSay('DECKER','CARRIER GOING DOWN! GIANT BLUE FIGHTER LEAVING THE BAY!');s6r18Log('carrier-fall',b);
 }
 bossDie=function(){if(roster17Active(boss)&&s6r18PartsDown(boss))return s6r18CarrierFall(boss);
  return S6R18.base.die.apply(this,arguments);};

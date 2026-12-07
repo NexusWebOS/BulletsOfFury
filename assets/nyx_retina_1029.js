@@ -28,6 +28,10 @@ rebelSquadTick=function(b,dt){const q=b?._rebels?.ships.find(q=>ny46Own(q,b)&&!q
  const r=NY46.base.tick.apply(this,arguments);if(!q||q.dead||!b._rebels.frIntro?.done)return r;
  if(q._ny46Hidden==null)ny46Cloak(q);q._ny46Revealing=Math.max(0,(q._ny46Revealing||0)-dt);
  if(q._ny46Hidden){q._rd21Cloak=true;q.frCloak=10;q._rr26Fade=1;}else{q._rd21Cloak=false;q.frCloak=0;}
+ // SA1206: once Nyx is the only one left and still cloaked, tell the player to scan.
+ if(q._ny46Hidden&&!b._rebels.ships.some(s=>s!==q&&!s.dead)){NY46.alone=(NY46.alone||0)+dt;
+  if(NY46.alone>=5){NY46.alone=-15;s6WingSay('DECKER','NYX IS CLOAKED! LOCK HER WITH YOUR RETINA SCAN TO BURN IT OFF!');Audio.SFX.retinaCharge?.();ny46Log('hint');}}
+ else NY46.alone=0;
  if(ny46Hidden(q)){for(const a of s6Wing?.ships||[])if(ny46Target(a.target)){a.target=null;a.think=0;}
   for(const p of pBullets)for(const k of ['tgt','target','_target'])if(ny46Target(p[k]))p[k]=null;
   for(const p of b._rebels.gang1004?.rr26?.returns||[])if(p.target===q){p.target=b._rebels.ships.find(s=>s!==q&&!s.dead);if(!p.target)p.dead=true;}}
