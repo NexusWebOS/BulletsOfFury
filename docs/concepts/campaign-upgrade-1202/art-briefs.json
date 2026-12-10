@@ -1,0 +1,65 @@
+{
+  "chronos": {
+    "shared": "Create an original in-game art direction board for Bullets of Fury. Landscape 3:2 composition, three equally large adjacent portrait gameplay frames like a 1990s deluxe arcade art director's storyboard. Actual game is vertical scrolling aerial action with a cobalt starfield. Match identity of supplied Chronos sprite precisely: black gunmetal knight with horned helmet, cyan visor, circular cyan chest core, silver dark segmented limbs, both hands on same long-handled chunky CYLINDRICAL electric blue hammer. Elite pre-rendered pixel sprites with sharply cut silhouettes and highly intentional stepped color ramps. Player aircraft much smaller below. Across the three frames keep the knight and tiny teal player jet at the EXACT SAME gameplay scale and the same grounded foot line, camera angle and field size. Consistent anatomy. Stage the mechanic with NEGATIVE SPACE to dodge. Beautiful art, serious mechanical art direction; restrained particle count, no poster perspective, no type, numbers, logos or text. Each frame shows a successive genuinely different pose during the described fight. ",
+    "scenes": [
+      "Planted overhead slam: both hands pull the handle over the helmet, a narrow amber lane commits center; bend the knees and strike the marked deck, cyan chips kick out to both sides and the player skirts left; finish with hammer lodged in dark metal and chest exposed.",
+      "Outside-in backhand: powerful twist with both feet braced, draw hammer to the left hip; sweep in a low arc across the right half of the arena only, show the cap as the first contact point and an open inner pocket; recoil carries hammer across the chest while jet slips through that inner lane.",
+      "Hammer recall: hold hammer sideways high in the left hand with opposite palm steadying it; hammer leaves the grip in a single diagonal throw, show visibly empty hands, blade-less drum at midrange with tiny blue fragments; returning hammer catches at the original grip, player has crossed behind the outward trajectory.",
+      "Rotary handoff: hammer goes high out of the top boundary; BOTH hands open as a single silver five-bore rotary cannon ejects in view; hands catch the gun and it begins to spool, leave a clean movement lane and show an aimed warning attached to the barrels. Exactly one held weapon at any instant.",
+      "Counter and recovery: Chronos braces with hammer head horizontal at his side, a golden aim lane stops tracking the approaching ship. He whirls through the locked lane, show short cyan contact sparks; he skids to rest in a wide stance, chest and hammer facing opposite sides, clear open retaliation window."
+    ]
+  },
+  "campaign": [
+    [
+      "01-field",
+      "Readable crossfire",
+      "STAGE 1 paired jets are locked to left/right 15% edge lanes and shoot across an empty central bay; STAGE 2 twin fire columns share thickness, direction and taper; STAGE 3 two crossing groups of three ice-blue arrowhead fighters leave an opening; STAGE 4 one slow physical warhead has visibly different fins from small amber gun rounds; STAGE 7 toxic roof mortar marks its exact landing circle."
+    ],
+    [
+      "02-field",
+      "Break their formation",
+      "STAGE 1 emerald attack helicopter banks forty-five degrees toward the right wall while the player cuts inward; STAGE 2 a whole navy Fireblu fighter banks over the river of lava with both wings readable; STAGE 3 a heavy escort travels straight behind two offset pickets; STAGE 4 two armored convoy vehicles reserve a full vehicle gap; STAGE 7 player attacks only the near one of two Dredger barrels."
+    ],
+    [
+      "03-field",
+      "Timing the second pass",
+      "STAGE 1 bridge and dam gate anchor a returning helicopter pass; STAGE 2 two volcanic vents launch in succession from the outer edges; STAGE 3 an ice cutter pass followed by a clearly spaced missile; STAGE 4 two anti-air batteries fire in turn; STAGE 7 Dredger reverses on its tracks from a wall impact as the small green ship exploits the opening."
+    ],
+    [
+      "04-field",
+      "An opening under pressure",
+      "STAGE 1 jungle gunships shoot staggered gold bolts leaving a diagonal opening; STAGE 2 a clear left-hand gap between twin fire beams with bright matching nozzle collars; STAGE 3 bright ordnance remains legible over dimmed glacial scenery; STAGE 4 interleaved muzzle bursts leave one continuous lane; STAGE 7 a sewer spider braces on its actual planted feet with a clean route between two claws."
+    ],
+    [
+      "05-field",
+      "A visible consequence",
+      "STAGE 1 chopper smashes into the central dam gate with metal debris and fire; STAGE 2 an intact blue-winged fighter banks around the fire boss as one gun stops; STAGE 3 broken enemy launcher steams and its lane goes dark; STAGE 4 destroyed launcher on the highway clears a path around the wreck; STAGE 7 newly exposed hull on the disarmed Dredger is struck by one fighter round."
+    ],
+    [
+      "01-story",
+      "Mission dispatch",
+      "Opening: focus on a single highlighted island and one short objective in a compact lower panel. Middle: cut to cockpit transmission from Maverick in his own cyan-metal pilot frame. End: the nine distinct small ships return over the apron's sunset in formation."
+    ],
+    [
+      "02-story",
+      "Threat and response",
+      "Opening: the stage map alert originates on a storm district with its unlocked route visibly traced from the last flag. Middle: switch from a labelled avionics telemetry window to a different portrait window as Maverick answers. End: a distant fleet blots out the sun over HQ just after the landing."
+    ],
+    [
+      "03-story",
+      "The cost of the pursuit",
+      "Opening: choose between two nearly adjacent route flags on a coastal map. Middle: an enemy Harrier loses an engine and descends in forward motion with separate fire and smoke silhouettes. End: nine pilots on a harbor escape launch look back at the collapsing hangar."
+    ],
+    [
+      "04-story",
+      "Crew at the center",
+      "Opening: island campaign map selected node above a one-line pilot briefing from the previous battle. Middle: a tidy compact pilot comms inset rests outside the flying area as new squadmates come in from the sides. End: Falva counts the survivors on a boat under low golden evening light; focus on the nine individual survivors and the threat receding."
+    ],
+    [
+      "05-story",
+      "Signal lost",
+      "Opening: tactical map live distress trace between the home airstrip and city. Middle: silent instrument-only ship-system display followed by falling enemy hull fragments in a pursuit. End: rescue boat moving to South Beach with a tiny violet return signal on a dark instrument, stinger following a moment of earned quiet."
+    ]
+  ],
+  "storyRevision": "The five presentation boards retain the illustrated map landscape and use registered in-game pilot portraits, crew plates and the Harrier combat capture for the cast and closing scenes."
+}

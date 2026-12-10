@@ -1,0 +1,1065 @@
+{
+  "date": "2026-10-11",
+  "project": "Last Dragon - Forbidden Fortress",
+  "revision": "hit feedback, authored reactions and traversal, smoother enemies and Kurogane, arcade UI",
+  "checked_at_utc": "2026-10-11T06:57:15.968490+00:00",
+  "browser_passed": 171,
+  "browser_failed": 0,
+  "browser_errors": 0,
+  "probes": [
+    {
+      "name": "regression",
+      "script": "_BUILD_SOURCE/probe_last_dragon_regression_1011b.py",
+      "report": "_shots/last_dragon_feedback_1011/regression_current/results_full.json",
+      "passed": 94,
+      "failed": 0,
+      "errors": [],
+      "checks": [
+        {
+          "name": "Boot reaches the actionable title",
+          "pass": true
+        },
+        {
+          "name": "Real keyboard walks at deliberate speed",
+          "pass": true
+        },
+        {
+          "name": "C physically enters katana mode",
+          "pass": true
+        },
+        {
+          "name": "M begins a live fire invocation",
+          "pass": true
+        },
+        {
+          "name": "Fire actually remains on the katana",
+          "pass": true
+        },
+        {
+          "name": "Walking covers 73 world pixels in half a second",
+          "pass": true
+        },
+        {
+          "name": "Sneak deliberately slows travel",
+          "pass": true
+        },
+        {
+          "name": "Crouch displays its authored low pose",
+          "pass": true
+        },
+        {
+          "name": "Directional crouch becomes a low sneak walk",
+          "pass": true
+        },
+        {
+          "name": "Second press produces a real second airborne impulse",
+          "pass": true
+        },
+        {
+          "name": "A third airborne press cannot add a jump",
+          "pass": true
+        },
+        {
+          "name": "Landing resets both jumps and the foot pivot",
+          "pass": true
+        },
+        {
+          "name": "Double jump lands on an authored raised walkway",
+          "pass": true
+        },
+        {
+          "name": "Camera follows high jumps below the HUD",
+          "pass": true
+        },
+        {
+          "name": "Slide is distinct from walking and spends guard energy",
+          "pass": true
+        },
+        {
+          "name": "Slide cooldown prevents immediate spam",
+          "pass": true
+        },
+        {
+          "name": "Hand stance begins a punch",
+          "pass": true
+        },
+        {
+          "name": "Hand combo culminates in an authored kick",
+          "pass": true
+        },
+        {
+          "name": "A quick katana tap still starts a slash",
+          "pass": true
+        },
+        {
+          "name": "Holding and releasing charges a power cut",
+          "pass": true
+        },
+        {
+          "name": "Airborne katana release selects the jump strike",
+          "pass": true
+        },
+        {
+          "name": "Q performs a separate stab",
+          "pass": true
+        },
+        {
+          "name": "Shuriken consumes one star and produces a live projectile",
+          "pass": true
+        },
+        {
+          "name": "V throws the actual katana and temporarily removes guard",
+          "pass": true
+        },
+        {
+          "name": "Returning katana restores the previous stance",
+          "pass": true
+        },
+        {
+          "name": "Throwing into the left world boundary cannot lose the blade",
+          "pass": true
+        },
+        {
+          "name": "Throwing into the right world boundary returns the blade",
+          "pass": true
+        },
+        {
+          "name": "Two real cuts kill a hooded foe and detach authored head pixels",
+          "pass": true
+        },
+        {
+          "name": "A single attack cannot hit the same enemy every frame",
+          "pass": true
+        },
+        {
+          "name": "A crouching lethal cut produces a distinct dismemberment",
+          "pass": true
+        },
+        {
+          "name": "A lethal stab remains a stab finisher",
+          "pass": true
+        },
+        {
+          "name": "Finisher option disables severed parts without changing combat",
+          "pass": true
+        },
+        {
+          "name": "Four moving shuriken actually defeat a 60-health gunner",
+          "pass": true
+        },
+        {
+          "name": "Fast ordnance sweeps through the target instead of tunneling",
+          "pass": true
+        },
+        {
+          "name": "Timed E parries a telegraphed melee strike",
+          "pass": true
+        },
+        {
+          "name": "Parry visibly stuns the attacker and restores chi",
+          "pass": true
+        },
+        {
+          "name": "Held E blocks after the shorter parry window",
+          "pass": true
+        },
+        {
+          "name": "Front bullet parry reflects a real enemy projectile",
+          "pass": true
+        },
+        {
+          "name": "Guard cannot reflect a bullet arriving from behind",
+          "pass": true
+        },
+        {
+          "name": "Unblocked telegraphed strikes remove real player health",
+          "pass": true
+        },
+        {
+          "name": "Slide goes underneath incoming fire without taking damage",
+          "pass": true
+        },
+        {
+          "name": "hood enemy telegraphs before striking",
+          "pass": true
+        },
+        {
+          "name": "hood enemy uses its authored attack pose",
+          "pass": true
+        },
+        {
+          "name": "bandana enemy telegraphs before striking",
+          "pass": true
+        },
+        {
+          "name": "bandana enemy uses its authored attack pose",
+          "pass": true
+        },
+        {
+          "name": "bandana emits its own ordnance",
+          "pass": true
+        },
+        {
+          "name": "gunner enemy telegraphs before striking",
+          "pass": true
+        },
+        {
+          "name": "gunner enemy uses its authored attack pose",
+          "pass": true
+        },
+        {
+          "name": "gunner emits its own ordnance",
+          "pass": true
+        },
+        {
+          "name": "katana enemy telegraphs before striking",
+          "pass": true
+        },
+        {
+          "name": "katana enemy uses its authored attack pose",
+          "pass": true
+        },
+        {
+          "name": "Katana enemy guards a frontal light cut",
+          "pass": true
+        },
+        {
+          "name": "Invocation grants a 14-second fire state after the raise",
+          "pass": true
+        },
+        {
+          "name": "Fire katana is authored directly in the held-blade idle pose",
+          "pass": true
+        },
+        {
+          "name": "Insufficient chi cannot invoke a second spell",
+          "pass": true
+        },
+        {
+          "name": "Fire expires and restores the cyan steel rendering",
+          "pass": true
+        },
+        {
+          "name": "Fire slash adds damage and burns the target",
+          "pass": true
+        },
+        {
+          "name": "Magic ignition clears nearby enemy fire",
+          "pass": true
+        },
+        {
+          "name": "Combat manual pauses the live simulation",
+          "pass": true
+        },
+        {
+          "name": "Paused frames do not advance enemies or timers",
+          "pass": true
+        },
+        {
+          "name": "Backspace cannot leave a menu",
+          "pass": true
+        },
+        {
+          "name": "Scanline option adds the visible authored-screen overlay",
+          "pass": true
+        },
+        {
+          "name": "Sound option disables playback",
+          "pass": true
+        },
+        {
+          "name": "Finisher preference changes the active encounter rule",
+          "pass": true
+        },
+        {
+          "name": "B returns from the manual to the fight",
+          "pass": true
+        },
+        {
+          "name": "Escape opens the pause menu",
+          "pass": true
+        },
+        {
+          "name": "B resumes the paused fight",
+          "pass": true
+        },
+        {
+          "name": "Fullscreen opens the real game surface",
+          "pass": true
+        },
+        {
+          "name": "Keyboard menu selection opens Help",
+          "pass": true
+        },
+        {
+          "name": "Start begins a fresh encounter from title",
+          "pass": true
+        },
+        {
+          "name": "Shrine checkpoint registers along normal movement",
+          "pass": true
+        },
+        {
+          "name": "Lethal actual ordnance begins the death animation",
+          "pass": true
+        },
+        {
+          "name": "Death spends a life and returns to the shrine",
+          "pass": true
+        },
+        {
+          "name": "Three deaths produce the game-over screen",
+          "pass": true
+        },
+        {
+          "name": "Play again fully restores lives and encounters",
+          "pass": true
+        },
+        {
+          "name": "Fortress gates trigger Kuroganeâ€™s encounter",
+          "pass": true
+        },
+        {
+          "name": "Boss intro releases control into the actual fight",
+          "pass": true
+        },
+        {
+          "name": "Separate shoulder pods mirror with the whole boss plate",
+          "pass": true
+        },
+        {
+          "name": "The mechanical warden can be parried",
+          "pass": true
+        },
+        {
+          "name": "Parry opens the boss armor to full slash damage",
+          "pass": true
+        },
+        {
+          "name": "Intact missile module fires an independent missile",
+          "pass": true
+        },
+        {
+          "name": "Intact laser module fires an independent laser",
+          "pass": true
+        },
+        {
+          "name": "Seven shoulder-height stars destroy the missile module",
+          "pass": true
+        },
+        {
+          "name": "Laser module can be broken independently",
+          "pass": true
+        },
+        {
+          "name": "Broken shoulder weapons stop producing ordnance",
+          "pass": true
+        },
+        {
+          "name": "Actual charged fire cuts defeat the mechanical warden",
+          "pass": true
+        },
+        {
+          "name": "Authored death sequence reaches the fortress-clear screen",
+          "pass": true
+        },
+        {
+          "name": "B returns from the clear screen to title",
+          "pass": true
+        },
+        {
+          "name": "Controller B stays Back at the title root",
+          "pass": true
+        },
+        {
+          "name": "Controller A selects Start without carrying its held jump into play",
+          "pass": true
+        },
+        {
+          "name": "Held controller Start pauses once without menu oscillation",
+          "pass": true
+        },
+        {
+          "name": "Fresh controller Start resumes once and stays resumed",
+          "pass": true
+        },
+        {
+          "name": "Every delivered sound decodes in Chromium",
+          "pass": true
+        },
+        {
+          "name": "No page, console or missing-asset errors",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "feedback_and_ui",
+      "script": "_BUILD_SOURCE/probe_last_dragon_feedback_1011.py",
+      "report": "_shots/last_dragon_feedback_1011/focused/results.json",
+      "passed": 61,
+      "failed": 0,
+      "errors": [],
+      "checks": [
+        {
+          "name": "All new banks keep even 512 cells, one proportional scale and clear padding",
+          "pass": true
+        },
+        {
+          "name": "Every owned PNG matches its manifest and has even dimensions",
+          "pass": true
+        },
+        {
+          "name": "Title uses the authored logo and one active menu selection",
+          "pass": true
+        },
+        {
+          "name": "Changing menu focus removes the old selection",
+          "pass": true
+        },
+        {
+          "name": "Options can be reached from title with keyboard input",
+          "pass": true
+        },
+        {
+          "name": "Audio gain and finisher/CRT preferences apply immediately",
+          "pass": true
+        },
+        {
+          "name": "Options persist after a real page reload",
+          "pass": true
+        },
+        {
+          "name": "Actual player damage produces a bright visible silhouette in Chromium",
+          "pass": true
+        },
+        {
+          "name": "A light hit plays recoil, brace and recovery before normal control",
+          "pass": true
+        },
+        {
+          "name": "Health UI reflects actual damage and holds a delayed damage trail",
+          "pass": true
+        },
+        {
+          "name": "A heavy hit launches, knocks down, rolls, kneels and recovers",
+          "pass": true
+        },
+        {
+          "name": "hand crouch walk cycles all eight authored phases",
+          "pass": true
+        },
+        {
+          "name": "hand jump plays launch, ascent, apex, descent and landing",
+          "pass": true
+        },
+        {
+          "name": "hand higher-plane jump animates ascent and lands on the raised roof",
+          "pass": true
+        },
+        {
+          "name": "hand drop uses step-off, falling and landing poses on the lower plane",
+          "pass": true
+        },
+        {
+          "name": "steel crouch walk cycles all eight authored phases",
+          "pass": true
+        },
+        {
+          "name": "steel jump plays launch, ascent, apex, descent and landing",
+          "pass": true
+        },
+        {
+          "name": "steel higher-plane jump animates ascent and lands on the raised roof",
+          "pass": true
+        },
+        {
+          "name": "steel drop uses step-off, falling and landing poses on the lower plane",
+          "pass": true
+        },
+        {
+          "name": "fire crouch walk cycles all eight authored phases",
+          "pass": true
+        },
+        {
+          "name": "fire jump plays launch, ascent, apex, descent and landing",
+          "pass": true
+        },
+        {
+          "name": "fire higher-plane jump animates ascent and lands on the raised roof",
+          "pass": true
+        },
+        {
+          "name": "fire drop uses step-off, falling and landing poses on the lower plane",
+          "pass": true
+        },
+        {
+          "name": "hood damage flashes the actual enemy silhouette",
+          "pass": true
+        },
+        {
+          "name": "hood light hits play authored recoil and recovery",
+          "pass": true
+        },
+        {
+          "name": "hood heavy hit reaches prone and successive get-up poses",
+          "pass": true
+        },
+        {
+          "name": "hood death collapses, flashes exactly three times and disappears",
+          "pass": true
+        },
+        {
+          "name": "bandana damage flashes the actual enemy silhouette",
+          "pass": true
+        },
+        {
+          "name": "bandana light hits play authored recoil and recovery",
+          "pass": true
+        },
+        {
+          "name": "bandana heavy hit reaches prone and successive get-up poses",
+          "pass": true
+        },
+        {
+          "name": "bandana death collapses, flashes exactly three times and disappears",
+          "pass": true
+        },
+        {
+          "name": "gunner damage flashes the actual enemy silhouette",
+          "pass": true
+        },
+        {
+          "name": "gunner light hits play authored recoil and recovery",
+          "pass": true
+        },
+        {
+          "name": "gunner heavy hit reaches prone and successive get-up poses",
+          "pass": true
+        },
+        {
+          "name": "gunner death collapses, flashes exactly three times and disappears",
+          "pass": true
+        },
+        {
+          "name": "katana damage flashes the actual enemy silhouette",
+          "pass": true
+        },
+        {
+          "name": "katana light hits play authored recoil and recovery",
+          "pass": true
+        },
+        {
+          "name": "katana heavy hit reaches prone and successive get-up poses",
+          "pass": true
+        },
+        {
+          "name": "katana death collapses, flashes exactly three times and disappears",
+          "pass": true
+        },
+        {
+          "name": "Soku death collapses, flashes three times and disappears before respawn",
+          "pass": true
+        },
+        {
+          "name": "The arcade disappearance then spends a life and respawns",
+          "pass": true
+        },
+        {
+          "name": "Punch boss telegraph, contact and recovery match actual damage",
+          "pass": true
+        },
+        {
+          "name": "Blade boss telegraph, contact and recovery match actual damage",
+          "pass": true
+        },
+        {
+          "name": "Kurogane flashes and visibly recoils on ordinary damage",
+          "pass": true
+        },
+        {
+          "name": "Only the damaged shoulder module receives its hit flash",
+          "pass": true
+        },
+        {
+          "name": "Kurogane collapses, flashes three times and disappears before stage clear",
+          "pass": true
+        },
+        {
+          "name": "Mission report shows actual final score and encounter statistics",
+          "pass": true
+        },
+        {
+          "name": "mech_motion_1011b renders every registered pose and attachment in Chromium",
+          "pass": true
+        },
+        {
+          "name": "mech_combat_1011b renders every registered pose and attachment in Chromium",
+          "pass": true
+        },
+        {
+          "name": "enemy_death_parts_1011b renders every registered pose and attachment in Chromium",
+          "pass": true
+        },
+        {
+          "name": "desktop title and menu remain inside the game surface",
+          "pass": true
+        },
+        {
+          "name": "desktop settings stay scrollable and within the screen",
+          "pass": true
+        },
+        {
+          "name": "desktop last settings and Back remain reachable by scrolling",
+          "pass": true
+        },
+        {
+          "name": "landscape title and menu remain inside the game surface",
+          "pass": true
+        },
+        {
+          "name": "landscape settings stay scrollable and within the screen",
+          "pass": true
+        },
+        {
+          "name": "landscape last settings and Back remain reachable by scrolling",
+          "pass": true
+        },
+        {
+          "name": "portrait title and menu remain inside the game surface",
+          "pass": true
+        },
+        {
+          "name": "portrait settings stay scrollable and within the screen",
+          "pass": true
+        },
+        {
+          "name": "portrait last settings and Back remain reachable by scrolling",
+          "pass": true
+        },
+        {
+          "name": "Fire stance updates the actual weapon icon and countdown",
+          "pass": true
+        },
+        {
+          "name": "No page, console or missing-asset errors",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "all_new_art",
+      "script": "_BUILD_SOURCE/probe_last_dragon_art_1011b.py",
+      "report": "_shots/last_dragon_feedback_1011/art_native/results.json",
+      "passed": 5,
+      "failed": 0,
+      "errors": [],
+      "checks": [
+        {
+          "name": "Every new authored pose renders in Chromium",
+          "pass": true
+        },
+        {
+          "name": "steel_combo plays the complete diagonal, rising and overhead chain",
+          "pass": true
+        },
+        {
+          "name": "fire_combo plays the complete diagonal, rising and overhead chain",
+          "pass": true
+        },
+        {
+          "name": "Every fire combo attack uses a full authored fire body pose",
+          "pass": true
+        },
+        {
+          "name": "No page, console or asset errors through all art frames and reels",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "corpse_direction",
+      "script": "_BUILD_SOURCE/probe_last_dragon_death_direction_1011.py",
+      "report": "_shots/last_dragon_feedback_1011/death_direction/results.json",
+      "passed": 3,
+      "failed": 0,
+      "errors": [],
+      "checks": [
+        {
+          "name": "Left facing gunner keeps his head on the same side across collapse",
+          "pass": true
+        },
+        {
+          "name": "Right facing gunner keeps his head on the same side across collapse",
+          "pass": true
+        },
+        {
+          "name": "No page, console or asset errors during corpse continuity capture",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "ui_phase_edges",
+      "script": "_BUILD_SOURCE/probe_last_dragon_ui_edges_1011.py",
+      "report": "_shots/last_dragon_feedback_1011/ui_edges/results.json",
+      "passed": 8,
+      "failed": 0,
+      "errors": [],
+      "checks": [
+        {
+          "name": "clear report does not cover the manual opened with H",
+          "pass": true
+        },
+        {
+          "name": "B restores the clear report",
+          "pass": true
+        },
+        {
+          "name": "dead report does not cover the manual opened with H",
+          "pass": true
+        },
+        {
+          "name": "B restores the dead report",
+          "pass": true
+        },
+        {
+          "name": "Opening the manual freezes death without consuming a life",
+          "pass": true
+        },
+        {
+          "name": "B restores the pending death phase",
+          "pass": true
+        },
+        {
+          "name": "Closing the manual then completes death and spends exactly one life",
+          "pass": true
+        },
+        {
+          "name": "No page, console or missing-asset errors",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "art": {
+    "new_banks": 18,
+    "new_registered_cells": 224,
+    "retained_assets": 71,
+    "retained_registered_cells": 679,
+    "new_ui_images": 9,
+    "generator": "Built-in imagegen",
+    "owner": "python last-dragon/tools/build_art.py",
+    "exact_prompts": [
+      "last-dragon/art/source/feedback_prompts_1011.json",
+      "last-dragon/art/source/feedback_corrections_1011.json",
+      "last-dragon/art/source/feedback_low_fire_prompt_1011.json"
+    ],
+    "native_review": "All 224 new cells rendered in the actual Phaser scene. Every new bank inspected visually; all 32 whole boss plates inspected with attached modules. Direction-only corpse metadata was additionally checked from actual native pixels in both facings.",
+    "frame_format": "512 x 512 cells; fixed pivot; one proportional scale per source bank; transparent padding; no per-pose stretching",
+    "banks": [
+      {
+        "key": "soku_react_hand_1011b",
+        "count": 16,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 0.7466666666666667,
+        "source": "art/source/soku_react_hand_1011b.png"
+      },
+      {
+        "key": "soku_traverse_hand_1011b",
+        "count": 16,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 0.8203024865419124,
+        "source": "art/source/soku_traverse_hand_1011b.png"
+      },
+      {
+        "key": "soku_react_steel_1011b",
+        "count": 16,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 0.7417218543046358,
+        "source": "art/source/soku_react_steel_1011b.png"
+      },
+      {
+        "key": "soku_traverse_steel_1011b",
+        "count": 16,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 0.8171454628362973,
+        "source": "art/source/soku_traverse_steel_1011b.png"
+      },
+      {
+        "key": "soku_react_fire_1011b",
+        "count": 16,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 1.079544085399648,
+        "source": "art/source/soku_react_fire_1011b_corrected.png"
+      },
+      {
+        "key": "soku_traverse_fire_1011b",
+        "count": 16,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 1.031521263613548,
+        "source": "art/source/soku_traverse_fire_1011b_corrected.png"
+      },
+      {
+        "key": "soku_low_hand_near_1011b",
+        "count": 4,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 0.5176764953301266,
+        "source": "art/source/soku_low_corrected_1011b.png"
+      },
+      {
+        "key": "soku_low_hand_far_1011b",
+        "count": 4,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 0.4836272040302267,
+        "source": "art/source/soku_low_far_1011b.png"
+      },
+      {
+        "key": "soku_low_steel_near_1011b",
+        "count": 4,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 0.5534672416576344,
+        "source": "art/source/soku_low_corrected_1011b.png"
+      },
+      {
+        "key": "soku_low_steel_far_1011b",
+        "count": 4,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 0.48755713560182834,
+        "source": "art/source/soku_low_far_1011b.png"
+      },
+      {
+        "key": "soku_low_fire_1011b",
+        "count": 8,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 0.501002004008016,
+        "source": "art/source/soku_low_fire_1011b.png"
+      },
+      {
+        "key": "enemy_hood_smooth_1011b",
+        "count": 16,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 0.8517110266159695,
+        "source": "art/source/enemy_hood_smooth_1011b.png"
+      },
+      {
+        "key": "enemy_bandana_smooth_1011b",
+        "count": 16,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 0.835820895522388,
+        "source": "art/source/enemy_bandana_smooth_1011b.png"
+      },
+      {
+        "key": "enemy_gunner_smooth_1011b",
+        "count": 16,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 0.8648648648648649,
+        "source": "art/source/enemy_gunner_smooth_1011b.png"
+      },
+      {
+        "key": "enemy_katana_smooth_1011b",
+        "count": 16,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 0.8682170542635659,
+        "source": "art/source/enemy_katana_smooth_1011b.png"
+      },
+      {
+        "key": "enemy_death_parts_1011b",
+        "count": 8,
+        "pivot": [
+          256,
+          448
+        ],
+        "scale": 1,
+        "source": null
+      },
+      {
+        "key": "mech_motion_1011b",
+        "count": 16,
+        "pivot": [
+          256,
+          464
+        ],
+        "scale": 0.8849557522123894,
+        "source": "art/source/mech_motion_1011b_corrected.png"
+      },
+      {
+        "key": "mech_combat_1011b",
+        "count": 16,
+        "pivot": [
+          256,
+          464
+        ],
+        "scale": 1.075268817204301,
+        "source": "art/source/mech_combat_1011b_corrected.png"
+      }
+    ]
+  },
+  "route": {
+    "script": "_BUILD_SOURCE/probe_last_dragon_route_1011.py",
+    "report": "_shots/last_dragon_feedback_1011/route/results.json",
+    "clear": true,
+    "errors": [],
+    "simulated_seconds": 66.78333333333083,
+    "hp": 100,
+    "lives": 3,
+    "score": 14550,
+    "all_enemies_dead": true,
+    "boss_defeated": true,
+    "pods_destroyed": true,
+    "metrics": {
+      "jumps": 5,
+      "doubleJumps": 0,
+      "slides": 0,
+      "shuriken": 50,
+      "bladeThrows": 0,
+      "bladeReturns": 0,
+      "attacks": 5,
+      "blocks": 7,
+      "parries": 0,
+      "magic": 2,
+      "kills": 12,
+      "decapitations": 0,
+      "dismemberments": 0,
+      "stabs": 0,
+      "powers": 5,
+      "airStrikes": 0,
+      "handCombos": 0,
+      "swordCombos": 0,
+      "bufferedAttacks": 0,
+      "damageTaken": 58,
+      "bossDamage": 561,
+      "modulesBroken": 2,
+      "planeJumps": 2,
+      "drops": 1,
+      "knockdowns": 0,
+      "guardBreaks": 0,
+      "enemyAttacks": 9,
+      "enemyHops": 1
+    },
+    "mutations": [
+      "manual renderer stepping at 1/60; six-frame batches"
+    ],
+    "no_invulnerability_or_teleports": true,
+    "note": "Normal-input route retains all twelve encounters and damage rules. Later changes affect corpse direction metadata and help overlay phase restoration; combat, physics and encounter rules are unchanged."
+  },
+  "core_verification": {
+    "files": {
+      "assets/game.js": {
+        "before": "a3486b09a122ee75cb0d4fd0a4695ffcbfd9d131e2cece1eb046c0a808d36f3f",
+        "current": "a3486b09a122ee75cb0d4fd0a4695ffcbfd9d131e2cece1eb046c0a808d36f3f",
+        "same": true
+      },
+      "_BUILD_SOURCE/test_fl.js": {
+        "before": "9460865ef603c2a5e2e9d4b40352f4f97a750f443fae6f15cd74cffe5b9fea1a",
+        "current": "f1f4d535006b253e97b70a9c9ad93aaa1bed4f150cdad8285509efcb55f6c3e0",
+        "same": false
+      },
+      "index.html": {
+        "before": "59765ed39e1801fc7d62af4150f2da22f23ceeab1b41d4479acc754d681a1343",
+        "current": "9aedb02fbec9f62e39949ea01a2090dc2412956c106dc3561dad2967db8f5a63",
+        "same": false
+      }
+    },
+    "suite": {
+      "command": "node _BUILD_SOURCE/test_fl.js",
+      "log": "_shots/last_dragon_feedback_1011/core_suite.txt",
+      "ok_lines": 8464,
+      "fail_lines": 0,
+      "final_banner": true,
+      "exit": 0
+    },
+    "syntax": {
+      "command": "node --check assets/game.js",
+      "exit": 0
+    },
+    "note": "This Last Dragon work did not edit the shared core runtime, test suite or root page. The test suite and root page changed independently during the session; their incoming work was preserved. The complete required suite ran after the current test file was saved."
+  },
+  "standalone_syntax": {
+    "command": "node --check for every last-dragon/js/*.js",
+    "files": 10,
+    "exit": 0
+  },
+  "owned_file_sha256": {
+    "last-dragon/js/art.js": "a183bab750048a1044f5d3eaa821561a1bf1982e860143f9d6670678ade94b65",
+    "last-dragon/js/audio.js": "b1bc27eda4253d7f20e52e34314a25098f480d93b39097d31a9e040a8c32e45d",
+    "last-dragon/js/combat.js": "ec3fe17a57c4248a05a0d122961cfd38993d18bee728cace95a2cf70dce70c88",
+    "last-dragon/js/data.js": "beee1526c18339516a6052a8b6c9fdfbedf4b92aac77d30cf0cee131cd064142",
+    "last-dragon/js/input.js": "c76933c186c2ecc800a2fcb2aa5ddaa7a48ba773af5801e0a1b05ed2f80f1723",
+    "last-dragon/js/main.js": "1ea46af9864d67f45f92c94d53a16e18cb80dba65e7bc84a0d46b10596283fa7",
+    "last-dragon/js/motion.js": "2697beef47a87473681e0588f79a3597d2cfd00969ec8edf93f5cc339c066112",
+    "last-dragon/js/simulation.js": "9faf6b2fcad5b8952f92fc2be869bc98edb71a163bba699c62ba1b26ed2d6698",
+    "last-dragon/js/ui.js": "ba3815408ecbdd8f5f6614aebdbd1cc230f142a005de96e565139c652b6f525f",
+    "last-dragon/js/view.js": "76dca448da58d524703926beb828a938e756abbe3365d8e0e8f69aa4f0af7841",
+    "last-dragon/index.html": "42d2328b09bc810957badbd2ab80a128570be08ca3eeb8edc1c2f4081acfc23c",
+    "last-dragon/style.css": "f5f2707e692054e8235791c1260ebfa593faae9e622e5406f8b12f8db6692636",
+    "last-dragon/art/manifest.json": "9ee2fd4604074db1537a757c813f01e32164c9cbfade8d7159bd5799bb906820",
+    "last-dragon/tools/build_art.py": "19bf9ebbc3e75d2a962ff887dedd6be8660756b8de79b1ce8e4a6dadae11cd7f",
+    "last-dragon/tools/build_feedback_1011.py": "884e0dd041d4d439c8a3129ad9a428974f0ff4871a33bbc53808bd3959029ae5"
+  },
+  "fixtures": "Focused checks position actors, control encounter/phase timers, and apply damage through live rules; some regression fixtures grant protection. These isolate mechanics and do not establish difficulty. The independent full route uses normal health and input.",
+  "intermediate_fixture_note": "The preserved focused/diagnostic_fixture_results.json has 53 passes and five fixture failures: three upper-roof jumps cannot reach steep-fall pose 7 before landing, and two boss reels ended just before recovery completed after hit pause. Corrected trajectory expectations and complete recovery captures pass in the final 61-check focused run.",
+  "preview_artifacts": {
+    "title": "_shots/last_dragon_feedback_1011/focused/title_hd.png",
+    "hud": "_shots/last_dragon_feedback_1011/focused/hud_hd.png",
+    "fire_hud": "_shots/last_dragon_feedback_1011/focused/fire_hud_hd.png",
+    "knockdown": "_shots/last_dragon_feedback_1011/focused/player_knockdown.gif",
+    "player_three_flash_death": "_shots/last_dragon_feedback_1011/focused/player_death.gif",
+    "boss_three_flash_death": "_shots/last_dragon_feedback_1011/focused/boss_death.gif",
+    "mounted_boss_plates": "_shots/last_dragon_feedback_1011/focused/mech_combat_1011b_mounted.png",
+    "portrait_settings_bottom": "_shots/last_dragon_feedback_1011/focused/options_bottom_portrait.png",
+    "corrected_gunner_corpse": "_shots/last_dragon_feedback_1011/death_direction/-1_corpse.png",
+    "full_route_clear": "_shots/last_dragon_feedback_1011/route/route_final.png"
+  },
+  "scope": "Standalone Last Dragon files, named probes and own documentation. Existing Bullets of Fury staged, unstaged and untracked work preserved; no commits, pushes, repository copies or worktrees.",
+  "limitations": [
+    "Physical controller hardware untested; the real adapter is covered with virtual buttons.",
+    "Human animation feel and difficulty still require play.",
+    "Headless stepping does not establish hardware 60-fps."
+  ]
+}

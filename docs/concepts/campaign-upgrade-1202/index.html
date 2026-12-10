@@ -1,0 +1,223 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bullets of Fury · Campaign art review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e9edf0;background:#101821;font:16px/1.5 "Segoe UI",sans-serif}main{max-width:1440px;padding:26px 4vw 48px;margin:auto}h1{font-size:clamp(23px,4vw,42px);margin:0 0 18px}header{border-bottom:1px solid #364954;padding-bottom:17px}label{display:inline-grid;font-size:14px;color:#c3d5d8;gap:4px;margin:0 12px 7px 0}select,button,a{font:inherit}select,button{background:#1a2934;color:#fff;border:1px solid #718993;border-radius:4px;padding:8px 12px;min-height:42px}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #eec77d}#type{margin:19px 0 2px;color:#84cecd;font-weight:600}h2{margin:0;font-size:clamp(22px,3vw,32px)}#caption{margin:6px 0 15px;max-width:85ch}.art{display:block;background:#080f16;text-align:center}.art img{display:block;width:auto;height:auto;max-width:100%;max-height:75vh;margin:auto}footer{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}a{color:#a9e5e6}#position{font-variant-numeric:tabular-nums}</style>
+<main><header><h1>Bullets of Fury · Campaign art review</h1><label>Collection<select id="collection"></select></label><label>Board<select id="board"></select></label></header>
+<section aria-live="polite"><p id="type"></p><h2 id="title"></h2><p id="caption"></p></section><a class="art" id="full"><img id="picture" alt=""></a>
+<footer><button id="prev" type="button">Previous</button><span id="position"></span><button id="next" type="button">Next</button><a id="open">Open full-size artwork</a></footer></main>
+<script>
+const sets=[
+ [
+  "Who's who",
+  "Original game artwork",
+  [
+   [
+    "fury-division.jpg",
+    "Fury Division",
+    "Maverick flies the recorded mission. The ship system is the onboard computer. Its messages use the command frame. The remaining portraits are Maverick’s squadmates."
+   ],
+   [
+    "encounters.jpg",
+    "The enemies",
+    "Chronos is the Stage 5 hammer boss. Dracodia can copy Chronos during Stage 8. Tidal Sovereign and Event Horizon are the two separate Stage 9 fights."
+   ]
+  ]
+ ],
+ [
+  "Stage 6 and Stage X",
+  "Encounter concepts",
+  [
+   [
+    "stage6/01-crosswind.jpg",
+    "Crosswind",
+    "Maverick lets the Lancers commit, slips between their lines and attacks a carrier gun well."
+   ],
+   [
+    "stage6/02-warhead-run.jpg",
+    "Warhead Run",
+    "Broadwings hold their firing lanes. Leave the hull long enough to intercept the physical warhead."
+   ],
+   [
+    "stage6/03-eye-of-the-storm.jpg",
+    "Eye of the Storm",
+    "Follow the wind source and watch which of the five Rough Riders takes point. The rebel pilots are Voss, Nyx, Rook, Kaia and Jace."
+   ],
+   [
+    "stage6/04-night-intercept.jpg",
+    "Night Intercept",
+    "The recorded route fights the Rough Riders in Stage 6. Maverick intercepts the Harrier over the city in Stage X."
+   ],
+   [
+    "stage6/05-last-sortie.jpg",
+    "Last Sortie",
+    "The fighter flanks, the bomber holds its lane, and the wind unit displaces the player. Their distinct jobs reveal an escape route."
+   ]
+  ]
+ ],
+ [
+  "Stage 9 water miniboss",
+  "Five alternative designs for Tidal Sovereign",
+  [
+   [
+    "water/01-twin-keel.png",
+    "Twin Keel",
+    "In the build. Each nacelle owns a cannon and water attacks. Break both to expose the core. Fly around the water spheres."
+   ],
+   [
+    "water/02-breakwater.png",
+    "Breakwater",
+    "Alternative hull for the same miniboss. Broad wave baffles show which side will flood."
+   ],
+   [
+    "water/03-needlefish.png",
+    "Needlefish",
+    "Alternative hull. The narrow hydro-lances give each water stream a distinct source."
+   ],
+   [
+    "water/04-vortex-crown.png",
+    "Vortex Crown",
+    "Alternative hull. Follow the large turbine rings to read the pressure buildup."
+   ],
+   [
+    "water/05-undertow.png",
+    "Undertow",
+    "Alternative hull. Compact rain pumps concentrate the danger in marked lanes."
+   ]
+  ]
+ ],
+ [
+  "Stage 5 Chronos",
+  "Attack studies for one boss",
+  [
+   [
+    "chronos/01.jpg",
+    "Planted slam",
+    "Read left to right. Chronos raises the blue hammer, commits to the marked lane, then holds the landing while Maverick crosses."
+   ],
+   [
+    "chronos/02.jpg",
+    "Backhand sweep",
+    "Chronos winds up at his hip and cuts across one side. Slip behind the arc while his feet stay planted."
+   ],
+   [
+    "chronos/03.jpg",
+    "Throw and recall",
+    "Cross behind the outgoing hammer. Chronos has empty hands until it returns."
+   ],
+   [
+    "chronos/04.jpg",
+    "Chaingun handoff",
+    "Chronos throws the hammer clear, catches the rotary gun and commits its first firing lane."
+   ],
+   [
+    "chronos/05.jpg",
+    "Counter and recovery",
+    "Draw the aim lane to one side. Cross once it locks, then shoot during the skid."
+   ]
+  ]
+ ],
+ [
+  "Stage 8 Dracodia",
+  "Six forms or phases of the same encounter on each board",
+  [
+   [
+    "dracodia/01-window-of-return.png",
+    "Window of Return",
+    "Wait outside the claw tip and cross during recovery. The panels show the first host, final body, corrupted Chronos, Overlord helicopter, Neural Archon and Phoenix."
+   ],
+   [
+    "dracodia/02-the-hinge.png",
+    "The Hinge",
+    "Read the attacking shoulder, then cut behind the tip. Each copy shows its direction through a different weapon."
+   ],
+   [
+    "dracodia/03-the-drop.png",
+    "The Drop",
+    "The floor warning commits before the downward strike. Move out of the footprint before the impact."
+   ],
+   [
+    "dracodia/04-cut-the-weapon.png",
+    "Cut the Weapon",
+    "Break the arm or weapon driving the attack. The surviving side keeps fighting."
+   ],
+   [
+    "dracodia/05-two-beat-counter.png",
+    "Two-Beat Counter",
+    "Bait the first stroke and save room for the return. Chronos, the helicopter, the brain and the volcano form each get their own counter."
+   ]
+  ]
+ ],
+ [
+  "Campaign combat",
+  "Five approaches to jungle, foundry, glacier, airbase and sewer combat",
+  [
+   [
+    "campaign/01-field.jpg",
+    "Readable crossfire",
+    "Look for a gap between the jets, a matching pair of fire beams, and a distinct landing mark for the mortar."
+   ],
+   [
+    "campaign/02-field.jpg",
+    "Break their formation",
+    "Punish committed headings. Fireblu keeps both wings visible through a bank. Pick one Dredger gun to disable first."
+   ],
+   [
+    "campaign/03-field.jpg",
+    "Timing the second pass",
+    "Move between alternating vents, wait for the second aircraft to commit, then punish the disarmed side."
+   ],
+   [
+    "campaign/04-field.jpg",
+    "An opening under pressure",
+    "The densest volleys still leave one continuous route. Snow, lava and sewer scenery sit below the projectile highlights."
+   ],
+   [
+    "campaign/05-field.jpg",
+    "A visible consequence",
+    "The enemy you damaged changes the next shot. Read the broken launcher, missing fire and open lane."
+   ]
+  ]
+ ],
+ [
+  "Map, comms and ending",
+  "Five presentation concepts using the original cast",
+  [
+   [
+    "campaign/01-story.jpg",
+    "Mission dispatch",
+    "Maverick receives the objective. All nine ships return after Dracodia falls."
+   ],
+   [
+    "campaign/02-story.jpg",
+    "Threat and response",
+    "Commander Holt warns the returning squad. A second fleet appears over Earth."
+   ],
+   [
+    "campaign/03-story.jpg",
+    "The cost of pursuit",
+    "The Harrier is destroyed in the pursuit. Later, at headquarters, the squad has to leave by boat."
+   ],
+   [
+    "campaign/04-story.jpg",
+    "Roll call",
+    "Falva confirms the nine survivors aboard the launch. This gives the player a moment with the crew after the fight."
+   ],
+   [
+    "campaign/05-story.jpg",
+    "Signal lost",
+    "Maverick hears the command channel go silent. The squad escapes as headquarters falls."
+   ]
+  ]
+ ]
+];
+const get=id=>document.getElementById(id),group=get('collection'),board=get('board');
+sets.forEach(([name],i)=>group.add(new Option(name,i)));
+function readGroup(index=0){const entries=sets[group.selectedIndex][2];board.replaceChildren();entries.forEach(([,name],i)=>board.add(new Option(name,i)));board.selectedIndex=Math.max(0,Math.min(index,entries.length-1));display();}
+function display(){
+ const [,type,entries]=sets[group.selectedIndex],idx=board.selectedIndex,[file,name,description]=entries[idx];
+ get('type').textContent=type;get('title').textContent=name;get('caption').textContent=description;get('position').textContent=(idx+1)+' / '+entries.length;
+ const pic=get('picture');pic.src=file;pic.alt=name+'. '+description;get('full').href=file;get('full').ariaLabel='Open '+name+' at full size';get('open').href=file;
+ get('prev').disabled=idx===0;get('next').disabled=idx===entries.length-1;
+}
+group.onchange=()=>readGroup();board.onchange=display;
+get('prev').onclick=()=>{board.selectedIndex--;display()};get('next').onclick=()=>{board.selectedIndex++;display()};readGroup();
+</script></html>

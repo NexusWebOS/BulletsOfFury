@@ -1,0 +1,491 @@
+{
+  "date": "2026-10-10",
+  "game": "Last Dragon / Forbidden Fortress / demo 01",
+  "delivery": {
+    "directory": "last-dragon",
+    "launcher": "PLAY_LAST_DRAGON.bat",
+    "url": "http://127.0.0.1:8787/last-dragon/",
+    "engine": "Phaser 3.90.0 Canvas",
+    "resolution": [
+      768,
+      432
+    ]
+  },
+  "syntax": {
+    "current_bof_and_all_new_js": "pass"
+  },
+  "bof_suite": {
+    "exit_code": 0,
+    "passed": 8317,
+    "failed_lines": [],
+    "final_summary": "the player\n  ok  All three narrow boss waves are also protected\n  ok  The boss missile volley remains shootable\n\n============================================\n==== FALVA/LIZZIE BUILD OK, 0 ERRORS ====\n",
+    "source_sha256": "5c500ab584b433a33f5b10b5630ba4dff7e5b2964e07f912983073ff0f6de6d6",
+    "stable_during_run": true,
+    "log": "_shots/last_dragon_1010/base_suite_final.log"
+  },
+  "bof_pixels": {
+    "command": "python _BUILD_SOURCE/shoot.py --state TITLE --warm 40 --out _shots/last_dragon_1010/bof_current",
+    "exit_code": 0,
+    "page_and_console_errors": [],
+    "screenshot": "_shots/last_dragon_1010/bof_current/shot_0000.png"
+  },
+  "native": {
+    "passed": 94,
+    "failed": 0,
+    "errors": [],
+    "checks": [
+      {
+        "name": "Boot reaches the actionable title",
+        "pass": true
+      },
+      {
+        "name": "Real keyboard walks at deliberate speed",
+        "pass": true
+      },
+      {
+        "name": "C physically enters katana mode",
+        "pass": true
+      },
+      {
+        "name": "M begins a live fire invocation",
+        "pass": true
+      },
+      {
+        "name": "Fire actually remains on the katana",
+        "pass": true
+      },
+      {
+        "name": "Walking covers 73 world pixels in half a second",
+        "pass": true
+      },
+      {
+        "name": "Sneak deliberately slows travel",
+        "pass": true
+      },
+      {
+        "name": "Crouch displays its authored low pose",
+        "pass": true
+      },
+      {
+        "name": "Directional crouch becomes a low sneak walk",
+        "pass": true
+      },
+      {
+        "name": "Second press produces a real second airborne impulse",
+        "pass": true
+      },
+      {
+        "name": "A third airborne press cannot add a jump",
+        "pass": true
+      },
+      {
+        "name": "Landing resets both jumps and the foot pivot",
+        "pass": true
+      },
+      {
+        "name": "Double jump lands on an authored raised walkway",
+        "pass": true
+      },
+      {
+        "name": "Camera follows high jumps below the HUD",
+        "pass": true
+      },
+      {
+        "name": "Slide is distinct from walking and spends guard energy",
+        "pass": true
+      },
+      {
+        "name": "Slide cooldown prevents immediate spam",
+        "pass": true
+      },
+      {
+        "name": "Hand stance begins a punch",
+        "pass": true
+      },
+      {
+        "name": "Hand combo culminates in an authored kick",
+        "pass": true
+      },
+      {
+        "name": "A quick katana tap still starts a slash",
+        "pass": true
+      },
+      {
+        "name": "Holding and releasing charges a power cut",
+        "pass": true
+      },
+      {
+        "name": "Airborne katana release selects the jump strike",
+        "pass": true
+      },
+      {
+        "name": "Q performs a separate stab",
+        "pass": true
+      },
+      {
+        "name": "Shuriken consumes one star and produces a live projectile",
+        "pass": true
+      },
+      {
+        "name": "V throws the actual katana and temporarily removes guard",
+        "pass": true
+      },
+      {
+        "name": "Returning katana restores the previous stance",
+        "pass": true
+      },
+      {
+        "name": "Throwing into the left world boundary cannot lose the blade",
+        "pass": true
+      },
+      {
+        "name": "Throwing into the right world boundary returns the blade",
+        "pass": true
+      },
+      {
+        "name": "Two real cuts kill a hooded foe and detach authored head pixels",
+        "pass": true
+      },
+      {
+        "name": "A single attack cannot hit the same enemy every frame",
+        "pass": true
+      },
+      {
+        "name": "A crouching lethal cut produces a distinct dismemberment",
+        "pass": true
+      },
+      {
+        "name": "A lethal stab remains a stab finisher",
+        "pass": true
+      },
+      {
+        "name": "Finisher option disables severed parts without changing combat",
+        "pass": true
+      },
+      {
+        "name": "Four moving shuriken actually defeat a 60-health gunner",
+        "pass": true
+      },
+      {
+        "name": "Fast ordnance sweeps through the target instead of tunneling",
+        "pass": true
+      },
+      {
+        "name": "Timed E parries a telegraphed melee strike",
+        "pass": true
+      },
+      {
+        "name": "Parry visibly stuns the attacker and restores chi",
+        "pass": true
+      },
+      {
+        "name": "Held E blocks after the shorter parry window",
+        "pass": true
+      },
+      {
+        "name": "Front bullet parry reflects a real enemy projectile",
+        "pass": true
+      },
+      {
+        "name": "Guard cannot reflect a bullet arriving from behind",
+        "pass": true
+      },
+      {
+        "name": "Unblocked telegraphed strikes remove real player health",
+        "pass": true
+      },
+      {
+        "name": "Slide goes underneath incoming fire without taking damage",
+        "pass": true
+      },
+      {
+        "name": "hood enemy telegraphs before striking",
+        "pass": true
+      },
+      {
+        "name": "hood enemy uses its authored attack pose",
+        "pass": true
+      },
+      {
+        "name": "bandana enemy telegraphs before striking",
+        "pass": true
+      },
+      {
+        "name": "bandana enemy uses its authored attack pose",
+        "pass": true
+      },
+      {
+        "name": "bandana emits its own ordnance",
+        "pass": true
+      },
+      {
+        "name": "gunner enemy telegraphs before striking",
+        "pass": true
+      },
+      {
+        "name": "gunner enemy uses its authored attack pose",
+        "pass": true
+      },
+      {
+        "name": "gunner emits its own ordnance",
+        "pass": true
+      },
+      {
+        "name": "katana enemy telegraphs before striking",
+        "pass": true
+      },
+      {
+        "name": "katana enemy uses its authored attack pose",
+        "pass": true
+      },
+      {
+        "name": "Katana enemy guards a frontal light cut",
+        "pass": true
+      },
+      {
+        "name": "Invocation grants a 14-second fire state after the raise",
+        "pass": true
+      },
+      {
+        "name": "Fire is mounted on the drawn sword\u2019s measured pixels",
+        "pass": true
+      },
+      {
+        "name": "Insufficient chi cannot invoke a second spell",
+        "pass": true
+      },
+      {
+        "name": "Fire expires and restores the cyan steel rendering",
+        "pass": true
+      },
+      {
+        "name": "Fire slash adds damage and burns the target",
+        "pass": true
+      },
+      {
+        "name": "Magic ignition clears nearby enemy fire",
+        "pass": true
+      },
+      {
+        "name": "Combat manual pauses the live simulation",
+        "pass": true
+      },
+      {
+        "name": "Paused frames do not advance enemies or timers",
+        "pass": true
+      },
+      {
+        "name": "Backspace cannot leave a menu",
+        "pass": true
+      },
+      {
+        "name": "Scanline option adds the visible authored-screen overlay",
+        "pass": true
+      },
+      {
+        "name": "Sound option disables playback",
+        "pass": true
+      },
+      {
+        "name": "Finisher preference changes the active encounter rule",
+        "pass": true
+      },
+      {
+        "name": "B returns from the manual to the fight",
+        "pass": true
+      },
+      {
+        "name": "Escape opens the pause menu",
+        "pass": true
+      },
+      {
+        "name": "B resumes the paused fight",
+        "pass": true
+      },
+      {
+        "name": "Fullscreen opens the real game surface",
+        "pass": true
+      },
+      {
+        "name": "Keyboard menu selection opens Help",
+        "pass": true
+      },
+      {
+        "name": "Start begins a fresh encounter from title",
+        "pass": true
+      },
+      {
+        "name": "Shrine checkpoint registers along normal movement",
+        "pass": true
+      },
+      {
+        "name": "Lethal actual ordnance begins the death animation",
+        "pass": true
+      },
+      {
+        "name": "Death spends a life and returns to the shrine",
+        "pass": true
+      },
+      {
+        "name": "Three deaths produce the game-over screen",
+        "pass": true
+      },
+      {
+        "name": "Play again fully restores lives and encounters",
+        "pass": true
+      },
+      {
+        "name": "Fortress gates trigger Kurogane\u2019s encounter",
+        "pass": true
+      },
+      {
+        "name": "Boss intro releases control into the actual fight",
+        "pass": true
+      },
+      {
+        "name": "Separate shoulder pods mirror with the whole boss plate",
+        "pass": true
+      },
+      {
+        "name": "The mechanical warden can be parried",
+        "pass": true
+      },
+      {
+        "name": "Parry opens the boss armor to full slash damage",
+        "pass": true
+      },
+      {
+        "name": "Intact missile module fires an independent missile",
+        "pass": true
+      },
+      {
+        "name": "Intact laser module fires an independent laser",
+        "pass": true
+      },
+      {
+        "name": "Seven shoulder-height stars destroy the missile module",
+        "pass": true
+      },
+      {
+        "name": "Laser module can be broken independently",
+        "pass": true
+      },
+      {
+        "name": "Broken shoulder weapons stop producing ordnance",
+        "pass": true
+      },
+      {
+        "name": "Actual charged fire cuts defeat the mechanical warden",
+        "pass": true
+      },
+      {
+        "name": "Authored death sequence reaches the fortress-clear screen",
+        "pass": true
+      },
+      {
+        "name": "B returns from the clear screen to title",
+        "pass": true
+      },
+      {
+        "name": "Controller B stays Back at the title root",
+        "pass": true
+      },
+      {
+        "name": "Controller A selects Start without carrying its held jump into play",
+        "pass": true
+      },
+      {
+        "name": "Held controller Start pauses once without menu oscillation",
+        "pass": true
+      },
+      {
+        "name": "Fresh controller Start resumes once and stays resumed",
+        "pass": true
+      },
+      {
+        "name": "Every delivered sound decodes in Chromium",
+        "pass": true
+      },
+      {
+        "name": "No page, console or missing-asset errors",
+        "pass": true
+      }
+    ],
+    "probe": "_BUILD_SOURCE/probe_last_dragon_1010.py",
+    "screenshots": "_shots/last_dragon_1010/native",
+    "fixture_scope": "Combat isolation includes repositioning, selected-enemy fixtures and boss invulnerability. Separate unprotected route validates normal game-rule progression.",
+    "controller": "Real Gamepad API adapter receives virtual buttons for menu Back, selection and held Start. Physical controller hardware remains untested."
+  },
+  "normal_rule_route": {
+    "clear": true,
+    "errors": [],
+    "time_seconds": 64.04999999999765,
+    "hp": 76,
+    "lives": 3,
+    "metrics": {
+      "jumps": 6,
+      "doubleJumps": 2,
+      "slides": 0,
+      "shuriken": 49,
+      "bladeThrows": 0,
+      "bladeReturns": 0,
+      "attacks": 5,
+      "blocks": 13,
+      "parries": 1,
+      "magic": 2,
+      "kills": 12,
+      "decapitations": 0,
+      "dismemberments": 0,
+      "stabs": 0,
+      "powers": 5,
+      "airStrikes": 0,
+      "damageTaken": 52,
+      "bossDamage": 584.8,
+      "modulesBroken": 1
+    },
+    "probe": "_BUILD_SOURCE/probe_last_dragon_route_1010.py",
+    "all_12_enemies_retained": true,
+    "no_teleports_health_edits_immunity_or_forced_kills": true,
+    "human_balance_signoff": false
+  },
+  "art": {
+    "registered_cells": 144,
+    "assets": 20,
+    "even_export_canvases": true,
+    "no_clipped_frames": true,
+    "uniform_physical_scale_and_pivot_per_bank": true,
+    "pose_based_boss_mounts": "render and hit coordinates share authored registration",
+    "manifest": "last-dragon/art/manifest.json"
+  },
+  "audio": {
+    "all_8_files_decode_in_chromium": true,
+    "new_kiai": "last-dragon/audio/hyah.mp3",
+    "temporary_reused_score_and_effects": "last-dragon/audio/provenance.json"
+  },
+  "git": {
+    "head": "7539951cf668e2ac38b8640cf7c98f8682fd0954",
+    "index_preserved": true,
+    "test_fl_bytes_preserved": true,
+    "core_game_edited_by_this_task": false,
+    "concurrent_existing_file_changes_detected_and_retained": [
+      "CLAUDE.md",
+      "HANDOFF_CODEX.md",
+      "assets/data/ART_TAXONOMY.json",
+      "assets/game.js",
+      "index.html"
+    ],
+    "commits_by_this_task": 0,
+    "pushes_by_this_task": 0
+  },
+  "line_endings": {
+    "current_assets_game_js": "LF",
+    "test_fl_js": "original CRLF"
+  },
+  "own_new_text_whitespace": "pass",
+  "remaining_design_work": [
+    "Human feel and difficulty tuning",
+    "Additional animation in-between poses and hand cleanup",
+    "Final original soundtrack",
+    "Further authored stages"
+  ]
+}

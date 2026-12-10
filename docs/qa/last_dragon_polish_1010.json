@@ -1,0 +1,556 @@
+{
+  "date": "2026-10-10",
+  "request": "Player animation, attack clipping, HD/fullscreen, combos and separate basic sword button",
+  "delivery": {
+    "url": "http://127.0.0.1:8787/last-dragon/?v=hd2",
+    "path": "last-dragon",
+    "canvas": [
+      1920,
+      1080
+    ],
+    "logical_view": [
+      768,
+      432
+    ],
+    "renderer": "Phaser WebGL with Canvas fallback",
+    "cabinet_chrome_removed": true
+  },
+  "controls": {
+    "direct_slash": "K, immediate from either stance; queues 3-cut chain",
+    "hand_combo": "Z/J in hand stance: jab, cross, kick",
+    "stance_attack": "Z/J in katana stance: diagonal, rising, overhead finisher",
+    "power": "hold R, release",
+    "magic": "M, separate chi action",
+    "stance": "C",
+    "slide": "F"
+  },
+  "art": {
+    "new_cells": 95,
+    "total_registered_cells": 239,
+    "assets": 27,
+    "fixed_hd_canvas": [
+      512,
+      512
+    ],
+    "pivot": [
+      256,
+      448
+    ],
+    "uniform_scale_per_bank": true,
+    "even_export_dimensions": true,
+    "export_bounds_and_hashes": "pass",
+    "source_generation": "built-in imagegen, original actual player references",
+    "prompts": "last-dragon/art/source/polish_prompts_1010.json",
+    "manifest": "last-dragon/art/manifest.json",
+    "rejected_candidate": "Final generated steel-walk source pose lacks a blade; retained in source, excluded from playback"
+  },
+  "native_revision": {
+    "passed": 44,
+    "failed": 0,
+    "checks": [
+      {
+        "name": "Dedicated K draws and cuts without invoking magic",
+        "pass": true
+      },
+      {
+        "name": "Desktop stage fills 1920 by 1080 without cabinet chrome",
+        "pass": true
+      },
+      {
+        "name": "Canvas contains genuine 1920 by 1080 backing pixels",
+        "pass": true
+      },
+      {
+        "name": "K starts its first cut on key-down, before release",
+        "pass": true
+      },
+      {
+        "name": "Early follow-up waits until the first hit window finishes",
+        "pass": true
+      },
+      {
+        "name": "Buffered cut chains into a distinct rising cut",
+        "pass": true
+      },
+      {
+        "name": "A third buffered cut produces the overhead finisher",
+        "pass": true
+      },
+      {
+        "name": "Three-cut combo consumes no magic or chi",
+        "pass": true
+      },
+      {
+        "name": "HUD exposes the third stage of the steel chain",
+        "pass": true
+      },
+      {
+        "name": "An expired combo starts from the first cut",
+        "pass": true
+      },
+      {
+        "name": "Hand jab buffers into the separately authored cross",
+        "pass": true
+      },
+      {
+        "name": "Hand chain ends in a real kick without magic",
+        "pass": true
+      },
+      {
+        "name": "Power charge is independent of basic slash and magic",
+        "pass": true
+      },
+      {
+        "name": "R release commits the stronger power cut",
+        "pass": true
+      },
+      {
+        "name": "Direct sword button also performs a low cut",
+        "pass": true
+      },
+      {
+        "name": "Dedicated slash selects a jump strike in the air",
+        "pass": true
+      },
+      {
+        "name": "Taking a hit clears the queued chain",
+        "pass": true
+      },
+      {
+        "name": "A queued low cut preserves its leg finisher after Down is released",
+        "pass": true
+      },
+      {
+        "name": "A sword tap during the draw is retained and attacks after draw",
+        "pass": true
+      },
+      {
+        "name": "Magic pressed during drawing waits and invokes once",
+        "pass": true
+      },
+      {
+        "name": "An absent thrown blade cannot create a duplicate sword cut",
+        "pass": true
+      },
+      {
+        "name": "Walking plays all eight new authored poses",
+        "pass": true
+      },
+      {
+        "name": "Walk animation keeps its one measured physical canvas and pivot",
+        "pass": true
+      },
+      {
+        "name": "Steel walking uses its drawn-blade bank throughout",
+        "pass": true
+      },
+      {
+        "name": "Slide advances through lowering, glide and recovery frames",
+        "pass": true
+      },
+      {
+        "name": "A normal cut renders its full eight-frame arc and recovery",
+        "pass": true
+      },
+      {
+        "name": "Double jump shows the authored forward somersault poses",
+        "pass": true
+      },
+      {
+        "name": "M still invokes fire independently of the sword combo",
+        "pass": true
+      },
+      {
+        "name": "Fire attaches to the actual high-density blade",
+        "pass": true
+      },
+      {
+        "name": "Blade flame mirrors with the player",
+        "pass": true
+      },
+      {
+        "name": "Katana jumping preserves the actual drawn blade bank",
+        "pass": true
+      },
+      {
+        "name": "Fire follows the drawn katana during a jump",
+        "pass": true
+      },
+      {
+        "name": "An airborne guard renders its actual held-blade guard pose",
+        "pass": true
+      },
+      {
+        "name": "Manual identifies dedicated slash and charge controls",
+        "pass": true
+      },
+      {
+        "name": "Native fullscreen keeps the HD playfield aligned",
+        "pass": true
+      },
+      {
+        "name": "Smaller desktop has no page scroll or clipping",
+        "pass": true
+      },
+      {
+        "name": "Landscape phone keeps a complete 16:9 stage",
+        "pass": true
+      },
+      {
+        "name": "B still resumes from pause after viewport changes",
+        "pass": true
+      },
+      {
+        "name": "Controller RB independently draws and slashes",
+        "pass": true
+      },
+      {
+        "name": "Holding the slash button cannot replay an endless combo",
+        "pass": true
+      },
+      {
+        "name": "Controller shoulder chord charges power without firing a light cut",
+        "pass": true
+      },
+      {
+        "name": "Releasing the shoulder chord produces one power cut",
+        "pass": true
+      },
+      {
+        "name": "Controller Select still throws the actual returning blade",
+        "pass": true
+      },
+      {
+        "name": "No page, console or asset errors across all revised actions",
+        "pass": true
+      }
+    ],
+    "errors": [],
+    "geometry": {
+      "canvas": [
+        1920,
+        1080
+      ],
+      "stage": [
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    "sequences": {
+      "walk": [
+        [
+          "soku_walk_hand_hd",
+          0
+        ],
+        [
+          "soku_walk_hand_hd",
+          0
+        ],
+        [
+          "soku_walk_hand_hd",
+          1
+        ],
+        [
+          "soku_walk_hand_hd",
+          1
+        ],
+        [
+          "soku_walk_hand_hd",
+          2
+        ],
+        [
+          "soku_walk_hand_hd",
+          2
+        ],
+        [
+          "soku_walk_hand_hd",
+          3
+        ],
+        [
+          "soku_walk_hand_hd",
+          4
+        ],
+        [
+          "soku_walk_hand_hd",
+          4
+        ],
+        [
+          "soku_walk_hand_hd",
+          5
+        ],
+        [
+          "soku_walk_hand_hd",
+          5
+        ],
+        [
+          "soku_walk_hand_hd",
+          6
+        ],
+        [
+          "soku_walk_hand_hd",
+          7
+        ],
+        [
+          "soku_walk_hand_hd",
+          7
+        ],
+        [
+          "soku_walk_hand_hd",
+          0
+        ],
+        [
+          "soku_walk_hand_hd",
+          1
+        ]
+      ],
+      "steel_walk": [
+        [
+          "soku_walk_katana_hd",
+          0
+        ],
+        [
+          "soku_walk_katana_hd",
+          0
+        ],
+        [
+          "soku_walk_katana_hd",
+          1
+        ],
+        [
+          "soku_walk_katana_hd",
+          1
+        ],
+        [
+          "soku_walk_katana_hd",
+          2
+        ],
+        [
+          "soku_walk_katana_hd",
+          2
+        ],
+        [
+          "soku_walk_katana_hd",
+          3
+        ],
+        [
+          "soku_walk_katana_hd",
+          4
+        ],
+        [
+          "soku_walk_katana_hd",
+          4
+        ],
+        [
+          "soku_walk_katana_hd",
+          5
+        ],
+        [
+          "soku_walk_katana_hd",
+          5
+        ],
+        [
+          "soku_walk_katana_hd",
+          6
+        ],
+        [
+          "soku_walk_katana_hd",
+          0
+        ],
+        [
+          "soku_walk_katana_hd",
+          0
+        ]
+      ],
+      "slide": [
+        [
+          "soku_traverse_hd",
+          0
+        ],
+        [
+          "soku_traverse_hd",
+          1
+        ],
+        [
+          "soku_traverse_hd",
+          1
+        ],
+        [
+          "soku_traverse_hd",
+          2
+        ],
+        [
+          "soku_traverse_hd",
+          3
+        ],
+        [
+          "soku_traverse_hd",
+          3
+        ],
+        [
+          "soku_traverse_hd",
+          4
+        ],
+        [
+          "soku_traverse_hd",
+          5
+        ],
+        [
+          "soku_traverse_hd",
+          5
+        ],
+        [
+          "soku_traverse_hd",
+          6
+        ],
+        [
+          "soku_traverse_hd",
+          7
+        ],
+        [
+          "soku_traverse_hd",
+          7
+        ]
+      ],
+      "slash": [
+        [
+          "soku_combo_hd",
+          0
+        ],
+        [
+          "soku_combo_hd",
+          1
+        ],
+        [
+          "soku_combo_hd",
+          2
+        ],
+        [
+          "soku_combo_hd",
+          2
+        ],
+        [
+          "soku_combo_hd",
+          3
+        ],
+        [
+          "soku_combo_hd",
+          4
+        ],
+        [
+          "soku_combo_hd",
+          5
+        ],
+        [
+          "soku_combo_hd",
+          5
+        ],
+        [
+          "soku_combo_hd",
+          6
+        ],
+        [
+          "soku_combo_hd",
+          7
+        ]
+      ],
+      "double_jump": [
+        [
+          "soku_traverse_hd",
+          12
+        ],
+        [
+          "soku_traverse_hd",
+          12
+        ],
+        [
+          "soku_traverse_hd",
+          12
+        ],
+        [
+          "soku_traverse_hd",
+          13
+        ],
+        [
+          "soku_traverse_hd",
+          13
+        ],
+        [
+          "soku_traverse_hd",
+          13
+        ],
+        [
+          "soku_traverse_hd",
+          14
+        ],
+        [
+          "soku_traverse_hd",
+          14
+        ],
+        [
+          "soku_traverse_hd",
+          14
+        ],
+        [
+          "soku_traverse_hd",
+          10
+        ],
+        [
+          "soku_traverse_hd",
+          10
+        ],
+        [
+          "soku_traverse_hd",
+          10
+        ],
+        [
+          "soku_traverse_hd",
+          14
+        ],
+        [
+          "soku_traverse_hd",
+          14
+        ]
+      ]
+    },
+    "wallclock_fps": 43.103448276071006
+  },
+  "native_regression": {
+    "passed": 94,
+    "failed": 0,
+    "errors": [],
+    "result": "_shots/last_dragon_polish_1010/regression/results_full.json"
+  },
+  "combined_checks": 138,
+  "normal_rule_route": {
+    "clear": true,
+    "hp": 76,
+    "lives": 3,
+    "kills": 12,
+    "time": 64.13323333333098,
+    "no_invulnerability_or_teleports": true,
+    "errors": []
+  },
+  "bof_suite": {
+    "exit_code": 0,
+    "passed": 8335,
+    "failures": [],
+    "final": "urious locked salvo launches at 5.2 pixels per frame\n  ok  Furious locked salvo retains its committed heading\n  ok  Other Razorback difficulties retain their previous missile behavior\n  ok  The miniboss sonic rounds stay unshootable\n  ok  The Furious boss broad sonic wave cannot be intercepted\n  ok  The sonic wave stays protected through shared updates\n  ok  Unshootable sonic waves still threaten the player\n  ok  All three narrow boss waves are also protected\n  ok  The boss missile volley remains shootable\n\n============================================\n==== FALVA/LIZZIE BUILD OK, 0 ERRORS ====\n",
+    "source_sha256": "ab5caf2b62d1da21aaa764feaa6ebe635a25f519f11ad9bb193a88f58c7210f8",
+    "stable": true
+  },
+  "preservation": {
+    "bof_core_written_by_this_task": false,
+    "test_fl_bytes_preserved": true,
+    "index_preserved": true,
+    "concurrent_existing_core_changes": [
+      "assets/game.js"
+    ],
+    "no_commit_or_push": true
+  },
+  "controller_scope": "Actual Gamepad API adapter fed virtual buttons. Physical controller hardware not tested.",
+  "pacing_scope": "One game update per Chromium rAF. Measured headless GPU cadence is recorded; it is not a hardware 60-fps claim.",
+  "visual_review": "Actual Chromium HD combat, walks, slide, slash, somersault, fire, airborne steel/guard, manual, fullscreen and clear inspected.",
+  "previews": "docs/previews/last_dragon_polish_1010"
+}
