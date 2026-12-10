@@ -1,0 +1,213 @@
+{
+ "note": "SpriteCook detailed-mode jobs (20 credits each). Output asset ids marked 8-char are prefixes recorded at fetch time.",
+ "sources": {
+  "gunner_side": {
+   "asset_id": "cfa6ffff-4d34-4086-8b71-bd2fcf04f355",
+   "sha12": "fa2cb26aaf26"
+  },
+  "ship": {
+   "asset_id": "95cfed5d-a446-4ddd-9d95-63f03872f574",
+   "sha12": "d5210c7d6ef1"
+  },
+  "gunner_front": {
+   "asset_id": "0d9fd3fb-32f3-466f-9d6d-a5583d8ce454",
+   "sha12": "020701b796e4"
+  },
+  "regular": {
+   "asset_id": "f2bf8c8c-5104-4ac2-a881-8f65273e3b02",
+   "sha12": "38338297834b"
+  },
+  "rage": {
+   "asset_id": "5da86049-041a-458c-9694-661006180c76",
+   "sha12": "548129b3ef7c"
+  },
+  "regular_twin": {
+   "asset_id": "e356f813-0218-490b-abd1-b1bcb74a44b4",
+   "sha12": "8fea0d9a1b5f"
+  },
+  "gunform": {
+   "asset_id": "cb7badcf-5459-499b-9d74-1c3787118327",
+   "sha12": "8aabf67129ca"
+  },
+  "chrome_end": {
+   "asset_id": "358b94dd-dcdf-4711-a18c-51779e72d32f",
+   "sha12": "90480dd7f84d"
+  },
+  "assembly0": {
+   "asset_id": "1109532b-4ae3-417a-bc06-aff9f6ed7741",
+   "sha12": "3e06d6618e06"
+  }
+ },
+ "jobs": {
+  "pilot": {
+   "job_id": "fb86dd91-fa0a-4ea8-8b65-f159dd3c7ae9",
+   "asset_id": "48ac89d4",
+   "source": "gunner_side",
+   "use": "sc_side_fire + mirror",
+   "sha12": "5e33302ecb84"
+  },
+  "ship_unfold": {
+   "job_id": "eef99db0-118c-426e-bdba-715ea172abca",
+   "asset_id": "d1c90c11",
+   "source": "ship",
+   "use": "sc_unfold frames 0-9",
+   "sha12": "71b924cfd27f"
+  },
+  "gun_fold": {
+   "job_id": "7909be9b-7ac4-4125-90f9-0d9d05d22a43",
+   "asset_id": "eb288c68-5e92-4cd1-b4ea-6b362767d060",
+   "source": "gunform",
+   "use": "sc_unfold reversed 15..0",
+   "sha12": "7c8ecf412952"
+  },
+  "chromium_armor": {
+   "job_id": "9a688e38-33d2-4b9d-a6eb-ee1245bed4ee",
+   "asset_id": "d91799e4",
+   "source": "regular",
+   "use": "not used (end design drifts; armor_fwd replaced it)",
+   "sha12": "74cd917b5d45"
+  },
+  "armor_fwd": {
+   "job_id": "7fe344c1-61c3-48af-a763-1bc3fed05c9c",
+   "asset_id": "1aa8bece-f0f9-4867-83a4-6300eb5e7dbd",
+   "source": "assembly0",
+   "use": "sc_assembly frames 0-14",
+   "sha12": "578bc71ba4ae"
+  },
+  "armor_strip": {
+   "job_id": "8f7b62a4-6276-4c6f-a800-1b7e6c37ac0f",
+   "asset_id": "3fc1a938-3037-4d19-bb60-59dbc1d78c7e",
+   "source": "chrome_end",
+   "use": "sc_assembly reversed 4..0",
+   "sha12": "c7cc0e31aab3"
+  },
+  "ssjr": {
+   "job_id": "84509821-8bc1-43dd-94d2-6d2ef32e2f6c",
+   "asset_id": "4eb7e6bd-9bf2-4096-a2fd-4c744ef6f38b",
+   "source": "regular",
+   "use": "sc_ssjr",
+   "sha12": "c2b5e1e0ec8a"
+  },
+  "front_fire": {
+   "job_id": "c9132a20-3c04-4200-ae9d-657606d1f890",
+   "asset_id": "12754afb",
+   "source": "gunner_front",
+   "use": "sc_front_fire",
+   "sha12": "16a5ea37939b"
+  },
+  "gun_fire": {
+   "job_id": "263e3f91-9bf0-47cd-b802-150486197696",
+   "asset_id": "ac81bd60-96ae-42e1-8e60-c8408d236224",
+   "source": "gunform",
+   "use": "sc_gun_fire",
+   "sha12": "a0eee03c54b8"
+  },
+  "fly": {
+   "job_id": "9916afcd-4b6f-44a3-8654-eac82b39e4c6",
+   "asset_id": "30d46ea1-c064-4417-817a-d1611b951ebc",
+   "source": "regular",
+   "use": "sc_fly lift-off/landing",
+   "sha12": "5ee89a8c7d35"
+  },
+  "rage_fly": {
+   "job_id": "1e810b69-c9d8-4618-99d6-aae9f1a24aed",
+   "asset_id": "b83b7b79-8625-41ba-9b64-d8d473156ce8",
+   "source": "rage",
+   "use": "sc_rage_fly lift-off/landing",
+   "sha12": "dfca7e5c1cb7"
+  },
+  "laser_fly": {
+   "job_id": "3f9c8f0c-fd85-4f30-a2a9-95840eacc4ad",
+   "asset_id": "d044fa98",
+   "source": "regular",
+   "use": "not used (beam baked into body)",
+   "sha12": "587481abe827"
+  },
+  "rage_laser_fly": {
+   "job_id": "a0ca6db5-4229-4384-a998-7109cf7e755c",
+   "asset_id": "2757f2d1",
+   "source": "rage",
+   "use": "not used (beam baked into body)",
+   "sha12": "a1e19520b3d1"
+  },
+  "rage_aura": {
+   "job_id": "a611bee6-572f-4640-8cd1-6de7581b55a6",
+   "asset_id": "0a7dde6c",
+   "source": "rage",
+   "use": "not used (flames only on arms)",
+   "sha12": "bbadf53be8ca"
+  },
+  "dash0": {
+   "job_id": "de62fb69-ab2c-44d3-934f-a7901aaae0da",
+   "source_asset_id": "7c0e3d73-8aa1-47b7-9ea0-36b2a5361e2f",
+   "output_asset_id": "cd2807b8-8ca4-49a3-9508-e366fc98bd12",
+   "use": "sc_dash aim step 0 (bank dash strafe loop)",
+   "sha12": "597d120a4329",
+   "frames": 12
+  },
+  "dash1": {
+   "job_id": "1864dca8-0b6d-4fc1-b9fb-94ba05eee08c",
+   "source_asset_id": "a74b7098-d6a4-4c91-8e6e-1dd31a549781",
+   "output_asset_id": "42164ce0-11d7-4803-a419-66c5f5b628ca",
+   "use": "sc_dash aim step 1 (bank dash strafe loop)",
+   "sha12": "695e28aa5ab1",
+   "frames": 12
+  },
+  "dash2": {
+   "job_id": "ee8cb8bf-314c-4d80-a49f-b40b2fcaa79d",
+   "source_asset_id": "850b5f00-df68-46a0-ba7b-718a168144a9",
+   "output_asset_id": "f5ccf239-7b88-4fc2-a0ed-5f8e0b593988",
+   "use": "sc_dash aim step 2 (bank dash strafe loop)",
+   "sha12": "6742dfdfd843",
+   "frames": 12
+  },
+  "dash3": {
+   "job_id": "b679a950-ffc0-4a4b-a85a-e20ef18781a9",
+   "source_asset_id": "de563b3f-e00a-4a64-a680-28bd8f443522",
+   "output_asset_id": "a5842c13-4ce7-43dd-9a6b-6ded30db493d",
+   "use": "sc_dash aim step 3 (bank dash strafe loop)",
+   "sha12": "6d05962d3d4d",
+   "frames": 12
+  },
+  "dash4": {
+   "job_id": "62d6178d-bdbd-470a-8363-f41658e391be",
+   "source_asset_id": "4e42b689-dc11-4bea-a9c5-381aad377863",
+   "output_asset_id": "f68889e4-9d59-4d80-bc19-f61afea354c0",
+   "use": "sc_dash aim step 4 (bank dash strafe loop)",
+   "sha12": "041b722170c4",
+   "frames": 12
+  },
+  "dash5": {
+   "job_id": "047e22ed-1a14-40b8-8a63-f28008d217c7",
+   "source_asset_id": "9c6f1b43-8bc4-4364-9644-7e2c4977945d",
+   "output_asset_id": "1baee07a-678c-4159-bf87-46026004c9e2",
+   "use": "sc_dash aim step 5 (bank dash strafe loop)",
+   "sha12": "cd01c0c41212",
+   "frames": 12
+  },
+  "dash6": {
+   "job_id": "38729c25-e7e3-451f-a475-d17281df6aea",
+   "source_asset_id": "1c6a7850-86a2-43d0-9622-358e861ab3c3",
+   "output_asset_id": "aa6529c6-0b1b-40eb-ad21-606cceee309f",
+   "use": "sc_dash aim step 6 (bank dash strafe loop)",
+   "sha12": "d2cb0067d19a",
+   "frames": 12
+  },
+  "dash7": {
+   "job_id": "98b4b997-e6fe-494d-9f07-3e06edc3fc56",
+   "source_asset_id": "cb69e043-b6ba-4714-9401-51896fc35dc5",
+   "output_asset_id": "7411d084-4389-4f6b-85ac-9cf89222c7d5",
+   "use": "sc_dash aim step 7 (bank dash strafe loop)",
+   "sha12": "ea7b72f8d615",
+   "frames": 12
+  },
+  "dash8": {
+   "job_id": "90f57379-f8b2-43dd-82cb-a3770250fb6f",
+   "source_asset_id": "17d5d704-3f18-43b4-b0f9-e2622631e500",
+   "output_asset_id": "7ebf675f-9615-4f2d-8488-cf4d43569656",
+   "use": "sc_dash aim step 8 (bank dash strafe loop)",
+   "sha12": "01a9590d755c",
+   "frames": 12
+  }
+ }
+}

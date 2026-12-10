@@ -115,23 +115,37 @@ function ca1221PrepareArt(){
   'rage_wave_actor_far','rage_wave_actor_far_hit','rage_wave_actor_far_blue_lamps','rage_wave_orb',
   'rage_ignite_ember_glow','rage_unarmed_actor_ember_glow','rage_twin_actor_ember_glow',
   'rage_wave_actor_ember_glow','rage_wave_actor_far_ember_glow']){
-  const a=CA1205_ART[name],source=XART.raw('ca1205_'+name),cells=[];
-  if(!source?.decode)continue;
-  ca1221ArtCells.set(name,cells);
-  source.decode().then(async()=>{
-   const count=Math.min(a.count??Infinity,a.cols*Math.floor(source.naturalHeight/a.h));
-   for(let f=0;f<count;f++)cells[f]=await createImageBitmap(source,f%a.cols*a.w,Math.floor(f/a.cols)*a.h,a.w,a.h);
-  }).catch(()=>{});
+  const source=XART.raw('ca1205_'+name);
+  // HC1209: these banks used to be cut into 1,563 cells up front with
+  // createImageBitmap(img, rect). Chromium re-decodes the whole sheet on the main
+  // thread for every such crop, so the HAMMER/BOSS5 fight froze for ~50 s and the
+  // ~380 MB of copies could take the page down. Now each sheet is only decoded once,
+  // one at a time in the background; ca1205Atlas already draws straight from the sheet.
+  if(source?.decode)ca1221SheetQueue.push(source);
  }
+ ca1221WarmSheets();
  const lamps=XART.raw('ca1205_chromium_lamps_3');
  if(!lamps?.decode)return;
- lamps.decode().then(async()=>{
+ lamps.decode().then(()=>createImageBitmap(lamps)).then(async sheet=>{
   for(const art of Object.values(CA1205_ART))for(const entry of Object.values(art.lamps||{})){
    if(!entry||entry[0]!==3||ca1221LampCells.has(entry))continue;
    const [,,sy,w,h,,,boost]=entry;
-   ca1221LampCells.set(entry,await createImageBitmap(lamps,entry[1],sy,w*8,h*(boost?2:1)));
+   ca1221LampCells.set(entry,await createImageBitmap(sheet,entry[1],sy,w*8,h*(boost?2:1)));
   }
+  sheet.close?.();
  }).catch(()=>{});
+}
+const ca1221SheetQueue=[];
+let ca1221Warming=false;
+async function ca1221WarmSheets(){
+ if(ca1221Warming)return;
+ ca1221Warming=true;
+ try{
+  while(ca1221SheetQueue.length){
+   try{await ca1221SheetQueue.shift().decode();}catch(e){}
+   await new Promise(r=>setTimeout(r,0));
+  }
+ }finally{ca1221Warming=false;}
 }
 
 function ca1205Own(b){return !!b?._ca1205;}
@@ -2463,13 +2477,17 @@ eh7Paint=function(frame,x,y,frac,shield){
  ctx.drawImage(frame.canvas,x,y);
  eh7Meter(frame,frame.hp,frame.def.hp,1,x,y);
  const Q=b._ca1205,R=Q.repair,healing=R&&!R.stunned&&R.age>=CA1212_HEAL_AT&&R.age<CA1205_REPAIR_END;
- if(XART.rdy('ca1205_repair_hud')){
-  const a=CA1205_ART.repair_hud,[dx,dy,w,h]=frame.hp;
-  const phase=healing?[0,1,2,3,4,5,4,3,2,1][Math.floor((R.age-CA1212_HEAL_AT)*19)%10]:
-   [0,1,2,3,4,3,2,1][Math.floor(Q.lightClock*10)%8];
-  const ink=Math.round(a.w*clamp(frac,0,1)),width=Math.round(w*clamp(frac,0,1));
-  if(ink>0&&width>0)ctx.drawImage(XART.get('ca1205_repair_hud'),0,phase*a.h,ink,a.h,x+dx,y+dy,width,h);
- }else eh7Meter(frame,frame.hp,frame.def.hp,frac,x,y,xartPalette('bmbar_fill_solid',frame.hpTint));
+ // HC1209b (Mike): the chromium bar is one solid bright blue that glows. The old
+ // ca1205_repair_hud strip painted it in two blues (dark and light bands).
+ const blue=xartPalette('bmbar_fill_solid',frame.hpTint);
+ eh7Meter(frame,frame.hp,frame.def.hp,frac,x,y,blue);
+ if(blue&&frac>0){
+  const t=healing?(R.age-CA1212_HEAL_AT)*7:(Q.lightClock||0)*3.2;
+  ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=(healing?.30:.16)+(healing?.22:.14)*(.5+.5*Math.sin(t*Math.PI*2/3.2));
+  eh7Meter(frame,frame.hp,frame.def.hp,frac,x,y,blue);
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+ }
  if(frame.shield)eh7Meter(frame,frame.shield,frame.def.shield,shield,x,y);
  ctx.restore();
 };

@@ -1,0 +1,284 @@
+{
+ "assembly0": {
+  "bank": "chromium_assembly",
+  "frame": 0,
+  "bbox": [
+   118,
+   49,
+   216,
+   242
+  ],
+  "cell": [
+   336,
+   336
+  ],
+  "err": 0.0
+ },
+ "chrome_end": {
+  "bank": "chromium_assembly",
+  "frame": 107,
+  "bbox": [
+   114,
+   44,
+   221,
+   257
+  ],
+  "cell": [
+   336,
+   336
+  ],
+  "err": 0.0
+ },
+ "gunform": {
+  "bank": "unfold_identity",
+  "frame": 14,
+  "bbox": [
+   110,
+   62,
+   224,
+   266
+  ],
+  "cell": [
+   336,
+   336
+  ],
+  "err": 3.19
+ },
+ "gunless": {
+  "bank": "unfold_identity",
+  "frame": 14,
+  "bbox": [
+   110,
+   62,
+   224,
+   266
+  ],
+  "cell": [
+   336,
+   336
+  ],
+  "err": 0.0
+ },
+ "gunner_front": {
+  "bank": "rotary_actor",
+  "frame": 0,
+  "bbox": [
+   61,
+   28,
+   164,
+   225
+  ],
+  "cell": [
+   224,
+   244
+  ],
+  "err": 0.0
+ },
+ "gunner_side": {
+  "bank": "rotary_actor",
+  "frame": 16,
+  "bbox": [
+   76,
+   27,
+   191,
+   225
+  ],
+  "cell": [
+   224,
+   244
+  ],
+  "err": 0.0
+ },
+ "kneel": {
+  "bank": "unarmed_actor",
+  "frame": 0,
+  "bbox": [
+   56,
+   31,
+   200,
+   211
+  ],
+  "cell": [
+   256,
+   256
+  ],
+  "err": 10.2
+ },
+ "rage": {
+  "bank": "rage_unarmed_actor",
+  "frame": 0,
+  "bbox": [
+   56,
+   31,
+   200,
+   211
+  ],
+  "cell": [
+   256,
+   256
+  ],
+  "err": 10.2
+ },
+ "regular": {
+  "bank": "unarmed_actor",
+  "frame": 0,
+  "bbox": [
+   56,
+   31,
+   200,
+   211
+  ],
+  "cell": [
+   256,
+   256
+  ],
+  "err": 10.2
+ },
+ "regular_twin": {
+  "bank": "twin_actor",
+  "frame": 0,
+  "bbox": [
+   49,
+   35,
+   200,
+   211
+  ],
+  "cell": [
+   256,
+   256
+  ],
+  "err": 13.13
+ },
+ "ship": {
+  "bank": "unfold_identity",
+  "frame": 0,
+  "bbox": [
+   18,
+   15,
+   317,
+   249
+  ],
+  "cell": [
+   336,
+   336
+  ],
+  "err": 1.32
+ },
+ "dash0": {
+  "bank": "strike_hover_composite",
+  "pose": 8,
+  "aimStep": 0,
+  "direction": 1,
+  "bbox": [
+   146,
+   70,
+   273,
+   267
+  ],
+  "note": "strike_hover body 20 + support/grip hand 72+k + strike_hover_gun slot 9+k phase 0, body pivot (200,110) in a 400x360 canvas"
+ },
+ "dash1": {
+  "bank": "strike_hover_composite",
+  "pose": 8,
+  "aimStep": 1,
+  "direction": 1,
+  "bbox": [
+   146,
+   70,
+   273,
+   267
+  ],
+  "note": "strike_hover body 20 + support/grip hand 72+k + strike_hover_gun slot 9+k phase 0, body pivot (200,110) in a 400x360 canvas"
+ },
+ "dash2": {
+  "bank": "strike_hover_composite",
+  "pose": 8,
+  "aimStep": 2,
+  "direction": 1,
+  "bbox": [
+   146,
+   70,
+   273,
+   267
+  ],
+  "note": "strike_hover body 20 + support/grip hand 72+k + strike_hover_gun slot 9+k phase 0, body pivot (200,110) in a 400x360 canvas"
+ },
+ "dash3": {
+  "bank": "strike_hover_composite",
+  "pose": 8,
+  "aimStep": 3,
+  "direction": 1,
+  "bbox": [
+   146,
+   70,
+   273,
+   267
+  ],
+  "note": "strike_hover body 20 + support/grip hand 72+k + strike_hover_gun slot 9+k phase 0, body pivot (200,110) in a 400x360 canvas"
+ },
+ "dash4": {
+  "bank": "strike_hover_composite",
+  "pose": 8,
+  "aimStep": 4,
+  "direction": 1,
+  "bbox": [
+   146,
+   70,
+   273,
+   267
+  ],
+  "note": "strike_hover body 20 + support/grip hand 72+k + strike_hover_gun slot 9+k phase 0, body pivot (200,110) in a 400x360 canvas"
+ },
+ "dash5": {
+  "bank": "strike_hover_composite",
+  "pose": 8,
+  "aimStep": 5,
+  "direction": 1,
+  "bbox": [
+   146,
+   70,
+   273,
+   267
+  ],
+  "note": "strike_hover body 20 + support/grip hand 72+k + strike_hover_gun slot 9+k phase 0, body pivot (200,110) in a 400x360 canvas"
+ },
+ "dash6": {
+  "bank": "strike_hover_composite",
+  "pose": 8,
+  "aimStep": 6,
+  "direction": 1,
+  "bbox": [
+   146,
+   70,
+   273,
+   267
+  ],
+  "note": "strike_hover body 20 + support/grip hand 72+k + strike_hover_gun slot 9+k phase 0, body pivot (200,110) in a 400x360 canvas"
+ },
+ "dash7": {
+  "bank": "strike_hover_composite",
+  "pose": 8,
+  "aimStep": 7,
+  "direction": 1,
+  "bbox": [
+   146,
+   70,
+   273,
+   267
+  ],
+  "note": "strike_hover body 20 + support/grip hand 72+k + strike_hover_gun slot 9+k phase 0, body pivot (200,110) in a 400x360 canvas"
+ },
+ "dash8": {
+  "bank": "strike_hover_composite",
+  "pose": 8,
+  "aimStep": 8,
+  "direction": 1,
+  "bbox": [
+   146,
+   70,
+   273,
+   267
+  ],
+  "note": "strike_hover body 20 + support/grip hand 72+k + strike_hover_gun slot 9+k phase 0, body pivot (200,110) in a 400x360 canvas"
+ }
+}

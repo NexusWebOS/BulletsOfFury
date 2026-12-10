@@ -1,0 +1,432 @@
+{
+ "jobs": {
+  "ship_unfold": {
+   "bank": "unfold_identity",
+   "w": 400,
+   "h": 400,
+   "pivot": [
+    200,
+    136
+   ],
+   "scale": 0.4912,
+   "frame0_alpha_mismatch_pct": 0.32
+  },
+  "gun_fold": {
+   "bank": "unfold_identity",
+   "w": 400,
+   "h": 400,
+   "pivot": [
+    200,
+    136
+   ],
+   "scale": 0.344,
+   "frame0_alpha_mismatch_pct": 0.28
+  },
+  "armor_fwd": {
+   "bank": "chromium_assembly",
+   "w": 400,
+   "h": 400,
+   "pivot": [
+    200,
+    136
+   ],
+   "scale": 0.3258,
+   "frame0_alpha_mismatch_pct": 0.04
+  },
+  "armor_strip": {
+   "bank": "chromium_assembly",
+   "w": 400,
+   "h": 400,
+   "pivot": [
+    200,
+    136
+   ],
+   "scale": 0.3588,
+   "frame0_alpha_mismatch_pct": 0.28
+  },
+  "ssjr": {
+   "bank": "unarmed_actor",
+   "w": 320,
+   "h": 320,
+   "pivot": [
+    160,
+    122
+   ],
+   "scale": 0.3059,
+   "frame0_alpha_mismatch_pct": 0.01
+  },
+  "pilot": {
+   "bank": "rotary_actor",
+   "w": 288,
+   "h": 308,
+   "pivot": [
+    144,
+    100
+   ],
+   "scale": 0.3344,
+   "frame0_alpha_mismatch_pct": 0.11
+  },
+  "front_fire": {
+   "bank": "rotary_actor",
+   "w": 288,
+   "h": 308,
+   "pivot": [
+    144,
+    100
+   ],
+   "scale": 0.3344,
+   "frame0_alpha_mismatch_pct": 0.48
+  },
+  "gun_fire": {
+   "bank": "unfold_identity",
+   "w": 400,
+   "h": 400,
+   "pivot": [
+    200,
+    136
+   ],
+   "scale": 0.3435,
+   "frame0_alpha_mismatch_pct": 0.27
+  },
+  "fly": {
+   "bank": "unarmed_actor",
+   "w": 320,
+   "h": 320,
+   "pivot": [
+    160,
+    122
+   ],
+   "scale": 0.3059,
+   "frame0_alpha_mismatch_pct": 0.01
+  },
+  "rage_fly": {
+   "bank": "rage_unarmed_actor",
+   "w": 320,
+   "h": 320,
+   "pivot": [
+    160,
+    122
+   ],
+   "scale": 0.3059,
+   "frame0_alpha_mismatch_pct": 0.01
+  },
+  "dash0": {
+   "scale": 0.3323,
+   "frame0_alpha_mismatch_pct": 0.04
+  },
+  "dash1": {
+   "scale": 0.3326,
+   "frame0_alpha_mismatch_pct": 0.04
+  },
+  "dash2": {
+   "scale": 0.3323,
+   "frame0_alpha_mismatch_pct": 0.03
+  },
+  "dash3": {
+   "scale": 0.3323,
+   "frame0_alpha_mismatch_pct": 0.03
+  },
+  "dash4": {
+   "scale": 0.3323,
+   "frame0_alpha_mismatch_pct": 0.03
+  },
+  "dash5": {
+   "scale": 0.3323,
+   "frame0_alpha_mismatch_pct": 0.03
+  },
+  "dash6": {
+   "scale": 0.3323,
+   "frame0_alpha_mismatch_pct": 0.03
+  },
+  "dash7": {
+   "scale": 0.3323,
+   "frame0_alpha_mismatch_pct": 0.05
+  },
+  "dash8": {
+   "scale": 0.3323,
+   "frame0_alpha_mismatch_pct": 0.03
+  }
+ },
+ "sc_unfold": {
+  "count": 26,
+  "sha12": "bf8d32d56ab8",
+  "splice": [
+   10,
+   16
+  ]
+ },
+ "sc_assembly": {
+  "count": 20,
+  "sha12": "417c368d6036",
+  "splice": [
+   15,
+   5
+  ]
+ },
+ "sc_ssjr": {
+  "count": 24,
+  "sha12": "1aaee3deba0c"
+ },
+ "sc_side_fire": {
+  "count": 12,
+  "sha12": "3d1d7ba9d159",
+  "yaw": 4
+ },
+ "sc_side_fire_left": {
+  "count": 12,
+  "sha12": "f67bd4fe9c5f",
+  "yaw": 12
+ },
+ "sc_front_fire": {
+  "count": 12,
+  "sha12": "ce71d38a1172"
+ },
+ "sc_gun_fire": {
+  "count": 12,
+  "sha12": "eb10265f3639"
+ },
+ "sc_fly": {
+  "count": 12,
+  "sha12": "c34c7980bf00",
+  "liftoff": 4
+ },
+ "sc_rage_fly": {
+  "count": 12,
+  "sha12": "9030595d4972",
+  "liftoff": 4
+ },
+ "sc_dash": {
+  "count": 108,
+  "sha12": "0f4977bdad93",
+  "loop": 12,
+  "aimSteps": 9,
+  "holdPose": 8,
+  "flash": [
+   false,
+   false,
+   true,
+   true,
+   true,
+   false,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   true,
+   true,
+   false,
+   true,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   false,
+   false
+  ]
+ },
+ "sc_dash_left": {
+  "count": 108,
+  "sha12": "609699689fd6",
+  "loop": 12,
+  "aimSteps": 9,
+  "holdPose": 8,
+  "flash": [
+   false,
+   false,
+   true,
+   true,
+   true,
+   false,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   true,
+   true,
+   false,
+   true,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   false,
+   true,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   false,
+   false
+  ]
+ }
+}

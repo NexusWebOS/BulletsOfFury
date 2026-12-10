@@ -76236,17 +76236,23 @@ function scPrepareArt(){
   const keys=['nbt_1','statpanel_full_0916','statpanel_0916','statscreen','nui_bframe_large'];
   const fills=new Set([...SC_ROWS,...SC_CONCEPT].map(row=>row.fill));
   for(const fill of fills)for(let frame=0;frame<8;frame++)keys.push('nui_fill_'+fill+'_large_'+frame);
-  const decoded=new Map();
+  // HC1209: crop from one decoded bitmap per page. createImageBitmap(img, rect)
+  // re-decodes the whole atlas page on the main thread for every crop.
+  const decoded=new Map(),crops=new Map();
   for(const key of keys){
     const cell=BOFX.cells[key],root=cell?'nca_'+cell[0]:key;
     if(!decoded.has(root)){
       const source=XART.raw(root);
-      decoded.set(root,source?.decode?.().then(()=>source)||Promise.resolve(source));
+      decoded.set(root,source?.decode?source.decode().then(()=>createImageBitmap(source)):Promise.resolve(null));
+      crops.set(root,[]);
     }
-    decoded.get(root).then(source=>source&&createImageBitmap(source,...(cell?cell.slice(1):[]))).then(bitmap=>{
+    crops.get(root).push(decoded.get(root).then(page=>page&&createImageBitmap(page,...(cell?cell.slice(1):[]))).then(bitmap=>{
       if(bitmap)scReadyArt.set(key,bitmap);
-    }).catch(()=>{}); // Keep the ordinary atlas fallback on hosts without a usable bitmap.
+    }).catch(()=>{})); // Keep the ordinary atlas fallback on hosts without a usable bitmap.
   }
+  for(const [root,list] of crops)Promise.all(list).then(()=>decoded.get(root)).then(page=>{
+    if(page&&![...scReadyArt.values()].includes(page))page.close?.();
+  }).catch(()=>{});
 }
 function scArtImage(key){return scReadyArt.get(key)||(XART.rdy(key)?XART.get(key):null);}
 function scBar(x, y, w, h, filled, total, type, glow, animT){
