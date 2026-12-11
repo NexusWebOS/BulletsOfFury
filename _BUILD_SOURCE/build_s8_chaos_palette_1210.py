@@ -43,3 +43,20 @@ for f in sorted(os.listdir(SRC)):
     assert after>=before*0.5, (f,before,after)
     Image.fromarray(out).save(os.path.join(DST,f),lossless=True)
     print(f,'purple' if rage else 'demon',before,after)
+
+# 1211: the Stage-8 rage also draws through three later owners' banks (draconus_cinematic_rage_1113 rage
+# body/aura/bolts/ball/wave, boss_animation_1109 and dracodia_ball_1109 '_red' material). Purple copies go to
+# dracodia_chronos_1210/<folder>/ and the runtime points those keys there ONLY while on Stage 8.
+ROOT='assets/game/shared/combat'
+for folder in ['draconus_cinematic_rage_1113','boss_animation_1109','dracodia_ball_1109']:
+    src=os.path.join(ROOT,folder);dst=os.path.join(DST,folder);os.makedirs(dst,exist_ok=True)
+    for f in sorted(os.listdir(src)):
+        if not f.endswith('.webp') or f.endswith('_hit.webp'):continue
+        if folder=='draconus_cinematic_rage_1113':
+            if f.endswith('_regular.webp') or f.endswith('_chrome.webp'):continue
+        elif not f.endswith('_red.webp'):continue
+        im=np.asarray(Image.open(os.path.join(src,f)).convert('RGBA')).astype(float)
+        h,s_,v=purple(im)
+        out=np.concatenate([np.clip(rgb(h,s_,v)*255+0.5,0,255),im[...,3:]],-1).astype(np.uint8);out[...,3]=im[...,3].astype(np.uint8)
+        Image.fromarray(out).save(os.path.join(dst,f),lossless=True)
+        print(folder,f,'purple')
