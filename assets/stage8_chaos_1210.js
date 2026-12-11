@@ -50,8 +50,16 @@ if(typeof nb23Float==='function'){const base=nb23Float;nb23Float=function(b){bas
 if(typeof rd74Say==='function'){const base=rd74Say;rd74Say=function(b,text){if(!OFF()&&typeof text==='string')arguments[1]=text.replace('CRIMSON RAGE','VIOLET RAGE');return base.apply(this,arguments);};}
 // 4. furious purple rage: the crimson-code rage recovers between attacks faster (Normal<Hard<Furious)
 if(typeof v19NativeTick==='function'&&typeof rd74Own==='function'){const base=v19NativeTick;v19NativeTick=function(b,dt){const r=base.apply(this,arguments);
- if(!OFF()&&rd74Own(b)&&!b.dead){const Q=hb20State(b);if(Q&&Q.rage&&typeof b.name==='string'&&b.name.includes('CRIMSON CODE RAGE'))b.name=b.name.replace('CRIMSON','VIOLET');if(Q&&Q.rage&&!Q.action&&Q.cool>0){Q.cool=Math.max(0,Q.cool-clamp(dt,0,.05)*[.5,.9,1.4][DIFFK()]);S8C.rageFast=(S8C.rageFast||0)+1;}}
+ if(!OFF()&&rd74Own(b)&&!b.dead){const Q=hb20State(b);if(Q&&Q.rage&&typeof b.name==='string'&&b.name.includes('CRIMSON CODE RAGE'))b.name=b.name.replace('CRIMSON','VIOLET');if(Q&&Q.speech&&typeof Q.speech.text==='string'&&Q.speech.text.includes('CRIMSON'))Q.speech.text=Q.speech.text.replace(/CRIMSON/g,'VIOLET');S8C.rageTicks=(S8C.rageTicks||0)+(Q&&Q.rage?1:0);if(Q&&Q.rage&&Q.rf1110&&run.stage===8)s8cRageFury(b,Q.rf1110,clamp(dt,0,.05));if(Q&&Q.rage&&!Q.action&&Q.cool>0){Q.cool=Math.max(0,Q.cool-clamp(dt,0,.05)*[.5,.9,1.4][DIFFK()]);S8C.rageFast=(S8C.rageFast||0)+1;}}
  if(!OFF()&&typeof ph83Own==='function'&&ph83Own(b))s8cPhoenix(b,clamp(dt,0,.05));return r;};}
+// 4b. why 4 never fired: the rage is driven by rage_palm_1110's own cycle (Q.rf1110, action 'rf1110_rage', duration 999),
+// so Q.cool>0 with no action never happens while raging. Push that cycle instead: recoveries and repositioning run
+// faster, and Hard/Furious add one extra fully re-warned palm group per volley. Warning phases are never shortened.
+function s8cRageFury(b,R,dt){const k=[.6,1.1,1.7][DIFFK()];
+ if(['kame_recover','volley_recover','recover'].includes(R.phase)){R.t+=dt*k;S8C.rageFast=(S8C.rageFast||0)+1;}
+ else if(['kame_strafe'].includes(R.phase))R.t+=dt*k*.6;
+ const V=R.volley;if(R.phase==='volley_fire'&&V&&DIFFK()>0){const iv=diffKey==='furious'?.13:.16;
+  if(V.group===2&&!V._s8x&&R.t>=iv*6+.17){V._s8x=true;V.group=1;S8C.rageExtra=(S8C.rageExtra||0)+1;}}}
 // 5. fierce phoenix: between corner rushes, a warned TALON DIVE down the player's column, then a warned FIRE WING SWEEP
 function s8cPhoenix(b,dt){const Q=ph21State(b),P=Q&&Q.action;if(!P||!P._ph83)return;
  if(P.phase!=='idle'){if(P.phase==='recede')P._s8=null;return;}
