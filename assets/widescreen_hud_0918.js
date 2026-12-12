@@ -81,13 +81,21 @@ function clockPanel(g,w,h){plate(g,bgRect.clock,0,0,w,h);const now=new Date();
  const stamp=[now.getHours(),now.getMinutes(),now.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
  txt(g,'LOCAL '+stamp,w/2,h*.52,Math.max(12,h*.32),'#d9f1ff','center');}
 let last=0,prev='';
+/* perf (1211): getBoundingClientRect every 180 ms forced a synchronous layout (this tick's own style writes
+   had just dirtied it). The game frame only moves on a resize, a fullscreen change or a body class change,
+   so the rect is cached and re-measured only after one of those. */
+let frameRect=null;const dirtyFrame=()=>{frameRect=null;};
+addEventListener('resize',dirtyFrame);document.addEventListener('fullscreenchange',dirtyFrame);
+try{new MutationObserver(dirtyFrame).observe(document.body,{attributes:true,attributeFilter:['class','style']});}catch(_){}
+try{const gf=document.getElementById('game-frame');if(gf&&typeof ResizeObserver==='function')new ResizeObserver(dirtyFrame).observe(gf);}catch(_){}
+function gameFrameRect(){return frameRect||(frameRect=document.getElementById('game-frame').getBoundingClientRect());}
 function tick(now){requestAnimationFrame(tick);if(now-last<180)return;last=now;
  const st=current(),map=st==='stagesel',playing=['play','paused','continue','stageclear','gameover'].includes(st);
  const wide=innerWidth>=1150&&(map||document.body.classList.contains('fs'))&&!document.body.classList.contains('cinematic-full')&&!window.__bofSideHudOwnsLayout;
  document.body.classList.toggle('wide-map',wide&&map);
  document.body.classList.toggle('wide-playing',wide&&playing);
  const nativeMapW=innerHeight*480/512;
- const frame=map?{width:nativeMapW,height:innerHeight,left:(innerWidth-nativeMapW)/2,right:(innerWidth+nativeMapW)/2,top:0}:document.getElementById('game-frame').getBoundingClientRect(),half=Math.max(0,(innerWidth-frame.width)/2),side=Math.min(460,Math.floor(half-18));
+ const frame=map?{width:nativeMapW,height:innerHeight,left:(innerWidth-nativeMapW)/2,right:(innerWidth+nativeMapW)/2,top:0}:(wide?gameFrameRect():{width:0,height:0,left:0,right:0,top:0}),half=Math.max(0,(innerWidth-frame.width)/2),side=Math.min(460,Math.floor(half-18));
  const visible=wide&&side>=184;
  left.style.display=right.style.display=visible?'block':'none';clock.style.display=visible&&map&&!(typeof campPause!=='undefined'&&campPause)?'block':'none';mapTop.style.display='none';
  if(!visible)return;
@@ -102,7 +110,7 @@ function tick(now){requestAnimationFrame(tick);if(now-last<180)return;last=now;
   if(c.width!==320||c.height!==810){c.width=320;c.height=810;}
  }
  if(map){mapTop.style.left=Math.round(frame.left)+'px';mapTop.style.top=Math.round(frame.top)+'px';mapTop.style.width=Math.round(frame.width)+'px';mapTop.style.height=Math.round(frame.width*68/480)+'px';
-  const cw=Math.min(400,Math.floor(frame.width*.58)),ch=Math.floor(cw*130/826);clock.width=cw;clock.height=ch;
+  const cw=Math.min(400,Math.floor(frame.width*.58)),ch=Math.floor(cw*130/826);if(clock.width!==cw)clock.width=cw;if(clock.height!==ch)clock.height=ch;   /* perf (1211): no canvas reallocation when unchanged; it is cleared and redrawn below */
   clock.style.width=cw+'px';clock.style.height=ch+'px';clock.style.left=Math.round(frame.left+(frame.width-cw)/2)+'px';
   const barBottom=typeof CM2_BAR!=='undefined'?(cmap2BarY()+CM2_BAR.h):45;
   clock.style.top=Math.round(frame.top+frame.width*(barBottom-24)/480)+'px';}

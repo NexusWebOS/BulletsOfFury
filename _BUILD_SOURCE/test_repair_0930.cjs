@@ -21,7 +21,8 @@ module.exports=function(vm,ctxv,ok,nativePlayerHit){
   setup();run.stage=4;run.spaceMode=false;
   const save={weapon:run.weapon,level:run.wlevel,forge:run.forge};let levels=[];
   for(const lv of [1,2,3,4,5]){const P=forgePreviewNew(3,'ice',lv);forgePreviewSwap(P,240,300,()=>levels.push([run.wlevel,run.forge[3].lv,run.infusion.lv]));}
-  o['all preview tiers reach the real weapon, forge and infusion']=levels.every((a,i)=>a.every(n=>n===i+1));
+  // 1211: a preview's weapon level and element level are separate (live forge/infusion are level 1 via forgeEntry)
+  o['all preview tiers reach the real weapon, with the element at its own level']=levels.every((a,i)=>a[0]===i+1&&a[1]===1&&a[2]===1);
   o['preview restores the live loadout']=run.weapon===save.weapon&&run.wlevel===save.level&&run.forge===save.forge;
   const e=spawnEnemy('s4interceptor',240,180,{});e._esh=null;e._noHit=false;e._r30.left.hp=1;_dmgBullet={x:e.x-e.w*.4,y:e.y,kind:'mg',lv:3};hitEnemy(e,2);_dmgBullet=null;
   o['destroyed jet module stops only its own muzzle']=e._r30.left.hp===0&&modularJetPoint(e,-1)._disabled&&!modularJetPoint(e,1)._disabled;

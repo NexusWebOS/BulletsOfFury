@@ -66,8 +66,11 @@ function pxgTint(g){const c=g.canvas,t=c&&PXG.tags.get(c);if(!t||!t.key)return;
  const op=g.globalCompositeOperation;if(op!=='color'&&op!=='source-in'&&op!=='source-atop'&&op!=='multiply'&&op!=='hue')return;
  const f=g.fillStyle;if(typeof f!=='string')return;if(t.tint)return;t.tint=f;}
 (function(){const P=CanvasRenderingContext2D.prototype,di=P.drawImage,fr=P.fillRect;
- P.drawImage=function(im){const r=di.apply(this,arguments);if(im)try{pxgCarry(this,im,arguments);}catch(e){}return r;};
- P.fillRect=function(){const r=fr.apply(this,arguments);try{pxgTint(this);}catch(e){}return r;};})();
+ /* perf (1211): the main game ctx never carries or takes a tag (pxgCarry/pxgTint refuse it), and an
+    untagged source has nothing to carry - both go straight to the native call, no bookkeeping */
+ P.drawImage=function(im){if(this===ctx||!im||!PXG.tags.has(im))return di.apply(this,arguments);
+  const r=di.apply(this,arguments);try{pxgCarry(this,im,arguments);}catch(e){}return r;};
+ P.fillRect=function(){if(this===ctx)return fr.apply(this,arguments);const r=fr.apply(this,arguments);try{pxgTint(this);}catch(e){}return r;};})();
 /* the tint a companion should take: white (hit flash) and dark (camo multiply) add no light at all */
 function pxgTintHex(t){if(!t)return '';const m=/^#([0-9a-f]{6})$/i.exec(t);if(!m)return 'skip';
  const v=parseInt(m[1],16),r=v>>16&255,g=v>>8&255,b=v&255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);
@@ -94,10 +97,11 @@ function pxgAfterBlit(g,im,a){
  PXG.drawing=true;
  try{for(const [layer,alpha] of layers){if(alpha<=0)continue;const k='pxg_'+tag.key+'_'+layer;if(!XART.rdy(k))continue;
    const gi=(tint&&typeof xartPalette==='function'&&xartPalette(k,tint))||XART.get(k);
-   const ga=g.globalAlpha;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=alpha*(A.alpha==null?1:A.alpha)*ga;
+   /* perf (1211): set/reset the three properties this blit touches instead of a full save/restore per blit */
+   const ga=g.globalAlpha,gop=g.globalCompositeOperation,gsm=g.imageSmoothingEnabled;g.globalCompositeOperation='lighter';g.globalAlpha=alpha*(A.alpha==null?1:A.alpha)*ga;
    /* companions are stored pre-reduced to their draw size (S.n); anything still reduced is smoothed, not speckled */
    g.imageSmoothingEnabled=scale*(S.n||1)<0.6;
-   const q=S.n||1;PXG.raw.call(g,gi,cx0/q,cy0/q,(cx1-cx0)/q,(cy1-cy0)/q,ddx,ddy,ddw,ddh);g.restore();PXG.draws++;PXG.log[k]=(PXG.log[k]||0)+1;}}
+   const q=S.n||1;try{PXG.raw.call(g,gi,cx0/q,cy0/q,(cx1-cx0)/q,(cy1-cy0)/q,ddx,ddy,ddw,ddh);}finally{g.globalCompositeOperation=gop;g.globalAlpha=ga;g.imageSmoothingEnabled=gsm;}PXG.draws++;PXG.log[k]=(PXG.log[k]||0)+1;}}
  finally{PXG.drawing=false;}
 }
 function pxgInstall(){

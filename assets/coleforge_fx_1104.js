@@ -16,7 +16,7 @@ function cfx114Spawn(kind,x,y,size,opt={}){
 }
 updateEffects=function(dt){const out=CFX114.base.effects.apply(this,arguments);
  for(const f of CFX114.fx){f.t+=dt;if(f.owner&&!f.owner.dead){f.x=f.owner.x+f.ox;f.y=(f.owner._drawY??f.owner.y)+f.oy;}}
- CFX114.fx=CFX114.fx.filter(f=>f.t<f.life&&f.stage===run.stage);
+ {const A=CFX114.fx;let w=0;for(let i=0;i<A.length;i++){const f=A[i];if(f.t<f.life&&f.stage===run.stage)A[w++]=f;}A.length=w;}   /* perf (1211): compact in place */
  if(axelMegaShieldActive()){const A=CFX114.axel.get(player)||{age:0};A.age+=dt;CFX114.axel.set(player,A);}else CFX114.axel.delete(player);
  return out;
 };
@@ -43,29 +43,34 @@ nukeAt=function(x,y){CFX114.suppressNuke++;let out;try{out=CFX114.base.nuke.appl
  const f=cfx114Spawn('cole_nuke',x,y,256);for(const q of nukeImpacts)if(q.x===x&&q.y===y&&q.t===0)q._cf114=true;
  return out;
 };
-drawNukeImpacts=function(){const all=nukeImpacts;nukeImpacts=all.filter(n=>!n._cf114);try{return CFX114.base.nukeDraw.apply(this,arguments);}finally{nukeImpacts=all;}};
+/* perf (1211): the draw wrappers hand their base a subset of a live list for one call and then put the
+   full list back. Build that subset in a reused array per list instead of a fresh .filter copy per frame. */
+const CFX114_KEEP={};
+function cfx114Keep(slot,all,keep){const out=CFX114_KEEP[slot]||(CFX114_KEEP[slot]=[]);out.length=0;
+ for(let i=0;i<all.length;i++){const x=all[i];if(keep(x))out.push(x);}return out;}
+drawNukeImpacts=function(){const all=nukeImpacts;nukeImpacts=cfx114Keep('nuke',all,n=>!n._cf114);try{return CFX114.base.nukeDraw.apply(this,arguments);}finally{nukeImpacts=all;}};
 atomBlast=function(){const first=atomBooms.length,out=CFX114.base.atom.apply(this,arguments);for(let i=first;i<atomBooms.length;i++)atomBooms[i]._cf114LZ='atomic_512';return out;};
 drawAtomBooms=function(){const all=atomBooms,white=atomFlash;
  if(!all.some(b=>b._cf114LZ))return CFX114.base.atomDraw.apply(this,arguments);
- atomBooms=all.filter(b=>!b._cf114LZ);atomFlash=0;try{CFX114.base.atomDraw.apply(this,arguments);}finally{atomBooms=all;atomFlash=white;}
+ atomBooms=cfx114Keep('atom',all,b=>!b._cf114LZ);atomFlash=0;try{CFX114.base.atomDraw.apply(this,arguments);}finally{atomBooms=all;atomFlash=white;}
  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.imageSmoothingEnabled=false;
  for(const b of all)if(b._cf114LZ){const B=CF114_ART.banks[b._cf114LZ];cf114Blit(ctx,b._cf114LZ,cf114Frame(B,b.t,b.dur),b.x,b.y);}ctx.restore();
  // Retain the existing blinding hold and its last/top draw position.
  atomBooms=[];try{CFX114.base.atomDraw.apply(this,arguments);}finally{atomBooms=all;}
 };
-drawEffects=function(){const all=explosions;explosions=all.filter(e=>!e._cf114Nuke);try{CFX114.base.draw.apply(this,arguments);}finally{explosions=all;}
+drawEffects=function(){const all=explosions;explosions=cfx114Keep('exp',all,e=>!e._cf114Nuke);try{CFX114.base.draw.apply(this,arguments);}finally{explosions=all;}
  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.imageSmoothingEnabled=false;
  for(const f of CFX114.fx){const B=CF114_ART.banks[f.id];cf114Blit(ctx,f.id,cf114Frame(B,f.t,f.life),f.x,f.y);}ctx.restore();
 };
-drawSmokeTrails=function(){const all=smokeTrails;smokeTrails=all.filter(s=>s.kind==='missile'||!XART.rdy(CF114_ART.banks[cfx114Id('smoke',(s.sz0||s.sz||12)+(s.grow||0))].key));try{CFX114.base.smoke.apply(this,arguments);}finally{smokeTrails=all;}
+drawSmokeTrails=function(){const all=smokeTrails;smokeTrails=cfx114Keep('smoke',all,s=>s.kind==='missile'||!XART.rdy(CF114_ART.banks[cfx114Id('smoke',(s.sz0||s.sz||12)+(s.grow||0))].key));try{CFX114.base.smoke.apply(this,arguments);}finally{smokeTrails=all;}
  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.imageSmoothingEnabled=false;
  for(const s of all){if(s.kind==='missile')continue;const id=cfx114Id('smoke',(s.sz0||s.sz||12)+(s.grow||0)),B=CF114_ART.banks[id];cf114Blit(ctx,id,cf114Frame(B,s.t,s.life),s.x,s.y);}ctx.restore();
 };
-drawSmokeRings=function(front){const all=_smokeRings;_smokeRings=all.filter(r=>r.angle!=null||!XART.rdy(CF114_ART.banks[cfx114Id('ring',r.size*3.5)].key));try{CFX114.base.ring.apply(this,arguments);}finally{_smokeRings=all;}
+drawSmokeRings=function(front){const all=_smokeRings;_smokeRings=cfx114Keep('ring',all,r=>r.angle!=null||!XART.rdy(CF114_ART.banks[cfx114Id('ring',r.size*3.5)].key));try{CFX114.base.ring.apply(this,arguments);}finally{_smokeRings=all;}
  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.imageSmoothingEnabled=false;
  for(const r of all){if(r.angle!=null||!!r.front!==!!front)continue;const id=cfx114Id('ring',r.size*3.5),B=CF114_ART.banks[id];cf114Blit(ctx,id,cf114Frame(B,r.t,r.life),r.x,r.y);}ctx.restore();
 };
-drawShockRings=function(){const all=shockRings;shockRings=all.filter(s=>s.fam!=='nsr_fire'||!XART.rdy(CF114_ART.banks[cfx114Id('ring',s.r1*2.4)].key));try{CFX114.base.shock.apply(this,arguments);}finally{shockRings=all;}
+drawShockRings=function(){const all=shockRings;shockRings=cfx114Keep('shock',all,s=>s.fam!=='nsr_fire'||!XART.rdy(CF114_ART.banks[cfx114Id('ring',s.r1*2.4)].key));try{CFX114.base.shock.apply(this,arguments);}finally{shockRings=all;}
  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.imageSmoothingEnabled=false;
  for(const s of all){if(s.fam!=='nsr_fire')continue;const id=cfx114Id('ring',s.r1*2.4),B=CF114_ART.banks[id];cf114Blit(ctx,id,cf114Frame(B,s.t,s.life),s.x,s.y);}ctx.restore();
 };
@@ -95,12 +100,12 @@ function cfx114AtomicHot(f,p){const B=CF114_ART.banks[f._cf114Atomic],frame=cf11
  return((x-64)/rx)**2+((y-capY)/ry)**2<=1||frame>=5&&Math.abs(x-64)<10&&y>capY+ry*.5&&y<102;
 }
 ca111HazardTouches=function(f,p){return f?._cf114Atomic?CFX114.base.atomicHit.apply(this,arguments)&&cfx114AtomicHot(f,p):CFX114.base.atomicHit.apply(this,arguments);};
-drawNavalFlashes=function(){const all=CA111.fx;CA111.fx=all.filter(f=>!f._cf114Atomic);try{CFX114.base.flashes.apply(this,arguments);}finally{CA111.fx=all;}
+drawNavalFlashes=function(){const all=CA111.fx;CA111.fx=cfx114Keep('naval',all,f=>!f._cf114Atomic);try{CFX114.base.flashes.apply(this,arguments);}finally{CA111.fx=all;}
  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.imageSmoothingEnabled=false;
  for(const f of all)if(f._cf114Atomic){const B=CF114_ART.banks[f._cf114Atomic];cf114Blit(ctx,f._cf114Atomic,cf114Frame(B,f.t,f.life),f.x,f.y,[B.cw/2,B.ch/2]);}ctx.restore();
 };
 function cfx114NewPickup(p){return spaceWeaponsActive()&&['crate','weapon'].includes(p.kind)&&[3,4].includes(p.spaceType);}
-drawPowerups=function(){const all=powerups;powerups=all.filter(p=>!cfx114NewPickup(p));try{CFX114.base.powerups.apply(this,arguments);}finally{powerups=all;}
+drawPowerups=function(){const all=powerups;powerups=cfx114Keep('pickup',all,p=>!cfx114NewPickup(p));try{CFX114.base.powerups.apply(this,arguments);}finally{powerups=all;}
  ctx.save();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.imageSmoothingEnabled=false;
  for(const p of all){if(p.dead||!cfx114NewPickup(p))continue;const family=sa114Family(p.spaceType),lv=spacePickupLevel(p.spaceType),size=p.kind==='crate'?40:36;
   const id=family+'_icon_'+lv+'_'+(p.kind==='crate'&&p.flash>0?'hit':size),yy=p.y+Math.sin((p.t||0)*2.4)*2;cf114Blit(ctx,id,0,p.x,yy);}

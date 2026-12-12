@@ -33,7 +33,9 @@ function v31Blit(B,f,a,x,y,size,tint=null,alpha=1){
  const cell=!tint&&v31PageCell(B,col,row);
  if(!cell&&!XART.rdy(B.key))return false;
  const [im,sx,sy]=cell||[tint?xartTint(B.key,tint,1):XART.get(B.key),col*c,row*c];
- ctx.save();ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,sx,sy,c,c,x-size/2,y-size/2,size,size);ctx.restore();return true;
+ /* perf (1211): set/reset alpha+smoothing instead of save/restore per blit */
+ const ga=ctx.globalAlpha,sm=ctx.imageSmoothingEnabled;ctx.globalAlpha=ga*alpha;ctx.imageSmoothingEnabled=false;
+ try{ctx.drawImage(im,sx,sy,c,c,x-size/2,y-size/2,size,size);}finally{ctx.globalAlpha=ga;ctx.imageSmoothingEnabled=sm;}return true;
 }
 function v31Size(e){const M=v31Model(e);return Math.max(e.w,e.h)*(M.banks.heading?.cell||M.banks.sequence?.cell||M.banks.spin.cell)/M.span;}
 function v31Point(e,p,angle=null){const A=e._v31,M=v31Model(e),cell=M.banks.heading?.cell||M.banks.sequence?.cell||192,

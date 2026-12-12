@@ -35,7 +35,8 @@ const CG = {
     rage:    ['#fff6b0', '#ffd040', '#ffa030', '#ff6a18', '#ff3a10', '#d81808'],   /* no dark reds: added over blue space they read purple */
     hit:     ['#ffffff', '#ffffff', '#ffe0e0'],
   },
-  cache: new Map(), wm: new WeakMap(), wmE: new WeakMap(), base: null,
+  cache: new Map(), cacheL: new Map(), cacheE: new Map(),   /* perf (1211): rings / lit / emissive each keep their own cache, so the three never evict each other */
+  wm: new WeakMap(), wmE: new WeakMap(), base: null,
   corePal: ['#b4f4ff', '#58d4ff', '#2a98ff', '#1a64e6', '#1040b0'],   /* core rings, innermost first */ under: null, body: null, prev: {}, events: [],
 };
 function cgWarm() { return true; }   /* nothing to load: every glow is traced from his own plates */
@@ -62,6 +63,19 @@ function cgActive(b) {
  * neighbours. Ring r is d(r) minus d(r-1), filled with one flat colour: a hard
  * one-pixel step, never a gradient. */
 function cgCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+/* perf (1211): intermediate canvases (dilation steps, masks, the per-frame glint band) are reused scratch
+ * slots instead of new canvases every trace. A slot comes back cleared, in a fresh context's state. */
+const CG_SCRATCH = [];
+function cgScratch(i, w, h) {
+  let c = CG_SCRATCH[i];
+  if (!c) c = CG_SCRATCH[i] = document.createElement('canvas');
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; return c; }   /* resizing resets it */
+  const g = c.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  g.filter = 'none'; g.imageSmoothingEnabled = true; g.fillStyle = '#000000';
+  g.clearRect(0, 0, w, h);
+  return c;
+}
 const CG_N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 function cgRings(im, sx, sy, sw, sh, pal, keyId) {
   if (keyId && !XART.rdy(keyId)) keyId = null;
@@ -73,12 +87,12 @@ function cgRings(im, sx, sy, sw, sh, pal, keyId) {
   const wk = sx + ',' + sy + ',' + sw + ',' + sh + '|' + pal.join();
   if (!ck) { const e = CG.wm.get(im); if (e && e.k === wk && efxClock - e.t < .25 && efxClock >= e.t) return e.v; }
   const W = Math.ceil(sw) + P * 2, H = Math.ceil(sh) + P * 2;
-  let d = cgCanvas(W, H), g = d.getContext('2d');
+  let d = cgScratch(0, W, H), g = d.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.drawImage(im, sx, sy, sw, sh, P, P, sw, sh);
   const rings = [];
   for (let r = 0; r < pal.length; ++r) {
-    const nd = cgCanvas(W, H), ng = nd.getContext('2d');
+    const nd = cgScratch((r + 1) % 2, W, H), ng = nd.getContext('2d');
     ng.imageSmoothingEnabled = false;
     for (const [dx, dy] of CG_N8) ng.drawImage(d, dx, dy);
     ng.drawImage(d, 0, 0);
@@ -98,7 +112,7 @@ function cgRings(im, sx, sy, sw, sh, pal, keyId) {
 /* A white silhouette of the plate clipped to a horizontal band: the plating
  * sweep and the chrome glint. */
 function cgBand(im, sx, sy, sw, sh, y0, y1) {
-  const c = cgCanvas(Math.ceil(sw), Math.ceil(sh)), g = c.getContext('2d');
+  const c = cgScratch(6, Math.ceil(sw), Math.ceil(sh)), g = c.getContext('2d');   /* drawn at once by the caller */
   g.imageSmoothingEnabled = false;
   g.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
   g.globalCompositeOperation = 'source-in';
@@ -171,12 +185,12 @@ function cgUnder(b, M, im, sx, sy, sw, sh, dx, dy, dw, dh) {
 /* His armour lit from within: the plate's own silhouette in one colour, added. */
 function cgLit(im, sx, sy, sw, sh, col, keyId) {
   const ck = keyId ? 'L|' + keyId + '|' + sx + ',' + sy + ',' + sw + ',' + sh + '|' + col : null;
-  if (ck && CG.cache.has(ck)) return CG.cache.get(ck);
+  if (ck && CG.cacheL.has(ck)) { const v = CG.cacheL.get(ck); CG.cacheL.delete(ck); CG.cacheL.set(ck, v); return v; }
   const c = cgCanvas(Math.ceil(sw), Math.ceil(sh)), g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
   g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, sw, sh);
-  if (ck) { CG.cache.set(ck, c); if (CG.cache.size > 64) CG.cache.delete(CG.cache.keys().next().value); }
+  if (ck) { CG.cacheL.set(ck, c); if (CG.cacheL.size > 64) CG.cacheL.delete(CG.cacheL.keys().next().value); }
   return c;
 }
 
@@ -215,10 +229,10 @@ function cgLit(im, sx, sy, sw, sh, col, keyId) {
 function cgEmissive(im, sx, sy, sw, sh, keyId) {
   if (keyId && !XART.rdy(keyId)) keyId = null;
   const ck = keyId ? 'E|' + keyId + '|' + sx + ',' + sy + ',' + sw + ',' + sh : null;
-  if (ck && CG.cache.has(ck)) return CG.cache.get(ck);
+  if (ck && CG.cacheE.has(ck)) { const v = CG.cacheE.get(ck); CG.cacheE.delete(ck); CG.cacheE.set(ck, v); return v; }
   if (!ck) { const e = CG.wmE.get(im); if (e && efxClock - e.t < .25 && efxClock >= e.t) return e.v; }
   const P = 7, W = Math.ceil(sw) + P * 2, H = Math.ceil(sh) + P * 2;
-  const m = cgCanvas(W, H), g = m.getContext('2d');
+  const m = cgScratch(2, W, H), g = m.getContext('2d');   /* the mask: only read while tracing below */
   g.imageSmoothingEnabled = false;
   g.filter = 'url(#cg25emit)';
   g.drawImage(im, sx, sy, sw, sh, P, P, sw, sh);
@@ -228,11 +242,11 @@ function cgEmissive(im, sx, sy, sw, sh, keyId) {
   {
     let grow = m;
     for (let r = 0; r < 3; ++r) {
-      const nd = cgCanvas(W, H), ng = nd.getContext('2d');
+      const nd = cgScratch(3 + r % 2, W, H), ng = nd.getContext('2d');
       for (const [dx, dy] of CG_N8) ng.drawImage(grow, dx, dy);
       ng.drawImage(grow, 0, 0); grow = nd;
     }
-    const hb = cgCanvas(W, H), bg = hb.getContext('2d');
+    const hb = cgScratch(5, W, H), bg = hb.getContext('2d');
     bg.imageSmoothingEnabled = false;
     bg.filter = 'url(#cg25bright)'; bg.drawImage(im, sx, sy, sw, sh, P, P, sw, sh); bg.filter = 'none';
     bg.globalCompositeOperation = 'destination-in'; bg.drawImage(grow, 0, 0);
@@ -242,7 +256,7 @@ function cgEmissive(im, sx, sy, sw, sh, keyId) {
   const rings = [];
   let d = m;
   for (let r = 0; r < CG.corePal.length; ++r) {
-    const nd = cgCanvas(W, H), ng = nd.getContext('2d');
+    const nd = cgScratch(3 + r % 2, W, H), ng = nd.getContext('2d');
     ng.imageSmoothingEnabled = false;
     for (const [dx, dy] of CG_N8) ng.drawImage(d, dx, dy);
     ng.drawImage(d, 0, 0);
@@ -272,7 +286,7 @@ function cgEmissive(im, sx, sy, sw, sh, keyId) {
   hrg.globalCompositeOperation = 'destination-in'; hrg.drawImage(m, 0, 0);
   hrg.globalCompositeOperation = 'source-in'; hrg.fillStyle = '#ffffff'; hrg.fillRect(0, 0, W, H);
   const v = { hot, rings, self, dim, heart, pad: P };
-  if (ck) { CG.cache.set(ck, v); if (CG.cache.size > 64) CG.cache.delete(CG.cache.keys().next().value); }
+  if (ck) { CG.cacheE.set(ck, v); if (CG.cacheE.size > 64) CG.cacheE.delete(CG.cacheE.keys().next().value); }
   else CG.wmE.set(im, { t: efxClock, v });
   return v;
 }

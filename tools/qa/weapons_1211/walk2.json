@@ -1,0 +1,5997 @@
+[
+{
+"pk": "axel",
+"w": 0,
+"lv": 1,
+"live": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_1",
+"err": null
+},
+"prev": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 0,
+"lv": 2,
+"live": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_2",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 0,
+"lv": 3,
+"live": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_3",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 0,
+"lv": 4,
+"live": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_4",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 0,
+"lv": 5,
+"live": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_5",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 1,
+"lv": 1,
+"live": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_1",
+"err": null
+},
+"prev": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 1,
+"lv": 2,
+"live": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_2",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 1,
+"lv": 3,
+"live": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_3",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 1,
+"lv": 4,
+"live": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_4",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 1,
+"lv": 5,
+"live": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_5",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 3,
+"lv": 1,
+"live": {
+"s": "beam|2|18|0|1|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_1",
+"err": null
+},
+"prev": {
+"s": "beam|2|18|0|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 3,
+"lv": 2,
+"live": {
+"s": "beam|3|22|0|2|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_2",
+"err": null
+},
+"prev": {
+"s": "beam|3|22|0|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 3,
+"lv": 3,
+"live": {
+"s": "beam|3|26|0|3|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_3",
+"err": null
+},
+"prev": {
+"s": "beam|3|26|0|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 3,
+"lv": 4,
+"live": {
+"s": "beam|4|30|0|4|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_4",
+"err": null
+},
+"prev": {
+"s": "beam|4|30|0|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 3,
+"lv": 5,
+"live": {
+"s": "beam|4|34|0|5|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_5",
+"err": null
+},
+"prev": {
+"s": "beam|4|34|0|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 4,
+"lv": 1,
+"live": {
+"s": "flame|3.6|38|184|1|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_1",
+"err": null
+},
+"prev": {
+"s": "flame|3.6|38|184|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 4,
+"lv": 2,
+"live": {
+"s": "flame|7.2|46|214|2|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_2",
+"err": null
+},
+"prev": {
+"s": "flame|7.2|46|214|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 4,
+"lv": 3,
+"live": {
+"s": "flame|10.5|54|244|3|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_3",
+"err": null
+},
+"prev": {
+"s": "flame|10.5|54|244|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 4,
+"lv": 4,
+"live": {
+"s": "flame|19.5|62|274|4|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_4",
+"err": null
+},
+"prev": {
+"s": "flame|19.5|62|274|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 4,
+"lv": 5,
+"live": {
+"s": "flame|24|70|304|5|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_5",
+"err": null
+},
+"prev": {
+"s": "flame|24|70|304|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 5,
+"lv": 1,
+"live": {
+"s": "orb|7|34|34|1|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_1",
+"err": null
+},
+"prev": {
+"s": "orb|7|34|34|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 5,
+"lv": 2,
+"live": {
+"s": "orb|8.75|34|34|2|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_2",
+"err": null
+},
+"prev": {
+"s": "orb|8.75|34|34|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 5,
+"lv": 3,
+"live": {
+"s": "orb|10.5|34|34|3|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_3",
+"err": null
+},
+"prev": {
+"s": "orb|10.5|34|34|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 5,
+"lv": 4,
+"live": {
+"s": "orb|12.25|34|34|4|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_4",
+"err": null
+},
+"prev": {
+"s": "orb|12.25|34|34|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 5,
+"lv": 5,
+"live": {
+"s": "orb|14|34|34|5|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_5",
+"err": null
+},
+"prev": {
+"s": "orb|14|34|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 6,
+"lv": 1,
+"live": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_1",
+"err": null
+},
+"prev": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 6,
+"lv": 2,
+"live": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_2",
+"err": null
+},
+"prev": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 6,
+"lv": 3,
+"live": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_3",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 6,
+"lv": 4,
+"live": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_4",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 6,
+"lv": 5,
+"live": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_5",
+"err": null
+},
+"prev": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 7,
+"lv": 1,
+"live": {
+"s": "mg|4.05|7|26|1|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_1",
+"err": null
+},
+"prev": {
+"s": "mg|4.05|7|26|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 7,
+"lv": 2,
+"live": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_2",
+"err": null
+},
+"prev": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 7,
+"lv": 3,
+"live": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_3",
+"err": null
+},
+"prev": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 7,
+"lv": 4,
+"live": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_4",
+"err": null
+},
+"prev": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "axel",
+"w": 7,
+"lv": 5,
+"live": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_5",
+"err": null
+},
+"prev": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 0,
+"lv": 1,
+"live": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_1",
+"err": null
+},
+"prev": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 0,
+"lv": 2,
+"live": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_2",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 0,
+"lv": 3,
+"live": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_3",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 0,
+"lv": 4,
+"live": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_4",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 0,
+"lv": 5,
+"live": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_5",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 1,
+"lv": 1,
+"live": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_1",
+"err": null
+},
+"prev": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 1,
+"lv": 2,
+"live": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_2",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 1,
+"lv": 3,
+"live": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_3",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 1,
+"lv": 4,
+"live": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_4",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 1,
+"lv": 5,
+"live": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_5",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 3,
+"lv": 1,
+"live": {
+"s": "beam|2|18|0|1|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_1",
+"err": null
+},
+"prev": {
+"s": "beam|2|18|0|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 3,
+"lv": 2,
+"live": {
+"s": "beam|3|22|0|2|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_2",
+"err": null
+},
+"prev": {
+"s": "beam|3|22|0|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 3,
+"lv": 3,
+"live": {
+"s": "beam|3|26|0|3|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_3",
+"err": null
+},
+"prev": {
+"s": "beam|3|26|0|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 3,
+"lv": 4,
+"live": {
+"s": "beam|4|30|0|4|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_4",
+"err": null
+},
+"prev": {
+"s": "beam|4|30|0|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 3,
+"lv": 5,
+"live": {
+"s": "beam|4|34|0|5|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_5",
+"err": null
+},
+"prev": {
+"s": "beam|4|34|0|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 4,
+"lv": 1,
+"live": {
+"s": "flame|3.6|38|184|1|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_1",
+"err": null
+},
+"prev": {
+"s": "flame|3.6|38|184|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 4,
+"lv": 2,
+"live": {
+"s": "flame|7.2|46|214|2|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_2",
+"err": null
+},
+"prev": {
+"s": "flame|7.2|46|214|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 4,
+"lv": 3,
+"live": {
+"s": "flame|10.5|54|244|3|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_3",
+"err": null
+},
+"prev": {
+"s": "flame|10.5|54|244|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 4,
+"lv": 4,
+"live": {
+"s": "flame|19.5|62|274|4|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_4",
+"err": null
+},
+"prev": {
+"s": "flame|19.5|62|274|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 4,
+"lv": 5,
+"live": {
+"s": "flame|24|70|304|5|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_5",
+"err": null
+},
+"prev": {
+"s": "flame|24|70|304|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 5,
+"lv": 1,
+"live": {
+"s": "orb|7|34|34|1|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_1",
+"err": null
+},
+"prev": {
+"s": "orb|7|34|34|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 5,
+"lv": 2,
+"live": {
+"s": "orb|8.75|34|34|2|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_2",
+"err": null
+},
+"prev": {
+"s": "orb|8.75|34|34|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 5,
+"lv": 3,
+"live": {
+"s": "orb|10.5|34|34|3|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_3",
+"err": null
+},
+"prev": {
+"s": "orb|10.5|34|34|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 5,
+"lv": 4,
+"live": {
+"s": "orb|12.25|34|34|4|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_4",
+"err": null
+},
+"prev": {
+"s": "orb|12.25|34|34|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 5,
+"lv": 5,
+"live": {
+"s": "orb|14|34|34|5|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_5",
+"err": null
+},
+"prev": {
+"s": "orb|14|34|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 6,
+"lv": 1,
+"live": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_1",
+"err": null
+},
+"prev": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 6,
+"lv": 2,
+"live": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_2",
+"err": null
+},
+"prev": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 6,
+"lv": 3,
+"live": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_3",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 6,
+"lv": 4,
+"live": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_4",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 6,
+"lv": 5,
+"live": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_5",
+"err": null
+},
+"prev": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 7,
+"lv": 1,
+"live": {
+"s": "mg|4.05|7|26|1|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_1",
+"err": null
+},
+"prev": {
+"s": "mg|4.05|7|26|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 7,
+"lv": 2,
+"live": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_2",
+"err": null
+},
+"prev": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 7,
+"lv": 3,
+"live": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_3",
+"err": null
+},
+"prev": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 7,
+"lv": 4,
+"live": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_4",
+"err": null
+},
+"prev": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "decker",
+"w": 7,
+"lv": 5,
+"live": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_5",
+"err": null
+},
+"prev": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 0,
+"lv": 1,
+"live": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_1",
+"err": null
+},
+"prev": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 0,
+"lv": 2,
+"live": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_2",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 0,
+"lv": 3,
+"live": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_3",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 0,
+"lv": 4,
+"live": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_4",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 0,
+"lv": 5,
+"live": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_5",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 1,
+"lv": 1,
+"live": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_1",
+"err": null
+},
+"prev": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 1,
+"lv": 2,
+"live": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_2",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 1,
+"lv": 3,
+"live": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_3",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 1,
+"lv": 4,
+"live": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_4",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 1,
+"lv": 5,
+"live": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_5",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 3,
+"lv": 1,
+"live": {
+"s": "mavlaser|0.62|9|27|1|;mavlaser|0.62|9|27|1|;mavlaser|0.62|9|27|1|",
+"held": "mavhoming",
+"name": "HOMING LANCES",
+"icon": "micon_maverick_laser_1",
+"err": null
+},
+"prev": {
+"s": "mavlaser|0.62|9|27|1|;mavlaser|0.62|9|27|1|;mavlaser|0.62|9|27|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 3,
+"lv": 2,
+"live": {
+"s": "mavlaser|1.55|10|30|2|;mavlaser|1.55|10|30|2|;mavlaser|1.55|10|30|2|;mavlaser|1.55|10|30|2|",
+"held": "mavhoming",
+"name": "HOMING LANCES",
+"icon": "micon_maverick_laser_2",
+"err": null
+},
+"prev": {
+"s": "mavlaser|1.55|10|30|2|;mavlaser|1.55|10|30|2|;mavlaser|1.55|10|30|2|;mavlaser|1.55|10|30|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 3,
+"lv": 3,
+"live": {
+"s": "mavlaser|2.5|11|33|3|;mavlaser|2.5|11|33|3|;mavlaser|2.5|11|33|3|;mavlaser|2.5|11|33|3|;mavlaser|2.5|11|33|3|",
+"held": "mavhoming",
+"name": "HOMING LANCES",
+"icon": "micon_maverick_laser_3",
+"err": null
+},
+"prev": {
+"s": "mavlaser|2.5|11|33|3|;mavlaser|2.5|11|33|3|;mavlaser|2.5|11|33|3|;mavlaser|2.5|11|33|3|;mavlaser|2.5|11|33|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 3,
+"lv": 4,
+"live": {
+"s": "mavlaser|3.65|12|36|4|;mavlaser|3.65|12|36|4|;mavlaser|3.65|12|36|4|;mavlaser|3.65|12|36|4|;mavlaser|3.65|12|36|4|;mavlaser|3.65|12|36|4|",
+"held": "mavhoming",
+"name": "HOMING LANCES",
+"icon": "micon_maverick_laser_4",
+"err": null
+},
+"prev": {
+"s": "mavlaser|3.65|12|36|4|;mavlaser|3.65|12|36|4|;mavlaser|3.65|12|36|4|;mavlaser|3.65|12|36|4|;mavlaser|3.65|12|36|4|;mavlaser|3.65|12|36|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 3,
+"lv": 5,
+"live": {
+"s": "mavlaser|4.8|13|39|5|;mavlaser|4.8|13|39|5|;mavlaser|4.8|13|39|5|;mavlaser|4.8|13|39|5|;mavlaser|4.8|13|39|5|;mavlaser|4.8|13|39|5|;mavlaser|4.8|13|39|5|",
+"held": "mavhoming",
+"name": "HOMING LANCES",
+"icon": "micon_maverick_laser_5",
+"err": null
+},
+"prev": {
+"s": "mavlaser|4.8|13|39|5|;mavlaser|4.8|13|39|5|;mavlaser|4.8|13|39|5|;mavlaser|4.8|13|39|5|;mavlaser|4.8|13|39|5|;mavlaser|4.8|13|39|5|;mavlaser|4.8|13|39|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 4,
+"lv": 1,
+"live": {
+"s": "flame|3.6|38|184|1|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_1",
+"err": null
+},
+"prev": {
+"s": "flame|3.6|38|184|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 4,
+"lv": 2,
+"live": {
+"s": "flame|7.2|46|214|2|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_2",
+"err": null
+},
+"prev": {
+"s": "flame|7.2|46|214|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 4,
+"lv": 3,
+"live": {
+"s": "flame|10.5|54|244|3|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_3",
+"err": null
+},
+"prev": {
+"s": "flame|10.5|54|244|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 4,
+"lv": 4,
+"live": {
+"s": "flame|19.5|62|274|4|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_4",
+"err": null
+},
+"prev": {
+"s": "flame|19.5|62|274|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 4,
+"lv": 5,
+"live": {
+"s": "flame|24|70|304|5|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_5",
+"err": null
+},
+"prev": {
+"s": "flame|24|70|304|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 5,
+"lv": 1,
+"live": {
+"s": "orb|7|34|34|1|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_1",
+"err": null
+},
+"prev": {
+"s": "orb|7|34|34|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 5,
+"lv": 2,
+"live": {
+"s": "orb|8.75|34|34|2|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_2",
+"err": null
+},
+"prev": {
+"s": "orb|8.75|34|34|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 5,
+"lv": 3,
+"live": {
+"s": "orb|10.5|34|34|3|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_3",
+"err": null
+},
+"prev": {
+"s": "orb|10.5|34|34|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 5,
+"lv": 4,
+"live": {
+"s": "orb|12.25|34|34|4|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_4",
+"err": null
+},
+"prev": {
+"s": "orb|12.25|34|34|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 5,
+"lv": 5,
+"live": {
+"s": "orb|14|34|34|5|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_5",
+"err": null
+},
+"prev": {
+"s": "orb|14|34|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 6,
+"lv": 1,
+"live": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_1",
+"err": null
+},
+"prev": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 6,
+"lv": 2,
+"live": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_2",
+"err": null
+},
+"prev": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 6,
+"lv": 3,
+"live": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_3",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 6,
+"lv": 4,
+"live": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_4",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 6,
+"lv": 5,
+"live": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_5",
+"err": null
+},
+"prev": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 7,
+"lv": 1,
+"live": {
+"s": "mg|4.05|7|26|1|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_1",
+"err": null
+},
+"prev": {
+"s": "mg|4.05|7|26|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 7,
+"lv": 2,
+"live": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_2",
+"err": null
+},
+"prev": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 7,
+"lv": 3,
+"live": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_3",
+"err": null
+},
+"prev": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 7,
+"lv": 4,
+"live": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_4",
+"err": null
+},
+"prev": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick",
+"w": 7,
+"lv": 5,
+"live": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_5",
+"err": null
+},
+"prev": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 0,
+"lv": 1,
+"live": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_1",
+"err": null
+},
+"prev": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 0,
+"lv": 2,
+"live": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_2",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 0,
+"lv": 3,
+"live": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_3",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 0,
+"lv": 4,
+"live": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_4",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 0,
+"lv": 5,
+"live": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_5",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 1,
+"lv": 1,
+"live": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_1",
+"err": null
+},
+"prev": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 1,
+"lv": 2,
+"live": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_2",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 1,
+"lv": 3,
+"live": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_3",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 1,
+"lv": 4,
+"live": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_4",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 1,
+"lv": 5,
+"live": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_5",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 3,
+"lv": 1,
+"live": {
+"s": "beam|2|18|0|1|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_1",
+"err": null
+},
+"prev": {
+"s": "beam|2|18|0|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 3,
+"lv": 2,
+"live": {
+"s": "beam|3|22|0|2|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_2",
+"err": null
+},
+"prev": {
+"s": "beam|3|22|0|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 3,
+"lv": 3,
+"live": {
+"s": "beam|3|26|0|3|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_3",
+"err": null
+},
+"prev": {
+"s": "beam|3|26|0|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 3,
+"lv": 4,
+"live": {
+"s": "beam|4|30|0|4|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_4",
+"err": null
+},
+"prev": {
+"s": "beam|4|30|0|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 3,
+"lv": 5,
+"live": {
+"s": "beam|4|34|0|5|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_5",
+"err": null
+},
+"prev": {
+"s": "beam|4|34|0|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 4,
+"lv": 1,
+"live": {
+"s": "flame|3.6|38|184|1|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_1",
+"err": null
+},
+"prev": {
+"s": "flame|3.6|38|184|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 4,
+"lv": 2,
+"live": {
+"s": "flame|7.2|46|214|2|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_2",
+"err": null
+},
+"prev": {
+"s": "flame|7.2|46|214|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 4,
+"lv": 3,
+"live": {
+"s": "flame|10.5|54|244|3|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_3",
+"err": null
+},
+"prev": {
+"s": "flame|10.5|54|244|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 4,
+"lv": 4,
+"live": {
+"s": "flame|19.5|62|274|4|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_4",
+"err": null
+},
+"prev": {
+"s": "flame|19.5|62|274|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 4,
+"lv": 5,
+"live": {
+"s": "flame|24|70|304|5|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_5",
+"err": null
+},
+"prev": {
+"s": "flame|24|70|304|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 5,
+"lv": 1,
+"live": {
+"s": "orb|7|34|34|1|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_1",
+"err": null
+},
+"prev": {
+"s": "orb|7|34|34|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 5,
+"lv": 2,
+"live": {
+"s": "orb|8.75|34|34|2|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_2",
+"err": null
+},
+"prev": {
+"s": "orb|8.75|34|34|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 5,
+"lv": 3,
+"live": {
+"s": "orb|10.5|34|34|3|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_3",
+"err": null
+},
+"prev": {
+"s": "orb|10.5|34|34|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 5,
+"lv": 4,
+"live": {
+"s": "orb|12.25|34|34|4|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_4",
+"err": null
+},
+"prev": {
+"s": "orb|12.25|34|34|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 5,
+"lv": 5,
+"live": {
+"s": "orb|14|34|34|5|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_5",
+"err": null
+},
+"prev": {
+"s": "orb|14|34|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 6,
+"lv": 1,
+"live": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_1",
+"err": null
+},
+"prev": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 6,
+"lv": 2,
+"live": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_2",
+"err": null
+},
+"prev": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 6,
+"lv": 3,
+"live": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_3",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 6,
+"lv": 4,
+"live": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_4",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 6,
+"lv": 5,
+"live": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_5",
+"err": null
+},
+"prev": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 7,
+"lv": 1,
+"live": {
+"s": "mg|4.05|7|26|1|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_1",
+"err": null
+},
+"prev": {
+"s": "mg|4.05|7|26|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 7,
+"lv": 2,
+"live": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_2",
+"err": null
+},
+"prev": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 7,
+"lv": 3,
+"live": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_3",
+"err": null
+},
+"prev": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 7,
+"lv": 4,
+"live": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_4",
+"err": null
+},
+"prev": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer",
+"w": 7,
+"lv": 5,
+"live": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_5",
+"err": null
+},
+"prev": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 0,
+"lv": 1,
+"live": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_1",
+"err": null
+},
+"prev": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 0,
+"lv": 2,
+"live": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_2",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 0,
+"lv": 3,
+"live": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_3",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 0,
+"lv": 4,
+"live": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_4",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 0,
+"lv": 5,
+"live": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_5",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 1,
+"lv": 1,
+"live": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_1",
+"err": null
+},
+"prev": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 1,
+"lv": 2,
+"live": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_2",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 1,
+"lv": 3,
+"live": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_3",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 1,
+"lv": 4,
+"live": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_4",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 1,
+"lv": 5,
+"live": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_5",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 3,
+"lv": 1,
+"live": {
+"s": "beam|2|18|0|1|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_1",
+"err": null
+},
+"prev": {
+"s": "beam|2|18|0|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 3,
+"lv": 2,
+"live": {
+"s": "beam|3|22|0|2|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_2",
+"err": null
+},
+"prev": {
+"s": "beam|3|22|0|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 3,
+"lv": 3,
+"live": {
+"s": "beam|3|26|0|3|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_3",
+"err": null
+},
+"prev": {
+"s": "beam|3|26|0|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 3,
+"lv": 4,
+"live": {
+"s": "beam|4|30|0|4|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_4",
+"err": null
+},
+"prev": {
+"s": "beam|4|30|0|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 3,
+"lv": 5,
+"live": {
+"s": "beam|4|34|0|5|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_5",
+"err": null
+},
+"prev": {
+"s": "beam|4|34|0|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 4,
+"lv": 1,
+"live": {
+"s": "flame|3.6|38|184|1|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_1",
+"err": null
+},
+"prev": {
+"s": "flame|3.6|38|184|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 4,
+"lv": 2,
+"live": {
+"s": "flame|7.2|46|214|2|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_2",
+"err": null
+},
+"prev": {
+"s": "flame|7.2|46|214|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 4,
+"lv": 3,
+"live": {
+"s": "flame|10.5|54|244|3|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_3",
+"err": null
+},
+"prev": {
+"s": "flame|10.5|54|244|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 4,
+"lv": 4,
+"live": {
+"s": "flame|19.5|62|274|4|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_4",
+"err": null
+},
+"prev": {
+"s": "flame|19.5|62|274|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 4,
+"lv": 5,
+"live": {
+"s": "flame|24|70|304|5|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_5",
+"err": null
+},
+"prev": {
+"s": "flame|24|70|304|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 5,
+"lv": 1,
+"live": {
+"s": "orb|7|34|34|1|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_1",
+"err": null
+},
+"prev": {
+"s": "orb|7|34|34|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 5,
+"lv": 2,
+"live": {
+"s": "orb|8.75|34|34|2|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_2",
+"err": null
+},
+"prev": {
+"s": "orb|8.75|34|34|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 5,
+"lv": 3,
+"live": {
+"s": "orb|10.5|34|34|3|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_3",
+"err": null
+},
+"prev": {
+"s": "orb|10.5|34|34|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 5,
+"lv": 4,
+"live": {
+"s": "orb|12.25|34|34|4|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_4",
+"err": null
+},
+"prev": {
+"s": "orb|12.25|34|34|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 5,
+"lv": 5,
+"live": {
+"s": "orb|14|34|34|5|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_5",
+"err": null
+},
+"prev": {
+"s": "orb|14|34|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 6,
+"lv": 1,
+"live": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_1",
+"err": null
+},
+"prev": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 6,
+"lv": 2,
+"live": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_2",
+"err": null
+},
+"prev": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 6,
+"lv": 3,
+"live": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_3",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 6,
+"lv": 4,
+"live": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_4",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 6,
+"lv": 5,
+"live": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_5",
+"err": null
+},
+"prev": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 7,
+"lv": 1,
+"live": {
+"s": "mg|4.05|7|26|1|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_1",
+"err": null
+},
+"prev": {
+"s": "mg|4.05|7|26|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 7,
+"lv": 2,
+"live": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_2",
+"err": null
+},
+"prev": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 7,
+"lv": 3,
+"live": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_3",
+"err": null
+},
+"prev": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 7,
+"lv": 4,
+"live": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_4",
+"err": null
+},
+"prev": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "juggernaut",
+"w": 7,
+"lv": 5,
+"live": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_5",
+"err": null
+},
+"prev": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 0,
+"lv": 1,
+"live": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_1",
+"err": null
+},
+"prev": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 0,
+"lv": 2,
+"live": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_2",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 0,
+"lv": 3,
+"live": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_3",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 0,
+"lv": 4,
+"live": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_4",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 0,
+"lv": 5,
+"live": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_5",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 1,
+"lv": 1,
+"live": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_1",
+"err": null
+},
+"prev": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 1,
+"lv": 2,
+"live": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_2",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 1,
+"lv": 3,
+"live": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_3",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 1,
+"lv": 4,
+"live": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_4",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 1,
+"lv": 5,
+"live": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_5",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 3,
+"lv": 1,
+"live": {
+"s": "beam|2|18|0|1|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_1",
+"err": null
+},
+"prev": {
+"s": "beam|2|18|0|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 3,
+"lv": 2,
+"live": {
+"s": "beam|3|22|0|2|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_2",
+"err": null
+},
+"prev": {
+"s": "beam|3|22|0|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 3,
+"lv": 3,
+"live": {
+"s": "beam|3|26|0|3|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_3",
+"err": null
+},
+"prev": {
+"s": "beam|3|26|0|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 3,
+"lv": 4,
+"live": {
+"s": "beam|4|30|0|4|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_4",
+"err": null
+},
+"prev": {
+"s": "beam|4|30|0|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 3,
+"lv": 5,
+"live": {
+"s": "beam|4|34|0|5|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_5",
+"err": null
+},
+"prev": {
+"s": "beam|4|34|0|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 4,
+"lv": 1,
+"live": {
+"s": "flame|3.6|38|184|1|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_1",
+"err": null
+},
+"prev": {
+"s": "flame|3.6|38|184|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 4,
+"lv": 2,
+"live": {
+"s": "flame|7.2|46|214|2|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_2",
+"err": null
+},
+"prev": {
+"s": "flame|7.2|46|214|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 4,
+"lv": 3,
+"live": {
+"s": "flame|10.5|54|244|3|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_3",
+"err": null
+},
+"prev": {
+"s": "flame|10.5|54|244|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 4,
+"lv": 4,
+"live": {
+"s": "flame|19.5|62|274|4|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_4",
+"err": null
+},
+"prev": {
+"s": "flame|19.5|62|274|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 4,
+"lv": 5,
+"live": {
+"s": "flame|24|70|304|5|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_5",
+"err": null
+},
+"prev": {
+"s": "flame|24|70|304|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 5,
+"lv": 1,
+"live": {
+"s": "orb|7|34|34|1|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_1",
+"err": null
+},
+"prev": {
+"s": "orb|7|34|34|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 5,
+"lv": 2,
+"live": {
+"s": "orb|8.75|34|34|2|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_2",
+"err": null
+},
+"prev": {
+"s": "orb|8.75|34|34|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 5,
+"lv": 3,
+"live": {
+"s": "orb|10.5|34|34|3|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_3",
+"err": null
+},
+"prev": {
+"s": "orb|10.5|34|34|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 5,
+"lv": 4,
+"live": {
+"s": "orb|12.25|34|34|4|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_4",
+"err": null
+},
+"prev": {
+"s": "orb|12.25|34|34|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 5,
+"lv": 5,
+"live": {
+"s": "orb|14|34|34|5|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_5",
+"err": null
+},
+"prev": {
+"s": "orb|14|34|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 6,
+"lv": 1,
+"live": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_1",
+"err": null
+},
+"prev": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 6,
+"lv": 2,
+"live": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_2",
+"err": null
+},
+"prev": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 6,
+"lv": 3,
+"live": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_3",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 6,
+"lv": 4,
+"live": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_4",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 6,
+"lv": 5,
+"live": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_5",
+"err": null
+},
+"prev": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 7,
+"lv": 1,
+"live": {
+"s": "mg|4.05|7|26|1|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_1",
+"err": null
+},
+"prev": {
+"s": "mg|4.05|7|26|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 7,
+"lv": 2,
+"live": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_2",
+"err": null
+},
+"prev": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 7,
+"lv": 3,
+"live": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_3",
+"err": null
+},
+"prev": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 7,
+"lv": 4,
+"live": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_4",
+"err": null
+},
+"prev": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 7,
+"lv": 5,
+"live": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_5",
+"err": null
+},
+"prev": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 8,
+"lv": 1,
+"live": {
+"s": "yuriLightningOrb|6.86|31|31|1|",
+"held": null,
+"name": "LIGHTNING ORB",
+"icon": "micon_lightningorb_1",
+"err": null
+},
+"prev": {
+"s": "yuriLightningOrb|6.86|31|31|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 8,
+"lv": 2,
+"live": {
+"s": "yuriLightningOrb|8.45|34|34|2|",
+"held": null,
+"name": "LIGHTNING ORB",
+"icon": "micon_lightningorb_2",
+"err": null
+},
+"prev": {
+"s": "yuriLightningOrb|8.45|34|34|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 8,
+"lv": 3,
+"live": {
+"s": "yuriLightningOrb|10.03|37|37|3|",
+"held": null,
+"name": "LIGHTNING ORB",
+"icon": "micon_lightningorb_3",
+"err": null
+},
+"prev": {
+"s": "yuriLightningOrb|10.03|37|37|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 8,
+"lv": 4,
+"live": {
+"s": "yuriLightningOrb|11.62|40|40|4|",
+"held": null,
+"name": "LIGHTNING ORB",
+"icon": "micon_lightningorb_4",
+"err": null
+},
+"prev": {
+"s": "yuriLightningOrb|11.62|40|40|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "yuri",
+"w": 8,
+"lv": 5,
+"live": {
+"s": "yuriLightningOrb|13.2|43|43|5|",
+"held": null,
+"name": "LIGHTNING ORB",
+"icon": "micon_lightningorb_5",
+"err": null
+},
+"prev": {
+"s": "yuriLightningOrb|13.2|43|43|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 0,
+"lv": 1,
+"live": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_1",
+"err": null
+},
+"prev": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 0,
+"lv": 2,
+"live": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_2",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 0,
+"lv": 3,
+"live": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_3",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 0,
+"lv": 4,
+"live": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_4",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 0,
+"lv": 5,
+"live": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_5",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 1,
+"lv": 1,
+"live": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_1",
+"err": null
+},
+"prev": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 1,
+"lv": 2,
+"live": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_2",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 1,
+"lv": 3,
+"live": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_3",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 1,
+"lv": 4,
+"live": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_4",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 1,
+"lv": 5,
+"live": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_5",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 3,
+"lv": 1,
+"live": {
+"s": "beam|2|18|0|1|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_1",
+"err": null
+},
+"prev": {
+"s": "beam|2|18|0|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 3,
+"lv": 2,
+"live": {
+"s": "beam|3|22|0|2|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_2",
+"err": null
+},
+"prev": {
+"s": "beam|3|22|0|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 3,
+"lv": 3,
+"live": {
+"s": "beam|3|26|0|3|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_3",
+"err": null
+},
+"prev": {
+"s": "beam|3|26|0|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 3,
+"lv": 4,
+"live": {
+"s": "beam|4|30|0|4|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_4",
+"err": null
+},
+"prev": {
+"s": "beam|4|30|0|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 3,
+"lv": 5,
+"live": {
+"s": "beam|4|34|0|5|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_5",
+"err": null
+},
+"prev": {
+"s": "beam|4|34|0|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 4,
+"lv": 1,
+"live": {
+"s": "flame|3.6|38|184|1|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_1",
+"err": null
+},
+"prev": {
+"s": "flame|3.6|38|184|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 4,
+"lv": 2,
+"live": {
+"s": "flame|7.2|46|214|2|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_2",
+"err": null
+},
+"prev": {
+"s": "flame|7.2|46|214|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 4,
+"lv": 3,
+"live": {
+"s": "flame|10.5|54|244|3|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_3",
+"err": null
+},
+"prev": {
+"s": "flame|10.5|54|244|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 4,
+"lv": 4,
+"live": {
+"s": "flame|19.5|62|274|4|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_4",
+"err": null
+},
+"prev": {
+"s": "flame|19.5|62|274|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 4,
+"lv": 5,
+"live": {
+"s": "flame|24|70|304|5|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_5",
+"err": null
+},
+"prev": {
+"s": "flame|24|70|304|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 5,
+"lv": 1,
+"live": {
+"s": "orb|7|34|34|1|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_1",
+"err": null
+},
+"prev": {
+"s": "orb|7|34|34|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 5,
+"lv": 2,
+"live": {
+"s": "orb|8.75|34|34|2|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_2",
+"err": null
+},
+"prev": {
+"s": "orb|8.75|34|34|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 5,
+"lv": 3,
+"live": {
+"s": "orb|10.5|34|34|3|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_3",
+"err": null
+},
+"prev": {
+"s": "orb|10.5|34|34|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 5,
+"lv": 4,
+"live": {
+"s": "orb|12.25|34|34|4|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_4",
+"err": null
+},
+"prev": {
+"s": "orb|12.25|34|34|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 5,
+"lv": 5,
+"live": {
+"s": "orb|14|34|34|5|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_5",
+"err": null
+},
+"prev": {
+"s": "orb|14|34|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 6,
+"lv": 1,
+"live": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_1",
+"err": null
+},
+"prev": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 6,
+"lv": 2,
+"live": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_2",
+"err": null
+},
+"prev": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 6,
+"lv": 3,
+"live": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_3",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 6,
+"lv": 4,
+"live": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_4",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 6,
+"lv": 5,
+"live": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_5",
+"err": null
+},
+"prev": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 7,
+"lv": 1,
+"live": {
+"s": "mg|4.05|7|26|1|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_1",
+"err": null
+},
+"prev": {
+"s": "mg|4.05|7|26|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 7,
+"lv": 2,
+"live": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_2",
+"err": null
+},
+"prev": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 7,
+"lv": 3,
+"live": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_3",
+"err": null
+},
+"prev": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 7,
+"lv": 4,
+"live": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_4",
+"err": null
+},
+"prev": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "lizzie",
+"w": 7,
+"lv": 5,
+"live": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_5",
+"err": null
+},
+"prev": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 0,
+"lv": 1,
+"live": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_1",
+"err": null
+},
+"prev": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 0,
+"lv": 2,
+"live": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_2",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 0,
+"lv": 3,
+"live": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_3",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 0,
+"lv": 4,
+"live": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_4",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 0,
+"lv": 5,
+"live": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_5",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 1,
+"lv": 1,
+"live": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_1",
+"err": null
+},
+"prev": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 1,
+"lv": 2,
+"live": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_2",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 1,
+"lv": 3,
+"live": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_3",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 1,
+"lv": 4,
+"live": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_4",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 1,
+"lv": 5,
+"live": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_5",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 3,
+"lv": 1,
+"live": {
+"s": "beam|2|18|0|1|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_1",
+"err": null
+},
+"prev": {
+"s": "beam|2|18|0|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 3,
+"lv": 2,
+"live": {
+"s": "beam|3|22|0|2|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_2",
+"err": null
+},
+"prev": {
+"s": "beam|3|22|0|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 3,
+"lv": 3,
+"live": {
+"s": "beam|3|26|0|3|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_3",
+"err": null
+},
+"prev": {
+"s": "beam|3|26|0|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 3,
+"lv": 4,
+"live": {
+"s": "beam|4|30|0|4|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_4",
+"err": null
+},
+"prev": {
+"s": "beam|4|30|0|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 3,
+"lv": 5,
+"live": {
+"s": "beam|4|34|0|5|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_5",
+"err": null
+},
+"prev": {
+"s": "beam|4|34|0|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 4,
+"lv": 1,
+"live": {
+"s": "flame|3.6|38|184|1|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_1",
+"err": null
+},
+"prev": {
+"s": "flame|3.6|38|184|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 4,
+"lv": 2,
+"live": {
+"s": "flame|7.2|46|214|2|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_2",
+"err": null
+},
+"prev": {
+"s": "flame|7.2|46|214|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 4,
+"lv": 3,
+"live": {
+"s": "flame|10.5|54|244|3|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_3",
+"err": null
+},
+"prev": {
+"s": "flame|10.5|54|244|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 4,
+"lv": 4,
+"live": {
+"s": "flame|19.5|62|274|4|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_4",
+"err": null
+},
+"prev": {
+"s": "flame|19.5|62|274|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 4,
+"lv": 5,
+"live": {
+"s": "flame|24|70|304|5|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_5",
+"err": null
+},
+"prev": {
+"s": "flame|24|70|304|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 5,
+"lv": 1,
+"live": {
+"s": "orb|7|34|34|1|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_1",
+"err": null
+},
+"prev": {
+"s": "orb|7|34|34|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 5,
+"lv": 2,
+"live": {
+"s": "orb|8.75|34|34|2|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_2",
+"err": null
+},
+"prev": {
+"s": "orb|8.75|34|34|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 5,
+"lv": 3,
+"live": {
+"s": "orb|10.5|34|34|3|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_3",
+"err": null
+},
+"prev": {
+"s": "orb|10.5|34|34|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 5,
+"lv": 4,
+"live": {
+"s": "orb|12.25|34|34|4|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_4",
+"err": null
+},
+"prev": {
+"s": "orb|12.25|34|34|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 5,
+"lv": 5,
+"live": {
+"s": "orb|14|34|34|5|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_5",
+"err": null
+},
+"prev": {
+"s": "orb|14|34|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 6,
+"lv": 1,
+"live": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_1",
+"err": null
+},
+"prev": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 6,
+"lv": 2,
+"live": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_2",
+"err": null
+},
+"prev": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 6,
+"lv": 3,
+"live": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_3",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 6,
+"lv": 4,
+"live": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_4",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 6,
+"lv": 5,
+"live": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_5",
+"err": null
+},
+"prev": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 7,
+"lv": 1,
+"live": {
+"s": "mg|4.05|7|26|1|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_1",
+"err": null
+},
+"prev": {
+"s": "mg|4.05|7|26|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 7,
+"lv": 2,
+"live": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_2",
+"err": null
+},
+"prev": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 7,
+"lv": 3,
+"live": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_3",
+"err": null
+},
+"prev": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 7,
+"lv": 4,
+"live": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_4",
+"err": null
+},
+"prev": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "falva",
+"w": 7,
+"lv": 5,
+"live": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_5",
+"err": null
+},
+"prev": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 0,
+"lv": 1,
+"live": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_1",
+"err": null
+},
+"prev": {
+"s": "mg|2|4|12|1|;mg|2|4|12|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 0,
+"lv": 2,
+"live": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_2",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|2|;mg|3|4|12|2|;mg|3|4|12|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 0,
+"lv": 3,
+"live": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_3",
+"err": null
+},
+"prev": {
+"s": "mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|;mg|3|4|12|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 0,
+"lv": 4,
+"live": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_4",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|;mg|4|4|12|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 0,
+"lv": 5,
+"live": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"held": null,
+"name": "MACHINE GUN",
+"icon": "micon_mg_5",
+"err": null
+},
+"prev": {
+"s": "mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|;mg|4|4|12|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 1,
+"lv": 1,
+"live": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_1",
+"err": null
+},
+"prev": {
+"s": "spread|2|5|10|1|;spread|2|5|10|1|;spread|2|5|10|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 1,
+"lv": 2,
+"live": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_2",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|;spread|3|5|10|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 1,
+"lv": 3,
+"live": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_3",
+"err": null
+},
+"prev": {
+"s": "spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|;spread|3|5|10|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 1,
+"lv": 4,
+"live": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_4",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|;spread|4|5|10|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 1,
+"lv": 5,
+"live": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"held": null,
+"name": "SPREAD FIRE",
+"icon": "micon_spread_5",
+"err": null
+},
+"prev": {
+"s": "spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|;spread|4|5|10|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 3,
+"lv": 1,
+"live": {
+"s": "beam|2|18|0|1|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_1",
+"err": null
+},
+"prev": {
+"s": "beam|2|18|0|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 3,
+"lv": 2,
+"live": {
+"s": "beam|3|22|0|2|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_2",
+"err": null
+},
+"prev": {
+"s": "beam|3|22|0|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 3,
+"lv": 3,
+"live": {
+"s": "beam|3|26|0|3|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_3",
+"err": null
+},
+"prev": {
+"s": "beam|3|26|0|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 3,
+"lv": 4,
+"live": {
+"s": "beam|4|30|0|4|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_4",
+"err": null
+},
+"prev": {
+"s": "beam|4|30|0|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 3,
+"lv": 5,
+"live": {
+"s": "beam|4|34|0|5|",
+"held": null,
+"name": "LASER",
+"icon": "micon_laser_5",
+"err": null
+},
+"prev": {
+"s": "beam|4|34|0|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 4,
+"lv": 1,
+"live": {
+"s": "flame|3.6|38|184|1|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_1",
+"err": null
+},
+"prev": {
+"s": "flame|3.6|38|184|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 4,
+"lv": 2,
+"live": {
+"s": "flame|7.2|46|214|2|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_2",
+"err": null
+},
+"prev": {
+"s": "flame|7.2|46|214|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 4,
+"lv": 3,
+"live": {
+"s": "flame|10.5|54|244|3|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_3",
+"err": null
+},
+"prev": {
+"s": "flame|10.5|54|244|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 4,
+"lv": 4,
+"live": {
+"s": "flame|19.5|62|274|4|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_4",
+"err": null
+},
+"prev": {
+"s": "flame|19.5|62|274|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 4,
+"lv": 5,
+"live": {
+"s": "flame|24|70|304|5|",
+"held": "flamethrower",
+"name": "FLAMETHROWER",
+"icon": "micon_firewall_5",
+"err": null
+},
+"prev": {
+"s": "flame|24|70|304|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 5,
+"lv": 1,
+"live": {
+"s": "orb|7|34|34|1|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_1",
+"err": null
+},
+"prev": {
+"s": "orb|7|34|34|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 5,
+"lv": 2,
+"live": {
+"s": "orb|8.75|34|34|2|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_2",
+"err": null
+},
+"prev": {
+"s": "orb|8.75|34|34|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 5,
+"lv": 3,
+"live": {
+"s": "orb|10.5|34|34|3|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_3",
+"err": null
+},
+"prev": {
+"s": "orb|10.5|34|34|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 5,
+"lv": 4,
+"live": {
+"s": "orb|12.25|34|34|4|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_4",
+"err": null
+},
+"prev": {
+"s": "orb|12.25|34|34|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 5,
+"lv": 5,
+"live": {
+"s": "orb|14|34|34|5|",
+"held": "iceorb",
+"name": "ICE ORB",
+"icon": "micon_iceorb_5",
+"err": null
+},
+"prev": {
+"s": "orb|14|34|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 6,
+"lv": 1,
+"live": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_1",
+"err": null
+},
+"prev": {
+"s": "lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|;lasermist|2.55|11|27|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 6,
+"lv": 2,
+"live": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_2",
+"err": null
+},
+"prev": {
+"s": "lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|;lasermist|3.3|12|30|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 6,
+"lv": 3,
+"live": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_3",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|;lasermist|4.05|13|33|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 6,
+"lv": 4,
+"live": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_4",
+"err": null
+},
+"prev": {
+"s": "lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|;lasermist|4.8|14|36|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 6,
+"lv": 5,
+"live": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"held": null,
+"name": "LASER MIST",
+"icon": "micon_lasermist_5",
+"err": null
+},
+"prev": {
+"s": "lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|;lasermist|5.55|16|39|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 7,
+"lv": 1,
+"live": {
+"s": "mg|4.05|7|26|1|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_1",
+"err": null
+},
+"prev": {
+"s": "mg|4.05|7|26|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 7,
+"lv": 2,
+"live": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_2",
+"err": null
+},
+"prev": {
+"s": "mg|3.6|8|28|2|;mg|3.6|8|28|2|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 7,
+"lv": 3,
+"live": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_3",
+"err": null
+},
+"prev": {
+"s": "mg|4.7|8|30|3|;mg|4.7|8|30|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 7,
+"lv": 4,
+"live": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_4",
+"err": null
+},
+"prev": {
+"s": "mg|7.05|9|32|4|;mg|7.05|9|32|4|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "cole",
+"w": 7,
+"lv": 5,
+"live": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"held": null,
+"name": "CHAINGUN",
+"icon": "micon_chaingun_5",
+"err": null
+},
+"prev": {
+"s": "mg|9.07|9|34|5|;mg|9.07|9|34|5|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "freezer-s4",
+"w": 5,
+"lv": 1,
+"wv": "fireice",
+"elem": null,
+"live": {
+"s": "orb|8|34|34|1|",
+"held": "fireice",
+"name": "THERMOSHOCK",
+"icon": "micon_thermoshock_1",
+"err": null
+},
+"prev": {
+"s": "orb|8|34|34|1|",
+"err": null
+},
+"prevVariant": {
+"s": "orb|8|34|34|1|",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 5,
+"lv": 3,
+"wv": "fireice",
+"elem": null,
+"live": {
+"s": "orb|12|34|34|3|",
+"held": "fireice",
+"name": "THERMOSHOCK",
+"icon": "micon_thermoshock_3",
+"err": null
+},
+"prev": {
+"s": "orb|12|34|34|3|",
+"err": null
+},
+"prevVariant": {
+"s": "orb|12|34|34|3|",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 5,
+"lv": 5,
+"wv": "fireice",
+"elem": null,
+"live": {
+"s": "orb|16|34|34|5|",
+"held": "fireice",
+"name": "THERMOSHOCK",
+"icon": "micon_thermoshock_5",
+"err": null
+},
+"prev": {
+"s": "orb|16|34|34|5|",
+"err": null
+},
+"prevVariant": {
+"s": "orb|16|34|34|5|",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 5,
+"lv": 1,
+"wv": "fireice",
+"elem": "ice",
+"live": {
+"s": "orb|7|34|34|1|ice",
+"held": "fireice",
+"name": "GLACIER ORB",
+"icon": "micon_forge_ice_5",
+"err": null
+},
+"prev": {
+"s": "orb|7|34|34|1|ice",
+"err": null
+},
+"prevVariant": {
+"s": "orb|7|34|34|1|ice",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 5,
+"lv": 3,
+"wv": "fireice",
+"elem": "ice",
+"live": {
+"s": "orb|10.5|34|34|3|ice",
+"held": "fireice",
+"name": "GLACIER ORB",
+"icon": "micon_forge_ice_5",
+"err": null
+},
+"prev": {
+"s": "orb|10.5|34|34|3|ice",
+"err": null
+},
+"prevVariant": {
+"s": "orb|10.5|34|34|3|ice",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 5,
+"lv": 5,
+"wv": "fireice",
+"elem": "ice",
+"live": {
+"s": "orb|14|34|34|5|ice",
+"held": "fireice",
+"name": "GLACIER ORB",
+"icon": "micon_forge_ice_5",
+"err": null
+},
+"prev": {
+"s": "orb|14|34|34|5|ice",
+"err": null
+},
+"prevVariant": {
+"s": "orb|14|34|34|5|ice",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 5,
+"lv": 1,
+"wv": "fireice",
+"elem": "fire",
+"live": {
+"s": "orb|18|34|34|1|fire",
+"held": "fireice",
+"name": "MAGMA ORB",
+"icon": "micon_forge_fire_5",
+"err": null
+},
+"prev": {
+"s": "orb|18|34|34|1|fire",
+"err": null
+},
+"prevVariant": {
+"s": "orb|18|34|34|1|fire",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 5,
+"lv": 3,
+"wv": "fireice",
+"elem": "fire",
+"live": {
+"s": "orb|27|34|34|3|fire",
+"held": "fireice",
+"name": "MAGMA ORB",
+"icon": "micon_forge_fire_5",
+"err": null
+},
+"prev": {
+"s": "orb|27|34|34|3|fire",
+"err": null
+},
+"prevVariant": {
+"s": "orb|27|34|34|3|fire",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 5,
+"lv": 5,
+"wv": "fireice",
+"elem": "fire",
+"live": {
+"s": "orb|36|34|34|5|fire",
+"held": "fireice",
+"name": "MAGMA ORB",
+"icon": "micon_forge_fire_5",
+"err": null
+},
+"prev": {
+"s": "orb|36|34|34|5|fire",
+"err": null
+},
+"prevVariant": {
+"s": "orb|36|34|34|5|fire",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 5,
+"lv": 1,
+"wv": "fireorb",
+"elem": null,
+"live": {
+"s": "orb|14|34|34|1|",
+"held": "fireorb",
+"name": "FIRE ORB",
+"icon": "micon_fireorb_1",
+"err": null
+},
+"prev": {
+"s": "orb|14|34|34|1|",
+"err": null
+},
+"prevVariant": {
+"s": "orb|14|34|34|1|",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 5,
+"lv": 3,
+"wv": "fireorb",
+"elem": null,
+"live": {
+"s": "orb|21|34|34|3|",
+"held": "fireorb",
+"name": "FIRE ORB",
+"icon": "micon_fireorb_3",
+"err": null
+},
+"prev": {
+"s": "orb|21|34|34|3|",
+"err": null
+},
+"prevVariant": {
+"s": "orb|21|34|34|3|",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 5,
+"lv": 5,
+"wv": "fireorb",
+"elem": null,
+"live": {
+"s": "orb|28|34|34|5|",
+"held": "fireorb",
+"name": "FIRE ORB",
+"icon": "micon_fireorb_5",
+"err": null
+},
+"prev": {
+"s": "orb|28|34|34|5|",
+"err": null
+},
+"prevVariant": {
+"s": "orb|28|34|34|5|",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 4,
+"lv": 1,
+"wv": "icebreath",
+"elem": null,
+"live": {
+"s": "flame|3.6|38|184|1|",
+"held": "icebreath",
+"name": "ICE BREATH",
+"icon": "fb1002_icebreath",
+"err": null
+},
+"prev": {
+"s": "flame|3.6|38|184|1|",
+"err": null
+},
+"prevVariant": {
+"s": "flame|3.6|38|184|1|",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 4,
+"lv": 3,
+"wv": "icebreath",
+"elem": null,
+"live": {
+"s": "flame|7|54|244|3|",
+"held": "icebreath",
+"name": "ICE BREATH",
+"icon": "fb1002_icebreath",
+"err": null
+},
+"prev": {
+"s": "flame|7|54|244|3|",
+"err": null
+},
+"prevVariant": {
+"s": "flame|7|54|244|3|",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 4,
+"lv": 5,
+"wv": "icebreath",
+"elem": null,
+"live": {
+"s": "flame|11|70|304|5|",
+"held": "icebreath",
+"name": "ICE BREATH",
+"icon": "fb1002_icebreath",
+"err": null
+},
+"prev": {
+"s": "flame|11|70|304|5|",
+"err": null
+},
+"prevVariant": {
+"s": "flame|11|70|304|5|",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 4,
+"lv": 1,
+"wv": "icebreath",
+"elem": "fire",
+"live": {
+"s": "flame|3.6|38|184|1|fire",
+"held": "icebreath",
+"name": "BLAST FURNACE",
+"icon": "fb1002_icebreath",
+"err": null
+},
+"prev": {
+"s": "flame|3.6|38|184|1|fire",
+"err": null
+},
+"prevVariant": {
+"s": "flame|3.6|38|184|1|fire",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 4,
+"lv": 3,
+"wv": "icebreath",
+"elem": "fire",
+"live": {
+"s": "flame|7|54|244|3|fire",
+"held": "icebreath",
+"name": "BLAST FURNACE",
+"icon": "fb1002_icebreath",
+"err": null
+},
+"prev": {
+"s": "flame|7|54|244|3|fire",
+"err": null
+},
+"prevVariant": {
+"s": "flame|7|54|244|3|fire",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 4,
+"lv": 5,
+"wv": "icebreath",
+"elem": "fire",
+"live": {
+"s": "flame|11|70|304|5|fire",
+"held": "icebreath",
+"name": "BLAST FURNACE",
+"icon": "fb1002_icebreath",
+"err": null
+},
+"prev": {
+"s": "flame|11|70|304|5|fire",
+"err": null
+},
+"prevVariant": {
+"s": "flame|11|70|304|5|fire",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 4,
+"lv": 1,
+"wv": "icebreath",
+"elem": "ice",
+"live": {
+"s": "flame|3.6|38|184|1|ice",
+"held": "icebreath",
+"name": "ABSOLUTE ZERO",
+"icon": "fb1002_icebreath",
+"err": null
+},
+"prev": {
+"s": "flame|3.6|38|184|1|ice",
+"err": null
+},
+"prevVariant": {
+"s": "flame|3.6|38|184|1|ice",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 4,
+"lv": 3,
+"wv": "icebreath",
+"elem": "ice",
+"live": {
+"s": "flame|7|54|244|3|ice",
+"held": "icebreath",
+"name": "ABSOLUTE ZERO",
+"icon": "fb1002_icebreath",
+"err": null
+},
+"prev": {
+"s": "flame|7|54|244|3|ice",
+"err": null
+},
+"prevVariant": {
+"s": "flame|7|54|244|3|ice",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "freezer-s4",
+"w": 4,
+"lv": 5,
+"wv": "icebreath",
+"elem": "ice",
+"live": {
+"s": "flame|11|70|304|5|ice",
+"held": "icebreath",
+"name": "ABSOLUTE ZERO",
+"icon": "fb1002_icebreath",
+"err": null
+},
+"prev": {
+"s": "flame|11|70|304|5|ice",
+"err": null
+},
+"prevVariant": {
+"s": "flame|11|70|304|5|ice",
+"err": null
+},
+"match": true,
+"matchV": true
+},
+{
+"pk": "maverick-beam",
+"w": 3,
+"lv": 1,
+"live": {
+"s": "beam|2|18|0|1|",
+"held": "laserbeam",
+"name": "LASER BEAM",
+"icon": "micon_laser_1",
+"err": null
+},
+"prev": {
+"s": "beam|2|18|0|1|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick-beam",
+"w": 3,
+"lv": 3,
+"live": {
+"s": "beam|3|26|0|3|",
+"held": "laserbeam",
+"name": "LASER BEAM",
+"icon": "micon_laser_3",
+"err": null
+},
+"prev": {
+"s": "beam|3|26|0|3|",
+"err": null
+},
+"match": true
+},
+{
+"pk": "maverick-beam",
+"w": 3,
+"lv": 5,
+"live": {
+"s": "beam|4|34|0|5|",
+"held": "laserbeam",
+"name": "LASER BEAM",
+"icon": "micon_laser_5",
+"err": null
+},
+"prev": {
+"s": "beam|4|34|0|5|",
+"err": null
+},
+"match": true
+}
+]

@@ -133,8 +133,8 @@ const SC12 = (() => {
  function readSeat(seat){return withSeat(seat,()=>{
   const v=ph8Values(),variant=heldVariant(run.weapon);
   v.weaponName=spaceWeaponsActive()?spaceWeaponName():(WVAR_NAME[variant]||WEAPONS[run.weapon]||'WEAPON');
-  v.weaponFixed=!spaceWeaponsActive()&&v.pilot==='maverick'&&run.weapon===3&&variant==='mavhoming';
-  if(v.weaponFixed)v.weapon={...v.weapon,lv:1};return v;
+  v.weaponFixed=false; // 1211: Maverick's homing lances now level L1-L5 like every other weapon
+  return v;
  });}
  // Keep the authored housing on its surface. Redraw only wells whose visible
  // values changed; the radar/animated weapon still advance on every frame.

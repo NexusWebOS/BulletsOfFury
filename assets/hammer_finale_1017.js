@@ -34,9 +34,13 @@ function co110PrepareEndingCells(){
   if(!source?.decode)continue;
   co110EndingCells.set(key,cells);
   // Decode the authored breakup and explosion cells before a whole volley becomes visible.
+  // perf (1211): createImageBitmap(img,rect) re-decodes the whole sheet per call (7 s measured):
+  // decode the sheet once into a bitmap, then crop every cell from that bitmap.
   source.decode().then(async()=>{
-   for(let f=0;f<source.naturalWidth/size;f++)
-    cells[f]=await createImageBitmap(source,f*size,0,size,size);
+   const sheet=await createImageBitmap(source);
+   try{for(let f=0;f<source.naturalWidth/size;f++)
+    cells[f]=await createImageBitmap(sheet,f*size,0,size,size);}
+   finally{sheet.close();}
   }).catch(()=>{});
  }
 }

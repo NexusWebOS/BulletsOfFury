@@ -1,0 +1,42 @@
+{
+"maverick|3|None|1": {
+"dps": 16,
+"wl": [
+1
+],
+"held": "mavhoming",
+"err": null
+},
+"maverick|3|None|2": {
+"dps": 39.5,
+"wl": [
+2
+],
+"held": "mavhoming",
+"err": null
+},
+"maverick|3|None|3": {
+"dps": 62.5,
+"wl": [
+3
+],
+"held": "mavhoming",
+"err": null
+},
+"maverick|3|None|4": {
+"dps": 87.6,
+"wl": [
+4
+],
+"held": "mavhoming",
+"err": null
+},
+"maverick|3|None|5": {
+"dps": 117.6,
+"wl": [
+5
+],
+"held": "mavhoming",
+"err": null
+}
+}

@@ -5,7 +5,7 @@
 const NB23={base:{enter:v18Enter,native:v19Native,model:v18Model,frame:v18Frame,rig:v18Rig,body:v19Body,draw:r30DrawBoss,tick:r30Tick,at:r30At,targets:retinaBossTargets,hit:modularHit,clear:v18Clear,break:r30Break,rupture:v18Rupture,load:stageLoadBegin,keys:v18Keys,warm:v18Warm,attack:v18StartAttack,attackTick:v18AttackTick,shield:bossShieldFrac,contact:target17BossContact,download:dr21Download},events:[],draws:{},masks:new Map(),tags:new WeakMap()};
 for(const s of Object.values(NB23_ART.sheets))XART._src[s.key]=s.path;
 for(const rows of Object.values(NB23_ART.banks))for(const a of rows)BOFX.cells[a.key]=[a.sheet,...a.cell];
-V18.names[6]='brain';Object.assign(F1003B_FORMS[6],{id:'brain',name:'DRACODIA â€” NEURAL ARCHON',color:'#cf78ff',book:['eyeExpansion','codeGeysers','cloudAegis']});
+V18.names[6]='brain';Object.assign(F1003B_FORMS[6],{id:'brain',name:'DRACODIA - NEURAL ARCHON',color:'#cf78ff',book:['eyeExpansion','codeGeysers','cloudAegis']});
 function nb23Own(b){return v18Owned(b)&&j3State(b).encounter===2&&b._r30.v18.form===6;}
 function nb23Log(type,data={}){NB23.events.push({type,...data});if(NB23.events.length>300)NB23.events.shift();}
 function nb23Keys(){return Object.values(NB23_ART.sheets).map(s=>s.key);}
@@ -19,7 +19,7 @@ v18Enter=function(b,n,form=0){const saved=n===2&&form===6?j3State(b).modules[6]?
  b.parts=saved?.length?saved:[{id:'core',hp:b.hp,maxhp:b.maxhp,destroyed:false,flash:0,kick:0,dmg:true,_nb23:true,spec:{role:'core'}}];
  b.parts[0].hp=b.hp;b.parts[0].destroyed=b.hp<=0;j3State(b).modules[6]=b.parts;
  const N=b._r30.v18;N.brainAge=0;N.brainShield=null;N.attack=null;N.beams=[];N.hazards=[];N.seq=0;N.swipe=null;N.acting=null;N.home={x:b.x,y:viewTopY()+220};b.y=N.home.y;b.ty=b.y;b.w=240;b.h=222;b._r30.finale1003b=b._r30.modular1003c=false;
- b.name='DRACODIA â€” NEURAL ARCHON';nb23Log('identity',{form:6,hp:b.hp,max:b.maxhp});return out;
+ b.name='DRACODIA - NEURAL ARCHON';nb23Log('identity',{form:6,hp:b.hp,max:b.maxhp});return out;
 };
 v18Model=function(b){return nb23Own(b)?'brain':NB23.base.model.apply(this,arguments);};
 function nb23Cell(bank,f=0){const rows=NB23_ART.banks[bank];return rows[Math.max(0,Math.min(rows.length-1,f|0))];}

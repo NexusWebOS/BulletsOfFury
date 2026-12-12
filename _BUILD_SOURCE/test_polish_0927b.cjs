@@ -2,9 +2,10 @@ module.exports=function(vm,ctxv,ok){
  console.log('=== 312. Maverick, collection, warnings and Eclipse bomber ===');
  const result=JSON.parse(vm.runInContext(`(()=>{
   const out={};run.stage=2;run.pilot='maverick';run.weapon=3;run.wlevel=5;run.spaceMode=false;run.sonicT=run.dkT=0;special=null;run.forge={};run.infusion=null;run.wvars=[];pBullets=[];
-  pShoot();out['bare lances remain three tier-I shots']=pBullets.length===3&&pBullets.every(q=>q.kind==='mavlaser'&&q.lv===1&&!infusionCarrier(q));
+  // 1211: lances upgrade L1-L5 now (owner: every weapon upgradeable) - wlevel 5 fires seven tier-V lances
+  pShoot();out['bare lances fire their tier-V count at level 5']=pBullets.length===7&&pBullets.every(q=>q.kind==='mavlaser'&&q.lv===5&&!infusionCarrier(q));
   const cadence=_weaponCadence();run.wlevel=1;out['lance cadence also stays fixed']=_weaponCadence()===cadence;
-  run.wlevels=WEAPONS.map(()=>1);applyPowerup({kind:'weapon',wtype:3,wvar:'mavhoming',x:240,y:300});pBullets=[];pShoot();out['laser pickups preserve fixed lances and store separate beam levels']=run._mavBeamUnlocked&&heldVariant(3)==='mavhoming'&&run.wlevels[3]===2&&pBullets.length===3&&pBullets.every(q=>q.kind==='mavlaser'&&q.lv===1);run.wlevel=5;
+  run.wlevels=WEAPONS.map(()=>1);applyPowerup({kind:'weapon',wtype:3,wvar:'mavhoming',x:240,y:300});pBullets=[];pShoot();out['laser pickups keep the lance form and level it up']=run._mavBeamUnlocked&&heldVariant(3)==='mavhoming'&&run.wlevels[3]===2&&pBullets.length===4&&pBullets.every(q=>q.kind==='mavlaser'&&q.lv===2); // 1211: was fixed 3 tier-I lancesrun.wlevel=5;
   run.forge={3:{elem:'fire',lv:1}};run.wvars[3]='mavhoming';pBullets=[];pShoot();
   out['stale Lance pickup cannot override equipped Fire Whip']=heldVariant(3)==='firewhip'&&pBullets.length===1&&pBullets[0].kind==='firewhip';
   run.forge={3:{elem:'lightning',lv:1}};pBullets=[];pShoot();out['other laser infusions use the beam']=heldVariant(3)==='laserbeam'&&pBullets.some(q=>q.kind==='beam')&&!pBullets.some(q=>q.kind==='mavlaser');

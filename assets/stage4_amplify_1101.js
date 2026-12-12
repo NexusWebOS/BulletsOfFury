@@ -112,9 +112,13 @@ drawEnemy=function(e){if(!s411Own(e)||e.dead)return S411.base.draw.apply(this,ar
  if(e._esh){drawEnemyShieldLayer(e,true);if(typeof bet24Bar==='function')bet24Bar(e);}
  if(A.phase==='tell')for(let i=0;i<m.guns.length;i++){const p=s411Gun(e,i);combatWarningDraw(e,{...p,ex:p.x+Math.cos(p.angle)*1000,ey:p.y+Math.sin(p.angle)*1000,progress:clamp(A.t/(m.ground?.62:.58),0,1),width:17,fieldOnly:true});}
 };
+/* perf (1211): the heavy-jet missile glyph was found by JSON.parse over every glyph key, per missile per
+   frame. R46_ORDNANCE is static baked data: look it up once. */
+let S411_JET_GLYPH;
+function s411JetGlyph(){if(S411_JET_GLYPH===undefined)S411_JET_GLYPH=Object.entries(R46_ORDNANCE.glyphs).find(([k])=>{const p=JSON.parse(k);return p[0]===4&&p[1]==='s4heavyjet'&&/missile/.test(p[2]);})?.[1]||null;return S411_JET_GLYPH;}
 ovSonicProjectileDraw=function(b){if(!b?._s411Art)return S411.base.shot.apply(this,arguments);const a=Math.atan2(b.vy,b.vx);
  if(b._s411Art==='slug'){s1aBlit('slug',Math.floor(projectileVisualAge(b)*20)%4,a,b.x,b.y,28);return true;}
- if(b._s411Art==='jet'){const B=Object.entries(R46_ORDNANCE.glyphs).find(([k])=>{const p=JSON.parse(k);return p[0]===4&&p[1]==='s4heavyjet'&&/missile/.test(p[2]);})?.[1];if(B){r46Blit(B,Math.floor(projectileVisualAge(b)*B.fps)%B.frames,a,b.x,b.y,B.cell);return true;}}
+ if(b._s411Art==='jet'){const B=s411JetGlyph();if(B){r46Blit(B,Math.floor(projectileVisualAge(b)*B.fps)%B.frames,a,b.x,b.y,B.cell);return true;}}
  const P=S411_ART.projectile;let d=0;for(let i=1;i<P.angles.length;i++)if(Math.abs(s1aAngle(a-P.angles[i]))<Math.abs(s1aAngle(a-P.angles[d])))d=i;
  const size=(b._s411Length||34)*P.bank.cell/P.span;s411Blit(P.bank,d,b.x,b.y,size);const back=(b._s411Length||34)*.52;s1aBlit('thruster',Math.floor(projectileVisualAge(b)*24)%8,a,b.x-Math.cos(a)*back,b.y-Math.sin(a)*back,20);return true;
 };

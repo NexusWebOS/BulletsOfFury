@@ -6215,7 +6215,7 @@ function weaponVariant(w, opt){
    that was never picked up (debugEquip, a loaded save, the attract demo) so nothing regresses. */
 function weaponPickupVariant(w,fixed){
   // A crate grows the separate beam bank, but cannot change Maverick's chosen form.
-  // His default lances remain fixed tier I even when that bank accumulates levels.
+  // 1211: the lances level L1->L5 with the slot (MAV_LASER_TIERS); only the FORM is fixed here.
   if(w===3&&_pilotKey()==='maverick')return weaponVariant(3);
   return fixed||weaponVariant(w);
 }
@@ -6255,10 +6255,10 @@ function weaponIconKey(w, lv, opt){
   if(w===8)return 'micon_lightningorb_'+clamp(lv||1,1,5);
   const base = ({0:'mg',1:'spread',2:'missile',3:'laser',4:'firewall',5:'iceorb'})[w] || 'mg';
   const _pk = (typeof _pilotKey==='function') ? _pilotKey() : '';
-  /* Maverick's bare homing lances keep tier-I art. The pickup, HUD and equipped plate all ask
+  /* Maverick's bare homing lances wear their own per-level art (1211; was tier-I only). The pickup, HUD and equipped plate all ask
      this resolver, so one branch changes every player-facing surface without touching the laser
      icons used by the other eight pilots. */
-  if(w===3 && _pk==='maverick' && (opt ? weaponVariant(w,opt) : heldVariant(w))==='mavhoming') return 'micon_maverick_laser_1';
+  if(w===3 && _pk==='maverick' && (opt ? weaponVariant(w,opt) : heldVariant(w))==='mavhoming') return 'micon_maverick_laser_'+clamp(lv||1,1,5);   /* 1211: per-level lance art */
   /* ⚠ WITH an opt this is a question about a PICKUP (opt.fixed carries its baked variant);
      WITHOUT one it is a question about the weapon in the player's hands. Asking the dispenser
      rule for the second is what made the HUD icon change stage by stage and the falling crate
@@ -28607,7 +28607,12 @@ function maverickLaserProjectile(lv,dmg,x,y,angle,opt){
   pBullets.push(b);
   return b;
 }
-function maverickLaserVolley(lv,dmg,colorLv){
+/* 1211: per-lance damage of Maverick's bare HOMING LANCES by level. The 28-live-lance cap below makes
+   throughput ~flat in lances/s, so the level ladder is carried by per-lance damage (L1 = the old fixed
+   2*0.31). Pinned-dummy DPS (tools/qa/weapons_1211/dps.py) lands L1-5 at ~16/40/65/95/125, inside the band
+   of his other slots at the same level (ice orb 28-118, laser mist 16-70, MG 38-276, chaingun 35-268). */
+const MAV_LANCE_DMG=[0,0.62,1.55,2.5,3.65,4.8];
+function maverickLaserVolley(lv,dmg,colorLv,perLanceOverride){
   /* Every tip shown on the icon is a real projectile. They leave on staggered beats, carry
      independent phases and acquire targets independently; no multi-lance decal is ever fired. */
   const tier=maverickLaserTier(lv);
@@ -28617,7 +28622,7 @@ function maverickLaserVolley(lv,dmg,colorLv){
   if(pBullets.reduce((n,b)=>n+(b.kind==='mavlaser'&&!b._burstVolley&&!b.dead?1:0),0)+count>28) return;
   /* Ordinary laser damage is a volley budget. Passing full damage into every lance multiplied
      Maverick's non-special DPS by five to seven before pierce was even considered. */
-  const perLance=dmg*([0,0.31,0.25,0.29,0.24,0.22][lv]||0.22);
+  const perLance=perLanceOverride!=null?perLanceOverride:dmg*([0,0.31,0.25,0.29,0.24,0.22][lv]||0.22);
   for(let i=0;i<count;i++){
     const u=count===1?0:(i/(count-1)-0.5), angle=-Math.PI/2+u*spread;
     const side=(i-(count-1)/2), x=player.x+side*4.2;
@@ -29729,9 +29734,9 @@ function pShoot(){
          wider beam burns a wider lane. Level 3 is the fire boss's own scale (SONIC WAVE on the laser). */
       if(typeof infusionActive==='function' && infusionActive() && run.infusion.elem==='kinetic') beam.w*=1+0.5*(run.infusion.lv|0);
     } else {
-      /* Ordinary homing lances retain tier-I strength. The acquired laser tier
-         changes energy color; only Maverick's beam weapon upgrades in strength. */
-      maverickLaserVolley(1,2,clamp(run.wlevels?.[3]||run.wlevel||1,1,5)); // Fixed combat stats; acquired laser tier controls their color.
+      /* 1211: the homing lances upgrade L1->L5 like every other weapon (owner: "EVERY weapon must be
+         upgradeable"): tier count 3..7, colour, turn/speed and per-lance damage all follow the held level. */
+      maverickLaserVolley(lv,dmg,clamp(run.wlevels?.[3]||lv,1,5),MAV_LANCE_DMG[clamp(lv,1,5)]);
       /* Maverick fires discrete homing lances, not the shared held beam. */
       (Audio.SFX.laser||Audio.SFX.spread||Audio.SFX.shoot)();
     }
@@ -34961,7 +34966,7 @@ function updatePlay(dt){
     run._lifeThreat=Math.max(run._lifeThreat||0,(typeof playerArsenalScore==='function'?playerArsenalScore():0));
   }
   run.distance+=dt*40;
-  run.speed=run.speedLevel||0; run.wlevel=spaceWeaponsActive()?spaceWeaponLevel():(run.weapon===3&&heldVariant(3)==='mavhoming'?1:((run.wlevels?run.wlevels[run.weapon]:1)|0));
+  run.speed=run.speedLevel||0; run.wlevel=spaceWeaponsActive()?spaceWeaponLevel():((run.wlevels?run.wlevels[run.weapon]:1)|0);   /* 1211: Maverick's homing lances level like every other weapon */
   /* COLE'S TIER KEYS (drop 0801bs). Mike: "when I play as Cole, allow me to press
      1 to switch to lvl 6 machine gun, 2 for lvl 7, 3 for lvl 8, regardless of
      what I pick up or have equipped Only as cole."
@@ -45116,11 +45121,16 @@ function roundRectFill(x,y,w,h,r){
 
 /* ===== MASTER FX (src/fx_masters) — art helpers + shared enemy FIRETYPES ===== */
 const _mfxtc={};
+const _MFXTC_CAP=160; let _mfxtcAdds=0, _mfxtcLast='';   // perf (1211): bound for the tint cache below
 function xartTint(key,tint,alpha){
   // cached tinted copy of an XART image (palette-swap support for shared fire types)
   if(typeof XART==='undefined'||!XART.rdy(key)) return null;
   const ck=key+'|'+tint+'|'+(alpha==null?0.75:alpha);
-  if(_mfxtc[ck]) return _mfxtc[ck];
+  const hit=_mfxtc[ck];
+  if(hit){ if(_mfxtcLast!==ck){ delete _mfxtc[ck]; _mfxtc[ck]=hit; _mfxtcLast=ck; } return hit; }   // perf (1211): LRU order
+  /* perf (1211): the cache is capped (LRU, trimmed every 16 bakes): callers that ramp alpha per frame
+     (boss death darkening) used to add a full-sheet canvas every frame for the rest of the stage.
+     The bake itself stays on the willReadFrequently canvas: a GPU copy of it measured NOT pixel-identical. */
   const im=XART.get(key), c=document.createElement('canvas');
   c.width=im.naturalWidth||im.width; c.height=im.naturalHeight||im.height;
   c.naturalWidth=c.width;c.naturalHeight=c.height;c.complete=true;
@@ -45129,7 +45139,9 @@ function xartTint(key,tint,alpha){
   x.globalCompositeOperation='source-atop'; x.globalAlpha=(alpha==null?0.75:alpha);
   x.fillStyle=tint; x.fillRect(0,0,c.width,c.height);
   x.globalAlpha=1; x.globalCompositeOperation='source-over';
-  _mfxtc[ck]=c; return c;
+  _mfxtc[ck]=c; _mfxtcLast=ck;
+  if(++_mfxtcAdds>=16){ _mfxtcAdds=0; const ks=Object.keys(_mfxtc); for(let i=0;i<ks.length-_MFXTC_CAP;i++) delete _mfxtc[ks[i]]; }
+  return c;
 }
 /* ---- DE-KEY (drop 0730a) ----------------------------------------------------
    ART_STANDARDS.md lets an artist deliver on EITHER chroma: magenta #FF00FF or green #00FF00.
@@ -52511,7 +52523,7 @@ function drawPowerups(){
       /* A falling pickup advertises what collecting it WILL grant. Ground weapons were asking
          for the current tier while applyPowerup correctly awarded current+1, leaving every icon
          exactly one level behind its banner and damage. */
-      _l2=spaceWeaponsActive()?clamp(((run.spaceLevels&&run.spaceLevels[_sw2])||0)+1,1,5):clamp(((run.wlevels&&run.wlevels[_w2])||0)+1,1,5);
+      _l2=spaceWeaponsActive()?clamp(((run.spaceLevels&&run.spaceLevels[_sw2])||0)+1,1,5):clamp(((_w2===2?run.missileLevel:(run.wlevels&&run.wlevels[_w2]))||0)+1,1,5);   /* 1211: slot 2 levels run.missileLevel, never wlevels[2] */
       /* ============================================================
          ASK THE ONE LOOKUP THAT KNOWS ALL THREE STORES (drop 0811m)
 
@@ -52585,7 +52597,7 @@ function drawPowerups(){
          here after the branches above had carefully refused to draw the wrong element — and this
          one drew it anyway. weaponLegacyName answers the same question through weaponIconKey's
          rules and returns null where the legacy set simply has no art for that element. */
-      const nm = p.kind==='weapon' ? ((typeof weaponLegacyName==='function')?weaponLegacyName(_wt, clamp(((run.wlevels&&run.wlevels[_wt])||0)+1,1,5)):null) : (({speed:('item_speed_'+clamp(run.speedLevel||1,1,5)),shield:'item_shield',bomb:'__use_crate__',life:'pu_life'})[p.kind]||('pu_'+p.kind)); if(nm && ASSETS.has(nm)){ ctx.save(); ctx.globalAlpha=0.92+0.08*Math.sin(p.t*8); ctx.shadowColor='#cfe6ff'; ctx.shadowBlur=4; const _f=ASSETS.dims(nm), _s=34/Math.max(_f.w,_f.h); ASSETS.blit(nm,p.x,yb,_f.w*_s,_f.h*_s); ctx.restore(); continue; } }
+      const nm = p.kind==='weapon' ? ((typeof weaponLegacyName==='function')?weaponLegacyName(_wt, clamp(((_wt===2?run.missileLevel:(run.wlevels&&run.wlevels[_wt]))||0)+1,1,5)):null) : (({speed:('item_speed_'+clamp(run.speedLevel||1,1,5)),shield:'item_shield',bomb:'__use_crate__',life:'pu_life'})[p.kind]||('pu_'+p.kind)); if(nm && ASSETS.has(nm)){ ctx.save(); ctx.globalAlpha=0.92+0.08*Math.sin(p.t*8); ctx.shadowColor='#cfe6ff'; ctx.shadowBlur=4; const _f=ASSETS.dims(nm), _s=34/Math.max(_f.w,_f.h); ASSETS.blit(nm,p.x,yb,_f.w*_s,_f.h*_s); ctx.restore(); continue; } }
     ctx.save(); ctx.translate(p.x,yb);
     // capsule frame
     let frame='#888', icon='#fff';
@@ -57320,15 +57332,21 @@ function l5PrepareFlightArt(){
   const keys=Object.keys(XART._src).filter(key=>/^np5_ast_\d+$|^ns9c_sm_/.test(key));
   keys.push('fury_thrusters_04','fury_thrusters_05','nwp_kin_hit_spark','nwp_kin_metal_impact',
     'nmb_pack2','nmb_box5','nmb_crate10',...Array.from({length:8},(_,i)=>'nsr_comet_'+i));
-  const sources=new Map();
+  /* perf (1211): createImageBitmap(img,rect) decodes the WHOLE atlas again for every crop. Decode each
+     root once into a bitmap, cut every crop from that bitmap, then release the root bitmap. */
+  const roots=new Map();
   for(const key of keys){
     const rect=BOFX.cells[key],root=rect?'nca_'+rect[0]:key;
-    if(!sources.has(root)){
-      const source=XART.raw(root);
-      sources.set(root,source?.decode?.().then(()=>source)||Promise.resolve(source));
-    }
-    sources.get(root).then(source=>source&&createImageBitmap(source,...(rect?rect.slice(1):[]))).then(bitmap=>{
-      if(bitmap)l5FlightBitmaps.set(key,bitmap);
+    if(!roots.has(root))roots.set(root,[]);
+    roots.get(root).push([key,rect]);
+  }
+  for(const [root,list] of roots){
+    const source=XART.raw(root);
+    (source?.decode?.().then(()=>source)||Promise.resolve(source)).then(src=>src&&createImageBitmap(src)).then(sheet=>{
+      if(!sheet)return;
+      return Promise.all(list.map(([key,rect])=>createImageBitmap(sheet,...(rect?rect.slice(1):[])).then(bitmap=>{
+        if(bitmap)l5FlightBitmaps.set(key,bitmap);
+      }).catch(()=>{}))).finally(()=>sheet.close());
     }).catch(()=>{});
   }
 }
@@ -68308,9 +68326,9 @@ function drawArmory(dt){
       const action=!chosen.open?'LOCKED':!chosen.purchased?'UNLOCK THROUGH THE FORGE':'IN YOUR ARSENAL';
       stageText(art,action,x0+wdt*.49,detailY+detailH-9,Math.min(9,stageFitH(art,action,wdt*.61,9,6,.05)),'#9fd6ff',.85,1,.05);
     }
-    const pv=[x0+wdt-89,detailY+6,79,detailH-12],pid=w+'|'+chosen.elem+'|'+next;
+    const pv=[x0+wdt-89,detailY+6,79,detailH-12],pid=w+'|'+chosen.elem+'|'+forgePreviewHeldLevel(w)+'|'+forgePreviewHeldVariant(w,chosen.elem);
     if(chosen.open&&chosen.purchased){
-      if(A.previewId!==pid){A.previewId=pid;A.preview=forgePreviewNew(w,chosen.elem,next);}
+      if(A.previewId!==pid){A.previewId=pid;A.preview=forgePreviewNew(w,chosen.elem,forgePreviewHeldLevel(w));}   /* 1211: held level */
       forgePreviewTick(A.preview,pv[2],pv[3],dt); forgePreviewDraw(A.preview,pv[0],pv[1],pv[2],pv[3]);
     }
   }
@@ -77824,7 +77842,7 @@ function forgeSlotKey(w){
   if((w|0)===3 && heldVariant(3)==='firewhip' && forgeEntry(3)?.elem==='fire' && XART.rdy('fire_whip_icons_0919')) return 'micon_firewhip_0919_'+clamp((run.wlevels&&run.wlevels[3])||1,1,5);
   const f=forgeEntry(w);
   if(f && XART.rdy(forgeBadgeKey(f.elem,w,f.lv))) return forgeBadgeKey(f.elem,w,f.lv);
-  return weaponIconKey(w, Math.max(1,(run.wlevels&&run.wlevels[w])|0), {bare:1});
+  return weaponIconKey(w, clamp(Math.max(1,((w|0)===2?run.missileLevel:(run.wlevels&&run.wlevels[w]))|0),1,5), {bare:1});   /* 1211: the missile bay reads run.missileLevel */
 }
 /* draw an icon STRETCHED to a width, the way the unlock page does it: iconBlit only takes a height, so
    one invisible draw measures the width it would take and the real one runs under a horizontal scale */
@@ -77999,8 +78017,8 @@ function forgeRecipeDraw(F,w,disc,dt,W,H,art){
   forgeIconFit('inf_'+elem,he[0]+he[2]/2,he[1]+he[3]/2,he[3]*.82,he[2]*.85,1);
   forgeIconFit(result,ho[0]+ho[2]/2,ho[1]+ho[3]/2,ho[3]*.86,ho[2]*.9,1);
   const view=frc(C.view,W,H), vin=[view[0]+5,view[1]+5,view[2]-10,view[3]-10];
-  const id=w+'|'+elem+'|'+lv;
-  if(F.previewId!==id){ F.previewId=id; F.preview=forgePreviewNew(w,elem,lv); }
+  const wlv=forgePreviewHeldLevel(w), id=w+'|'+elem+'|'+wlv+'|'+forgePreviewHeldVariant(w,elem);   /* 1211: held level, not lv1 */
+  if(F.previewId!==id){ F.previewId=id; F.preview=forgePreviewNew(w,elem,wlv); }
   forgePreviewTick(F.preview,vin[2],vin[3],dt);
   forgePreviewDraw(F.preview,vin[0],vin[1],vin[2],vin[3]);
   if(art){
@@ -78019,7 +78037,14 @@ function forgeRecipeDraw(F,w,disc,dt,W,H,art){
 }
 const forgePreviewCues=new Set();
 function forgePreviewStopAudio(){for(const k of forgePreviewCues)Snd.stopCue(k);forgePreviewCues.clear();}
-function forgePreviewNew(w,elem,lv){ forgePreviewStopAudio();return {w:w|0,elem:elem,lv:clamp(lv||1,1,5),bullets:[],parts:[],bursts:[],geysers:[],voids:[],zaps:[],impacts:[],explosions:[],smoke:[],cd:.2,t:0,fired:0,err:null,variant:(w|0)===3&&elem==='fire'?'firewhip':null}; }
+/* 1211: a preview fires the weapon at the HELD weapon level (lv) with the HELD form (heldVariant), and
+   carries the element's own level separately (opt.elemLv, default 1 = what forgeEntry gives live play).
+   Coupling the two made a lv3 preview burn a lv3 infusion the live slot never has. */
+function forgePreviewHeldLevel(w){ w=w|0; return clamp(Math.max(1,(w===2?run.missileLevel:(run.wlevels&&run.wlevels[w]))|0),1,5); }
+function forgePreviewHeldVariant(w,elem){ w=w|0; if(typeof heldVariant!=='function') return null;
+  if(w===3) return elem==='fire'?'firewhip':(elem?null:heldVariant(3));
+  return (w===4||w===5)?heldVariant(w):null; }
+function forgePreviewNew(w,elem,lv,opt){ forgePreviewStopAudio();const _o=opt||{};return {w:w|0,elem:elem,lv:clamp(lv||1,1,5),elemLv:clamp(_o.elemLv||1,1,5),bullets:[],parts:[],bursts:[],geysers:[],voids:[],zaps:[],impacts:[],explosions:[],smoke:[],cd:.2,t:0,fired:0,err:null,variant:_o.variant!==undefined?_o.variant:forgePreviewHeldVariant(w,elem)}; }
 function forgePreviewSwap(P,VWp,VHp,fn){
   // Preview owns complete run/player snapshots: no equipped level, special, space mode or
   // cooldown can leak in, and no preview attack can mutate live entities or effects.
@@ -78032,7 +78057,7 @@ function forgePreviewSwap(P,VWp,VHp,fn){
       spaceMode:false,dkT:0,sonicT:0,forge:{},forgeForms:{},forgeElems:{},_forgeBlastSeq:P.blastSeq||(P.blastSeq={}),_chainRev:0,_chainHeat:0,_chainOverheat:0,_kinN:0,
       // A preview owns its alternating barrels and visual clocks; live flight never supplies them.
       _chainSide:P.chainSide||0,_chainSpinT:P.chainSpinT||0,
-      infusion:P.elem?{elem:P.elem,lv:P.lv,hits:0}:null});
+      infusion:P.elem?{elem:P.elem,lv:P.elemLv||1,hits:0}:null});
     player=Object.assign({},sv.player,{x:VW/2,y:VH-70,dead:false,out:false,invuln:0,
       roll:0,somer:0,spin:0,_spin:null,_hammerEvap:0,_eradicated:0,_cinematicHide:false,_s7Hidden:false,
       _mgMuzT:P.mgMuzT||0,_chainMuzzle:P.chainMuzzle||0,_spaceMuzzle:0});
@@ -78042,7 +78067,7 @@ function forgePreviewSwap(P,VWp,VHp,fn){
     if(P.pilot)run.pilot=P.pilot;
     if(P.space!=null){run.stage=5;run.spaceMode=true;run.spaceWeapon=P.space===2?0:P.space;run.spaceLevels=[P.lv,P.lv,P.lv,P.lv,P.lv];}
     if(P.w===8){run.pilot='yuri';yuriLightningOrbUnlocked=true;run._earnedUnlocks=Object.assign({},run._earnedUnlocks,{lightningOrb:true});}
-    if(P.elem)run.forge[P.w]={elem:P.elem,lv:P.lv};
+    if(P.elem)run.forge[P.w]={elem:P.elem,lv:P.elemLv||1};
     if(P.w===5)run.wvars[5]=P.elem==='fire'?'fireorb':'iceorb';
     if(P.w===4)run.wvars[4]=P.elem==='ice'&&_pilotKey()==='freezer'?'icebreath':'flamethrower';
     if(P.variant)run.wvars[P.w]=P.variant;
@@ -78071,7 +78096,7 @@ function forgePreviewTick(P,VWp,VHp,dt){
     P.cd-=dt;
     if(P.cd<=0){
       if(P.space!=null){
-        if(P.space===2)spaceVolleyFire(1);else if(P.space===1)spaceShadowRelease(typeof FUSION30_FULL!=='undefined'?FUSION30_FULL:SPACE_SHADOW_FULL_CHARGE);else spaceLaserFire();
+        if(P.space===2)spaceVolleyFire(P.lv);else if(P.space===1)spaceShadowRelease(typeof FUSION30_FULL!=='undefined'?FUSION30_FULL:SPACE_SHADOW_FULL_CHARGE);else spaceLaserFire();
         P.fired++;P.cd=P.space===1?1.5:P.space===2?.85:typeof spacePrimaryCadence==='function'?spacePrimaryCadence(P.space,P.lv):.24;
       } else if(P.w===1 && P.elem==='chrome'){
         // Cycle the same three held-release strengths used in live play.
@@ -78087,7 +78112,7 @@ function forgePreviewTick(P,VWp,VHp,dt){
     for(const q of explosions){q.t+=dt;q.r=lerp(q.r,q.max,Math.min(1,dt*18));}explosions=explosions.filter(q=>q.t<q.dur);
     for(const q of zaps)q.t-=dt;zaps=zaps.filter(q=>q.t>0);
     for(const b of pBullets){
-      if(b._inf===undefined||b.kind==='beam'){ b._inf=(typeof infusionCarrier==='function'&&infusionCarrier(b))?P.elem:null; b._infLv=b._inf?Math.max(1,P.lv):0; }
+      if(b._inf===undefined||b.kind==='beam'){ b._inf=(typeof infusionCarrier==='function'&&infusionCarrier(b))?P.elem:null; b._infLv=b._inf?Math.max(1,P.elemLv||1):0; }
       /* a weapon with its OWN tick runs it, so the preview shows its real behaviour (the orb splitting) */
       if(b.kind==='mavlaser'){if(b._launchDelay>0){b._launchDelay=Math.max(0,b._launchDelay-dt);continue;}maverickLaserTick(b,dt);continue;}
       if(b.kind==='orb'){b.t=(b.t||0)+dt;playerOrbTick(b,dt);continue;}
@@ -78261,7 +78286,7 @@ function drawForging(dt){
   /* the tall glass: the rounds themselves once it is made; the recipe while it is being made */
   const V=frc(C.view,W,H), vin=[V[0]+5,V[1]+5,V[2]-10,V[3]-10];
   if(product){
-    if(!FG.preview) FG.preview=forgePreviewNew(FG.w,FG.elem,FG.lv);
+    if(!FG.preview) FG.preview=forgePreviewNew(FG.w,FG.elem,forgePreviewHeldLevel(FG.w),{elemLv:FG.lv});   /* 1211: FG.lv is the ELEMENT level */
     forgePreviewTick(FG.preview,vin[2],vin[3],dt);
     forgePreviewDraw(FG.preview,vin[0],vin[1],vin[2],vin[3]);
   } else if(art2){
@@ -78541,7 +78566,7 @@ function drawLoadout(dt){
       if(matchup)stageText(art,matchup.text,W*.5,H*.87,Math.min(10,stageFitH(art,matchup.text,W*.8,10,6,.03)),matchup.good?'#ffe18b':'#88bbff',.9,1,.03);
     }
     forgeIconFit(o.key,W*.29,H*.43,H*.21,0,1);
-    if(!L.preview||L.previewId!==id){L.preview=forgePreviewNew(o.kind==='primary1003b'?(o.id==='mg'?0:7):selW,elem,1);L.preview.variant=variant||L.preview.variant;L.previewId=id;}
+    if(!L.preview||L.previewId!==id){L.preview=forgePreviewNew(o.kind==='primary1003b'?(o.id==='mg'?0:7):selW,elem,forgePreviewHeldLevel(o.kind==='primary1003b'?(o.id==='mg'?0:7):selW));L.preview.variant=variant||L.preview.variant;L.previewId=id;}
     forgePreviewTick(L.preview,W*.32,H*.55,dt);forgePreviewDraw(L.preview,W*.59,H*.23,W*.32,H*.55);
     L.formRects.push({x:W*.08,y:H*.22,w:W*.44,h:H*.57,index:L.psel});
   }

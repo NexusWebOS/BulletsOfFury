@@ -8,7 +8,7 @@ for(const [key,file]of Object.entries({rd74RageCharge:'dbz-powerup-minus2-reverb
 function rd74Own(b){return !!b&&hb20Own(b);}
 function rd74Log(event,data={}){RD74.events.push({event,clock:efxClock,...data});if(RD74.events.length>1200)RD74.events.shift();}
 function rd74Keys(){return [...Object.values(RD74_ART.banks).flatMap(a=>[a.key,a.hitKey]),...Object.values(RD74_ART.effects).map(a=>a.key),'rd74_portrait','cf50_scenery_dim',CF50_ART.health];}
-function rd74Init(b){const Q=hb20State(b);if(Q.rd74)return Q;Q.rd74=true;Q.action=null;Q.cool=.65;Q.shield=Q.gateFlash=0;Q.scale=1;Q.angle=0;Q.chrome=!!Q.rage;Q.opening=false;Q.seq=0;Q.rd74Age=0;Q.ragePool=Q.rage?b.hp:null;Q.broken=!!Q.rage;Q.parts[1].destroyed=false;Q.parts[2].destroyed=true;Q.waves=[];Q.fire=[];b.name='DRACODIA â€” CORRUPTED CHRONOS';rd74Log('form-enter',{hp:b.hp,max:b.maxhp});return Q;}
+function rd74Init(b){const Q=hb20State(b);if(Q.rd74)return Q;Q.rd74=true;Q.action=null;Q.cool=.65;Q.shield=Q.gateFlash=0;Q.scale=1;Q.angle=0;Q.chrome=!!Q.rage;Q.opening=false;Q.seq=0;Q.rd74Age=0;Q.ragePool=Q.rage?b.hp:null;Q.broken=!!Q.rage;Q.parts[1].destroyed=false;Q.parts[2].destroyed=true;Q.waves=[];Q.fire=[];b.name='DRACODIA - CORRUPTED CHRONOS';rd74Log('form-enter',{hp:b.hp,max:b.maxhp});return Q;}
 v18Enter=function(b){const r=RD74.base.enter.apply(this,arguments);if(rd74Own(b))rd74Init(b);return r;};
 const rd74SetMode=v18SetMode;
 // The native final handoff changes form before rebuilding anatomy. Retire the
@@ -47,7 +47,7 @@ hb20Pose=function(b){if(!rd74Own(b))return RD74.base.pose.apply(this,arguments);
  if(A.type==='stun')return rd74Sample('stun_'+m,Math.floor(t*9)%3);
  return rd74Sample('retract_'+m,16);
 };
-function rd74Finish(b,A){const Q=hb20State(b);Q.action=null;Q.cool=.8;Q.shield=0;b._noHit=false;Q.previousHead=null;if(A.type==='skystrike')Q.opening=true;if(A.type==='armor'){Q.chrome=Q.gunSeen=true;Q.pendingArsenal=true;}if(A.type==='arsenal')Q.pendingGun=true;if(A.type==='rage'){Q.rage=Q.broken=true;Q.ragePool=A.ragePool;Q.pendingRecall='rage';b.name='DRACODIA â€” CRIMSON CODE RAGE';}if(A.type==='gun'){Q.parts[2].destroyed=true;Q.pendingRecall='gun';}rd74Stop();rd74Log('attack-end',{type:A.type,hp:b.hp});if(Q.pendingRecall){Q.cool=0;hb20Start(b,'recall');}else if(A.type==='arsenal'){Q.cool=0;hb20Start(b,'gun');}}
+function rd74Finish(b,A){const Q=hb20State(b);Q.action=null;Q.cool=.8;Q.shield=0;b._noHit=false;Q.previousHead=null;if(A.type==='skystrike')Q.opening=true;if(A.type==='armor'){Q.chrome=Q.gunSeen=true;Q.pendingArsenal=true;}if(A.type==='arsenal')Q.pendingGun=true;if(A.type==='rage'){Q.rage=Q.broken=true;Q.ragePool=A.ragePool;Q.pendingRecall='rage';b.name='DRACODIA - CRIMSON CODE RAGE';}if(A.type==='gun'){Q.parts[2].destroyed=true;Q.pendingRecall='gun';}rd74Stop();rd74Log('attack-end',{type:A.type,hp:b.hp});if(Q.pendingRecall){Q.cool=0;hb20Start(b,'recall');}else if(A.type==='arsenal'){Q.cool=0;hb20Start(b,'gun');}}
 hb20Start=function(b,type){if(!rd74Own(b))return RD74.base.start.apply(this,arguments);const Q=rd74Init(b),p=b20Target(b),book=Q.rage?['skystrike','throw','wave','spin','side','wave']:['skystrike','side','throw','spin','skystrike','gun'];
  if(!type){type=!Q.opening?'skystrike':!Q.chrome?'armor':Q.pendingArsenal?'arsenal':Q.pendingGun?'gun':!Q.rage&&b.hp<=b.maxhp*.29?'rage':book[Q.seq++%book.length];}
  type=({shield:Q.chrome?'side':'armor',pickup:'armor',redrage:'rage',break:'rage',fire:'rage',charge:'wave',ball:'spin',dance:'side',luminaire:'wave'})[type]||type;

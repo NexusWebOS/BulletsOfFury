@@ -1,0 +1,3574 @@
+{
+"axel|0|s1": [
+{
+"adv": "micon_mg_2",
+"ban": "LVL 2 MACHINE GUN",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_mg_2",
+"hud": null
+},
+{
+"adv": "micon_mg_3",
+"ban": "LVL 3 MACHINE GUN",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_mg_3",
+"hud": null
+},
+{
+"adv": "micon_mg_4",
+"ban": "LVL 4 MACHINE GUN",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_mg_4",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+}
+],
+"axel|1|s1": [
+{
+"adv": "micon_spread_1",
+"ban": "LVL 1 SPREAD FIRE",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_spread_1",
+"hud": null
+},
+{
+"adv": "micon_spread_2",
+"ban": "LVL 2 SPREAD FIRE",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_spread_2",
+"hud": null
+},
+{
+"adv": "micon_spread_3",
+"ban": "LVL 3 SPREAD FIRE",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_spread_3",
+"hud": null
+},
+{
+"adv": "micon_spread_4",
+"ban": "LVL 4 SPREAD FIRE",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_spread_4",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+}
+],
+"axel|2|s1": [
+{
+"adv": "micon_missile_1",
+"ban": "LVL 1 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 1,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_2",
+"ban": "LVL 2 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 2,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_3",
+"ban": "LVL 3 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 3,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_4",
+"ban": "LVL 4 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 4,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+}
+],
+"axel|3|s1": [
+{
+"adv": "micon_laser_1",
+"ban": "LVL 1 LASER",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_laser_1",
+"hud": null
+},
+{
+"adv": "micon_laser_2",
+"ban": "LVL 2 LASER",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_laser_2",
+"hud": null
+},
+{
+"adv": "micon_laser_3",
+"ban": "LVL 3 LASER",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_laser_3",
+"hud": null
+},
+{
+"adv": "micon_laser_4",
+"ban": "LVL 4 LASER",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_laser_4",
+"hud": null
+},
+{
+"adv": "micon_laser_5",
+"ban": "LVL 5 LASER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_laser_5",
+"hud": null
+},
+{
+"adv": "micon_laser_5",
+"ban": "LVL 5 LASER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_laser_5",
+"hud": null
+},
+{
+"adv": "micon_laser_5",
+"ban": "LVL 5 LASER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_laser_5",
+"hud": null
+}
+],
+"axel|4|s1": [
+{
+"adv": "micon_firewall_1",
+"ban": "LVL 1 FLAMETHROWER",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_firewall_1",
+"hud": null
+},
+{
+"adv": "micon_firewall_2",
+"ban": "LVL 2 FLAMETHROWER",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_firewall_2",
+"hud": null
+},
+{
+"adv": "micon_firewall_3",
+"ban": "LVL 3 FLAMETHROWER",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_firewall_3",
+"hud": null
+},
+{
+"adv": "micon_firewall_4",
+"ban": "LVL 4 FLAMETHROWER",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_firewall_4",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+}
+],
+"axel|5|s1": [
+{
+"adv": "micon_iceorb_1",
+"ban": "LVL 1 ICE ORB",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_iceorb_1",
+"hud": null
+},
+{
+"adv": "micon_iceorb_2",
+"ban": "LVL 2 ICE ORB",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_iceorb_2",
+"hud": null
+},
+{
+"adv": "micon_iceorb_3",
+"ban": "LVL 3 ICE ORB",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_iceorb_3",
+"hud": null
+},
+{
+"adv": "micon_iceorb_4",
+"ban": "LVL 4 ICE ORB",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_iceorb_4",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+}
+],
+"axel|6|s1": [
+{
+"adv": "micon_lasermist_1",
+"ban": "LVL 1 LASER MIST",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_lasermist_1",
+"hud": null
+},
+{
+"adv": "micon_lasermist_2",
+"ban": "LVL 2 LASER MIST",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_lasermist_2",
+"hud": null
+},
+{
+"adv": "micon_lasermist_3",
+"ban": "LVL 3 LASER MIST",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_lasermist_3",
+"hud": null
+},
+{
+"adv": "micon_lasermist_4",
+"ban": "LVL 4 LASER MIST",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_lasermist_4",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+}
+],
+"axel|7|s1": [
+{
+"adv": "micon_chaingun_1",
+"ban": "LVL 1 CHAINGUN",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_chaingun_1",
+"hud": null
+},
+{
+"adv": "micon_chaingun_2",
+"ban": "LVL 2 CHAINGUN",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_chaingun_2",
+"hud": null
+},
+{
+"adv": "micon_chaingun_3",
+"ban": "LVL 3 CHAINGUN",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_chaingun_3",
+"hud": null
+},
+{
+"adv": "micon_chaingun_4",
+"ban": "LVL 4 CHAINGUN",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_chaingun_4",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+}
+],
+"axel|8|s1": [
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+}
+],
+"maverick|0|s1": [
+{
+"adv": "micon_mg_2",
+"ban": "LVL 2 MACHINE GUN",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_mg_2",
+"hud": null
+},
+{
+"adv": "micon_mg_3",
+"ban": "LVL 3 MACHINE GUN",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_mg_3",
+"hud": null
+},
+{
+"adv": "micon_mg_4",
+"ban": "LVL 4 MACHINE GUN",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_mg_4",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+}
+],
+"maverick|1|s1": [
+{
+"adv": "micon_spread_1",
+"ban": "LVL 1 SPREAD FIRE",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_spread_1",
+"hud": null
+},
+{
+"adv": "micon_spread_2",
+"ban": "LVL 2 SPREAD FIRE",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_spread_2",
+"hud": null
+},
+{
+"adv": "micon_spread_3",
+"ban": "LVL 3 SPREAD FIRE",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_spread_3",
+"hud": null
+},
+{
+"adv": "micon_spread_4",
+"ban": "LVL 4 SPREAD FIRE",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_spread_4",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+}
+],
+"maverick|2|s1": [
+{
+"adv": "micon_missile_1",
+"ban": "LVL 1 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 1,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_2",
+"ban": "LVL 2 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 2,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_3",
+"ban": "LVL 3 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 3,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_4",
+"ban": "LVL 4 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 4,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+}
+],
+"maverick|3|s1": [
+{
+"adv": "micon_maverick_laser_1",
+"ban": "LVL 1 HOMING LANCES",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_maverick_laser_1",
+"hud": null
+},
+{
+"adv": "micon_maverick_laser_2",
+"ban": "LVL 2 HOMING LANCES",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_maverick_laser_2",
+"hud": null
+},
+{
+"adv": "micon_maverick_laser_3",
+"ban": "LVL 3 HOMING LANCES",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_maverick_laser_3",
+"hud": null
+},
+{
+"adv": "micon_maverick_laser_4",
+"ban": "LVL 4 HOMING LANCES",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_maverick_laser_4",
+"hud": null
+},
+{
+"adv": "micon_maverick_laser_5",
+"ban": "LVL 5 HOMING LANCES",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_maverick_laser_5",
+"hud": null
+},
+{
+"adv": "micon_maverick_laser_5",
+"ban": "LVL 5 HOMING LANCES",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_maverick_laser_5",
+"hud": null
+},
+{
+"adv": "micon_maverick_laser_5",
+"ban": "LVL 5 HOMING LANCES",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_maverick_laser_5",
+"hud": null
+}
+],
+"maverick|4|s1": [
+{
+"adv": "micon_firewall_1",
+"ban": "LVL 1 FLAMETHROWER",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_firewall_1",
+"hud": null
+},
+{
+"adv": "micon_firewall_2",
+"ban": "LVL 2 FLAMETHROWER",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_firewall_2",
+"hud": null
+},
+{
+"adv": "micon_firewall_3",
+"ban": "LVL 3 FLAMETHROWER",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_firewall_3",
+"hud": null
+},
+{
+"adv": "micon_firewall_4",
+"ban": "LVL 4 FLAMETHROWER",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_firewall_4",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+}
+],
+"maverick|5|s1": [
+{
+"adv": "micon_iceorb_1",
+"ban": "LVL 1 ICE ORB",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_iceorb_1",
+"hud": null
+},
+{
+"adv": "micon_iceorb_2",
+"ban": "LVL 2 ICE ORB",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_iceorb_2",
+"hud": null
+},
+{
+"adv": "micon_iceorb_3",
+"ban": "LVL 3 ICE ORB",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_iceorb_3",
+"hud": null
+},
+{
+"adv": "micon_iceorb_4",
+"ban": "LVL 4 ICE ORB",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_iceorb_4",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+}
+],
+"maverick|6|s1": [
+{
+"adv": "micon_lasermist_1",
+"ban": "LVL 1 LASER MIST",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_lasermist_1",
+"hud": null
+},
+{
+"adv": "micon_lasermist_2",
+"ban": "LVL 2 LASER MIST",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_lasermist_2",
+"hud": null
+},
+{
+"adv": "micon_lasermist_3",
+"ban": "LVL 3 LASER MIST",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_lasermist_3",
+"hud": null
+},
+{
+"adv": "micon_lasermist_4",
+"ban": "LVL 4 LASER MIST",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_lasermist_4",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+}
+],
+"maverick|7|s1": [
+{
+"adv": "micon_chaingun_1",
+"ban": "LVL 1 CHAINGUN",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_chaingun_1",
+"hud": null
+},
+{
+"adv": "micon_chaingun_2",
+"ban": "LVL 2 CHAINGUN",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_chaingun_2",
+"hud": null
+},
+{
+"adv": "micon_chaingun_3",
+"ban": "LVL 3 CHAINGUN",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_chaingun_3",
+"hud": null
+},
+{
+"adv": "micon_chaingun_4",
+"ban": "LVL 4 CHAINGUN",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_chaingun_4",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+}
+],
+"maverick|8|s1": [
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+}
+],
+"freezer|0|s1": [
+{
+"adv": "micon_mg_2",
+"ban": "LVL 2 MACHINE GUN",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_mg_2",
+"hud": null
+},
+{
+"adv": "micon_mg_3",
+"ban": "LVL 3 MACHINE GUN",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_mg_3",
+"hud": null
+},
+{
+"adv": "micon_mg_4",
+"ban": "LVL 4 MACHINE GUN",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_mg_4",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+}
+],
+"freezer|1|s1": [
+{
+"adv": "micon_spread_1",
+"ban": "LVL 1 SPREAD FIRE",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_spread_1",
+"hud": null
+},
+{
+"adv": "micon_spread_2",
+"ban": "LVL 2 SPREAD FIRE",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_spread_2",
+"hud": null
+},
+{
+"adv": "micon_spread_3",
+"ban": "LVL 3 SPREAD FIRE",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_spread_3",
+"hud": null
+},
+{
+"adv": "micon_spread_4",
+"ban": "LVL 4 SPREAD FIRE",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_spread_4",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+}
+],
+"freezer|2|s1": [
+{
+"adv": "micon_missile_1",
+"ban": "LVL 1 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 1,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_2",
+"ban": "LVL 2 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 2,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_3",
+"ban": "LVL 3 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 3,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_4",
+"ban": "LVL 4 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 4,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+}
+],
+"freezer|3|s1": [
+{
+"adv": "micon_laser_1",
+"ban": "LVL 1 LASER",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_laser_1",
+"hud": null
+},
+{
+"adv": "micon_laser_2",
+"ban": "LVL 2 LASER",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_laser_2",
+"hud": null
+},
+{
+"adv": "micon_laser_3",
+"ban": "LVL 3 LASER",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_laser_3",
+"hud": null
+},
+{
+"adv": "micon_laser_4",
+"ban": "LVL 4 LASER",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_laser_4",
+"hud": null
+},
+{
+"adv": "micon_laser_5",
+"ban": "LVL 5 LASER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_laser_5",
+"hud": null
+},
+{
+"adv": "micon_laser_5",
+"ban": "LVL 5 LASER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_laser_5",
+"hud": null
+},
+{
+"adv": "micon_laser_5",
+"ban": "LVL 5 LASER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_laser_5",
+"hud": null
+}
+],
+"freezer|4|s1": [
+{
+"adv": "micon_firewall_1",
+"ban": "LVL 1 FLAMETHROWER",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_firewall_1",
+"hud": null
+},
+{
+"adv": "micon_firewall_2",
+"ban": "LVL 2 FLAMETHROWER",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_firewall_2",
+"hud": null
+},
+{
+"adv": "micon_firewall_3",
+"ban": "LVL 3 FLAMETHROWER",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_firewall_3",
+"hud": null
+},
+{
+"adv": "micon_firewall_4",
+"ban": "LVL 4 FLAMETHROWER",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_firewall_4",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+}
+],
+"freezer|5|s1": [
+{
+"adv": "micon_iceorb_1",
+"ban": "LVL 1 ICE ORB",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_iceorb_1",
+"hud": null
+},
+{
+"adv": "micon_iceorb_2",
+"ban": "LVL 2 ICE ORB",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_iceorb_2",
+"hud": null
+},
+{
+"adv": "micon_iceorb_3",
+"ban": "LVL 3 ICE ORB",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_iceorb_3",
+"hud": null
+},
+{
+"adv": "micon_iceorb_4",
+"ban": "LVL 4 ICE ORB",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_iceorb_4",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+}
+],
+"freezer|6|s1": [
+{
+"adv": "micon_lasermist_1",
+"ban": "LVL 1 LASER MIST",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_lasermist_1",
+"hud": null
+},
+{
+"adv": "micon_lasermist_2",
+"ban": "LVL 2 LASER MIST",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_lasermist_2",
+"hud": null
+},
+{
+"adv": "micon_lasermist_3",
+"ban": "LVL 3 LASER MIST",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_lasermist_3",
+"hud": null
+},
+{
+"adv": "micon_lasermist_4",
+"ban": "LVL 4 LASER MIST",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_lasermist_4",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+}
+],
+"freezer|7|s1": [
+{
+"adv": "micon_chaingun_1",
+"ban": "LVL 1 CHAINGUN",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_chaingun_1",
+"hud": null
+},
+{
+"adv": "micon_chaingun_2",
+"ban": "LVL 2 CHAINGUN",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_chaingun_2",
+"hud": null
+},
+{
+"adv": "micon_chaingun_3",
+"ban": "LVL 3 CHAINGUN",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_chaingun_3",
+"hud": null
+},
+{
+"adv": "micon_chaingun_4",
+"ban": "LVL 4 CHAINGUN",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_chaingun_4",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+}
+],
+"freezer|8|s1": [
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+}
+],
+"yuri|0|s1": [
+{
+"adv": "micon_mg_2",
+"ban": "LVL 2 MACHINE GUN",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_mg_2",
+"hud": null
+},
+{
+"adv": "micon_mg_3",
+"ban": "LVL 3 MACHINE GUN",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_mg_3",
+"hud": null
+},
+{
+"adv": "micon_mg_4",
+"ban": "LVL 4 MACHINE GUN",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_mg_4",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+}
+],
+"yuri|1|s1": [
+{
+"adv": "micon_spread_1",
+"ban": "LVL 1 SPREAD FIRE",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_spread_1",
+"hud": null
+},
+{
+"adv": "micon_spread_2",
+"ban": "LVL 2 SPREAD FIRE",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_spread_2",
+"hud": null
+},
+{
+"adv": "micon_spread_3",
+"ban": "LVL 3 SPREAD FIRE",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_spread_3",
+"hud": null
+},
+{
+"adv": "micon_spread_4",
+"ban": "LVL 4 SPREAD FIRE",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_spread_4",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+}
+],
+"yuri|2|s1": [
+{
+"adv": "micon_missile_1",
+"ban": "LVL 1 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 1,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_2",
+"ban": "LVL 2 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 2,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_3",
+"ban": "LVL 3 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 3,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_4",
+"ban": "LVL 4 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 4,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+}
+],
+"yuri|3|s1": [
+{
+"adv": "micon_laser_1",
+"ban": "LVL 1 LASER",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_laser_1",
+"hud": null
+},
+{
+"adv": "micon_laser_2",
+"ban": "LVL 2 LASER",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_laser_2",
+"hud": null
+},
+{
+"adv": "micon_laser_3",
+"ban": "LVL 3 LASER",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_laser_3",
+"hud": null
+},
+{
+"adv": "micon_laser_4",
+"ban": "LVL 4 LASER",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_laser_4",
+"hud": null
+},
+{
+"adv": "micon_laser_5",
+"ban": "LVL 5 LASER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_laser_5",
+"hud": null
+},
+{
+"adv": "micon_laser_5",
+"ban": "LVL 5 LASER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_laser_5",
+"hud": null
+},
+{
+"adv": "micon_laser_5",
+"ban": "LVL 5 LASER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_laser_5",
+"hud": null
+}
+],
+"yuri|4|s1": [
+{
+"adv": "micon_firewall_1",
+"ban": "LVL 1 FLAMETHROWER",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_firewall_1",
+"hud": null
+},
+{
+"adv": "micon_firewall_2",
+"ban": "LVL 2 FLAMETHROWER",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_firewall_2",
+"hud": null
+},
+{
+"adv": "micon_firewall_3",
+"ban": "LVL 3 FLAMETHROWER",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_firewall_3",
+"hud": null
+},
+{
+"adv": "micon_firewall_4",
+"ban": "LVL 4 FLAMETHROWER",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_firewall_4",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+}
+],
+"yuri|5|s1": [
+{
+"adv": "micon_iceorb_1",
+"ban": "LVL 1 ICE ORB",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_iceorb_1",
+"hud": null
+},
+{
+"adv": "micon_iceorb_2",
+"ban": "LVL 2 ICE ORB",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_iceorb_2",
+"hud": null
+},
+{
+"adv": "micon_iceorb_3",
+"ban": "LVL 3 ICE ORB",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_iceorb_3",
+"hud": null
+},
+{
+"adv": "micon_iceorb_4",
+"ban": "LVL 4 ICE ORB",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_iceorb_4",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+}
+],
+"yuri|6|s1": [
+{
+"adv": "micon_lasermist_1",
+"ban": "LVL 1 LASER MIST",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_lasermist_1",
+"hud": null
+},
+{
+"adv": "micon_lasermist_2",
+"ban": "LVL 2 LASER MIST",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_lasermist_2",
+"hud": null
+},
+{
+"adv": "micon_lasermist_3",
+"ban": "LVL 3 LASER MIST",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_lasermist_3",
+"hud": null
+},
+{
+"adv": "micon_lasermist_4",
+"ban": "LVL 4 LASER MIST",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_lasermist_4",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+}
+],
+"yuri|7|s1": [
+{
+"adv": "micon_chaingun_1",
+"ban": "LVL 1 CHAINGUN",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_chaingun_1",
+"hud": null
+},
+{
+"adv": "micon_chaingun_2",
+"ban": "LVL 2 CHAINGUN",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_chaingun_2",
+"hud": null
+},
+{
+"adv": "micon_chaingun_3",
+"ban": "LVL 3 CHAINGUN",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_chaingun_3",
+"hud": null
+},
+{
+"adv": "micon_chaingun_4",
+"ban": "LVL 4 CHAINGUN",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_chaingun_4",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+}
+],
+"yuri|8|s1": [
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+}
+],
+"cole|0|s1": [
+{
+"adv": "micon_mg_2",
+"ban": "LVL 2 MACHINE GUN",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_mg_2",
+"hud": null
+},
+{
+"adv": "micon_mg_3",
+"ban": "LVL 3 MACHINE GUN",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_mg_3",
+"hud": null
+},
+{
+"adv": "micon_mg_4",
+"ban": "LVL 4 MACHINE GUN",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_mg_4",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+},
+{
+"adv": "micon_mg_5",
+"ban": "LVL 5 MACHINE GUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_mg_5",
+"hud": null
+}
+],
+"cole|1|s1": [
+{
+"adv": "micon_spread_1",
+"ban": "LVL 1 SPREAD FIRE",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_spread_1",
+"hud": null
+},
+{
+"adv": "micon_spread_2",
+"ban": "LVL 2 SPREAD FIRE",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_spread_2",
+"hud": null
+},
+{
+"adv": "micon_spread_3",
+"ban": "LVL 3 SPREAD FIRE",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_spread_3",
+"hud": null
+},
+{
+"adv": "micon_spread_4",
+"ban": "LVL 4 SPREAD FIRE",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_spread_4",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+},
+{
+"adv": "micon_spread_5",
+"ban": "LVL 5 SPREAD FIRE",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_spread_5",
+"hud": null
+}
+],
+"cole|2|s1": [
+{
+"adv": "micon_missile_1",
+"ban": "LVL 1 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 1,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_2",
+"ban": "LVL 2 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 2,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_3",
+"ban": "LVL 3 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 3,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_4",
+"ban": "LVL 4 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 4,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_missile_5",
+"ban": "LVL 5 MISSILES",
+"wl": 1,
+"wls": 0,
+"msl": 5,
+"held": "micon_mg_1",
+"hud": null
+}
+],
+"cole|3|s1": [
+{
+"adv": "micon_laser_1",
+"ban": "LVL 1 LASER",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_laser_1",
+"hud": null
+},
+{
+"adv": "micon_laser_2",
+"ban": "LVL 2 LASER",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_laser_2",
+"hud": null
+},
+{
+"adv": "micon_laser_3",
+"ban": "LVL 3 LASER",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_laser_3",
+"hud": null
+},
+{
+"adv": "micon_laser_4",
+"ban": "LVL 4 LASER",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_laser_4",
+"hud": null
+},
+{
+"adv": "micon_laser_5",
+"ban": "LVL 5 LASER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_laser_5",
+"hud": null
+},
+{
+"adv": "micon_laser_5",
+"ban": "LVL 5 LASER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_laser_5",
+"hud": null
+},
+{
+"adv": "micon_laser_5",
+"ban": "LVL 5 LASER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_laser_5",
+"hud": null
+}
+],
+"cole|4|s1": [
+{
+"adv": "micon_firewall_1",
+"ban": "LVL 1 FLAMETHROWER",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_firewall_1",
+"hud": null
+},
+{
+"adv": "micon_firewall_2",
+"ban": "LVL 2 FLAMETHROWER",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_firewall_2",
+"hud": null
+},
+{
+"adv": "micon_firewall_3",
+"ban": "LVL 3 FLAMETHROWER",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_firewall_3",
+"hud": null
+},
+{
+"adv": "micon_firewall_4",
+"ban": "LVL 4 FLAMETHROWER",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_firewall_4",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+}
+],
+"cole|5|s1": [
+{
+"adv": "micon_iceorb_1",
+"ban": "LVL 1 ICE ORB",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_iceorb_1",
+"hud": null
+},
+{
+"adv": "micon_iceorb_2",
+"ban": "LVL 2 ICE ORB",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_iceorb_2",
+"hud": null
+},
+{
+"adv": "micon_iceorb_3",
+"ban": "LVL 3 ICE ORB",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_iceorb_3",
+"hud": null
+},
+{
+"adv": "micon_iceorb_4",
+"ban": "LVL 4 ICE ORB",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_iceorb_4",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+},
+{
+"adv": "micon_iceorb_5",
+"ban": "LVL 5 ICE ORB",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_iceorb_5",
+"hud": null
+}
+],
+"cole|6|s1": [
+{
+"adv": "micon_lasermist_1",
+"ban": "LVL 1 LASER MIST",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_lasermist_1",
+"hud": null
+},
+{
+"adv": "micon_lasermist_2",
+"ban": "LVL 2 LASER MIST",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_lasermist_2",
+"hud": null
+},
+{
+"adv": "micon_lasermist_3",
+"ban": "LVL 3 LASER MIST",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_lasermist_3",
+"hud": null
+},
+{
+"adv": "micon_lasermist_4",
+"ban": "LVL 4 LASER MIST",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_lasermist_4",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+},
+{
+"adv": "micon_lasermist_5",
+"ban": "LVL 5 LASER MIST",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_lasermist_5",
+"hud": null
+}
+],
+"cole|7|s1": [
+{
+"adv": "micon_chaingun_1",
+"ban": "LVL 1 CHAINGUN",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_chaingun_1",
+"hud": null
+},
+{
+"adv": "micon_chaingun_2",
+"ban": "LVL 2 CHAINGUN",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_chaingun_2",
+"hud": null
+},
+{
+"adv": "micon_chaingun_3",
+"ban": "LVL 3 CHAINGUN",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_chaingun_3",
+"hud": null
+},
+{
+"adv": "micon_chaingun_4",
+"ban": "LVL 4 CHAINGUN",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_chaingun_4",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+},
+{
+"adv": "micon_chaingun_5",
+"ban": "LVL 5 CHAINGUN",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_chaingun_5",
+"hud": null
+}
+],
+"cole|8|s1": [
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+},
+{
+"adv": "micon_lightningorb_1",
+"ban": null,
+"wl": 1,
+"wls": 0,
+"msl": 0,
+"held": "micon_mg_1",
+"hud": null
+}
+],
+"freezer|4|s4": [
+{
+"adv": "micon_firewall_1",
+"ban": "LVL 1 FLAMETHROWER",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_firewall_1",
+"hud": null
+},
+{
+"adv": "micon_firewall_2",
+"ban": "LVL 2 FLAMETHROWER",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_firewall_2",
+"hud": null
+},
+{
+"adv": "micon_firewall_3",
+"ban": "LVL 3 FLAMETHROWER",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_firewall_3",
+"hud": null
+},
+{
+"adv": "micon_firewall_4",
+"ban": "LVL 4 FLAMETHROWER",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_firewall_4",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+},
+{
+"adv": "micon_firewall_5",
+"ban": "LVL 5 FLAMETHROWER",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_firewall_5",
+"hud": null
+}
+],
+"freezer|5|s4": [
+{
+"adv": "micon_thermoshock_1",
+"ban": "LVL 1 THERMOSHOCK",
+"wl": 1,
+"wls": 1,
+"msl": 0,
+"held": "micon_thermoshock_1",
+"hud": null
+},
+{
+"adv": "micon_thermoshock_2",
+"ban": "LVL 2 THERMOSHOCK",
+"wl": 2,
+"wls": 2,
+"msl": 0,
+"held": "micon_thermoshock_2",
+"hud": null
+},
+{
+"adv": "micon_thermoshock_3",
+"ban": "LVL 3 THERMOSHOCK",
+"wl": 3,
+"wls": 3,
+"msl": 0,
+"held": "micon_thermoshock_3",
+"hud": null
+},
+{
+"adv": "micon_thermoshock_4",
+"ban": "LVL 4 THERMOSHOCK",
+"wl": 4,
+"wls": 4,
+"msl": 0,
+"held": "micon_thermoshock_4",
+"hud": null
+},
+{
+"adv": "micon_thermoshock_5",
+"ban": "LVL 5 THERMOSHOCK",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_thermoshock_5",
+"hud": null
+},
+{
+"adv": "micon_thermoshock_5",
+"ban": "LVL 5 THERMOSHOCK",
+"wl": 5,
+"wls": 5,
+"msl": 0,
+"held": "micon_thermoshock_5",
+"hud": null
+}
+],
+"axel|space0": [
+{
+"adv": "space_laser_icon_2",
+"ban": "LVL 2 LASER CANNON",
+"wl": 2,
+"wls": [
+2,
+1,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_laser_icon_2"
+},
+{
+"adv": "space_laser_icon_3",
+"ban": "LVL 3 LASER CANNON",
+"wl": 3,
+"wls": [
+3,
+1,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_laser_icon_3"
+},
+{
+"adv": "space_laser_icon_4",
+"ban": "LVL 4 LASER CANNON",
+"wl": 4,
+"wls": [
+4,
+1,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_laser_icon_4"
+},
+{
+"adv": "space_laser_icon_5",
+"ban": "LVL 5 LASER CANNON",
+"wl": 5,
+"wls": [
+5,
+1,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_laser_icon_5"
+},
+{
+"adv": "space_laser_icon_5",
+"ban": "LVL 5 LASER CANNON",
+"wl": 5,
+"wls": [
+5,
+1,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_laser_icon_5"
+},
+{
+"adv": "space_laser_icon_5",
+"ban": "LVL 5 LASER CANNON",
+"wl": 5,
+"wls": [
+5,
+1,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_laser_icon_5"
+},
+{
+"adv": "space_laser_icon_5",
+"ban": "LVL 5 LASER CANNON",
+"wl": 5,
+"wls": [
+5,
+1,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_laser_icon_5"
+}
+],
+"axel|space1": [
+{
+"adv": "space_fusion_icon_2",
+"ban": "LVL 2 FUSION CANNON",
+"wl": 2,
+"wls": [
+5,
+2,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_2"
+},
+{
+"adv": "space_fusion_icon_3",
+"ban": "LVL 3 FUSION CANNON",
+"wl": 3,
+"wls": [
+5,
+3,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_3"
+},
+{
+"adv": "space_fusion_icon_4",
+"ban": "LVL 4 FUSION CANNON",
+"wl": 4,
+"wls": [
+5,
+4,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_4"
+},
+{
+"adv": "space_fusion_icon_5",
+"ban": "LVL 5 FUSION CANNON",
+"wl": 5,
+"wls": [
+5,
+5,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_5"
+},
+{
+"adv": "space_fusion_icon_5",
+"ban": "LVL 5 FUSION CANNON",
+"wl": 5,
+"wls": [
+5,
+5,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_5"
+},
+{
+"adv": "space_fusion_icon_5",
+"ban": "LVL 5 FUSION CANNON",
+"wl": 5,
+"wls": [
+5,
+5,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_5"
+},
+{
+"adv": "space_fusion_icon_5",
+"ban": "LVL 5 FUSION CANNON",
+"wl": 5,
+"wls": [
+5,
+5,
+1,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_5"
+}
+],
+"axel|space2": [
+{
+"adv": "space_volley_icon_2",
+"ban": "LVL 2 VOLLEY MISSILES",
+"wl": 5,
+"wls": [
+5,
+5,
+2,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_5"
+},
+{
+"adv": "space_volley_icon_3",
+"ban": "LVL 3 VOLLEY MISSILES",
+"wl": 5,
+"wls": [
+5,
+5,
+3,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_5"
+},
+{
+"adv": "space_volley_icon_4",
+"ban": "LVL 4 VOLLEY MISSILES",
+"wl": 5,
+"wls": [
+5,
+5,
+4,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_5"
+},
+{
+"adv": "space_volley_icon_5",
+"ban": "LVL 5 VOLLEY MISSILES",
+"wl": 5,
+"wls": [
+5,
+5,
+5,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_5"
+},
+{
+"adv": "space_volley_icon_5",
+"ban": "LVL 5 VOLLEY MISSILES",
+"wl": 5,
+"wls": [
+5,
+5,
+5,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_5"
+},
+{
+"adv": "space_volley_icon_5",
+"ban": "LVL 5 VOLLEY MISSILES",
+"wl": 5,
+"wls": [
+5,
+5,
+5,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_5"
+},
+{
+"adv": "space_volley_icon_5",
+"ban": "LVL 5 VOLLEY MISSILES",
+"wl": 5,
+"wls": [
+5,
+5,
+5,
+0,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_fusion_icon_5"
+}
+],
+"axel|space3": [
+{
+"adv": "space_spread_icon_1",
+"ban": "LVL 1 SPREAD LASERS",
+"wl": 1,
+"wls": [
+5,
+5,
+5,
+1,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_spread_icon_1"
+},
+{
+"adv": "space_spread_icon_2",
+"ban": "LVL 2 SPREAD LASERS",
+"wl": 2,
+"wls": [
+5,
+5,
+5,
+2,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_spread_icon_2"
+},
+{
+"adv": "space_spread_icon_3",
+"ban": "LVL 3 SPREAD LASERS",
+"wl": 3,
+"wls": [
+5,
+5,
+5,
+3,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_spread_icon_3"
+},
+{
+"adv": "space_spread_icon_4",
+"ban": "LVL 4 SPREAD LASERS",
+"wl": 4,
+"wls": [
+5,
+5,
+5,
+4,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_spread_icon_4"
+},
+{
+"adv": "space_spread_icon_5",
+"ban": "LVL 5 SPREAD LASERS",
+"wl": 5,
+"wls": [
+5,
+5,
+5,
+5,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_spread_icon_5"
+},
+{
+"adv": "space_spread_icon_5",
+"ban": "LVL 5 SPREAD LASERS",
+"wl": 5,
+"wls": [
+5,
+5,
+5,
+5,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_spread_icon_5"
+},
+{
+"adv": "space_spread_icon_5",
+"ban": "LVL 5 SPREAD LASERS",
+"wl": 5,
+"wls": [
+5,
+5,
+5,
+5,
+0
+],
+"msl": 0,
+"held": null,
+"hud": "space_spread_icon_5"
+}
+],
+"axel|space4": [
+{
+"adv": "space_plasma_icon_1",
+"ban": "LVL 1 PLASMA CANNONS",
+"wl": 1,
+"wls": [
+5,
+5,
+5,
+5,
+1
+],
+"msl": 0,
+"held": null,
+"hud": "space_plasma_icon_1"
+},
+{
+"adv": "space_plasma_icon_2",
+"ban": "LVL 2 PLASMA CANNONS",
+"wl": 2,
+"wls": [
+5,
+5,
+5,
+5,
+2
+],
+"msl": 0,
+"held": null,
+"hud": "space_plasma_icon_2"
+},
+{
+"adv": "space_plasma_icon_3",
+"ban": "LVL 3 PLASMA CANNONS",
+"wl": 3,
+"wls": [
+5,
+5,
+5,
+5,
+3
+],
+"msl": 0,
+"held": null,
+"hud": "space_plasma_icon_3"
+},
+{
+"adv": "space_plasma_icon_4",
+"ban": "LVL 4 PLASMA CANNONS",
+"wl": 4,
+"wls": [
+5,
+5,
+5,
+5,
+4
+],
+"msl": 0,
+"held": null,
+"hud": "space_plasma_icon_4"
+},
+{
+"adv": "space_plasma_icon_5",
+"ban": "LVL 5 PLASMA CANNONS",
+"wl": 5,
+"wls": [
+5,
+5,
+5,
+5,
+5
+],
+"msl": 0,
+"held": null,
+"hud": "space_plasma_icon_5"
+},
+{
+"adv": "space_plasma_icon_5",
+"ban": "LVL 5 PLASMA CANNONS",
+"wl": 5,
+"wls": [
+5,
+5,
+5,
+5,
+5
+],
+"msl": 0,
+"held": null,
+"hud": "space_plasma_icon_5"
+},
+{
+"adv": "space_plasma_icon_5",
+"ban": "LVL 5 PLASMA CANNONS",
+"wl": 5,
+"wls": [
+5,
+5,
+5,
+5,
+5
+],
+"msl": 0,
+"held": null,
+"hud": "space_plasma_icon_5"
+}
+]
+}

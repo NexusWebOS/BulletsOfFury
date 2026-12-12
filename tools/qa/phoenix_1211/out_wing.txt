@@ -1,0 +1,113 @@
+SETUP {'hp': 3438, 'max': 3438, 'parts': [['core', 3438], ['head', 413], ['wingL', 413], ['clawL', 275], ['cannonL', 619], ['wingR', 413], ['clawR', 275], ['cannonR', 619]], 'stage': 'cannons', 'name': 'CORRUPTED FIRE PHOENIX'}
+A {'tell:core': 4, 'evade': 14, 'aim-commit:core': 4, 'core-beam': 4, 'recovery:core': 4, 'core-relock': 2, 'tell:feathers': 5, 'aim-commit:feathers': 5, 'feather-wall': 15, 'recovery:feathers': 5, 'tell:guns': 3, 'aim-commit:guns': 3, 'turbo-round': 96, 'recovery:guns': 2, 'tell:ring': 2, 'aim-commit:ring': 2, 'heat-ring': 2, 'recovery:ring': 2} {'n': 12, 'neg': 5, 'pos': 7}
+rings [[1, 18], [1, 18], [1, 24], [2, 24]]
+wingL alive? False
+[
+{
+"A_events": {
+"tell:core": 4,
+"evade": 14,
+"aim-commit:core": 4,
+"core-beam": 4,
+"recovery:core": 4,
+"core-relock": 2,
+"tell:feathers": 5,
+"aim-commit:feathers": 5,
+"feather-wall": 15,
+"recovery:feathers": 5,
+"tell:guns": 3,
+"aim-commit:guns": 3,
+"turbo-round": 96,
+"recovery:guns": 2,
+"tell:ring": 2,
+"aim-commit:ring": 2,
+"heat-ring": 2,
+"recovery:ring": 2
+},
+"A_gunSpread": {
+"n": 12,
+"neg": 5,
+"pos": 7
+}
+},
+{
+"A_rings_after_pod": [
+[
+1,
+18
+],
+[
+1,
+18
+],
+[
+1,
+24
+],
+[
+2,
+24
+]
+]
+},
+{
+"B_phases": [
+"idle",
+"recede",
+"transit",
+"tell",
+"dive",
+"follow",
+"transit",
+"tell",
+"dive",
+"follow",
+"transit",
+"tell",
+"dive",
+"follow",
+"transit",
+"tell",
+"dive",
+"follow",
+"transit",
+"approach",
+"twist",
+"charge",
+"barrage",
+"cooldown",
+"exitTwist",
+"exit",
+"return",
+"recover"
+],
+"B_sweep": {
+"left": [],
+"right": [
+0.44,
+1.16,
+1.85,
+2.51,
+3.7,
+4.2,
+4.63,
+4.99
+]
+},
+"emberFramesWithWarnings": 74,
+"nova": 1,
+"orderEchoes": 8,
+"hits": 380
+},
+{
+"errors": [
+"warning keybind: restored defaults for up, down, left, right, fire, bomb, retina, multilock, charge, start",
+"warning keybind: restored defaults for up, down, left, right, fire, bomb, retina, multilock, charge, start",
+"error Failed to load resource: the server responded with a status of 402 ()",
+"warning GoTrueClient@sb-oobdbhdsvcsjnwpvjuyg-auth-token:1 (2.120.0) 2026-12-12T00:35:20.713Z Multiple GoTrueClient instances detected in the same browser context. It is not an error, but this should be avoided as it may produce undefined behavior when used concurrently under the same storage key.",
+"error Failed to load resource: the server responded with a status of 402 ()",
+"warning GoTrueClient@sb-oobdbhdsvcsjnwpvjuyg-auth-token:2 (2.120.0) 2026-12-12T00:36:20.705Z Multiple GoTrueClient instances detected in the same browser context. It is not an error, but this should be avoided as it may produce undefined behavior when used concurrently under the same storage key.",
+"error Failed to load resource: the server responded with a status of 402 ()"
+]
+}
+]

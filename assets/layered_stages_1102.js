@@ -60,9 +60,10 @@ function ls112Road(dt){
  if(chase){const mode=boss?._s4war?.mode,spd=boss?._p4Final?.roadSpeed||(mode==='flyaway'?620:mode==='swerve'?560:480);LS112.chaseTravel+=dt*spd;_stage4BossRoadScroll=LS112.chaseTravel;}
  else _stage4BossRoadScroll=0;
  const source=Math.max(0,a.h-height)*(1-clamp(mapScroll/a.nativeRange,0,1))-LS112.chaseTravel;
- ctx.save();ctx.imageSmoothingEnabled=false;
- if(source<0){const road=LS112_ART.highway;ls112Window(road,road.h+source,top,Math.min(height,-source),true);}
- ls112Window(a,source,top,height,false);ls112Power(source,top);ctx.restore();
+ /* perf (1211): only smoothing changes inside (plain blits) - set/reset it instead of save/restore */
+ const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
+ try{if(source<0){const road=LS112_ART.highway;ls112Window(road,road.h+source,top,Math.min(height,-source),true);}
+ ls112Window(a,source,top,height,false);ls112Power(source,top);}finally{ctx.imageSmoothingEnabled=sm;}
  _masterSrcY=source-top;_groundPublish(source);LS112.roadTravel=a.h-height-source;LA1007.scroll=LS112.roadTravel;LA1007.mapPrev=mapScroll;
  for(const e of enemies)if(e._hm17?.phase==='loaded'&&!e.dead){e.x=hm17Shoulder(e._hm17.side);e.y=e._hm17.anchor+LA1007.scroll-46;}
  for(const p of HM17.empty)hm17Blit('pad',p.x,p.anchor+LA1007.scroll);

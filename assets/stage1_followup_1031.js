@@ -16,7 +16,8 @@ eb11OwnsRoute=function(e){return groundTrafficVehicle(e)||S1B.base.route.apply(t
 function s1bLog(event,e,extra={}){S1B.events.push({event,type:e.type,at:efxClock,...extra});if(S1B.events.length>500)S1B.events.shift();}
 function s1bBlit(name,f,angle,x,y,size,tint){const a=S1B_ART[name];if(!a||!XART.rdy(a.key))return false;
  const im=tint?xartTint(a.key,tint,tint==='#ffffff'?1:.55):XART.get(a.key),d=s1aDir(angle,a.dirs),s=size||a.cell;
- ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,d*a.cell,clamp(f|0,0,a.frames-1)*a.cell,a.cell,a.cell,x-s/2,y-s/2,s,s);ctx.restore();return true;}
+ /* perf (1211): set/reset smoothing instead of save/restore per blit */
+ const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;try{ctx.drawImage(im,d*a.cell,clamp(f|0,0,a.frames-1)*a.cell,a.cell,a.cell,x-s/2,y-s/2,s,s);}finally{ctx.imageSmoothingEnabled=sm;}return true;}
 function s1bFlash(e,p,rocket=false,size=40){s1aFlash(e,p(),rocket?'rocket_muzzle':'muzzle',size,()=>s1bAlive(e)?p():null);}
 function s1bPair(e,points,kind,speed,gray=false,rocket=false){let fired=false;
  for(let side=0;side<points.length;side++){const follow=points[side],p=follow(),b=s1aRound(e,p,speed,kind,{silent:true});if(!b||b.dead)continue;

@@ -54,7 +54,7 @@ function polishCollection(){
   }
   const variants=[['laserbeam',3,'cole'],['mavhoming',3,'maverick'],['flamethrower',4,'cole'],['icebreath',4,'freezer'],['iceorb',5,'cole'],['fireorb',5,'cole'],['fireice',5,'freezer']];
   for(const [v,w,pilot] of variants)result.push({w,elem:null,variant:v,pilot,name:WVAR_NAME[v],owned:!!O['arsenal_variant_'+v]||result.some(c=>c.w===w&&!c.elem&&c.owned&&(v==='laserbeam'||v==='flamethrower'||v==='iceorb'))||!!(v==='fireorb'&&forms[5]?.fire),key:v==='mavhoming'?'micon_maverick_laser_1':WVAR_ICON[v]?WVAR_ICON[v]+'1':polishBaseIcon(w)});
-  for(let i=0;i<3;i++)result.push({w:0,elem:null,space:i,name:['SPACE LASER CANNON','SHADOW ORB','VOLLEY MISSILES'][i],owned:!!O['arsenal_space_'+i]||!!(run.spaceMode&&run.spaceLevels?.[i]>0),key:['space_laser_icon_1','space_shadow_icon_1','space_volley_icon_1'][i]});
+  for(let i=0;i<3;i++)result.push({w:0,elem:null,space:i,name:['SPACE LASER CANNON','FUSION CANNON','VOLLEY MISSILES'][i],owned:!!O['arsenal_space_'+i]||!!(run.spaceMode&&run.spaceLevels?.[i]>0),key:['space_laser_icon_1','space_fusion_icon_1','space_volley_icon_1'][i]});
   return result;
 }
 function polishArmoryDraw(dt){
@@ -79,7 +79,7 @@ function polishArmoryDraw(dt){
   polishPanel(13,dy,VW-26,dh);
   label(c.owned?c.name:'UNDISCOVERED',VW*.35,dy+18,11,c.owned?'#ffda72':'#b8c4d4');
   label(c.owned?'COLLECTED':'ACQUIRE AND FORGE TO REVEAL',VW*.35,dy+37,7);
-  if(c.owned){const id=c.w+'|'+c.elem+'|'+c.variant+'|'+c.space;if(A.previewId!==id){A.previewId=id;A.preview=forgePreviewNew(c.w,c.elem,1);A.preview.pilot=c.pilot;A.preview.space=c.space;if(c.variant)A.preview.variant=c.variant;else if(c.w===3&&!c.elem)A.preview.variant='laserbeam';}
+  if(c.owned){const id=c.w+'|'+c.elem+'|'+c.variant+'|'+c.space;if(A.previewId!==id){A.previewId=id;A.preview=forgePreviewNew(c.w,c.elem,c.space!=null?clamp((run.spaceLevels&&run.spaceLevels[c.space])||1,1,5):forgePreviewHeldLevel(c.w));A.preview.pilot=c.pilot;A.preview.space=c.space;if(c.variant)A.preview.variant=c.variant;else if(c.w===3&&!c.elem)A.preview.variant='laserbeam';}
     forgePreviewTick(A.preview,95,dh-20,dt);forgePreviewDraw(A.preview,VW-122,dy+10,95,dh-20);
   }
   controlHintRow([['pad_dpad','BROWSE'],['pad_a','PREVIEW'],['pad_b','BACK']],VH-12,VW/2,VW-24);

@@ -12579,13 +12579,14 @@ console.log("=== 253. weapon and special icon atlas identity ===");
        'Maverick ships five tier-icon cells and five independent 112x160 lance cells');
     ok([1,2,3,4,5].every(function(t){return !sandbox.window.BOFX.img['mavlaser_projectile_'+t];}),
        'the rigid multi-lance projectile decals are no longer registered');
-    ok(vm.runInContext("(function(){run.pilot='maverick';return [1,2,3,4,5].every(function(t){return weaponIconKey(3,t)==='micon_maverick_laser_1';});})()",ctxv),
-       'Maverick bare lances retain their unupgradeable base icon');
+    // 1211: the homing lances now upgrade L1-L5 (owner: every weapon upgradeable), so each level wears its own icon
+    ok(vm.runInContext("(function(){run.pilot='maverick';return [1,2,3,4,5].every(function(t){return weaponIconKey(3,t)==='micon_maverick_laser_'+t;});})()",ctxv),
+       'Maverick bare lances wear their per-level icon');
     ok(vm.runInContext("(function(){run.pilot='axel';return weaponIconKey(3,3)==='micon_laser_3';})()",ctxv),
        'the other pilots keep the shared laser icon family');
     ok(vm.runInContext("[1,2,3,4,5].every(function(t){return MAV_LASER_TIERS[t].count===t+2;}) && MAV_LASER_TIERS[1].body==='#8f36ff' && MAV_LASER_TIERS[2].body==='#267cff' && MAV_LASER_TIERS[3].body==='#25d84a' && MAV_LASER_TIERS[4].body==='#171b24' && MAV_LASER_TIERS[5].helix===true",ctxv),
        'Maverick progression is locked to 3 purple, 4 blue, 5 green, 6 black and 7 helix lances');
-    ok(vm.runInContext("(function(){special=null;run.pilot='maverick';run.weapon=3;return [1,2,3,4,5].every(function(t){run.wlevel=t;pBullets.length=0;pShoot();var q=pBullets.filter(function(b){return b.kind==='mavlaser';});return q.length===3&&q.every(function(b,i){return b.lv===1&&b._lanceIndex===i&&b._lanceCount===3;})&&new Set(q.map(function(b){return b._phase;})).size===3;});})()",ctxv),
+    ok(vm.runInContext("(function(){special=null;run.pilot='maverick';run.weapon=3;return [1,2,3,4,5].every(function(t){run.wlevel=t;pBullets.length=0;pShoot();var q=pBullets.filter(function(b){return b.kind==='mavlaser';});return q.length===t+2&&q.every(function(b,i){return b.lv===t&&b._lanceIndex===i&&b._lanceCount===t+2;})&&new Set(q.map(function(b){return b._phase;})).size===t+2;});})()",ctxv),   // 1211: lances level with the slot (was fixed at 3 tier-I lances)
        'each trigger launches the exact tier count as independently phased lance entities');
     ok(vm.runInContext("(function(){enemies.length=0;pBullets.length=0;player.x=240;player.y=400;maverickLaserVolley(5,4);var q=pBullets.slice(),x0=q.map(function(b){return b.x;});for(var f=0;f<12;f++)q.forEach(function(b){maverickLaserTick(b,1/60);});return q.every(function(b,i){return Math.abs(b.x-x0[i])>0.25;})&&new Set(q.map(function(b){return Math.round(b.x*10);})).size===7;})()",ctxv),
        'all seven Level-V lances animate on separate spiral paths instead of one rigid formation');
@@ -12913,8 +12914,9 @@ console.log("=== 259. generated combat audio routing ===");
      'holding the shared laser refreshes one beam and plays its attack exactly once');
   ok(_routes259.shared.on>=1 && _routes259.shared.off===1 && _routes259.shared.end===1,
      'a live shared beam sustains one loop route and expiry fades it before the release cue');
-  ok(_routes259.mav.lances===3 && _routes259.mav.start===0 && _routes259.mav.on===0 && _routes259.mav.legacy===1,
-     'Maverick bare lances stay at three base projectiles and never starts the shared held-beam bed');
+  // 1211: homing lances now level with the slot - wlevel 3 fires the tier-III count of 5 (was a fixed 3)
+  ok(_routes259.mav.lances===5 && _routes259.mav.start===0 && _routes259.mav.on===0 && _routes259.mav.legacy===1,
+     'Maverick bare lances fire their tier count and never start the shared held-beam bed');
 
   var _flame259=JSON.parse(vm.runInContext("(function(){var hit={start:0,on:[],off:[],end:0};var keep={start:Audio.SFX.flameThrowerStart,on:Snd.loopOn,off:Snd.loopOff,end:Audio.SFX.flameThrowerEnd};Audio.SFX.flameThrowerStart=function(){hit.start++;};Audio.SFX.flameThrowerEnd=function(){hit.end++;};Snd.loopOn=function(n){hit.on.push(n);};Snd.loopOff=function(n){hit.off.push(n);};beginStage(2);state=GS.PLAY;run.pilot='axel';run.weapon=4;pBullets.length=0;flameFire(3);flameFire(3);var f=pBullets[0];f.life=0.001;updatePlay(1/60);Audio.SFX.flameThrowerStart=keep.start;Audio.SFX.flameThrowerEnd=keep.end;Snd.loopOn=keep.on;Snd.loopOff=keep.off;return JSON.stringify({start:hit.start,on:hit.on,off:hit.off,end:hit.end,count:pBullets.filter(function(b){return b.kind==='flame';}).length});})()",ctxv));
   ok(_flame259.start===1 && _flame259.on.filter(function(n){return n==='flameThrowerLoop';}).length===2,

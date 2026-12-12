@@ -18,7 +18,8 @@ function s1aPoseAngle(angle,n=32){return Math.PI/2+s1aDir(angle,n)*TAU/n;}
 function s1aBlit(name,frame,angle,x,y,size,tint){
  const a=S1A_ART[name];if(!a||!XART.rdy(a.key))return false;
  const f=clamp(frame|0,0,a.frames-1),d=s1aDir(angle,a.dirs),im=tint?xartTint(a.key,tint,tint==='#ffffff'?1:.55):XART.get(a.key),s=size||a.cell;
- ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,d*a.cell,f*a.cell,a.cell,a.cell,x-s/2,y-s/2,s,s);ctx.restore();S1A.draws[name]=(S1A.draws[name]||0)+1;return true;
+ /* perf (1211): only smoothing changes here - set/reset it instead of a save/restore per blit */
+ const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;try{ctx.drawImage(im,d*a.cell,f*a.cell,a.cell,a.cell,x-s/2,y-s/2,s,s);}finally{ctx.imageSmoothingEnabled=sm;}S1A.draws[name]=(S1A.draws[name]||0)+1;return true;
 }
 function s1aPlaneHead(e){return e._s1aFlight?.head??e._fb9Swoop?.head??e._s1aNativeHead??Math.PI/2;}
 function s1aPlanePoint(e,x,y){

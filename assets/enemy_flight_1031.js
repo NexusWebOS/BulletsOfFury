@@ -168,7 +168,8 @@ function r46Blit(M,row,angle,x,y,size,color=null,alpha=1){if(!M)return false;
  if(!cell&&!XART.rdy(M.key))return false;
  let [im,sx,sy]=cell||[XART.get(M.key),d*c,row*c];
  if(color){const id=M.key+'|'+row+'|'+d+'|'+color;let cached=R46.tints.get(id);if(!cached){cached=document.createElement('canvas');cached.width=cached.height=c;const g=cached.getContext('2d');g.drawImage(im,sx,sy,c,c,0,0,c,c);g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,c,c);if(R46.tints.size>=48)R46.tints.delete(R46.tints.keys().next().value);R46.tints.set(id,cached);}im=cached;sx=sy=0;}
- const old=R46.painting;R46.painting=true;ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha*=alpha;try{ctx.drawImage(im,sx,sy,c,c,x-size/2,y-size/2,size,size);}finally{ctx.restore();R46.painting=old;}return true;}
+ /* perf (1211): set/reset the two properties touched instead of a save/restore per blit */
+ const old=R46.painting,ga=ctx.globalAlpha,sm=ctx.imageSmoothingEnabled;R46.painting=true;ctx.imageSmoothingEnabled=false;ctx.globalAlpha=ga*alpha;try{ctx.drawImage(im,sx,sy,c,c,x-size/2,y-size/2,size,size);}finally{ctx.globalAlpha=ga;ctx.imageSmoothingEnabled=sm;R46.painting=old;}return true;}
 function r46DrawBody(e){const M=r46Model(e),P=r46Pose(e),a=r46Angle(e),size=r46Span(e)*M.cell/M.span;
  r46Blit(M,P.row,a,e.x+6,e.y+13,size,'#000000',.23);
  if(e._dyingT==null&&!e._r46.noExhaust&&!(M.id.includes('water_undertow')||M.id.includes('horizon'))){

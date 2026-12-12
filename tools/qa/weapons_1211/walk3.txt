@@ -1,0 +1,464 @@
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 58825)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51263)
+Traceback (most recent call last):
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 436, in handle
+    self.handle_one_request()
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 424, in handle_one_request
+    method()
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 679, in do_GET
+    self.copyfile(f, self.wfile)
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 878, in copyfile
+    shutil.copyfileobj(source, outputfile)
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 204, in copyfileobj
+    fdst_write(buf)
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+----------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 436, in handle
+    self.handle_one_request()
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 424, in handle_one_request
+    method()
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 679, in do_GET
+    self.copyfile(f, self.wfile)
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\http\server.py", line 878, in copyfile
+    shutil.copyfileobj(source, outputfile)
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 204, in copyfileobj
+    fdst_write(buf)
+  File "C:\Users\Mike\AppData\Local\Programs\Python\Python312\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+----------------------------------------
+axel|0|s1
+    1 {'adv': 'micon_mg_2', 'ban': 'LVL 2 MACHINE GUN', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_mg_2', 'hud': None}
+    2 {'adv': 'micon_mg_3', 'ban': 'LVL 3 MACHINE GUN', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_mg_3', 'hud': None}
+    3 {'adv': 'micon_mg_4', 'ban': 'LVL 4 MACHINE GUN', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_mg_4', 'hud': None}
+    4 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    5 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    6 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    7 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+axel|1|s1
+    1 {'adv': 'micon_spread_1', 'ban': 'LVL 1 SPREAD FIRE', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_spread_1', 'hud': None}
+    2 {'adv': 'micon_spread_2', 'ban': 'LVL 2 SPREAD FIRE', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_spread_2', 'hud': None}
+    3 {'adv': 'micon_spread_3', 'ban': 'LVL 3 SPREAD FIRE', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_spread_3', 'hud': None}
+    4 {'adv': 'micon_spread_4', 'ban': 'LVL 4 SPREAD FIRE', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_spread_4', 'hud': None}
+    5 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+    6 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+    7 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+axel|2|s1
+    1 {'adv': 'micon_missile_1', 'ban': 'LVL 1 MISSILES', 'wl': 1, 'wls': 0, 'msl': 1, 'held': 'micon_mg_1', 'hud': None}
+    2 {'adv': 'micon_missile_2', 'ban': 'LVL 2 MISSILES', 'wl': 1, 'wls': 0, 'msl': 2, 'held': 'micon_mg_1', 'hud': None}
+    3 {'adv': 'micon_missile_3', 'ban': 'LVL 3 MISSILES', 'wl': 1, 'wls': 0, 'msl': 3, 'held': 'micon_mg_1', 'hud': None}
+    4 {'adv': 'micon_missile_4', 'ban': 'LVL 4 MISSILES', 'wl': 1, 'wls': 0, 'msl': 4, 'held': 'micon_mg_1', 'hud': None}
+    5 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+    6 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+    7 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+axel|3|s1
+    1 {'adv': 'micon_laser_1', 'ban': 'LVL 1 LASER', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_laser_1', 'hud': None}
+    2 {'adv': 'micon_laser_2', 'ban': 'LVL 2 LASER', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_laser_2', 'hud': None}
+    3 {'adv': 'micon_laser_3', 'ban': 'LVL 3 LASER', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_laser_3', 'hud': None}
+    4 {'adv': 'micon_laser_4', 'ban': 'LVL 4 LASER', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_laser_4', 'hud': None}
+    5 {'adv': 'micon_laser_5', 'ban': 'LVL 5 LASER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_laser_5', 'hud': None}
+    6 {'adv': 'micon_laser_5', 'ban': 'LVL 5 LASER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_laser_5', 'hud': None}
+    7 {'adv': 'micon_laser_5', 'ban': 'LVL 5 LASER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_laser_5', 'hud': None}
+axel|4|s1
+    1 {'adv': 'micon_firewall_1', 'ban': 'LVL 1 FLAMETHROWER', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_firewall_1', 'hud': None}
+    2 {'adv': 'micon_firewall_2', 'ban': 'LVL 2 FLAMETHROWER', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_firewall_2', 'hud': None}
+    3 {'adv': 'micon_firewall_3', 'ban': 'LVL 3 FLAMETHROWER', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_firewall_3', 'hud': None}
+    4 {'adv': 'micon_firewall_4', 'ban': 'LVL 4 FLAMETHROWER', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_firewall_4', 'hud': None}
+    5 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+    6 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+    7 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+axel|5|s1
+    1 {'adv': 'micon_iceorb_1', 'ban': 'LVL 1 ICE ORB', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_iceorb_1', 'hud': None}
+    2 {'adv': 'micon_iceorb_2', 'ban': 'LVL 2 ICE ORB', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_iceorb_2', 'hud': None}
+    3 {'adv': 'micon_iceorb_3', 'ban': 'LVL 3 ICE ORB', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_iceorb_3', 'hud': None}
+    4 {'adv': 'micon_iceorb_4', 'ban': 'LVL 4 ICE ORB', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_iceorb_4', 'hud': None}
+    5 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+    6 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+    7 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+axel|6|s1
+    1 {'adv': 'micon_lasermist_1', 'ban': 'LVL 1 LASER MIST', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_lasermist_1', 'hud': None}
+    2 {'adv': 'micon_lasermist_2', 'ban': 'LVL 2 LASER MIST', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_lasermist_2', 'hud': None}
+    3 {'adv': 'micon_lasermist_3', 'ban': 'LVL 3 LASER MIST', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_lasermist_3', 'hud': None}
+    4 {'adv': 'micon_lasermist_4', 'ban': 'LVL 4 LASER MIST', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_lasermist_4', 'hud': None}
+    5 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+    6 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+    7 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+axel|7|s1
+    1 {'adv': 'micon_chaingun_1', 'ban': 'LVL 1 CHAINGUN', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_chaingun_1', 'hud': None}
+    2 {'adv': 'micon_chaingun_2', 'ban': 'LVL 2 CHAINGUN', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_chaingun_2', 'hud': None}
+    3 {'adv': 'micon_chaingun_3', 'ban': 'LVL 3 CHAINGUN', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_chaingun_3', 'hud': None}
+    4 {'adv': 'micon_chaingun_4', 'ban': 'LVL 4 CHAINGUN', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_chaingun_4', 'hud': None}
+    5 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+    6 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+    7 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+axel|8|s1
+    1 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    2 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    3 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    4 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    5 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    6 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    7 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+maverick|0|s1
+    1 {'adv': 'micon_mg_2', 'ban': 'LVL 2 MACHINE GUN', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_mg_2', 'hud': None}
+    2 {'adv': 'micon_mg_3', 'ban': 'LVL 3 MACHINE GUN', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_mg_3', 'hud': None}
+    3 {'adv': 'micon_mg_4', 'ban': 'LVL 4 MACHINE GUN', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_mg_4', 'hud': None}
+    4 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    5 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    6 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    7 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+maverick|1|s1
+    1 {'adv': 'micon_spread_1', 'ban': 'LVL 1 SPREAD FIRE', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_spread_1', 'hud': None}
+    2 {'adv': 'micon_spread_2', 'ban': 'LVL 2 SPREAD FIRE', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_spread_2', 'hud': None}
+    3 {'adv': 'micon_spread_3', 'ban': 'LVL 3 SPREAD FIRE', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_spread_3', 'hud': None}
+    4 {'adv': 'micon_spread_4', 'ban': 'LVL 4 SPREAD FIRE', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_spread_4', 'hud': None}
+    5 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+    6 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+    7 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+maverick|2|s1
+    1 {'adv': 'micon_missile_1', 'ban': 'LVL 1 MISSILES', 'wl': 1, 'wls': 0, 'msl': 1, 'held': 'micon_mg_1', 'hud': None}
+    2 {'adv': 'micon_missile_2', 'ban': 'LVL 2 MISSILES', 'wl': 1, 'wls': 0, 'msl': 2, 'held': 'micon_mg_1', 'hud': None}
+    3 {'adv': 'micon_missile_3', 'ban': 'LVL 3 MISSILES', 'wl': 1, 'wls': 0, 'msl': 3, 'held': 'micon_mg_1', 'hud': None}
+    4 {'adv': 'micon_missile_4', 'ban': 'LVL 4 MISSILES', 'wl': 1, 'wls': 0, 'msl': 4, 'held': 'micon_mg_1', 'hud': None}
+    5 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+    6 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+    7 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+maverick|3|s1
+    1 {'adv': 'micon_maverick_laser_1', 'ban': 'LVL 1 HOMING LANCES', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_maverick_laser_1', 'hud': None}
+    2 {'adv': 'micon_maverick_laser_2', 'ban': 'LVL 2 HOMING LANCES', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_maverick_laser_2', 'hud': None}
+    3 {'adv': 'micon_maverick_laser_3', 'ban': 'LVL 3 HOMING LANCES', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_maverick_laser_3', 'hud': None}
+    4 {'adv': 'micon_maverick_laser_4', 'ban': 'LVL 4 HOMING LANCES', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_maverick_laser_4', 'hud': None}
+    5 {'adv': 'micon_maverick_laser_5', 'ban': 'LVL 5 HOMING LANCES', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_maverick_laser_5', 'hud': None}
+    6 {'adv': 'micon_maverick_laser_5', 'ban': 'LVL 5 HOMING LANCES', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_maverick_laser_5', 'hud': None}
+    7 {'adv': 'micon_maverick_laser_5', 'ban': 'LVL 5 HOMING LANCES', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_maverick_laser_5', 'hud': None}
+maverick|4|s1
+    1 {'adv': 'micon_firewall_1', 'ban': 'LVL 1 FLAMETHROWER', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_firewall_1', 'hud': None}
+    2 {'adv': 'micon_firewall_2', 'ban': 'LVL 2 FLAMETHROWER', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_firewall_2', 'hud': None}
+    3 {'adv': 'micon_firewall_3', 'ban': 'LVL 3 FLAMETHROWER', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_firewall_3', 'hud': None}
+    4 {'adv': 'micon_firewall_4', 'ban': 'LVL 4 FLAMETHROWER', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_firewall_4', 'hud': None}
+    5 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+    6 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+    7 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+maverick|5|s1
+    1 {'adv': 'micon_iceorb_1', 'ban': 'LVL 1 ICE ORB', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_iceorb_1', 'hud': None}
+    2 {'adv': 'micon_iceorb_2', 'ban': 'LVL 2 ICE ORB', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_iceorb_2', 'hud': None}
+    3 {'adv': 'micon_iceorb_3', 'ban': 'LVL 3 ICE ORB', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_iceorb_3', 'hud': None}
+    4 {'adv': 'micon_iceorb_4', 'ban': 'LVL 4 ICE ORB', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_iceorb_4', 'hud': None}
+    5 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+    6 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+    7 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+maverick|6|s1
+    1 {'adv': 'micon_lasermist_1', 'ban': 'LVL 1 LASER MIST', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_lasermist_1', 'hud': None}
+    2 {'adv': 'micon_lasermist_2', 'ban': 'LVL 2 LASER MIST', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_lasermist_2', 'hud': None}
+    3 {'adv': 'micon_lasermist_3', 'ban': 'LVL 3 LASER MIST', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_lasermist_3', 'hud': None}
+    4 {'adv': 'micon_lasermist_4', 'ban': 'LVL 4 LASER MIST', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_lasermist_4', 'hud': None}
+    5 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+    6 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+    7 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+maverick|7|s1
+    1 {'adv': 'micon_chaingun_1', 'ban': 'LVL 1 CHAINGUN', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_chaingun_1', 'hud': None}
+    2 {'adv': 'micon_chaingun_2', 'ban': 'LVL 2 CHAINGUN', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_chaingun_2', 'hud': None}
+    3 {'adv': 'micon_chaingun_3', 'ban': 'LVL 3 CHAINGUN', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_chaingun_3', 'hud': None}
+    4 {'adv': 'micon_chaingun_4', 'ban': 'LVL 4 CHAINGUN', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_chaingun_4', 'hud': None}
+    5 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+    6 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+    7 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+maverick|8|s1
+    1 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    2 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    3 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    4 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    5 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    6 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    7 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+freezer|0|s1
+    1 {'adv': 'micon_mg_2', 'ban': 'LVL 2 MACHINE GUN', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_mg_2', 'hud': None}
+    2 {'adv': 'micon_mg_3', 'ban': 'LVL 3 MACHINE GUN', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_mg_3', 'hud': None}
+    3 {'adv': 'micon_mg_4', 'ban': 'LVL 4 MACHINE GUN', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_mg_4', 'hud': None}
+    4 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    5 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    6 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    7 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+freezer|1|s1
+    1 {'adv': 'micon_spread_1', 'ban': 'LVL 1 SPREAD FIRE', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_spread_1', 'hud': None}
+    2 {'adv': 'micon_spread_2', 'ban': 'LVL 2 SPREAD FIRE', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_spread_2', 'hud': None}
+    3 {'adv': 'micon_spread_3', 'ban': 'LVL 3 SPREAD FIRE', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_spread_3', 'hud': None}
+    4 {'adv': 'micon_spread_4', 'ban': 'LVL 4 SPREAD FIRE', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_spread_4', 'hud': None}
+    5 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+    6 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+    7 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+freezer|2|s1
+    1 {'adv': 'micon_missile_1', 'ban': 'LVL 1 MISSILES', 'wl': 1, 'wls': 0, 'msl': 1, 'held': 'micon_mg_1', 'hud': None}
+    2 {'adv': 'micon_missile_2', 'ban': 'LVL 2 MISSILES', 'wl': 1, 'wls': 0, 'msl': 2, 'held': 'micon_mg_1', 'hud': None}
+    3 {'adv': 'micon_missile_3', 'ban': 'LVL 3 MISSILES', 'wl': 1, 'wls': 0, 'msl': 3, 'held': 'micon_mg_1', 'hud': None}
+    4 {'adv': 'micon_missile_4', 'ban': 'LVL 4 MISSILES', 'wl': 1, 'wls': 0, 'msl': 4, 'held': 'micon_mg_1', 'hud': None}
+    5 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+    6 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+    7 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+freezer|3|s1
+    1 {'adv': 'micon_laser_1', 'ban': 'LVL 1 LASER', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_laser_1', 'hud': None}
+    2 {'adv': 'micon_laser_2', 'ban': 'LVL 2 LASER', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_laser_2', 'hud': None}
+    3 {'adv': 'micon_laser_3', 'ban': 'LVL 3 LASER', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_laser_3', 'hud': None}
+    4 {'adv': 'micon_laser_4', 'ban': 'LVL 4 LASER', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_laser_4', 'hud': None}
+    5 {'adv': 'micon_laser_5', 'ban': 'LVL 5 LASER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_laser_5', 'hud': None}
+    6 {'adv': 'micon_laser_5', 'ban': 'LVL 5 LASER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_laser_5', 'hud': None}
+    7 {'adv': 'micon_laser_5', 'ban': 'LVL 5 LASER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_laser_5', 'hud': None}
+freezer|4|s1
+    1 {'adv': 'micon_firewall_1', 'ban': 'LVL 1 FLAMETHROWER', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_firewall_1', 'hud': None}
+    2 {'adv': 'micon_firewall_2', 'ban': 'LVL 2 FLAMETHROWER', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_firewall_2', 'hud': None}
+    3 {'adv': 'micon_firewall_3', 'ban': 'LVL 3 FLAMETHROWER', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_firewall_3', 'hud': None}
+    4 {'adv': 'micon_firewall_4', 'ban': 'LVL 4 FLAMETHROWER', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_firewall_4', 'hud': None}
+    5 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+    6 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+    7 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+freezer|5|s1
+    1 {'adv': 'micon_iceorb_1', 'ban': 'LVL 1 ICE ORB', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_iceorb_1', 'hud': None}
+    2 {'adv': 'micon_iceorb_2', 'ban': 'LVL 2 ICE ORB', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_iceorb_2', 'hud': None}
+    3 {'adv': 'micon_iceorb_3', 'ban': 'LVL 3 ICE ORB', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_iceorb_3', 'hud': None}
+    4 {'adv': 'micon_iceorb_4', 'ban': 'LVL 4 ICE ORB', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_iceorb_4', 'hud': None}
+    5 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+    6 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+    7 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+freezer|6|s1
+    1 {'adv': 'micon_lasermist_1', 'ban': 'LVL 1 LASER MIST', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_lasermist_1', 'hud': None}
+    2 {'adv': 'micon_lasermist_2', 'ban': 'LVL 2 LASER MIST', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_lasermist_2', 'hud': None}
+    3 {'adv': 'micon_lasermist_3', 'ban': 'LVL 3 LASER MIST', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_lasermist_3', 'hud': None}
+    4 {'adv': 'micon_lasermist_4', 'ban': 'LVL 4 LASER MIST', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_lasermist_4', 'hud': None}
+    5 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+    6 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+    7 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+freezer|7|s1
+    1 {'adv': 'micon_chaingun_1', 'ban': 'LVL 1 CHAINGUN', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_chaingun_1', 'hud': None}
+    2 {'adv': 'micon_chaingun_2', 'ban': 'LVL 2 CHAINGUN', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_chaingun_2', 'hud': None}
+    3 {'adv': 'micon_chaingun_3', 'ban': 'LVL 3 CHAINGUN', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_chaingun_3', 'hud': None}
+    4 {'adv': 'micon_chaingun_4', 'ban': 'LVL 4 CHAINGUN', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_chaingun_4', 'hud': None}
+    5 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+    6 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+    7 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+freezer|8|s1
+    1 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    2 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    3 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    4 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    5 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    6 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    7 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+yuri|0|s1
+    1 {'adv': 'micon_mg_2', 'ban': 'LVL 2 MACHINE GUN', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_mg_2', 'hud': None}
+    2 {'adv': 'micon_mg_3', 'ban': 'LVL 3 MACHINE GUN', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_mg_3', 'hud': None}
+    3 {'adv': 'micon_mg_4', 'ban': 'LVL 4 MACHINE GUN', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_mg_4', 'hud': None}
+    4 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    5 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    6 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    7 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+yuri|1|s1
+    1 {'adv': 'micon_spread_1', 'ban': 'LVL 1 SPREAD FIRE', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_spread_1', 'hud': None}
+    2 {'adv': 'micon_spread_2', 'ban': 'LVL 2 SPREAD FIRE', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_spread_2', 'hud': None}
+    3 {'adv': 'micon_spread_3', 'ban': 'LVL 3 SPREAD FIRE', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_spread_3', 'hud': None}
+    4 {'adv': 'micon_spread_4', 'ban': 'LVL 4 SPREAD FIRE', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_spread_4', 'hud': None}
+    5 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+    6 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+    7 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+yuri|2|s1
+    1 {'adv': 'micon_missile_1', 'ban': 'LVL 1 MISSILES', 'wl': 1, 'wls': 0, 'msl': 1, 'held': 'micon_mg_1', 'hud': None}
+    2 {'adv': 'micon_missile_2', 'ban': 'LVL 2 MISSILES', 'wl': 1, 'wls': 0, 'msl': 2, 'held': 'micon_mg_1', 'hud': None}
+    3 {'adv': 'micon_missile_3', 'ban': 'LVL 3 MISSILES', 'wl': 1, 'wls': 0, 'msl': 3, 'held': 'micon_mg_1', 'hud': None}
+    4 {'adv': 'micon_missile_4', 'ban': 'LVL 4 MISSILES', 'wl': 1, 'wls': 0, 'msl': 4, 'held': 'micon_mg_1', 'hud': None}
+    5 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+    6 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+    7 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+yuri|3|s1
+    1 {'adv': 'micon_laser_1', 'ban': 'LVL 1 LASER', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_laser_1', 'hud': None}
+    2 {'adv': 'micon_laser_2', 'ban': 'LVL 2 LASER', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_laser_2', 'hud': None}
+    3 {'adv': 'micon_laser_3', 'ban': 'LVL 3 LASER', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_laser_3', 'hud': None}
+    4 {'adv': 'micon_laser_4', 'ban': 'LVL 4 LASER', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_laser_4', 'hud': None}
+    5 {'adv': 'micon_laser_5', 'ban': 'LVL 5 LASER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_laser_5', 'hud': None}
+    6 {'adv': 'micon_laser_5', 'ban': 'LVL 5 LASER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_laser_5', 'hud': None}
+    7 {'adv': 'micon_laser_5', 'ban': 'LVL 5 LASER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_laser_5', 'hud': None}
+yuri|4|s1
+    1 {'adv': 'micon_firewall_1', 'ban': 'LVL 1 FLAMETHROWER', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_firewall_1', 'hud': None}
+    2 {'adv': 'micon_firewall_2', 'ban': 'LVL 2 FLAMETHROWER', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_firewall_2', 'hud': None}
+    3 {'adv': 'micon_firewall_3', 'ban': 'LVL 3 FLAMETHROWER', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_firewall_3', 'hud': None}
+    4 {'adv': 'micon_firewall_4', 'ban': 'LVL 4 FLAMETHROWER', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_firewall_4', 'hud': None}
+    5 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+    6 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+    7 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+yuri|5|s1
+    1 {'adv': 'micon_iceorb_1', 'ban': 'LVL 1 ICE ORB', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_iceorb_1', 'hud': None}
+    2 {'adv': 'micon_iceorb_2', 'ban': 'LVL 2 ICE ORB', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_iceorb_2', 'hud': None}
+    3 {'adv': 'micon_iceorb_3', 'ban': 'LVL 3 ICE ORB', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_iceorb_3', 'hud': None}
+    4 {'adv': 'micon_iceorb_4', 'ban': 'LVL 4 ICE ORB', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_iceorb_4', 'hud': None}
+    5 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+    6 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+    7 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+yuri|6|s1
+    1 {'adv': 'micon_lasermist_1', 'ban': 'LVL 1 LASER MIST', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_lasermist_1', 'hud': None}
+    2 {'adv': 'micon_lasermist_2', 'ban': 'LVL 2 LASER MIST', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_lasermist_2', 'hud': None}
+    3 {'adv': 'micon_lasermist_3', 'ban': 'LVL 3 LASER MIST', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_lasermist_3', 'hud': None}
+    4 {'adv': 'micon_lasermist_4', 'ban': 'LVL 4 LASER MIST', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_lasermist_4', 'hud': None}
+    5 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+    6 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+    7 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+yuri|7|s1
+    1 {'adv': 'micon_chaingun_1', 'ban': 'LVL 1 CHAINGUN', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_chaingun_1', 'hud': None}
+    2 {'adv': 'micon_chaingun_2', 'ban': 'LVL 2 CHAINGUN', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_chaingun_2', 'hud': None}
+    3 {'adv': 'micon_chaingun_3', 'ban': 'LVL 3 CHAINGUN', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_chaingun_3', 'hud': None}
+    4 {'adv': 'micon_chaingun_4', 'ban': 'LVL 4 CHAINGUN', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_chaingun_4', 'hud': None}
+    5 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+    6 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+    7 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+yuri|8|s1
+    1 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    2 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    3 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    4 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    5 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    6 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    7 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+cole|0|s1
+    1 {'adv': 'micon_mg_2', 'ban': 'LVL 2 MACHINE GUN', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_mg_2', 'hud': None}
+    2 {'adv': 'micon_mg_3', 'ban': 'LVL 3 MACHINE GUN', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_mg_3', 'hud': None}
+    3 {'adv': 'micon_mg_4', 'ban': 'LVL 4 MACHINE GUN', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_mg_4', 'hud': None}
+    4 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    5 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    6 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+    7 {'adv': 'micon_mg_5', 'ban': 'LVL 5 MACHINE GUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_mg_5', 'hud': None}
+cole|1|s1
+    1 {'adv': 'micon_spread_1', 'ban': 'LVL 1 SPREAD FIRE', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_spread_1', 'hud': None}
+    2 {'adv': 'micon_spread_2', 'ban': 'LVL 2 SPREAD FIRE', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_spread_2', 'hud': None}
+    3 {'adv': 'micon_spread_3', 'ban': 'LVL 3 SPREAD FIRE', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_spread_3', 'hud': None}
+    4 {'adv': 'micon_spread_4', 'ban': 'LVL 4 SPREAD FIRE', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_spread_4', 'hud': None}
+    5 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+    6 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+    7 {'adv': 'micon_spread_5', 'ban': 'LVL 5 SPREAD FIRE', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_spread_5', 'hud': None}
+cole|2|s1
+    1 {'adv': 'micon_missile_1', 'ban': 'LVL 1 MISSILES', 'wl': 1, 'wls': 0, 'msl': 1, 'held': 'micon_mg_1', 'hud': None}
+    2 {'adv': 'micon_missile_2', 'ban': 'LVL 2 MISSILES', 'wl': 1, 'wls': 0, 'msl': 2, 'held': 'micon_mg_1', 'hud': None}
+    3 {'adv': 'micon_missile_3', 'ban': 'LVL 3 MISSILES', 'wl': 1, 'wls': 0, 'msl': 3, 'held': 'micon_mg_1', 'hud': None}
+    4 {'adv': 'micon_missile_4', 'ban': 'LVL 4 MISSILES', 'wl': 1, 'wls': 0, 'msl': 4, 'held': 'micon_mg_1', 'hud': None}
+    5 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+    6 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+    7 {'adv': 'micon_missile_5', 'ban': 'LVL 5 MISSILES', 'wl': 1, 'wls': 0, 'msl': 5, 'held': 'micon_mg_1', 'hud': None}
+cole|3|s1
+    1 {'adv': 'micon_laser_1', 'ban': 'LVL 1 LASER', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_laser_1', 'hud': None}
+    2 {'adv': 'micon_laser_2', 'ban': 'LVL 2 LASER', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_laser_2', 'hud': None}
+    3 {'adv': 'micon_laser_3', 'ban': 'LVL 3 LASER', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_laser_3', 'hud': None}
+    4 {'adv': 'micon_laser_4', 'ban': 'LVL 4 LASER', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_laser_4', 'hud': None}
+    5 {'adv': 'micon_laser_5', 'ban': 'LVL 5 LASER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_laser_5', 'hud': None}
+    6 {'adv': 'micon_laser_5', 'ban': 'LVL 5 LASER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_laser_5', 'hud': None}
+    7 {'adv': 'micon_laser_5', 'ban': 'LVL 5 LASER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_laser_5', 'hud': None}
+cole|4|s1
+    1 {'adv': 'micon_firewall_1', 'ban': 'LVL 1 FLAMETHROWER', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_firewall_1', 'hud': None}
+    2 {'adv': 'micon_firewall_2', 'ban': 'LVL 2 FLAMETHROWER', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_firewall_2', 'hud': None}
+    3 {'adv': 'micon_firewall_3', 'ban': 'LVL 3 FLAMETHROWER', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_firewall_3', 'hud': None}
+    4 {'adv': 'micon_firewall_4', 'ban': 'LVL 4 FLAMETHROWER', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_firewall_4', 'hud': None}
+    5 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+    6 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+    7 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+cole|5|s1
+    1 {'adv': 'micon_iceorb_1', 'ban': 'LVL 1 ICE ORB', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_iceorb_1', 'hud': None}
+    2 {'adv': 'micon_iceorb_2', 'ban': 'LVL 2 ICE ORB', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_iceorb_2', 'hud': None}
+    3 {'adv': 'micon_iceorb_3', 'ban': 'LVL 3 ICE ORB', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_iceorb_3', 'hud': None}
+    4 {'adv': 'micon_iceorb_4', 'ban': 'LVL 4 ICE ORB', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_iceorb_4', 'hud': None}
+    5 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+    6 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+    7 {'adv': 'micon_iceorb_5', 'ban': 'LVL 5 ICE ORB', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_iceorb_5', 'hud': None}
+cole|6|s1
+    1 {'adv': 'micon_lasermist_1', 'ban': 'LVL 1 LASER MIST', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_lasermist_1', 'hud': None}
+    2 {'adv': 'micon_lasermist_2', 'ban': 'LVL 2 LASER MIST', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_lasermist_2', 'hud': None}
+    3 {'adv': 'micon_lasermist_3', 'ban': 'LVL 3 LASER MIST', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_lasermist_3', 'hud': None}
+    4 {'adv': 'micon_lasermist_4', 'ban': 'LVL 4 LASER MIST', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_lasermist_4', 'hud': None}
+    5 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+    6 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+    7 {'adv': 'micon_lasermist_5', 'ban': 'LVL 5 LASER MIST', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_lasermist_5', 'hud': None}
+cole|7|s1
+    1 {'adv': 'micon_chaingun_1', 'ban': 'LVL 1 CHAINGUN', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_chaingun_1', 'hud': None}
+    2 {'adv': 'micon_chaingun_2', 'ban': 'LVL 2 CHAINGUN', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_chaingun_2', 'hud': None}
+    3 {'adv': 'micon_chaingun_3', 'ban': 'LVL 3 CHAINGUN', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_chaingun_3', 'hud': None}
+    4 {'adv': 'micon_chaingun_4', 'ban': 'LVL 4 CHAINGUN', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_chaingun_4', 'hud': None}
+    5 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+    6 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+    7 {'adv': 'micon_chaingun_5', 'ban': 'LVL 5 CHAINGUN', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_chaingun_5', 'hud': None}
+cole|8|s1
+    1 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    2 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    3 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    4 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    5 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    6 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+    7 {'adv': 'micon_lightningorb_1', 'ban': None, 'wl': 1, 'wls': 0, 'msl': 0, 'held': 'micon_mg_1', 'hud': None}
+freezer|4|s4
+    1 {'adv': 'micon_firewall_1', 'ban': 'LVL 1 FLAMETHROWER', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_firewall_1', 'hud': None}
+    2 {'adv': 'micon_firewall_2', 'ban': 'LVL 2 FLAMETHROWER', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_firewall_2', 'hud': None}
+    3 {'adv': 'micon_firewall_3', 'ban': 'LVL 3 FLAMETHROWER', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_firewall_3', 'hud': None}
+    4 {'adv': 'micon_firewall_4', 'ban': 'LVL 4 FLAMETHROWER', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_firewall_4', 'hud': None}
+    5 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+    6 {'adv': 'micon_firewall_5', 'ban': 'LVL 5 FLAMETHROWER', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_firewall_5', 'hud': None}
+freezer|5|s4
+    1 {'adv': 'micon_thermoshock_1', 'ban': 'LVL 1 THERMOSHOCK', 'wl': 1, 'wls': 1, 'msl': 0, 'held': 'micon_thermoshock_1', 'hud': None}
+    2 {'adv': 'micon_thermoshock_2', 'ban': 'LVL 2 THERMOSHOCK', 'wl': 2, 'wls': 2, 'msl': 0, 'held': 'micon_thermoshock_2', 'hud': None}
+    3 {'adv': 'micon_thermoshock_3', 'ban': 'LVL 3 THERMOSHOCK', 'wl': 3, 'wls': 3, 'msl': 0, 'held': 'micon_thermoshock_3', 'hud': None}
+    4 {'adv': 'micon_thermoshock_4', 'ban': 'LVL 4 THERMOSHOCK', 'wl': 4, 'wls': 4, 'msl': 0, 'held': 'micon_thermoshock_4', 'hud': None}
+    5 {'adv': 'micon_thermoshock_5', 'ban': 'LVL 5 THERMOSHOCK', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_thermoshock_5', 'hud': None}
+    6 {'adv': 'micon_thermoshock_5', 'ban': 'LVL 5 THERMOSHOCK', 'wl': 5, 'wls': 5, 'msl': 0, 'held': 'micon_thermoshock_5', 'hud': None}
+axel|space0
+    1 {'adv': 'space_laser_icon_2', 'ban': 'LVL 2 LASER CANNON', 'wl': 2, 'wls': [2, 1, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_laser_icon_2'}
+    2 {'adv': 'space_laser_icon_3', 'ban': 'LVL 3 LASER CANNON', 'wl': 3, 'wls': [3, 1, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_laser_icon_3'}
+    3 {'adv': 'space_laser_icon_4', 'ban': 'LVL 4 LASER CANNON', 'wl': 4, 'wls': [4, 1, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_laser_icon_4'}
+    4 {'adv': 'space_laser_icon_5', 'ban': 'LVL 5 LASER CANNON', 'wl': 5, 'wls': [5, 1, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_laser_icon_5'}
+    5 {'adv': 'space_laser_icon_5', 'ban': 'LVL 5 LASER CANNON', 'wl': 5, 'wls': [5, 1, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_laser_icon_5'}
+    6 {'adv': 'space_laser_icon_5', 'ban': 'LVL 5 LASER CANNON', 'wl': 5, 'wls': [5, 1, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_laser_icon_5'}
+    7 {'adv': 'space_laser_icon_5', 'ban': 'LVL 5 LASER CANNON', 'wl': 5, 'wls': [5, 1, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_laser_icon_5'}
+axel|space1
+    1 {'adv': 'space_fusion_icon_2', 'ban': 'LVL 2 FUSION CANNON', 'wl': 2, 'wls': [5, 2, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_2'}
+    2 {'adv': 'space_fusion_icon_3', 'ban': 'LVL 3 FUSION CANNON', 'wl': 3, 'wls': [5, 3, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_3'}
+    3 {'adv': 'space_fusion_icon_4', 'ban': 'LVL 4 FUSION CANNON', 'wl': 4, 'wls': [5, 4, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_4'}
+    4 {'adv': 'space_fusion_icon_5', 'ban': 'LVL 5 FUSION CANNON', 'wl': 5, 'wls': [5, 5, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_5'}
+    5 {'adv': 'space_fusion_icon_5', 'ban': 'LVL 5 FUSION CANNON', 'wl': 5, 'wls': [5, 5, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_5'}
+    6 {'adv': 'space_fusion_icon_5', 'ban': 'LVL 5 FUSION CANNON', 'wl': 5, 'wls': [5, 5, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_5'}
+    7 {'adv': 'space_fusion_icon_5', 'ban': 'LVL 5 FUSION CANNON', 'wl': 5, 'wls': [5, 5, 1, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_5'}
+axel|space2
+    1 {'adv': 'space_volley_icon_2', 'ban': 'LVL 2 VOLLEY MISSILES', 'wl': 5, 'wls': [5, 5, 2, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_5'}
+    2 {'adv': 'space_volley_icon_3', 'ban': 'LVL 3 VOLLEY MISSILES', 'wl': 5, 'wls': [5, 5, 3, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_5'}
+    3 {'adv': 'space_volley_icon_4', 'ban': 'LVL 4 VOLLEY MISSILES', 'wl': 5, 'wls': [5, 5, 4, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_5'}
+    4 {'adv': 'space_volley_icon_5', 'ban': 'LVL 5 VOLLEY MISSILES', 'wl': 5, 'wls': [5, 5, 5, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_5'}
+    5 {'adv': 'space_volley_icon_5', 'ban': 'LVL 5 VOLLEY MISSILES', 'wl': 5, 'wls': [5, 5, 5, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_5'}
+    6 {'adv': 'space_volley_icon_5', 'ban': 'LVL 5 VOLLEY MISSILES', 'wl': 5, 'wls': [5, 5, 5, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_5'}
+    7 {'adv': 'space_volley_icon_5', 'ban': 'LVL 5 VOLLEY MISSILES', 'wl': 5, 'wls': [5, 5, 5, 0, 0], 'msl': 0, 'held': None, 'hud': 'space_fusion_icon_5'}
+axel|space3
+    1 {'adv': 'space_spread_icon_1', 'ban': 'LVL 1 SPREAD LASERS', 'wl': 1, 'wls': [5, 5, 5, 1, 0], 'msl': 0, 'held': None, 'hud': 'space_spread_icon_1'}
+    2 {'adv': 'space_spread_icon_2', 'ban': 'LVL 2 SPREAD LASERS', 'wl': 2, 'wls': [5, 5, 5, 2, 0], 'msl': 0, 'held': None, 'hud': 'space_spread_icon_2'}
+    3 {'adv': 'space_spread_icon_3', 'ban': 'LVL 3 SPREAD LASERS', 'wl': 3, 'wls': [5, 5, 5, 3, 0], 'msl': 0, 'held': None, 'hud': 'space_spread_icon_3'}
+    4 {'adv': 'space_spread_icon_4', 'ban': 'LVL 4 SPREAD LASERS', 'wl': 4, 'wls': [5, 5, 5, 4, 0], 'msl': 0, 'held': None, 'hud': 'space_spread_icon_4'}
+    5 {'adv': 'space_spread_icon_5', 'ban': 'LVL 5 SPREAD LASERS', 'wl': 5, 'wls': [5, 5, 5, 5, 0], 'msl': 0, 'held': None, 'hud': 'space_spread_icon_5'}
+    6 {'adv': 'space_spread_icon_5', 'ban': 'LVL 5 SPREAD LASERS', 'wl': 5, 'wls': [5, 5, 5, 5, 0], 'msl': 0, 'held': None, 'hud': 'space_spread_icon_5'}
+    7 {'adv': 'space_spread_icon_5', 'ban': 'LVL 5 SPREAD LASERS', 'wl': 5, 'wls': [5, 5, 5, 5, 0], 'msl': 0, 'held': None, 'hud': 'space_spread_icon_5'}
+axel|space4
+    1 {'adv': 'space_plasma_icon_1', 'ban': 'LVL 1 PLASMA CANNONS', 'wl': 1, 'wls': [5, 5, 5, 5, 1], 'msl': 0, 'held': None, 'hud': 'space_plasma_icon_1'}
+    2 {'adv': 'space_plasma_icon_2', 'ban': 'LVL 2 PLASMA CANNONS', 'wl': 2, 'wls': [5, 5, 5, 5, 2], 'msl': 0, 'held': None, 'hud': 'space_plasma_icon_2'}
+    3 {'adv': 'space_plasma_icon_3', 'ban': 'LVL 3 PLASMA CANNONS', 'wl': 3, 'wls': [5, 5, 5, 5, 3], 'msl': 0, 'held': None, 'hud': 'space_plasma_icon_3'}
+    4 {'adv': 'space_plasma_icon_4', 'ban': 'LVL 4 PLASMA CANNONS', 'wl': 4, 'wls': [5, 5, 5, 5, 4], 'msl': 0, 'held': None, 'hud': 'space_plasma_icon_4'}
+    5 {'adv': 'space_plasma_icon_5', 'ban': 'LVL 5 PLASMA CANNONS', 'wl': 5, 'wls': [5, 5, 5, 5, 5], 'msl': 0, 'held': None, 'hud': 'space_plasma_icon_5'}
+    6 {'adv': 'space_plasma_icon_5', 'ban': 'LVL 5 PLASMA CANNONS', 'wl': 5, 'wls': [5, 5, 5, 5, 5], 'msl': 0, 'held': None, 'hud': 'space_plasma_icon_5'}
+    7 {'adv': 'space_plasma_icon_5', 'ban': 'LVL 5 PLASMA CANNONS', 'wl': 5, 'wls': [5, 5, 5, 5, 5], 'msl': 0, 'held': None, 'hud': 'space_plasma_icon_5'}
