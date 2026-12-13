@@ -8,8 +8,49 @@ for(const B of Object.values(CB112_ART.banks))XART._src[B.key]=B.path;
 function cb112Own(e){return e?._s911?.model==='current';}
 function cb112Live(e){return cb112Own(e)&&s911Live(e);}
 function cb112Log(e,event,data={}){CB112.events.push({id:e?._s911?.id,event,t:efxClock,...data});if(CB112.events.length>1800)CB112.events.shift();}
-function cb112Set(e,phase){const q=e._cb112;Object.assign(q,{phase,t:0,beat:0,round:0,flightNext:null,from:{x:e.x,y:e.y}});e._s911.phase=phase;e._s911.t=0;e._s911.attack=phase;cb112Log(e,'phase',{phase});}
-function cb112Init(e){if(e._cb112)return e._cb112;const q=e._cb112={age:0,t:0,phase:'entry',scale:1,dark:0,human:false,cycleDone:false,home:clamp(e.x,camLeftX()+100,camRightX()-100),baseW:e.w,baseH:e.h,entryY:e.y};
+function cb112Set(e,phase){const q=e._cb112;Object.assign(q,{phase,t:0,beat:0,round:0,flightNext:null,from:{x:e.x,y:e.y}});e._s911.phase=phase;e._s911.t=0;e._s911.attack=phase;cb112Log(e,'phase',{phase,tier:q.tier||1});}
+function cb112Tier(e){
+ if(!e?._cb112Boss||!e.maxhp)return 1;
+ const r=e.hp/e.maxhp;
+ return r<=.30?3:r<=.65?2:1;
+}
+function cb112CryoBurst(e,x,y,count=8,spd=215,offset=0){
+ for(let i=0;i<count;i++){
+  const a=offset+i*TAU/count;
+  const q=eShootT(x,y,a,spd/60,i%2?'s9warp':'s9needle',{owner:e,noMuzzle:true,silent:true});
+  if(q)Object.assign(q,{_s911Owner:e,_weaponProof:true,_shootable:false,_noArsenal:true,homing:false});
+ }
+}
+function cb112ChooseNext(e,last){
+ const q=e._cb112;
+ if(last)q.lastAttack=last;
+ if(!e._cb112Boss)return null;
+ const tier=cb112Tier(e);
+ const all=['grenades','flight','tidal','marble','depth'];
+ const choices=all.filter(k=>k!==q.lastAttack);
+ const T=targetShip(e.x,e.y);
+ const pxRatio=clamp((T.x-camLeftX())/Math.max(1,viewW()),0,1);
+ const pyRatio=clamp((T.y-viewTopY())/Math.max(1,VH-viewTopY()),0,1);
+ const corner=pxRatio<.26||pxRatio>.74,center=pxRatio>=.35&&pxRatio<=.65,high=pyRatio<.62;
+ const weights=choices.map(k=>{
+  let w=1.0;
+  if(corner&&(k==='flight'||k==='grenades'))w+=1.4;
+  if(center&&(k==='tidal'||k==='depth'))w+=1.3;
+  if(high&&(k==='marble'||k==='flight'))w+=1.1;
+  if(tier>=2&&(k==='tidal'||k==='marble'||k==='depth'))w+=.65;
+  if(tier===3&&(k==='marble'||k==='depth'))w+=.55;
+  return w;
+ });
+ let r=Math.random()*weights.reduce((a,c)=>a+c,0),pick=choices[0];
+ for(let i=0;i<choices.length;i++){r-=weights[i];if(r<=0){pick=choices[i];break;}}
+ q.lastAttack=pick;
+ if(pick==='grenades')return 'grenade-charge';
+ if(pick==='flight')return 'flight-launch';
+ if(pick==='tidal')return 'tidal-charge';
+ if(pick==='marble'){q.human=e._s911.human=false;return 'marble';}
+ return 'depth-launch';
+}
+function cb112Init(e){if(e._cb112)return e._cb112;const q=e._cb112={age:0,t:0,phase:'entry',scale:1,dark:0,human:false,cycleDone:false,tier:1,tierFlash:0,riptideAlpha:0,riptideDir:1,whirlAlpha:0,lastAttack:null,home:clamp(e.x,camLeftX()+100,camRightX()-100),baseW:e.w,baseH:e.h,entryY:e.y};
  e._noBodyContact=true;cb112Set(e,'entry');return q;}
 function cb112BossInit(b){
  const M=S911_ART.models.current;
@@ -79,47 +120,80 @@ function cb112Effects(dt){for(const f of CB112.fx)f.t+=dt;CB112.fx=CB112.fx.filt
  for(const F of CB112.balls){if(F.done)continue;if(!cb112Live(F.e)){F.done=true;if(F.q)F.q.dead=true;continue;}F.t+=dt;
  if(F.returning){const r=F.returning;r.t+=dt;const u=clamp(r.t/.72,0,1);F.x=lerp(r.x,F.e.x,u);F.y=lerp(r.y,F.e.y,u);F.size=lerp(r.size,12,u);if(u>=1){F.done=true;const before=F.e.hp,save=_dmgBullet,src=_dmgSrc,seat=_shooter;_dmgBullet=null;_dmgSrc='missile';shooterSet(r.seat);try{
   if(F.e===boss){
-   const hitX=_lastHitX,hitY=_lastHitY;
+   const hitX=_lastHitX,hitY=_lastHitY,counterDmg=(boss._cb112Boss&&cb112Tier(boss)>=2)?45:22;
    _lastHitX=boss.x;_lastHitY=boss.y;boss._cb112Counter=true;
-   try{hitBoss(22);}finally{boss._cb112Counter=false;_lastHitX=hitX;_lastHitY=hitY;}
+   try{hitBoss(counterDmg);}finally{boss._cb112Counter=false;_lastHitX=hitX;_lastHitY=hitY;}
+   if(counterDmg>22){boss.flash=Math.max(boss.flash||0,.28);shake=Math.max(shake,5);if(Audio?.SFX?.iceBreathStart)Audio.SFX.iceBreathStart();}
   }else hitEnemy(F.e,22);
- }finally{_dmgBullet=save;_dmgSrc=src;shooterSet(seat);}cb112Splash(F.e,F.e.x,F.e.y,82);cb112Log(F.e,'roller-counter-hit',{id:F.id,damage:before-F.e.hp});}}
+ }finally{_dmgBullet=save;_dmgSrc=src;shooterSet(seat);}cb112Splash(F.e,F.e.x,F.e.y,(F.e._cb112Boss&&cb112Tier(F.e)>=2)?118:82);cb112Log(F.e,'roller-counter-hit',{id:F.id,damage:before-F.e.hp});}}
  else if(F.q){F.size=Math.min(58,12+F.t*24);F.q.w=F.q.h=F.size*.65;F.x=F.q.x;F.y=F.q.y;if(F.q.dead||!eBullets.includes(F.q)){F.done=true;cb112Splash(F.e,F.x,F.y,85);}}
  }CB112.balls=CB112.balls.filter(F=>!F.done);}
 function cb112Warn(e,x,y,angle,progress,width=80,len=900){combatWarningDraw(e,{x,y,ex:x+Math.cos(angle)*len,ey:y+Math.sin(angle)*len,width,len,progress:clamp(progress,0,1),fieldOnly:true});}
+function cb112ElementalField(e,q,dt,cx){
+ const tier=cb112Tier(e);
+ const riptideOn=e._cb112Boss&&tier>=2&&q.phase==='tidal';
+ const whirlOn=e._cb112Boss&&tier>=3&&q.phase==='marble';
+ q.riptideAlpha=clamp((q.riptideAlpha||0)+(riptideOn?dt*2.4:-dt*2.2),0,1);
+ q.whirlAlpha=clamp((q.whirlAlpha||0)+(whirlOn?dt*2.4:-dt*2.2),0,1);
+ q.tierFlash=Math.max(0,(q.tierFlash||0)-dt);
+ if(riptideOn){
+  const force=(tier>=3?76:54)*(diffKey==='easy'?.55:diffKey==='normal'?.82:1);
+  for(const seat of seatList())withSeat(seat,()=>{if(!player.dead&&!player.out)player.x=clamp(player.x+(q.riptideDir||1)*force*dt,camLeftX()+18,camRightX()-18);});
+ }
+ if(whirlOn){
+  const pull=56*(diffKey==='easy'?.55:diffKey==='normal'?.82:1),wy=VH*.56;
+  for(const seat of seatList())withSeat(seat,()=>{
+   if(player.dead||player.out)return;
+   const dx=cx-player.x,dy=wy-player.y,d=Math.hypot(dx,dy);
+   if(d>28){player.x=clamp(player.x+dx/d*pull*dt,camLeftX()+18,camRightX()-18);player.y=clamp(player.y+dy/d*pull*dt,PLAY.y+40,VH-24);}
+  });
+ }
+}
 function cb112Tick(e,dt){if(!cb112Live(e))return;const q=cb112Init(e),A=e._s911;q.age+=dt;q.t+=dt;q.beat-=dt;A.age=q.age;A.t=q.t;A.head=A.head??Math.PI/2;e.shoots=e.armed=false;
+ const tier=cb112Tier(e);
+ if(e._cb112Boss&&tier>(q.tier||1)){
+  q.tier=tier;q.tierFlash=tier===3?.95:.8;shake=Math.max(shake,tier===3?6:4);
+  if(Audio?.SFX?.iceBreathStart)Audio.SFX.iceBreathStart();
+  if(s9fOnScreen(e))cb112CryoBurst(e,e.x,e.y,tier===3?12:8,tier===3?230:200,q.age);
+  cb112Log(e,'tier-shift',{tier,hp:e.hp,maxhp:e.maxhp});
+ }
  const dark=['grenade-charge','grenades'].includes(q.phase)?.61:0;q.dark+=clamp(dark-q.dark,-dt*1.7,dt*1.7);
  if(!e._cb112Boss&&(bossActive||subBossActive||bossDefeated||q.age>64)){if(q.phase!=='retreat'){s911Cancel(e);cb112Set(e,'retreat');}}
  const cx=(camLeftX()+camRightX())/2,homeY=PLAY.y+150;
+ cb112ElementalField(e,q,dt,cx);
  if(q.phase==='entry'){A.head=Math.PI/2;q.entryY+=170*dt;const taper=clamp((homeY-q.entryY)/65,0,1);e.x=q.home+Math.sin(q.age*8)*22*taper;e.y=q.entryY+Math.cos(q.age*8)*11*taper;if(q.entryY>=homeY){e.y=homeY;if(e._cb112Boss||!s911Live(S911.heavy)||S911.heavy===e){if(!e._cb112Boss)S911.heavy=e;cb112Set(e,'transform');cb112Cue(e,'cfComboWater',.5);}}}
- else if(q.phase==='transform'||q.phase==='reform'){if(q.t>(q.phase==='transform'?2.65:1.9)){q.human=A.human=true;cb112Set(e,q.phase==='transform'?'grenade-charge':'tidal-charge');}}
- else if(q.phase==='grenade-charge'){q.interval=turretInterval15(.44);if(q.t>.95){cb112Set(e,'grenades');q.next=q.interval*.60;}}
- else if(q.phase==='grenades'){if(q.t>=q.next){const n=q.round,index=n%2?0:1,p=s911Guns(e)[index];cb112Grenade(e,p);cb112Cue(e,'cfComboWater',.15);q.round++;q.next+=q.interval;}if(q.t>5.2)cb112Set(e,'flight-launch');}
+ else if(q.phase==='transform'||q.phase==='reform'){if(q.t>(q.phase==='transform'?2.65:1.65)){q.human=A.human=true;const next=q.phase==='transform'?'grenade-charge':(e._cb112Boss?cb112ChooseNext(e,'marble'):'tidal-charge');cb112Set(e,next);}}
+ else if(q.phase==='grenade-charge'){q.interval=turretInterval15(tier>=3?.34:tier>=2?.39:.44);if(q.t>.90){cb112Set(e,'grenades');q.next=q.interval*.60;}}
+ else if(q.phase==='grenades'){if(q.t>=q.next){const n=q.round,index=n%2?0:1,p=s911Guns(e)[index];cb112Grenade(e,p);if(e._cb112Boss&&tier>=2&&n%3===2){const T=targetShip(e.x,e.y);cb112CryoBurst(e,p.x,p.y,4,210,Math.atan2(T.y-p.y,T.x-p.x));}cb112Cue(e,'cfComboWater',.15);q.round++;q.next+=q.interval;}if(q.t>(e._cb112Boss?4.4:5.2))cb112Set(e,e._cb112Boss?cb112ChooseNext(e,'grenades'):'flight-launch');}
  else if(q.phase==='flight-launch'){if(q.t>.48){A.head=Math.PI/2;cb112Set(e,'flight-turn');}}
  else if(q.phase==='flight-turn'||q.phase==='depth-turn'){A.head=Math.PI/2+Math.PI*clamp(q.t/.32,0,1);if(q.t>.32){cb112Set(e,q.phase==='flight-turn'?'flight-exit':'depth-exit');cb112Cue(e,'jetDash',.5);}}
- else if(q.phase==='flight-exit'){e.y-=600*dt;if(e.y<viewTopY()-160){q.lane=clamp(targetShip(e.x,e.y).x+85,camLeftX()+95,camRightX()-95);e.x=q.lane;e.y=VH+160;A.head=-Math.PI/2;cb112Set(e,'flight-warn-n');cb112Cue(e,'bossWeaponCharge',.6);}}
+ else if(q.phase==='flight-exit'){e.y-=600*dt;if(e.y<viewTopY()-160){const sideOff=(e._cb112Boss&&tier>=2)?(Math.random()<.5?1:-1)*(65+Math.random()*35):85;q.lane=clamp(targetShip(e.x,e.y).x+sideOff,camLeftX()+95,camRightX()-95);e.x=q.lane;e.y=VH+160;A.head=-Math.PI/2;cb112Set(e,'flight-warn-n');cb112Cue(e,'bossWeaponCharge',.6);}}
  else if(q.phase==='flight-warn-n'||q.phase==='flight-warn-s'){combatWarningTick(e,'cb112-flight',q.t,.85);if(q.t>.85){cb112Set(e,q.phase==='flight-warn-n'?'flight-n':'flight-s');cb112Cue(e,'jetDash',.5);}}
- else if(q.phase==='flight-n'||q.phase==='flight-s'){const north=q.phase==='flight-n';A.head=north?-Math.PI/2:Math.PI/2;e.y+=(north?-1:1)*610*dt;e.x=q.lane+Math.sin(q.t*7)*4;
-  if(e.y>PLAY.y+40&&e.y<VH-40){if(q.flightNext==null)q.flightNext=q.t;if(q.t+1e-8>=q.flightNext){s911Guns(e).forEach((p,i)=>{if(p.y>PLAY.y+15&&p.y<VH-15)cb112Wave(e,p,i?0:Math.PI,true);});q.flightNext+=turretInterval15(.30);cb112Cue(e,'cfComboWater',.18);}}
-  if(north&&e.y<viewTopY()-160){q.lane=clamp(targetShip(e.x,e.y).x-85,camLeftX()+95,camRightX()-95);e.x=q.lane;e.y=viewTopY()-160;A.head=Math.PI/2;cb112Set(e,'flight-warn-s');cb112Cue(e,'bossWeaponCharge',.6);}
-  else if(!north&&e.y>VH+160){q.human=A.human=false;cb112Set(e,'marble');}}
- else if(q.phase==='marble'){const u=clamp(q.t/.6,0,1),ease=u*u*(3-2*u),a=Math.PI/2+q.t*TAU*.73; e.x=lerp(q.from.x,cx+Math.cos(a)*(viewW()/2-78),ease);e.y=lerp(q.from.y,VH*.49+Math.sin(a)*(VH*.5-78),ease);
-  if(q.t>.65&&q.beat<=0){for(let i=0;i<9;i++)cb112Grenade(e,{x:e.x,y:e.y,index:i},q.t*.9+i*TAU/9);q.beat=.95;cb112Cue(e,'cfComboWater',.22);cb112Log(e,'nine-grenade-pulse');}
+ else if(q.phase==='flight-n'||q.phase==='flight-s'){const north=q.phase==='flight-n';A.head=north?-Math.PI/2:Math.PI/2;e.y+=(north?-1:1)*(tier>=2?650:610)*dt;e.x=q.lane+Math.sin(q.t*7)*4;
+  if(e.y>PLAY.y+40&&e.y<VH-40){if(q.flightNext==null)q.flightNext=q.t;if(q.t+1e-8>=q.flightNext){s911Guns(e).forEach((p,i)=>{if(p.y>PLAY.y+15&&p.y<VH-15)cb112Wave(e,p,i?0:Math.PI,true);});if(e._cb112Boss&&tier>=2&&q.round%2===0&&typeof groundTargetingSpawn==='function'){groundTargetingSpawn({kind:'glacial',x:clamp(e.x,camLeftX()+46,camRightX()-46),y:clamp(e.y,PLAY.y+120,VH-54),warn:.95,track:false,lane:false,radius:34,owner:e});}q.round++;q.flightNext+=turretInterval15(tier>=2?.24:.30);cb112Cue(e,'cfComboWater',.18);}}
+  if(north&&e.y<viewTopY()-160){const sideOff=(e._cb112Boss&&tier>=2)?(Math.random()<.5?-1:1)*(65+Math.random()*35):-85;q.lane=clamp(targetShip(e.x,e.y).x+sideOff,camLeftX()+95,camRightX()-95);e.x=q.lane;e.y=viewTopY()-160;A.head=Math.PI/2;cb112Set(e,'flight-warn-s');cb112Cue(e,'bossWeaponCharge',.6);}
+  else if(!north&&e.y>VH+160){if(e._cb112Boss){e.x=cx;e.y=viewTopY()-180;A.head=Math.PI/2;cb112Set(e,'front-arrive');}else{q.human=A.human=false;cb112Set(e,'marble');}}}
+ else if(q.phase==='marble'){const u=clamp(q.t/.6,0,1),ease=u*u*(3-2*u),orbitSpd=tier>=3?.92:.73,a=Math.PI/2+q.t*TAU*orbitSpd; e.x=lerp(q.from.x,cx+Math.cos(a)*(viewW()/2-78),ease);e.y=lerp(q.from.y,VH*.49+Math.sin(a)*(VH*.5-78),ease);
+  if(q.t>.65&&q.beat<=0){
+   if(e._cb112Boss&&tier>=3&&q.round%2===1){cb112CryoBurst(e,e.x,e.y,10,225,q.t*1.2);if(Audio?.SFX?.iceBreathStart)Audio.SFX.iceBreathStart();}
+   else{for(let i=0;i<9;i++)cb112Grenade(e,{x:e.x,y:e.y,index:i},q.t*.9+i*TAU/9);}
+   q.round++;q.beat=tier>=3?.78:.95;cb112Cue(e,'cfComboWater',.22);cb112Log(e,'nine-grenade-pulse',{tier,cryo:tier>=3&&q.round%2===0});
+  }
   if(q.t>4.35)cb112Set(e,'marble-settle');}
  else if(q.phase==='marble-settle'){const u=clamp(q.t/.65,0,1);e.x=lerp(q.from.x,worldWidth()/2,u);e.y=lerp(q.from.y,homeY,u);if(u>=1)cb112Set(e,'reform');}
- else if(q.phase==='tidal-charge'){if(q.t>.95){cb112Set(e,'tidal');q.next=.65;}}
- else if(q.phase==='tidal'){if(q.t>=q.next){const ports=s911Guns(e);ports.forEach(p=>cb112Wave(e,p,Math.PI/2));q.next+=1.25;q.round++;cb112Cue(e,'cfComboWater',.30);}if(q.t>3.75)cb112Set(e,'depth-launch');}
+ else if(q.phase==='tidal-charge'){if(q.t===dt||!q.riptideDir)q.riptideDir=Math.random()<.5?1:-1;if(q.t>.90){q.riptideDir=Math.random()<.5?1:-1;cb112Set(e,'tidal');q.next=.58;}}
+ else if(q.phase==='tidal'){if(q.t>=q.next){const ports=s911Guns(e);ports.forEach((p,i)=>{cb112Wave(e,p,Math.PI/2);if(e._cb112Boss&&tier>=2)cb112Wave(e,p,Math.PI/2+(i?-.24:.24));});if(e._cb112Boss&&tier>=2)cb112CryoBurst(e,e.x,e.y+28,tier>=3?8:6,215,q.round*.45);q.next+=tier>=3?1.05:1.20;q.round++;cb112Cue(e,'cfComboWater',.30);}if(q.t>3.65)cb112Set(e,e._cb112Boss?cb112ChooseNext(e,'tidal'):'depth-launch');}
  else if(q.phase==='depth-launch'){if(q.t>.48){A.head=Math.PI/2;cb112Set(e,'depth-turn');}}
  else if(q.phase==='depth-exit'){e.y-=420*dt;q.scale=Math.max(.34,q.scale-dt*.7);if(e.y<viewTopY()-165){q.scale=.34;e.y=viewTopY()-90;e.x=cx;A.head=Math.PI/2;cb112Set(e,'depth-arrive');}}
  else if(q.phase==='depth-arrive'){e.y+=210*dt;if(e.y>PLAY.y+85){e.y=PLAY.y+85;cb112Set(e,'depth-settle');}}
- else if(q.phase==='depth-settle'){if(q.t>.42)cb112Set(e,'depth-charge');}
- else if(q.phase==='depth-charge'){if(q.t>1.15){cb112Set(e,'depth-spin');q.next=.1;cb112Cue(e,'cfComboWater',.4);}}
- else if(q.phase==='depth-spin'){e.x=cx+Math.sin(q.t*1.4)*65;e.y=PLAY.y+85+Math.sin(q.t*2)*9;
-  if(q.t>=q.next){const ports=s911Guns(e),p=ports[q.round%2];cb112Roller(e,p);q.round++;q.next+=turretInterval15(.52);cb112Cue(e,'cfComboWater',.18);}if(q.t>6.1)cb112Set(e,'depth-linger');}
- else if(q.phase==='depth-linger'){if(q.t>2.2){A.head=-Math.PI/2;cb112Set(e,'depth-return-exit');}}
+ else if(q.phase==='depth-settle'){if(q.t>.38)cb112Set(e,'depth-charge');}
+ else if(q.phase==='depth-charge'){if(q.t>(e._cb112Boss?.95:1.15)){cb112Set(e,'depth-spin');q.next=.1;cb112Cue(e,'cfComboWater',.4);}}
+ else if(q.phase==='depth-spin'){e.x=cx+Math.sin(q.t*(tier>=3?1.9:1.4))*(tier>=3?85:65);e.y=PLAY.y+85+Math.sin(q.t*2)*9;
+  if(q.t>=q.next){const ports=s911Guns(e),p=ports[q.round%2];cb112Roller(e,p);if(e._cb112Boss&&tier>=3&&q.round%3===2&&typeof groundTargetingSpawn==='function'){const T=targetShip(e.x,e.y);groundTargetingSpawn({kind:'glacial',x:clamp(T.x,camLeftX()+46,camRightX()-46),y:clamp(T.y,PLAY.y+150,VH-42),warn:1.05,track:false,lane:false,radius:34,owner:e});}q.round++;q.next+=turretInterval15(tier>=3?.36:tier>=2?.44:.52);cb112Cue(e,'cfComboWater',.18);}if(q.t>6.0)cb112Set(e,'depth-linger');}
+ else if(q.phase==='depth-linger'){if(q.t>(e._cb112Boss?.65:2.2)){A.head=-Math.PI/2;cb112Set(e,'depth-return-exit');}}
  else if(q.phase==='depth-return-exit'){e.y-=310*dt;if(e.y<viewTopY()-120){e.y=viewTopY()-180;e.x=cx;A.head=Math.PI/2;cb112Set(e,'front-arrive');}}
  else if(q.phase==='front-arrive'){q.scale=Math.min(1,q.scale+dt*.65);e.y+=250*dt;if(e.y>=homeY){e.y=homeY;q.scale=1;cb112Set(e,'flight-return');}}
- else if(q.phase==='flight-return'){if(q.t>.42){q.cycleDone=true;s911Cancel(e);cb112Set(e,e._cb112Boss?'grenade-charge':'retreat');cb112Log(e,'arsenal-complete');}}
+ else if(q.phase==='flight-return'){if(q.t>.42){q.cycleDone=true;s911Cancel(e);const next=e._cb112Boss?cb112ChooseNext(e,q.lastAttack||'depth'):'retreat';cb112Set(e,next);cb112Log(e,'arsenal-complete',{next});}}
  else if(q.phase==='retreat'){q.dark=Math.max(0,q.dark-dt*2);e.y-=200*dt;if(e.y<viewTopY()-190)e.dead=true;}
  if(!['entry','transform','reform','marble','marble-settle'].includes(q.phase))q.human=A.human=true;
  if(['transform','reform','grenade-charge','grenades','tidal-charge','tidal','depth-charge'].includes(q.phase)){e.x+=Math.sin(q.age*1.7)*9*dt;e.y+=Math.cos(q.age*2.1)*4*dt;}
@@ -148,11 +222,41 @@ s911Projectile=function(b){if(b?._cb112Roller){const F=b._cb112Roller;v31Blit(CB
  return CB112.base.shot.apply(this,arguments);};
 drawNavalFlashes=(()=>{const base=drawNavalFlashes;return function(){const r=base.apply(this,arguments);for(const f of CB112.fx)v31Blit(S911_ART.banks.water_splash,Math.min(7,Math.floor(f.t/f.life*8)),Math.PI/2,f.x,f.y,f.size);
  for(const F of CB112.balls)if(F.returning&&!F.done){v31Blit(CB112_ART.banks.roller,Math.floor(F.t*32)%16,Math.PI/2,F.x,F.y,F.size);cb112Flow(CB112_ART.banks.roller_flow,Math.floor(F.t*32)%16,F.x,F.y,F.size,F.t);}return r;};})();
-drawBG=function(){const r=CB112.base.bg.apply(this,arguments);const dark=Math.max(bossActive&&boss?._cb112Boss?boss._cb112?.dark||0:0,...enemies.filter(cb112Live).map(e=>e._cb112?.dark||0));if(dark>0){ctx.save();ctx.fillStyle='rgba(0,3,13,'+dark+')';ctx.fillRect(camLeftX(),viewTopY(),viewW(),VH-viewTopY());ctx.restore();}return r;};
+drawBG=function(){const r=CB112.base.bg.apply(this,arguments);const activeBoss=bossActive&&boss?._cb112Boss?boss._cb112:null;const dark=Math.max(activeBoss?.dark||0,...enemies.filter(cb112Live).map(e=>e._cb112?.dark||0));if(dark>0){ctx.save();ctx.fillStyle='rgba(0,3,13,'+dark+')';ctx.fillRect(camLeftX(),viewTopY(),viewW(),VH-viewTopY());ctx.restore();}
+ if(activeBoss){
+  const left=camLeftX(),w=viewW(),top=viewTopY(),h=VH-top,cx=left+w/2;
+  if(activeBoss.riptideAlpha>.02||activeBoss.whirlAlpha>.02||activeBoss.tierFlash>0){
+   ctx.save();
+   if(activeBoss.riptideAlpha>.02){
+    const a=activeBoss.riptideAlpha,dir=activeBoss.riptideDir||1;
+    ctx.strokeStyle=`rgba(130,238,255,${(.30*a).toFixed(3)})`;ctx.lineWidth=2;
+    for(let i=0;i<14;i++){
+     const y=top+24+(i/14)*h+Math.sin(activeBoss.age*2.6+i)*7,span=74+(i%3)*26;
+     const flow=((activeBoss.age*(205+(i%4)*35)*dir+i*91)%(w+span*2)+w+span*2)%(w+span*2)-span;
+     ctx.beginPath();ctx.moveTo(left+flow,y);ctx.lineTo(left+flow+span*dir,y);ctx.stroke();
+    }
+   }
+   if(activeBoss.whirlAlpha>.02){
+    const a=activeBoss.whirlAlpha,wy=VH*.56;
+    ctx.strokeStyle=`rgba(140,242,255,${(.28*a).toFixed(3)})`;ctx.lineWidth=2;
+    for(let i=0;i<5;i++){
+     const rad=34+((1-(activeBoss.age*.7+i*.2)%1)*210);
+     const rot=activeBoss.age*(2.2+i*.35)+i*1.1;
+     ctx.beginPath();ctx.arc(cx,wy,rad,rot,rot+Math.PI*1.35);ctx.stroke();
+    }
+   }
+   if(activeBoss.tierFlash>0){
+    ctx.fillStyle=`rgba(160,245,255,${(activeBoss.tierFlash*.26).toFixed(3)})`;
+    ctx.fillRect(left,top,w,h);
+   }
+   ctx.restore();
+  }
+ }
+ return r;};
 enemyOrdnanceCanIntercept=function(b){return b?._cb112Roller?false:CB112.base.intercept.apply(this,arguments);};
 ordnanceBreak1002=function(b){if(b?._cb112Roller){const F=b._cb112Roller;if(!F.done&&!F.returning){F.done=true;cb112Splash(F.e,b.x,b.y,100);}return;}return CB112.base.break.apply(this,arguments);};
 _lockTargets=function(){const list=CB112.base.targets.apply(this,arguments);for(const F of CB112.balls)if(!F.done&&!F.returning&&F.q&&!F.q.dead){const b=F.q;F.target=F.target||retinaDynamicPiece(b,'cb112-roller-'+F.id,'Counterable water roller',()=>({x:b.x,y:b.y,hp:1,dead:F.done||!!F.returning||b.dead}),(d,shot)=>cb112Weapon(F,shot),58,58);F.target.w=F.target.h=F.size*.8;list.push(F.target);}return list;};
-s911Cancel=function(e){const r=CB112.base.cancel.apply(this,arguments);if(cb112Own(e)){for(const b of eBullets)if(b._s911Owner===e)b.dead=true;for(const F of CB112.balls)if(F.e===e){F.done=true;if(F.q)F.q.dead=true;}}return r;};
+s911Cancel=function(e){const r=CB112.base.cancel.apply(this,arguments);if(cb112Own(e)){for(const b of eBullets)if(b._s911Owner===e)b.dead=true;for(const F of CB112.balls)if(F.e===e){F.done=true;if(F.q)F.q.dead=true;}if(typeof groundTargetingCancel==='function')groundTargetingCancel(e);}return r;};
 updatePlay=function(dt){cb112Intercept(dt);const r=CB112.base.play.apply(this,arguments);cb112Effects(dt);return r;};
 stageLoadBegin=function(n,keys){return CB112.base.load.call(this,n,n===9?[...(keys||[]),...Object.values(CB112_ART.banks).map(b=>b.key)]:keys);};
 beginStage=function(){CB112.balls=[];CB112.fx=[];CB112.events=[];return CB112.base.begin.apply(this,arguments);};

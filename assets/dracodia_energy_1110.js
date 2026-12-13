@@ -2,10 +2,10 @@
 /* D124: source-fitted optic collars, authored fire/cloud animation and a
    pulse-laser / committed lightning-volley brain book. Native life pools,
    part ownership, hit flashes, shields, copy return and rewards stay native. */
-const D124={base:{keys:v18Keys,warm:v18Warm,load:stageLoadBegin,start:nb23Start,tick:nb23AttackTick,draw:r30DrawBoss,phBody:ph82Body,phInside:ph82Inside,beam:nb80Beam,float:nb23Float,rTick:r30Tick,enter:v18Enter,clear:v18Clear},draws:{},events:[],book:['eyeExpansion','depthLock','halfMoon','opticBlitz','omega','codeGeysers','cloudAegis'],reduced:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches};
+const D124={base:{keys:v18Keys,warm:v18Warm,load:stageLoadBegin,start:nb23Start,tick:nb23AttackTick,draw:r30DrawBoss,phBody:ph82Body,phInside:ph82Inside,beam:nb80Beam,float:nb23Float,rTick:r30Tick,enter:v18Enter,clear:v18Clear},draws:{},events:[],book:['eyeExpansion','depthLock','halfMoon','opticBlitz','omega','rotationPass','codeGeysers','cloudAegis'],reduced:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches};
 for(const[k,a]of Object.entries(D124_ART.pages))XART._src[k]=a.path;
 function d124Log(event,b,data={}){D124.events.push({event,t:b._r30.clock,form:b._r30.v18.form,...data});if(D124.events.length>800)D124.events.shift();}
-function d124Keys(){return [...Object.keys(D124_ART.pages),'archon_lock_1212','archon_spin','warn_escape_arrow_0916'];}
+function d124Keys(){return [...Object.keys(D124_ART.pages),'archon_lock_1212','archon_spin','warn_escape_arrow_0916','nca_archon_rotation'];}
 v18Keys=function(){return[...D124.base.keys(),...d124Keys()];};
 v18Warm=function(){const prior=D124.base.warm();return d124Keys().map(k=>XART.rdy(k)).every(Boolean)&&prior;};
 stageLoadBegin=function(n,keys){if(n===8)Snd.prepare(['combatBeam0927','bossWeaponCharge','retinaLockBeep','overlordWind',CF48.key,'shieldHitHeavy','shieldBreakCombat']);return D124.base.load.call(this,n,n===8?[...(keys||[]),...d124Keys()]:keys);};
@@ -28,7 +28,7 @@ function d124StormPlan(b,P,d){const N=b._r30.v18,count=d===0?2:3,volleys=d===0?2
  d124Log('storm-committed',b,{volleys:P.volleys.map(q=>({...q})),targets:P.targets.map(q=>({...q}))});}
 nb23Start=function(b,type){if(!nb23Own(b))return D124.base.start.apply(this,arguments);const N=b._r30.v18;if(!type){type=D124.book[(N._d124Seq||0)%D124.book.length];N._d124Seq=(N._d124Seq||0)+1;}const out=D124.base.start.call(this,b,type),P=N.attack,d=Math.min(2,v18Diff());if(!P)return out;
  if(type==='eyeExpansion'){P._d124Eye=true;P.tell=[.95,.85,.75][d];P.pulses=d===0?2:3;P.burst=[.39,.36,.33][d];P.gap=[.24,.22,.20][d];P.active=P.pulses*P.burst+(P.pulses-1)*P.gap;P.recover=.38;P._lastPulse=-1;d124Log('eye-volley',b,{pulses:P.pulses,tell:P.tell});}
- if(type==='depthLock'||type==='halfMoon'||type==='opticBlitz'||type==='omega')archonStart(b,P,d);
+ if(type==='depthLock'||type==='halfMoon'||type==='opticBlitz'||type==='omega'||type==='rotationPass')archonStart(b,P,d);
  if(type==='codeGeysers')d124StormPlan(b,P,d);
  if(type==='cloudAegis')d124Log('shield-charge',b,{shield:P.maxShield});return out;};
 nb23Float=function(b){if(!nb23Own(b))return D124.base.float.apply(this,arguments);const N=b._r30.v18,dt=N._d124Dt||1/60,goal=N._d124Goal||N.home;b.x+=clamp(goal.x-b.x,-175*dt,175*dt);b.y+=clamp((goal.y+Math.sin(N.brainAge*2)*9)-b.y,-70*dt,70*dt);};

@@ -89,11 +89,11 @@ function s8cMorph(b){const N=b._r30&&b._r30.v18;if(!N||N.attack||!s8cBrain(b))re
  const step=Math.floor((cyc-7)/2*6)/6,s=1+Math.sin(step*Math.PI)*.22,e=s8cBrainExt(),room=Math.min(b.x-camLeftX(),camRightX()-b.x)/e.hw;
  return Math.max(1,Math.min(s,room));} // capped so the scaled art never leaves the view
 function s8cBodyWrap(base){return function(b){if(OFF()||S8C._inBody||!s8cBrain(b))return base.apply(this,arguments);S8C._inBody=true;try{
- const N=b._r30.v18,age=N.brainAge||0,s=s8cMorph(b),back=[],front=[];
- if(NB23_ART.banks.cloud){const n=5;for(let i=0;i<n;i++){const a=age*1.4+i*TAU/n,y=Math.sin(a)*34;(y<0?back:front).push({x:b.x+Math.cos(a)*165,y:b.y+y*1.3,f:(Math.floor(age*12)+i*2)%NB23_ART.banks.cloud.length});}}
+ const N=b._r30.v18,age=N.brainAge||0,s=s8cMorph(b),back=[],front=[],ca=N.attack?.rotation?clamp(N.attack.cloudAlpha??0,0,1):1;
+ if(ca>0.01&&NB23_ART.banks.cloud){const n=5;for(let i=0;i<n;i++){const a=age*1.4+i*TAU/n,y=Math.sin(a)*34;(y<0?back:front).push({x:b.x+Math.cos(a)*165,y:b.y+y*1.3,f:(Math.floor(age*12)+i*2)%NB23_ART.banks.cloud.length});}}
  // the cloud cells are dark violet: on the dark stage-8 void they vanished at .5 scale (measured on a live frame),
  // so draw them larger and add a second additive pass of the same cell so they read as charged storm clouds
- const cloud=(q,fr)=>{ctx.save();ctx.translate(q.x,q.y);ctx.scale(.62,.62);ctx.globalAlpha=fr?.42:.88;nb23Blit(NB23_ART.banks.cloud[q.f],0,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=fr?.16:.38;nb23Blit(NB23_ART.banks.cloud[q.f],0,0);ctx.restore();S8C.clouds++;};
+ const cloud=(q,fr)=>{ctx.save();ctx.translate(q.x,q.y);ctx.scale(.62,.62);ctx.globalAlpha=(fr?.42:.88)*ca;nb23Blit(NB23_ART.banks.cloud[q.f],0,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(fr?.16:.38)*ca;nb23Blit(NB23_ART.banks.cloud[q.f],0,0);ctx.restore();S8C.clouds++;};
  back.forEach(q=>cloud(q,false));archonGlow(b,s);let r;if(s!==1){S8C.morphs++;ctx.save();ctx.translate(b.x,b.y);ctx.scale(s,s);ctx.translate(-b.x,-b.y);r=base.apply(this,arguments);ctx.restore();}else r=base.apply(this,arguments);front.forEach(q=>cloud(q,true));return r;}
  finally{S8C._inBody=false;}};}
 if(typeof nb23Body==='function')nb23Body=s8cBodyWrap(nb23Body);
@@ -109,7 +109,7 @@ if(typeof nb23Float==='function'){const base=nb23Float;nb23Float=function(b){
  b.x=clamp(b.x+clamp(cx+Math.cos(t)*Math.min(84,(R-L)/2)-b.x,-245*dt,245*dt),L,R);
  b.y=clamp(b.y+clamp(cy+Math.sin(t)*40-b.y,-125*dt,125*dt),T,Bt);
 };}
-Object.assign(S8C,{brainExt:s8cBrainExt,morph:s8cMorph,beamHalf:s8cBeamHalf,xRange:s8cXRange}); // QA handles
+Object.assign(S8C,{brainExt:s8cBrainExt,morph:s8cMorph,beamHalf:s8cBeamHalf,xRange:s8cXRange,bodyWrap:s8cBodyWrap}); // QA handles
 // a new visit to the brain form starts with a fresh float offset (b._r30.v18 persists across forms)
 if(typeof v18Enter==='function'){const base=v18Enter;v18Enter=function(b,n,form){const r=base.apply(this,arguments);if(n===2&&form===6&&b._r30&&b._r30.v18){b._r30.v18._s8ox=b._r30.v18._s8oy=undefined;}return r;};}
 

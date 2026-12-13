@@ -2,7 +2,50 @@
 // Stage 8 Neural Archon. The native copy owns life, transitions, hit flash and rewards.
 XART._src.archon_lock_1212='assets/game/levels/stage_08/boss/archon_1212/dracodia_lock.png';
 XART._src.archon_spin='assets/game/levels/stage_08/boss/archon_1212/spin.png';
-const ARCHON={rise:1.8,exit:2.14,entry:2.86,glow:new Map(),bg:drawBG,directions:18,turns:2};
+const ARCHON={rise:1.8,exit:2.14,entry:2.86,glow:new Map(),spinTints:null,bg:drawBG,directions:18,turns:2};
+function archonSpinTints(){
+ if(ARCHON.spinTints)return ARCHON.spinTints;
+ if(!XART.rdy('archon_spin'))return null;
+ const src=XART.get('archon_spin'),w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;
+ const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;
+ const tg=tmp.getContext('2d');tg.drawImage(src,0,0);
+ const base=tg.getImageData(0,0,w,h).data;
+ // Build 3 palette-remapped pixel canvases (green, red, yellow) preserving black outlines & white highlights
+ const pal={
+  green:[[18,120,36],[46,214,68],[162,255,140]],
+  red:  [[148,14,22],[242,38,44],[255,152,136]],
+  yellow:[[188,118,8],[255,212,24],[255,248,162]]
+ };
+ const out={};
+ for(const [name,stops]of Object.entries(pal)){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d'),id=g.createImageData(w,h),d=id.data;
+  for(let i=0;i<base.length;i+=4){
+   const r=base[i],gr=base[i+1],b=base[i+2],a=base[i+3];
+   d[i+3]=a;
+   if(a<20)continue;
+   const mx=Math.max(r,gr,b),mn=Math.min(r,gr,b);
+   // Preserve crisp black outline, white specular highlights, and the red exclamation mark
+   if(mx<45||(mn>210&&mx>235)||(r>100&&gr<68&&b<68)){d[i]=r;d[i+1]=gr;d[i+2]=b;continue;}
+   const lum=clamp((0.42*r+0.44*gr+0.14*b-38)/195,0,1);
+   const s0=lum<.5?stops[0]:stops[1],s1=lum<.5?stops[1]:stops[2],u=lum<.5?lum*2:(lum-.5)*2;
+   d[i]=Math.round(s0[0]+(s1[0]-s0[0])*u);
+   d[i+1]=Math.round(s0[1]+(s1[1]-s0[1])*u);
+   d[i+2]=Math.round(s0[2]+(s1[2]-s0[2])*u);
+  }
+  g.putImageData(id,0,0);out[name]=c;
+ }
+ return ARCHON.spinTints=out;
+}
+function archonSpinIconDraw(x,y,progress,size=56){
+ const T=archonSpinTints();if(!T)return;
+ const p=clamp(progress||0,0,1);
+ const from=p<.5?T.green:T.red,to=p<.5?T.red:T.yellow,u=p<.5?p*2:(p-.5)*2;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(from,x,y,size,size);
+ if(u>0.01){ctx.globalAlpha=u;ctx.drawImage(to,x,y,size,size);}
+ ctx.restore();
+}
 function archonEase(u){u=clamp(u,0,1);return u*u*(3-2*u);}
 // Dim only scenery, using the same authored fade as Phoenix. Never retain
 // darkness across a copy change or an interrupted attack.
@@ -35,6 +78,7 @@ function archonStart(b,P,d){
   P.pairs=ARCHON.directions*ARCHON.turns;
   P.active=3*P.stride+(P.pairs-1)*P.step+.085;P.recover=.6;
  }
+ if(P.type==='rotationPass')archonRotationStart(b,P,d);
  d124Log(P.type,b,{tell:P.tell,active:P.active});
 }
 // Reuse the exact current silhouette for a stepped, pixel-wide halo.
@@ -42,7 +86,7 @@ function archonIdlePulse(b){
  return [0,1,2,3,4,5,4,3,2,1][Math.floor(b._r30.v18.brainAge*10)%10];
 }
 function archonGlow(b,scale){
- const a=nb23Actor(b),N=b._r30.v18,P=N.attack;
+ const N=b._r30.v18,P=N.attack,a=P?.rotation?archonRotationFrames[P.frame??0]:nb23Actor(b);
  if(!XART.rdy(a.key))return;
  let halo=ARCHON.glow.get(a.key);
  if(!halo){
@@ -53,7 +97,7 @@ function archonGlow(b,scale){
   ARCHON.glow.set(a.key,halo);
  }
  const pulse=archonIdlePulse(b);
- const power=P?._archon?P.flash||0:0;
+ const power=P?._archon?Math.max(P.flash||0,P.glow||0):0;
  ctx.save();ctx.translate(Math.round(b.x),Math.round(b.y));ctx.scale(scale,scale);
  ctx.imageSmoothingEnabled=false;ctx.globalCompositeOperation='lighter';
  for(const r of [2,4,6]){
@@ -93,7 +137,7 @@ function archonHit(P){
   for(const r of P.rays){
    const x=player.x-r.at.x,y=player.y-r.at.y,d=x*r.dx+y*r.dy;
    if(d>=0&&Math.abs(x*r.dy-y*r.dx)<=8*archonWidth(r,d)+4){
-    playerHit(P.depth?'Neural Archon lock beam':P.blitz?'Neural Archon optic blitz':'Neural Archon crescent');break;
+    playerHit(P.depth?'Neural Archon lock beam':P.blitz?'Neural Archon optic blitz':P.rotation?'Neural Archon profile laser':'Neural Archon crescent');break;
    }
   }
  });
@@ -335,7 +379,9 @@ function archonOmegaDraw(b,P,eyes){
 function archonTick(b,P,dt){
  P.t+=dt;P.rays.length=0;
  const u=P.t-P.tell;
- if(P.omega){
+ if(P.rotation){
+  archonRotationTick(b,P);
+ }else if(P.omega){
   archonOmega(b,P,u,dt);
  }else if(P.depth){
   archonFlight(b,P);
@@ -358,6 +404,7 @@ function archonTick(b,P,dt){
  if(u>=P.active+P.recover){b._noHit=false;d124Finish(b,P);}
 }
 function archonDraw(b,P){
+ if(P.rotation)return archonRotationDraw(b,P);
  const eyes=archonEyes(b,P);
  if(P.mark&&!P.fired){
   for(const e of eyes)archonWarning(e,Math.atan2(P.mark.y-e.y,P.mark.x-e.x),P.progress,24);
@@ -377,10 +424,8 @@ function archonDraw(b,P){
  ctx.restore();
  if(P.omega)archonOmegaDraw(b,P,eyes);
  else for(const ray of P.rays)archonBeam(ray,P.t);
- if(P.preview?.spin&&XART.rdy('archon_spin')){
-  ctx.save();ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(XART.get('archon_spin'),Math.round(b.x)-152,Math.round(b.y)+92,56,56);
-  ctx.restore();
+ if(P.preview?.spin&&typeof archonSpinIconDraw==='function'){
+  archonSpinIconDraw(clamp(Math.round(b.x)-152,camLeftX()+10,camRightX()-66),Math.round(b.y)+92,P.preview.k||0,56);
  }
  if(P.type==='halfMoon'&&P.t<P.tell&&XART.rdy('warn_escape_arrow_0916')){
   const im=XART.get('warn_escape_arrow_0916'),h=24,w=Math.round(h*im.width/im.height);

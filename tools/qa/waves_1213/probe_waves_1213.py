@@ -18,8 +18,9 @@ A.add_argument('--out', default=str(R / '_shots' / 'waves_1213')); A.add_argumen
 args = A.parse_args(); O = Path(args.out); O.mkdir(parents=True, exist_ok=True)
 AUDIT = (R / 'tools' / 'qa' / 'stages_1206' / 'audit.py').read_text(encoding='utf-8')
 START = AUDIT.split('START = r"""', 1)[1].split('"""', 1)[0]
-PROBE = r"""()=>{const W=window.WV13;let live=0;for(const e of enemies)if(e&&!e.dead&&!e._prop)live++;
+PROBE = r"""()=>{const W=window.WV13,S=window.SC13;let live=0;for(const e of enemies)if(e&&!e.dead&&!e._prop)live++;
  return {t:+stageTimer.toFixed(2),live,over:W.over.length,warn:W.warn.length,stat:Object.assign({},W.stat),
+  sc:S?{v:S.variant[run.stage],built:S.stat.built,beats:S.stat.beats,err:S.stat.err}:null,
   mini:!!subBossActive,boss:!!bossActive,gt:(typeof groundTargetingFx!=='undefined'?groundTargetingFx.length:0)};}"""
 PLAN = r"""()=>stagePlan.map(w=>({t:+w.t.toFixed(2),t0:w._wv13t0!=null?+w._wv13t0.toFixed(2):null}))"""
 port, stop = shoot.serve(str(R))
@@ -55,7 +56,7 @@ try:
                 last = rows[-1]
                 res = dict(case=name, start=s0, plan=plan, end=last, peakLive=peak, shots=shots, errors=errs[:30], wall=round(time.time() - t0))
                 (O / f'{name}.json').write_text(json.dumps(dict(res, rows=rows)))
-                summary[name] = dict(t=last['t'], stat=last['stat'], peakLive=peak, mini=any(x['mini'] for x in rows), errors=len(errs), shots=shots,
+                summary[name] = dict(t=last['t'], sc=last['sc'], stat=last['stat'], peakLive=peak, mini=any(x['mini'] for x in rows), errors=len(errs), shots=shots,
                                      jittered=sum(1 for w in plan if w['t0'] is not None))
                 print('DONE', name, json.dumps(summary[name]), flush=True)
                 for e in errs[:8]: print('   err', e, flush=True)

@@ -154,8 +154,39 @@ hammerBossDraw=function(b){
  }
  c25ChargeDraw(b);return r;
 };
-bossDie=function(){const b=boss;if(c25Own(b)){b._hammer.c25ArmorAtDeath=!!(fr27Armor(b)?.activated&&fr27Armor(b)?.hp>0);delete b._hammer.c25Knock;}
+bossDie=function(){const b=boss;if(c25Own(b)){b._hammer.c25ArmorAtDeath=!!(fr27Armor(b)?.activated&&fr27Armor(b)?.hp>0);delete b._hammer.c25Knock;b._hammer._c25BoomT=0;b._hammer._c25BoomN=0;b._hammer._c25Finale=false;}
  return C25.base.death.apply(this,arguments);};
+// Stage 5 Chronos rapid boss-death explosions throughout his death sequence
+C25.base.updatePlay=updatePlay;
+updatePlay=function(dt){
+ const r=C25.base.updatePlay.apply(this,arguments);
+ const b=boss;
+ if(state===GS.PLAY&&run.stage===5&&c25Own(b)&&b.dead){
+  const h=b._hammer,d=Math.min(dt||0,.05);
+  h._c25DeathT=(h._c25DeathT||0)+d;
+  const t=Math.max(b.dying||0,h._c25DeathT),u=clamp(t/4.8,0,1);
+  h._c25BoomT=(h._c25BoomT||0)-d;
+  if(t<4.85&&h._c25BoomT<=0){
+   const n=(h._c25BoomN=(h._c25BoomN||0)+1);
+   h._c25BoomT=lerp(.10,.048,u*u);
+   const a=n*2.39996,rad=16+((n*37)%82),bx=b.x+Math.cos(a)*rad,by=b.y-12+Math.sin(a)*rad;
+   const sz=n%3===0?78:n%2===0?58:44,pal=n%4===0?'red':n%5===0?'purple':'orange';
+   if(typeof explode==='function')explode(bx,by,sz,pal);
+   shake=Math.max(shake,n%3===0?7:4.5);
+   if(n%2===0)combatAudio0927(b,n%4===0?'expBig':'expSmall',.12);
+  }
+  if(t>=4.80&&!h._c25Finale){
+   h._c25Finale=true;
+   if(typeof explode==='function'){
+    explode(b.x,b.y-10,130,'orange');
+    for(let i=0;i<5;i++){const a=i*TAU/5;explode(b.x+Math.cos(a)*72,b.y-10+Math.sin(a)*72,88,i%2?'red':'orange');}
+   }
+   if(typeof spawnShockRing==='function')spawnShockRing(b.x,b.y,240,'fire');
+   shake=Math.max(shake,14);Snd.play('expBoss',.9);
+  }
+ }
+ return r;
+};
 // The old special death renderer bypassed hammerBossDraw entirely.
 C25.base.drawBoss=drawBoss;
 drawBoss=function(){if(c25Own(boss)&&boss.dead)return hammerBossDraw(boss);return C25.base.drawBoss.apply(this,arguments);};

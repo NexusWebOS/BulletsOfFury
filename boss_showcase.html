@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bullets of Fury — Current Live Boss Roster</title>
+<style>
+  :root {
+    --bg: #080a10;
+    --panel: #111521;
+    --border: #28324a;
+    --accent: #ff6b2b;
+    --accent2: #a855f7;
+    --text: #e8edf7;
+    --muted: #8b97b4;
+    --good: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 20% 0%, #161028 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(8, 10, 16, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+  }
+  .top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 1520px;
+    margin: 0 auto 12px;
+  }
+  h1 {
+    font-size: 1.45rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #ff8c42, #ff3d77, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stats { font-size: 0.85rem; color: var(--muted); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    max-width: 1520px;
+    margin: 0 auto;
+  }
+  .pill {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--text); }
+  .pill.active {
+    background: linear-gradient(135deg, rgba(255,107,43,0.25), rgba(168,85,247,0.25));
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+  input[type="search"] {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    min-width: 220px;
+    outline: none;
+  }
+  input[type="search"]:focus { border-color: var(--accent2); }
+  main {
+    max-width: 1520px;
+    margin: 22px auto 0;
+    padding: 0 24px;
+  }
+  .stage-section { margin-bottom: 34px; }
+  .stage-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+  .stage-num {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(255, 107, 43, 0.12);
+    border: 1px solid rgba(255, 107, 43, 0.35);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .stage-title { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.04em; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent2);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  }
+  .shot-wrap {
+    position: relative;
+    height: 280px;
+    background: #07090f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .shot-wrap img, .shot-wrap canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    image-rendering: pixelated;
+  }
+  .shot-wrap canvas {
+    object-fit: contain;
+    background: radial-gradient(circle at center, #14192b 0%, #07090f 80%);
+  }
+  .badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(8, 10, 16, 0.88);
+    border: 1px solid var(--border);
+  }
+  .badge.boss { color: #ff7b54; border-color: rgba(255, 123, 84, 0.55); }
+  .badge.mini { color: #60a5fa; border-color: rgba(96, 165, 250, 0.55); }
+  .badge.form { color: #d8b4fe; border-color: rgba(216, 180, 254, 0.55); }
+  .live-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--good);
+    background: rgba(8, 10, 16, 0.88);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+  }
+  .meta {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border-top: 1px solid var(--border);
+  }
+  .boss-name { font-size: 1rem; font-weight: 700; color: #fff; }
+  .boss-sub { font-size: 0.8rem; color: var(--muted); }
+  /* Lightbox */
+  #modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(4, 6, 10, 0.9);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  #modal.open { display: flex; }
+  .modal-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 820px;
+    width: 100%;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+  }
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-body {
+    height: 620px;
+    background: #07090f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-body img, .modal-body canvas {
+    max-width: 100%;
+    max-height: 100%;
+    image-rendering: pixelated;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <h1>Bullets of Fury — Current Live Boss Roster</h1>
+    <div class="stats" id="statsLabel"></div>
+  </div>
+  <div class="controls">
+    <button class="pill active" data-stage="all">All Stages</button>
+    <button class="pill" data-stage="1">S1</button>
+    <button class="pill" data-stage="2">S2</button>
+    <button class="pill" data-stage="3">S3</button>
+    <button class="pill" data-stage="4">S4</button>
+    <button class="pill" data-stage="5">S5</button>
+    <button class="pill" data-stage="6">S6</button>
+    <button class="pill" data-stage="7">S7</button>
+    <button class="pill" data-stage="8">S8</button>
+    <button class="pill" data-stage="9">S9</button>
+    <div class="sep"></div>
+    <button class="pill active" data-role="all">All Roles</button>
+    <button class="pill" data-role="boss">Main Boss</button>
+    <button class="pill" data-role="mini">Miniboss</button>
+    <button class="pill" data-role="form">Stage 8 Forms</button>
+    <div class="sep"></div>
+    <input type="search" id="searchBox" placeholder="Search current bosses…">
+  </div>
+</header>
+
+<main id="roster"></main>
+
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-top">
+      <div>
+        <div class="boss-name" id="mName"></div>
+        <div class="boss-sub" id="mSub"></div>
+      </div>
+      <button class="pill" id="mClose">Close (Esc)</button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+const STAGE_NAMES = {
+  1: "Rumble in the Jungle",
+  2: "It's Hot in Here",
+  3: "Ice Still Can't See",
+  4: "Crouching Missiles, Hidden Death",
+  5: "All For One, None For All",
+  6: "Heavy Turbulence",
+  7: "Not Another Sewer Level",
+  8: "Furious Death",
+  9: "The Velocity Void"
+};
+
+// Captured directly from the live game (debugFightList + Stage 8 v18Enter encounters/forms)
+const BOSSES = [
+  { stage: 1, role: "mini", kind: "razorback", name: "RAZORBACK SIEGE TANK", img: "_shots/boss_roster/s1_mini_razorback.png" },
+  { stage: 1, role: "boss", kind: "damkeeper", name: "JUNGLE OVERLORD-X", img: "_shots/boss_roster/s1_boss_damkeeper.png" },
+
+  { stage: 2, role: "mini", kind: "magmaward", name: "INFERNO REAVER", img: "_shots/boss_roster/s2_mini_magmaward.png" },
+  { stage: 2, role: "boss", kind: "infernoreaver", name: "FURNACE TYRANT", img: "_shots/boss_roster/s2_boss_infernoreaver.png" },
+
+  { stage: 3, role: "mini", kind: "frostcruiser", name: "FROST CRUISER", img: "_shots/boss_roster/s3_mini_frostcruiser.png" },
+  { stage: 3, role: "boss", kind: "cryospear", name: "RIME WALL", img: "_shots/boss_roster/s3_boss_cryospear.png" },
+
+  { stage: 4, role: "mini", kind: "olivewarden", name: "OLIVE WARDEN", img: "_shots/boss_roster/s4_mini_olivewarden.png" },
+  { stage: 4, role: "boss", kind: "stormsovereign", name: "STORM SOVEREIGN MK II", img: "_shots/boss_roster/s4_boss_stormsovereign.png" },
+
+  { stage: 5, role: "mini", kind: "siegebomber", name: "ECLIPSE SIEGE BOMBER", img: "_shots/boss_roster/s5_mini_siegebomber.png" },
+  { stage: 5, role: "boss", kind: "chromehammer", name: "CHRONOS", img: "_shots/boss_roster/s5_boss_chromehammer.png" },
+
+  { stage: 6, role: "mini", kind: "siegefortress17", name: "SIEGE FORTRESS", img: "_shots/boss_roster/s6_mini_siegefortress17.png" },
+  { stage: 6, role: "boss", kind: "warhive", name: "WARHIVE CARRIER", img: "_shots/boss_roster/s6_boss_warhive.png" },
+
+  { stage: 7, role: "mini", kind: "dualscoopdredger", name: "DUAL SCOOP DREDGER", img: "_shots/boss_roster/s7_mini_dualscoopdredger.png" },
+  { stage: 7, role: "boss", kind: "sludgeemperor", name: "TOXIC PORTAL WARDEN", img: "_shots/boss_roster/s7_boss_sludgeemperor.png" },
+
+  { stage: 8, role: "mini", kind: "heralddeath", name: "HERALD OF DEATH", img: "_shots/boss_roster/s8_mini_heralddeath.png" },
+  { stage: 8, role: "boss", kind: "v18_0_0", name: "THE INFUSED ORBITAL HOST", sub: "Stage 8 Finale — Phase 1", img: "_shots/boss_roster/s8_boss_e0_host.png" },
+  { stage: 8, role: "form", kind: "v18_1_0", name: "THE GHOST IN THE CODE", sub: "Stage 8 Finale — Phase 2", img: "_shots/boss_roster/s8_boss_e1_ghost.png" },
+  { stage: 8, role: "boss", kind: "v18_2_0", name: "DRACODIA — MASTER OF DESTRUCTION", sub: "Stage 8 Finale — Main Form", img: "_shots/boss_roster/s8_boss_e2_colossus.png" },
+  { stage: 8, role: "form", kind: "v18_2_8", name: "DRACODIA — DEMON CHRONOS", sub: "Stage 8 Finale — Hammer Copy", img: "_shots/boss_roster/s8_boss_e2_hammer.png" },
+  { stage: 8, role: "form", kind: "v18_2_1", name: "THE HIVE HELICOPTER", sub: "Stage 8 Finale — Helicopter Copy", img: "_shots/boss_roster/s8_boss_e2_heli.png" },
+  { stage: 8, role: "form", kind: "v18_2_6", name: "DRACODIA — NEURAL ARCHON", sub: "Stage 8 Finale — Brain Form (Live)", img: "_shots/boss_roster/s8_boss_e2_archon.png" },
+  { stage: 8, role: "form", kind: "archon_spin_1213", name: "NEURAL ARCHON — 16-FRAME 3D SPIN", sub: "Purple ↔ Fiery Orange Rotation Sheet", img: "assets/game/levels/stage_08/boss/archon_1212/rotation.png", archonSpin: true },
+  { stage: 8, role: "form", kind: "v18_2_2", name: "CORRUPTED FIRE PHOENIX", sub: "Stage 8 Finale — Phoenix Copy", img: "_shots/boss_roster/s8_boss_e2_phoenix.png" },
+
+  { stage: 9, role: "mini", kind: "tidalsovereign", name: "TIDAL SOVEREIGN", img: "_shots/boss_roster/s9_mini_tidalsovereign.png" },
+  { stage: 9, role: "boss", kind: "currentbreaker", name: "CURRENT BREAKER", img: "_shots/boss_roster/s9_boss_currentbreaker.png" }
+];
+
+let activeStage = "all";
+let activeRole = "all";
+let searchQ = "";
+let archonImg = null;
+const spinCanvases = [];
+
+function getArchonImg() {
+  if (!archonImg) {
+    archonImg = new Image();
+    archonImg.src = "assets/game/levels/stage_08/boss/archon_1212/rotation.png";
+  }
+  return archonImg;
+}
+
+function drawArchonSpin(canvas, tSec) {
+  const ctx = canvas.getContext("2d");
+  const im = getArchonImg();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!im.complete || !im.naturalWidth) return;
+  ctx.imageSmoothingEnabled = false;
+  const f = Math.floor(tSec * 6.5) % 8;
+  const glow = 0.5 - 0.5 * Math.cos(tSec * 3.1);
+  const sx = (f % 4) * 384, sy = Math.floor(f / 4) * 384;
+  const sc = Math.min((canvas.width - 16) / 384, (canvas.height - 16) / 384);
+  const dw = Math.round(384 * sc), dh = Math.round(384 * sc);
+  const dx = Math.round((canvas.width - dw) / 2), dy = Math.round((canvas.height - dh) / 2);
+  ctx.drawImage(im, sx, sy, 384, 384, dx, dy, dw, dh);
+  ctx.save();
+  ctx.globalAlpha = glow;
+  ctx.drawImage(im, sx, sy + 768, 384, 384, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+function render() {
+  const roster = document.getElementById("roster");
+  roster.innerHTML = "";
+  spinCanvases.length = 0;
+
+  const filtered = BOSSES.filter(b => {
+    if (activeStage !== "all" && String(b.stage) !== activeStage) return false;
+    if (activeRole !== "all" && b.role !== activeRole) return false;
+    if (searchQ) {
+      const hay = `${b.name} ${b.sub || ""} ${b.kind} stage ${b.stage} ${STAGE_NAMES[b.stage]}`.toLowerCase();
+      if (!hay.includes(searchQ)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("statsLabel").textContent =
+    `Showing ${filtered.length} of ${BOSSES.length} live current-roster bosses across 9 stages`;
+
+  const byStage = new Map();
+  for (const b of filtered) {
+    if (!byStage.has(b.stage)) byStage.set(b.stage, []);
+    byStage.get(b.stage).push(b);
+  }
+
+  for (const [st, list] of [...byStage.entries()].sort((a, b) => a[0] - b[0])) {
+    const sec = document.createElement("section");
+    sec.className = "stage-section";
+    sec.innerHTML = `
+      <div class="stage-header">
+        <span class="stage-num">Stage ${st}</span>
+        <span class="stage-title">${STAGE_NAMES[st]}</span>
+      </div>
+      <div class="grid"></div>`;
+    const grid = sec.querySelector(".grid");
+
+    for (const b of list) {
+      const card = document.createElement("div");
+      card.className = "card";
+      const roleLabel = b.role === "boss" ? "Main Boss" : b.role === "mini" ? "Miniboss" : "Stage 8 Form";
+      const subText = b.sub || `Stage ${b.stage} ${roleLabel} (${b.kind})`;
+      card.innerHTML = `
+        <div class="shot-wrap">
+          ${b.archonSpin
+            ? `<canvas width="310" height="280"></canvas>`
+            : `<img src="${b.img}" alt="${b.name}" loading="lazy">`}
+          <span class="badge ${b.role}">${roleLabel}</span>
+          <span class="live-tag">${b.archonSpin ? "3D SPIN + GLOW" : "LIVE CAPTURE"}</span>
+        </div>
+        <div class="meta">
+          <div class="boss-name">${b.name}</div>
+          <div class="boss-sub">${subText}</div>
+        </div>`;
+      if (b.archonSpin) spinCanvases.push(card.querySelector("canvas"));
+      card.addEventListener("click", () => openModal(b));
+      grid.appendChild(card);
+    }
+    roster.appendChild(sec);
+  }
+}
+
+let modalSpinCanvas = null;
+function openModal(b) {
+  document.getElementById("mName").textContent = `Stage ${b.stage} — ${b.name}`;
+  document.getElementById("mSub").textContent = `${b.sub || b.kind} • ${STAGE_NAMES[b.stage]}`;
+  const body = document.getElementById("mBody");
+  body.innerHTML = "";
+  modalSpinCanvas = null;
+  if (b.archonSpin) {
+    const c = document.createElement("canvas");
+    c.width = 520; c.height = 520;
+    body.appendChild(c);
+    modalSpinCanvas = c;
+  } else {
+    const im = document.createElement("img");
+    im.src = b.img;
+    im.alt = b.name;
+    body.appendChild(im);
+  }
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal() {
+  modalSpinCanvas = null;
+  document.getElementById("modal").classList.remove("open");
+}
+
+document.getElementById("mClose").addEventListener("click", closeModal);
+document.getElementById("modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+window.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+document.querySelectorAll("[data-stage]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-stage]").forEach(x => x.classList.remove("active"));
+    btn.classList.add("active");
+    activeStage = btn.dataset.stage;
+    render();
+  });
+});
+document.querySelectorAll("[data-role]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-role]").forEach(x => x.classList.remove("active"));
+    btn.classList.add("active");
+    activeRole = btn.dataset.role;
+    render();
+  });
+});
+document.getElementById("searchBox").addEventListener("input", e => {
+  searchQ = e.target.value.trim().toLowerCase();
+  render();
+});
+
+render();
+function loop(ts) {
+  const tSec = ts / 1000;
+  for (const c of spinCanvases) drawArchonSpin(c, tSec);
+  if (modalSpinCanvas) drawArchonSpin(modalSpinCanvas, tSec);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
