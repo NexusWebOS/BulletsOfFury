@@ -132,8 +132,11 @@ fb112Draw=function(b){const out=THS114.base.draw.apply(this,arguments);if(!th114
 };
 function th114Weather(){const b=THS114.owner;if(!b||run.stage!==6||(!b.dead&&b!==boss)||b._fb112.death>3)return false;
  const S=th114State(b),t=S.clock,grade=clamp(Math.round(S.weather*6),1,6);
- // World-space tiles and two independently drifting cloud banks. No render clock.
+ // Fade only the upper atmosphere. Rain, attack tells and storm hazards stay live.
+ const descent=typeof stormAltitude==='function'?stormAltitude():0;
+ ctx.save();ctx.globalAlpha*=1-.82*descent;
  for(let y=128;y<650;y+=256)for(let x=170;x<worldWidth()+340;x+=340)th114Blit('grade',grade,x,y);
+ ctx.globalAlpha*=1-descent;
  for(let i=0;i<3;i++){
   const x=((i*265+t*9)%(worldWidth()+288))-144,y=65+i*185;
   th114Blit('cloud_far',Math.floor(t*3+i)%6,x,y);
@@ -142,6 +145,7 @@ function th114Weather(){const b=THS114.owner;if(!b||run.stage!==6||(!b.dead&&b!=
   const x=((i*435-t*17)%(worldWidth()+384)+(worldWidth()+384))%(worldWidth()+384)-192;
   th114Blit('cloud_near',Math.floor(t*4+i*2)%6,x,150+i*135);
  }
+ ctx.restore();
  const f=(S.weather>.65?8:0)+Math.floor(t*24)%8;
  for(let y=128;y<650;y+=256)for(let x=170;x<worldWidth()+340;x+=340)th114Blit('rain',f,x,y);
  return true;

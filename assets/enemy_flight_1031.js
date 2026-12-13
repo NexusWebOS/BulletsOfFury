@@ -24,7 +24,7 @@ function r46Attach(e){if(!r46Eligible(e))return;
 }
 function r46Span(e){const M=r46Model(e);return Math.max(e.w,e.h)*(M.nativeRatios[e.type]||1)*(e._scale??1);}
 function r46Angle(e){const flight=e._mission29||e._s611Run;
- const a=e._dyingT!=null?Math.PI/2+(e.spin||0):flight?.heading??e._r46?.head??Math.PI/2+(e.spin||0);
+ const a=e._dyingT!=null?Math.PI/2+(e.spin||0):e._s6rO?.heading??flight?.heading??e._r46?.head??Math.PI/2+(e.spin||0);
  return s1aPoseAngle(a,flight?r46Model(e)?.dirs||16:16);}
 function r46Point(e,socket='centre'){const M=r46Model(e);if(!M)return null;const p=M.sockets[socket]||M.sockets.centre,a=r46Angle(e)-Math.PI/2,c=Math.cos(a),s=Math.sin(a),k=r46Span(e)/M.span,x=(p[0]-64)*k,y=(p[1]-64)*k;
  return{x:e.x+x*c-y*s,y:e.y+x*s+y*c,angle:a+Math.PI/2,socket};}

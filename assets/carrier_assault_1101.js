@@ -10,14 +10,15 @@ const CA111={base:{spawn:spawnEnemy,kill:killEnemy,hit:hitEnemy,draw:drawEnemy,f
 for(const B of Object.values(CA111_ART.banks))XART._src[B.key]=B.path;
 function ca111Log(e,event,data={}){CA111.events.push({id:e?._ca111?.id||0,event,t:CA111.clock,...data});if(CA111.events.length>2400)CA111.events.shift();}
 function carrierAssaultHold111(){return run.stage===6&&!run._gp4StageX&&!!CA111.active;}
-function carrierAssaultPending111(){return run.stage===6&&!run._gp4StageX&&CA111.planned&&['overflight','pair-top','pair-bottom','nuclear','laser'].some(k=>!CA111.completed.has(k));}
+const ca111Schedule=[[11.5,'overflight'],[18,'pair-top'],[40,'pair-bottom'],[49,'nuclear-run'],[62,'atomic-run']];
+function carrierAssaultPending111(){return run.stage===6&&!run._gp4StageX&&CA111.planned&&ca111Schedule.some(([,k])=>!CA111.completed.has(k));}
 function ca111Queue(kind,key){if(CA111.queued.has(key))return;CA111.queued.add(key);CA111.queue.push({kind,key});ca111Log(null,'queued',{kind,key});}
 function ca111New(role,kind,x,y,hp){
  const e=CA111.base.spawn('s6turbine',x,y,{dropOk:role==='carrier'});if(!e)return null;
  for(const k of Object.keys(e))if(k.startsWith('_'))delete e[k];
  Object.assign(e,{type:kind+(role==='carrier'?'strategiccarrier':'strategicwarhead'),kind:role==='warhead'?kind+'Warhead':null,pattern:'s6storm',
  x,y,w:80,h:120,hp,maxhp:hp,score:role==='carrier'?16000:0,dropOk:role==='carrier',
- art:CA111_ART.banks[kind==='warbomb'?'nuclear_head':kind+'_hull'].key,shoots:false,armed:false,fireCd:999,fk:null,vx:0,vy:0,
+ art:kind==='warbomb'?stormArt.bomb.key:CA111_ART.banks[kind+'_hull'].key,shoots:false,armed:false,fireCd:999,fk:null,vx:0,vy:0,
  spin:0,flash:0,dead:false,_noSep:true,_noBodyContact:true,
  _ca111:{id:++CA111.serial,role,kind,age:0,phase:role==='carrier'?'entry':kind==='nuclear'?'rise':'south',t:0,frame:0,angle:Math.PI/2}});
  CA111.actors.push(e);return e;
@@ -133,7 +134,7 @@ function ca111Contacts(){
 function ca111Tick(dt){if(sc12DialogueHold())return;CA111.clock+=dt;
  if(!CA111.active&&CA111.queue.length&&!sc12Blocked()&&!CC111.carriers.some(c=>!c.done)){
   const wave=CA111.queue.shift();if(wave.kind.startsWith('pair-')){const group=sc12Pair(wave.kind.slice(5));if(group)CA111.active={...wave,group};else CA111.queue.unshift(wave);}
-  else if(wave.kind==='overflight')CA111.active={...wave,flight:ca111Overflight()};
+  else if(stormRuns[wave.kind])CA111.active={...wave,flight:ca111Overflight(wave.kind)};
   else{const e=ca111Spawn(wave.kind);if(e)CA111.active={...wave,actor:e};else CA111.queue.unshift(wave);}
   if(CA111.active)ca111Log(null,'assault-start',{kind:wave.kind,key:wave.key});
  }
@@ -207,9 +208,9 @@ enemyEntrySweep=function(e){if(e?._ca111)return;return CA111.base.entry.apply(th
 updatePlay=function(dt){const active=state===GS.PLAY&&run.stage===6&&!run._gp4StageX;if(active)ca111Tick(dt);const out=CA111.base.play.apply(this,arguments);if(active&&state===GS.PLAY&&!sc12Blocked())ca111Contacts();return out;};
 beginStage=function(){for(const e of CA111.actors)ca111CancelLauncher(e);CA111.actors=[];CA111.fx=[];CA111.queue=[];CA111.queued.clear();CA111.completed.clear();CA111.active=null;CA111.planned=false;CA111.clock=CA111.nextLaser=0;return CA111.base.begin.apply(this,arguments);};
 stageLoadBegin=function(n,keys){
- if(n===6)keys=[...(keys||[]),...Object.values(CA111_ART.banks).flatMap(b=>v31BankPages(b)?.keys||[b.key]),
-  'fx_ground_target_reticle','boss_shoot_prompt',WB1203_ART.key,WB1203_ART.shadowKey];
+ if(n===6)keys=[...(keys||[]),
+  'fx_ground_target_reticle','boss_shoot_prompt'];
  return CA111.base.load.call(this,n,keys);
 };
-buildStagePlan=function(n){const P=CA111.base.plan.apply(this,arguments);if(n===6&&!run._gp4StageX){CA111.planned=true;for(const [t,kind]of[[13.5,'overflight'],[18,'pair-top'],[35,'pair-bottom'],[51,'nuclear'],[66,'laser']])P.push({t,fn:()=>ca111Queue(kind,kind),_ca111:kind});P.sort((a,b)=>a.t-b.t);}return P;};
+buildStagePlan=function(n){const P=CA111.base.plan.apply(this,arguments);if(n===6&&!run._gp4StageX){CA111.planned=true;for(const [t,kind]of ca111Schedule)P.push({t,fn:()=>ca111Queue(kind,kind),_ca111:kind});if(!debugFight)return stormApproachPlan(P);P.sort((a,b)=>a.t-b.t);}return P;};
 globalThis.BOF_CARRIER_ASSAULT={state:CA111,art:CA111_ART,queue:ca111Queue,spawn:ca111Spawn};

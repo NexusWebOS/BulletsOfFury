@@ -172,10 +172,12 @@ s6StrikeTick=function(e,dt){const A=e._mission29||e._s611Run;if(!A)return MISSIO
    if(A.runAim==null){
     const anticipation=A.pace.anticipation,lead=clamp((p._vx||0)*anticipation,-44,44);
     const lane=clamp(A.entryLane,L+47,R-47);
+    const reach=A.stormTurn?145:38;
     const tx=clamp(lerp(A.read.x,lane,.30)+lead-(A.profile===2?A.turn*32:0),
-      Math.max(L+35,lane-38),Math.min(R-35,lane+38));
+      Math.max(L+35,lane-reach),Math.min(R-35,lane+reach));
     const ty=Math.max(e.y+148,A.read.y),bank=A.profile===0?A.pace.bank*.60:A.pace.bank;
-    A.runAim=clamp(s1aAngle(Math.atan2(ty-e.y,tx-e.x)-A.startHeading),-bank,bank);
+    const limit=A.stormTurn?.52:bank;
+    A.runAim=clamp(s1aAngle(Math.atan2(ty-e.y,tx-e.x)-A.startHeading),-limit,limit);
    }
    A.heading=A.startHeading+A.runAim*s6FlightEase(A.visible/.25);
   }else if(A.read){
@@ -195,9 +197,14 @@ s6StrikeTick=function(e,dt){const A=e._mission29||e._s611Run;if(!A)return MISSIO
   if((G&&!G.remaining&&G.flash<=0)||A.age>s6FleetGunLead(e,n)+.47){
    A.phase='exit';A.age=0;e._openingGun=null;
    A.depart=Math.PI/2-A.turn*(fleet ? .12 : .64);
+   if(A.stormTurn){
+    // Cross the centre in pairs or peel back toward the entry flank.
+    const sign=A.profile===0?A.turn:-A.turn;
+    A.depart=Math.PI/2+sign*(A.profile===0?2.92:2.36);
+   }
   }
  }else{
-  const u=s6FlightEase(A.age/.42);
+  const u=s6FlightEase(A.age/(A.stormTurn?.62:.42));
   A.heading=lerp(A.committed,A.depart,u);speed=lerp(speedFire,speedOut,u);
  }
  A.speed=speed;e.x+=Math.cos(A.heading)*speed*dt;e.y+=Math.sin(A.heading)*speed*dt;e.spin=0;

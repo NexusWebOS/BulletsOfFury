@@ -35301,7 +35301,7 @@ function updatePlay(dt){
     const _nextPressure=(run.stage===1)
       ? ((_nextStageWave && _nextStageWave.fn && _nextStageWave.fn._s1Pressure) || 4)
       : run.stage===8?3:1;
-    const _dispatchAt=_liveCap-_nextPressure;
+    const _dispatchAt=_liveCap-(_nextStageWave?.stormSlots||_nextPressure);
     const _s1GroundDue=!!(run.stage===1 && _nextStageWave && _nextStageWave.fn &&
                           _nextStageWave.fn._s1Ground && stageTimer>=_nextStageWave.t);
     /* Keep mapped ground waves queued while pressure clears. This flag describes a
@@ -35326,7 +35326,7 @@ function updatePlay(dt){
     if(run.stage!==1){
       _adaptiveSpawnT=(_adaptiveSpawnT||0)-dt;
       const _adaptiveNext=(waveIdx<stagePlan.length)?stagePlan[waveIdx]:null;
-      tryAdaptiveReinforcement(run.stage,_adaptiveNext,_liveN,_liveCap);
+      if(typeof stormApproachLive!=='function'||!stormApproachLive())tryAdaptiveReinforcement(run.stage,_adaptiveNext,_liveN,_liveCap);
     }
     // special crates: 1 before the sub-boss, 1 between sub-boss and boss
     if(!_sc1 && stageTimer>=curStage.length*0.22){ _sc1=true; spawnContainer('scrate'); }
@@ -35364,7 +35364,10 @@ function updatePlay(dt){
        failsafe never fires; when the scroll is not advancing at all it guarantees the
        miniboss still shows up ahead of the boss. */
     const _sbLate = stageTimer >= curStage.length*0.85;
+    // The looping storm sky has no terrain landmark. Start the solo fight in
+    // the gap after the diving V, even when the city scroll has wrapped.
     const _sbScrollOK = !SB || SB.afterScroll==null || _sbLate ||
+      (run.stage===6&&typeof stormApproachLive==='function'&&stormApproachLive()) ||
       (typeof mapScroll!=='undefined' && mapScroll>=SB.afterScroll);
     const _sbWaveOK = !SB || SB.afterWaveTime==null || !stagePlan ||
       !stagePlan.slice(waveIdx).some(function(w){ return w.t<=SB.afterWaveTime; });
@@ -56235,9 +56238,9 @@ function s6WingTick(dt){
   if(subBossDone&&stageTimer>=41&&W.beats===1){s6WingLaunch(2,false);W.beats=2;}
   if(subBossDone&&stageTimer>=52&&!W.all){s6WingLaunch(8,true);W.all=true;s6WingSay('COLE','FIVE-SHIP WING, FORM UP. CLEAR A PATH THROUGH THEM!');}
   if(subBossDone)W.postMiniT=(W.postMiniT||0)+dt;
-  if(W.all&&W.postMiniT>=4&&!W.fake&&!W.fakeDone){
+  if(W.all&&W.postMiniT>=4&&!W.fake&&!W.fakeDone&&(typeof stormApproachReady!=='function'||stormApproachReady())){
     W.fake={t:0};hudCallout=null;
-    s6WingSay('COLE','HARRIER BREAKING LEFT. CONTACTS COMING THROUGH!');
+    s6WingSay('COLE',diffKey==='furious'?'THUNDERHEAD BREAKING LEFT. CONTACTS COMING THROUGH!':'HARRIER BREAKING LEFT. CONTACTS COMING THROUGH!');
     if(typeof Snd!=='undefined')Snd.loopOn('carrierTurbine',.50);
   }
   if(W.route)W.routeFightT=(W.routeFightT||0)+dt;
@@ -56263,7 +56266,7 @@ function s6WingTick(dt){
     if(W.autoRoute)W.route=W.autoRoute;
     else if(Input.tapSeat(1,'left'))W.route='left';
     else if(Input.tapSeat(1,'right'))W.route='right';
-    if(W.route){s6WingSay('COLE',W.route==='left'?'FIVE-SHIP WING, TAKE THE HARRIER TOGETHER!':
+    if(W.route){s6WingSay('COLE',W.route==='left'?(diffKey==='furious'?'FIVE-SHIP WING, TAKE THUNDERHEAD TOGETHER!':'FIVE-SHIP WING, TAKE THE HARRIER TOGETHER!'):
       'FIVE-SHIP WING, TAKE THE REBELS TOGETHER!');
       // The current roster is already five ships including the player; do not split it again.
       if(W.route==='left'){
@@ -74418,7 +74421,7 @@ function _bg6Hash(a,b,c){
   h^=c; h=Math.imul(h,16777619)>>>0;
   return (h>>>8)/16777216;                 // 0..1, and the LOW bits are the ones that vary
 }
-function bg6CloudsDraw(scroll, drawW, winH, dstY){
+function bg6CloudsDraw(scroll, drawW, winH, dstY, opacity=1){
   if(typeof XART==='undefined') return;
   const p=(typeof bg6Phase==='function')?bg6Phase():0;
   const k=clamp((p-BG6_CITY_FROM)/Math.max(0.001,(BG6_CITY_TO-BG6_CITY_FROM)),0,1);
@@ -74442,7 +74445,7 @@ function bg6CloudsDraw(scroll, drawW, winH, dstY){
     const stepX=drawW/L.cols, stepY=(winH+ch*1.4)/L.rows;
     const visible=(x,y)=>x+cw>=left&&x<=right&&y+ch>=top&&y<=bottom;
     ctx.save();
-    ctx.globalAlpha=clamp(L.a*thick,0,1);
+    ctx.globalAlpha=opacity*clamp(L.a*thick,0,1);
     for(let r=0;r<L.rows;r++) for(let c=0;c<L.cols;c++){
       const jx=_bg6Hash(li,r,c), jy=_bg6Hash(li+64,r,c), jf=_bg6Hash(li+128,r,c);
       /* vertical: carried by the sky's own scroll. horizontal: its own drift. Both wrap on the

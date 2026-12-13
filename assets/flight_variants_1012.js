@@ -48,7 +48,7 @@ function vp12Move(e,dt){const {g,q}=e._vp12;if(g.stage!==run.stage){e.dead=true;
 updatePlay=function(dt){const blocked=vp12Blocked();if(!blocked)for(const g of VP12.groups)g.age+=dt;for(const e of enemies)if(e._vp12&&!e.dead&&e._dyingT==null)vp12Move(e,dt);
  const r=VP12.base.update.apply(this,arguments);if(![1,4,6,8].includes(run.stage))return r;if(!blocked)VP12.age+=dt;
  const live=enemies.filter(e=>e._vp12&&!e.dead&&e._dyingT==null);VP12.groups=VP12.groups.filter(g=>g.age<g.duration&&live.some(e=>e._vp12.g===g));
- if(!blocked&&VP12.age>=VP12.next&&!VP12.groups.length&&enemies.filter(e=>!e.dead).length<10&&eBullets.length<85){vp12Spawn(VP12.types[VP12.serial%VP12.types.length]);VP12.next=VP12.age+[24,20,17,14][vp12Tier()];}
+ if(!blocked&&!(typeof stormApproachLive==='function'&&stormApproachLive())&&VP12.age>=VP12.next&&!VP12.groups.length&&enemies.filter(e=>!e.dead).length<10&&eBullets.length<85){vp12Spawn(VP12.types[VP12.serial%VP12.types.length]);VP12.next=VP12.age+[24,20,17,14][vp12Tier()];}
  for(const e of live){const {g,q}=e._vp12;vp12Move(e,dt);if(blocked){if(bossActive||subBossActive||warnT>0){e.dead=true;vp12Log('transition-clear',{stage:run.stage});}continue;}
   if(g.type==='kamikaze'){const warm=1.25+.18*(3-g.tier);if(g.age<warm)combatWarningTick(e,'vp12-charge',g.age,warm);continue;}
   const {tell,release,gap}=vp12FireTiming(g,q);

@@ -46,25 +46,27 @@ missionAssaultStart=function(){const O=PR118.base.assaultStart.apply(this,argume
 
 /* ---- STAGE 6 SKY ----
    LS112 replaced the whole stage with the city plate, so there was no cloud sky at all. The storm
-   sky master is restored; the city stays out until the miniboss is dead, then rises under the
-   clouds, using the approved LS112 city art. */
+   sky master stays available as a fallback. Stage 6 uses storm_harbour_1212 for its descent.
+   Only the legacy Stage X path retains the timed LS112 fade. */
 const PR118_CITY_FADE=12;
 ls112Live=function(n=run.stage){return Number(n)!==6&&PR118.base.live.apply(this,arguments);};
 _levelCfg=function(stage=run.stage){const cfg=PR118.base.cfg.apply(this,arguments);return cfg&&Number(stage)===6?{...cfg,city:LS112_ART.levels['6'].key}:cfg;};
 bg6Phase=function(){const p=PR118.base.phase.apply(this,arguments);if(run.stage!==6)return p;
+ if(!run._gp4StageX)return lerp(Math.min(p,BG6_CITY_FROM-.005),.695,stormAltitude());
  if(!subBossDone)return Math.min(p,BG6_CITY_FROM-.005);
  return Math.max(p,BG6_CITY_FROM+(BG6_CITY_TO-BG6_CITY_FROM)*clamp(PR118.cityT/PR118_CITY_FADE,0,1));};
 /* The storm grade was painted over the finished city and clouds, turning them to murk. It lifts as the city arrives. */
 PR118.base.grade=bg6WeatherGrade;
-bg6WeatherGrade=function(){if(run.stage!==6||!subBossDone)return PR118.base.grade.apply(this,arguments);ctx.save();ctx.globalAlpha*=1-.92*clamp(PR118.cityT/PR118_CITY_FADE,0,1);try{return PR118.base.grade.apply(this,arguments);}finally{ctx.restore();}};
+bg6WeatherGrade=function(){if(stormSkyLive()){ctx.save();ctx.globalAlpha*=.30;try{return PR118.base.grade.apply(this,arguments);}finally{ctx.restore();}}
+ if(run.stage!==6||!subBossDone)return PR118.base.grade.apply(this,arguments);ctx.save();ctx.globalAlpha*=1-.92*clamp(PR118.cityT/PR118_CITY_FADE,0,1);try{return PR118.base.grade.apply(this,arguments);}finally{ctx.restore();}};
 /* The city art leaves its rivers transparent, so the blue sky showed through as bright slabs. Its own night water goes under it. */
 PR118.base.sky6=bg6SkyBaseDraw;
-bg6SkyBaseDraw=function(img,key,sy,winH,drawW,dstY){const out=PR118.base.sky6.apply(this,arguments);if(run.stage===6&&subBossDone){const k=clamp((bg6Phase()-BG6_CITY_FROM)/(BG6_CITY_TO-BG6_CITY_FROM),0,1),a=k*k*(3-2*k);
+bg6SkyBaseDraw=function(img,key,sy,winH,drawW,dstY){const out=PR118.base.sky6.apply(this,arguments);if(run.stage===6&&run._gp4StageX&&subBossDone){const k=clamp((bg6Phase()-BG6_CITY_FROM)/(BG6_CITY_TO-BG6_CITY_FROM),0,1),a=k*k*(3-2*k);
  if(a>.002){ctx.save();ctx.beginPath();ctx.rect(0,dstY,drawW,winH);ctx.clip();ctx.globalAlpha*=a;ls112Bed(LS112_ART.levels['6'].material,drawW,dstY,winH);ctx.restore();}}return out;};
 const PR118_MOOD=bg6Mood;bg6Mood=function(p){return PR118_MOOD.call(this,run.stage===6?Math.min(p,BG6_CITY_FROM-.005):p);};
 stageLoadBegin=function(n,keys){return PR118.base.load.call(this,n,Number(n)===6?[...(keys||[]),LS112_ART.levels['6'].key,LS112_ART.materials[LS112_ART.levels['6'].material].key]:keys);};
 beginStage=function(){PR118.cityT=0;return PR118.base.begin.apply(this,arguments);};
-updatePlay=function(dt){const out=PR118.base.play.apply(this,arguments);if(run.stage===6&&subBossDone)PR118.cityT+=dt;pr118OpeningSweep();return out;};
+updatePlay=function(dt){const out=PR118.base.play.apply(this,arguments);if(run.stage===6&&run._gp4StageX&&subBossDone)PR118.cityT+=dt;pr118OpeningSweep();return out;};
 
 /* ---- CINEMATIC CRASH ----
    story_campaign_1103 calls S113.base.start(stage,done) detached, so C22's this.play threw for every

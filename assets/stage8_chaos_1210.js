@@ -93,20 +93,22 @@ function s8cBodyWrap(base){return function(b){if(OFF()||S8C._inBody||!s8cBrain(b
  if(NB23_ART.banks.cloud){const n=5;for(let i=0;i<n;i++){const a=age*1.4+i*TAU/n,y=Math.sin(a)*34;(y<0?back:front).push({x:b.x+Math.cos(a)*165,y:b.y+y*1.3,f:(Math.floor(age*12)+i*2)%NB23_ART.banks.cloud.length});}}
  // the cloud cells are dark violet: on the dark stage-8 void they vanished at .5 scale (measured on a live frame),
  // so draw them larger and add a second additive pass of the same cell so they read as charged storm clouds
- const cloud=(q,fr)=>{ctx.save();ctx.translate(q.x,q.y);ctx.scale(.62,.62);ctx.globalAlpha=fr?.72:1;nb23Blit(NB23_ART.banks.cloud[q.f],0,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=fr?.32:.55;nb23Blit(NB23_ART.banks.cloud[q.f],0,0);ctx.restore();S8C.clouds++;};
- back.forEach(q=>cloud(q,false));let r;if(s!==1){S8C.morphs++;ctx.save();ctx.translate(b.x,b.y);ctx.scale(s,s);ctx.translate(-b.x,-b.y);r=base.apply(this,arguments);ctx.restore();}else r=base.apply(this,arguments);front.forEach(q=>cloud(q,true));return r;}
+ const cloud=(q,fr)=>{ctx.save();ctx.translate(q.x,q.y);ctx.scale(.62,.62);ctx.globalAlpha=fr?.42:.88;nb23Blit(NB23_ART.banks.cloud[q.f],0,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=fr?.16:.38;nb23Blit(NB23_ART.banks.cloud[q.f],0,0);ctx.restore();S8C.clouds++;};
+ back.forEach(q=>cloud(q,false));archonGlow(b,s);let r;if(s!==1){S8C.morphs++;ctx.save();ctx.translate(b.x,b.y);ctx.scale(s,s);ctx.translate(-b.x,-b.y);r=base.apply(this,arguments);ctx.restore();}else r=base.apply(this,arguments);front.forEach(q=>cloud(q,true));return r;}
  finally{S8C._inBody=false;}};}
 if(typeof nb23Body==='function')nb23Body=s8cBodyWrap(nb23Body);
 if(typeof nb80Body==='function')nb80Body=s8cBodyWrap(nb80Body);
 if(typeof nb81Body==='function')nb81Body=s8cBodyWrap(nb81Body);
 // the hit mask follows the morph scale (sample the unscaled mask at the inverse-scaled point)
 if(typeof nb23At==='function'){const base=nb23At;nb23At=function(b,x,y){const s=OFF()?1:s8cMorph(b);return s===1?base.apply(this,arguments):base.call(this,b,b.x+(x-b.x)/s,b.y+(y-b.y)/s);};}
-// float: livelier floating bob between attacks
-if(typeof nb23Float==='function'){const base=nb23Float;nb23Float=function(b){base.apply(this,arguments);if(OFF()||!s8cBrain(b))return;const N=b._r30.v18,t=N.brainAge,ox=Math.sin(t*2.3)*22,oy=Math.sin(t*3.1)*7;
- // the base float (D124) eases b toward a goal incrementally, so a per-frame += of a sine INTEGRATES and drifts the brain
- // down the screen; apply only the change in offset (a forgotten offset re-seeds without moving), inside the full-body range
- if(N._s8ox===undefined||N._s8oy===undefined){N._s8ox=ox;N._s8oy=oy;}
- const[L,R]=s8cXRange(),[T,Bt]=s8cYRange();b.x=clamp(b.x+ox-N._s8ox,L,R);b.y=clamp(b.y+oy-N._s8oy,T,Bt);N._s8ox=ox;N._s8oy=oy;};}
+// A bounded orbit, approached continuously from the last combat position.
+if(typeof nb23Float==='function'){const base=nb23Float;nb23Float=function(b){
+ if(OFF()||!s8cBrain(b))return base.apply(this,arguments);
+ const N=b._r30.v18,t=N.brainAge*2.45,dt=N._d124Dt||1/60,[L,R]=s8cXRange(),[T,Bt]=s8cYRange();
+ const cx=(L+R)/2,cy=(T+Bt)/2;
+ b.x=clamp(b.x+clamp(cx+Math.cos(t)*Math.min(84,(R-L)/2)-b.x,-245*dt,245*dt),L,R);
+ b.y=clamp(b.y+clamp(cy+Math.sin(t)*40-b.y,-125*dt,125*dt),T,Bt);
+};}
 Object.assign(S8C,{brainExt:s8cBrainExt,morph:s8cMorph,beamHalf:s8cBeamHalf,xRange:s8cXRange}); // QA handles
 // a new visit to the brain form starts with a fresh float offset (b._r30.v18 persists across forms)
 if(typeof v18Enter==='function'){const base=v18Enter;v18Enter=function(b,n,form){const r=base.apply(this,arguments);if(n===2&&form===6&&b._r30&&b._r30.v18){b._r30.v18._s8ox=b._r30.v18._s8oy=undefined;}return r;};}
@@ -141,14 +143,16 @@ function s8cPhoenix(b,dt){const Q=ph21State(b),P=Q&&Q.action;if(!P||!P._ph83)ret
    else{A.step='sweep';A.t=0;A.side=player.x<b.x?1:-1;}}}
  else if(A.step==='sweep'){const T=[1.0,.85,.72][R],n=[5,7,9][R],gap=A.gapI??(A.gapI=1+Math.floor(Math.random()*(n-2)));
   ph83Pose(P,'charge_'+(1+Math.min(4,Math.floor(A.t/T*4))),Math.floor(A.t*20)%16);combatWarningTick(b,'s8c-sweep-'+P.serial,Math.min(A.t,T),T);
-  if(A.t>=T&&!A.fired){A.fired=true;S8C.sweeps=(S8C.sweeps||0)+1;Snd.play('combatEnergy0927',.55);for(const s of [-1,1]){if(!s8cWingAlive(b,s))continue;for(let i=0;i<n;i++){if(i===gap)continue;const a=s8cSweepAngle(i,n,s);fztShot(b,b.x+s*70,b.y+10,a,[270,310,350][R],24);const q=eBullets.at(-1);if(q){q._ph20Feather=true;q._ph20Owner=b;q._ph21Owner=b;}}}}
+  if(A.t>=T&&!A.fired){A.fired=true;S8C.sweeps=(S8C.sweeps||0)+1;Snd.play('combatEnergy0927',.55);for(const s of [-1,1]){if(!s8cWingAlive(b,s))continue;const {x,y}=s8cWingOrigin(b,P,s);for(let i=0;i<n;i++){if(i===gap)continue;const a=s8cSweepAngle(i,n,s);fztShot(b,x,y,a,[270,310,350][R],24);const q=eBullets.at(-1);if(q){q._ph20Feather=true;q._ph20Owner=b;q._ph21Owner=b;}}}}
   if(A.t>=T+.5)A.step='done';}}
 /* 1211: a broken wing loses its fan (wingL = s<0, wingR = s>0). */
+// (+/-70,-34) stays on the inner wing across all 16 wing beats.
+function s8cWingOrigin(b,P,s){return{x:Math.round(b.x)+s*Math.round(70*P.depth),y:Math.round(b.y)-Math.round(34*P.depth)};}
 function s8cWingAlive(b,s){const id=s<0?'wingL':'wingR';return typeof ph21Part!=='function'||!ph21Part(b,id)||ph21Alive(b,id);}
 function s8cSweepAngle(i,n,s){return -s*(.08+i/(n-1)*1.05);} // a=0 is straight down; fztShot adds +PI/2, so -s makes each wing fan OUTWARD (1211: was crossing)
 function s8cLanes(b){const Q=ph21State(b),P=Q&&Q.action,A=P&&P._s8;if(!A||A.step==='done')return;const R=DIFFK(),tell=[1.15,.95,.8][R],top=viewTopY();
  if(A.step==='dive'&&A.t<tell)combatWarningDraw(b,{x:A.x,y:top+110,ex:A.x,ey:VH,width:62,progress:A.t/tell,fieldOnly:true});
- if(A.step==='sweep'&&!A.fired){const T=[1.0,.85,.72][R],n=[5,7,9][R];for(const s of [-1,1]){if(!s8cWingAlive(b,s))continue;for(let i=0;i<n;i++){if(i===A.gapI)continue;const a=s8cSweepAngle(i,n,s)+Math.PI/2,x=b.x+s*70,y=b.y+10;combatWarningDraw(b,{x,y,ex:x+Math.cos(a)*700,ey:y+Math.sin(a)*700,width:16,progress:A.t/T,fieldOnly:true});}}}}
+ if(A.step==='sweep'&&!A.fired){const T=[1.0,.85,.72][R],n=[5,7,9][R];for(const s of [-1,1]){if(!s8cWingAlive(b,s))continue;const {x,y}=s8cWingOrigin(b,P,s);for(let i=0;i<n;i++){if(i===A.gapI)continue;const a=s8cSweepAngle(i,n,s)+Math.PI/2;combatWarningDraw(b,{x,y,ex:x+Math.cos(a)*700,ey:y+Math.sin(a)*700,width:16,progress:A.t/T,fieldOnly:true});}}}}
 // drawn from the phoenix's own warning pass, so the lanes sit behind its body
 if(typeof ph83Warnings==='function'){const base=ph83Warnings;ph83Warnings=function(b,P){base.apply(this,arguments);if(!OFF())s8cLanes(b);};}
 })();

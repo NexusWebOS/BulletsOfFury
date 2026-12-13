@@ -95,7 +95,14 @@ air13DrawRebel=function(q,opt={}){const p=rr26AnimatedPose(q)||rr26Pose(q);if(!p
  const alpha=opt.alpha===0?0:q.flash>0?1:1-fade*.98;const angle=(q.rfHeading??Math.PI/2)-Math.PI/2,c=Math.cos(angle),sn=Math.sin(angle),w=SHIP_DRAW_H*1.5,mods=fr27RebelModules(q);
  for(const [a,z,id] of [[-.5,-.17,'left'],[-.17,.17,null],[.17,.5,'right']]){if(id&&mods.find(m=>m.id===id)?.hp<=0)continue;
  ctx.save();ctx.beginPath();const left=a===-.5?-w*3:a*w,right=z===.5?w*3:z*w;
- for(const [i,[x,y]] of [[left,-w*3],[right,-w*3],[right,w*3],[left,w*3]].entries()){const px=q.x+x*c-y*sn,py=q.y+x*sn+y*c;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();ctx.clip();if(fade)rr26Cloak(q,p,fade);if(p._af21)af21Draw(p,q.x,q.y,SHIP_DRAW_H*1.5*p.M.referenceRatio,alpha,q.flash>0?'#ffffff':null);else AF21.base.blit(p,q.x,q.y,span,alpha,q.flash>0?'#ffffff':null);ctx.restore();}
+ for(const [i,[x,y]] of [[left,-w*3],[right,-w*3],[right,w*3],[left,w*3]].entries()){const px=q.x+x*c-y*sn,py=q.y+x*sn+y*c;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();ctx.clip();
+  if(fade)rr26Cloak(q,p,fade);
+  if(q.evadeT>0||typeof stormRider!=='function'||!stormRider(q,null,alpha)){
+   if(p._af21)af21Draw(p,q.x,q.y,SHIP_DRAW_H*1.5*p.M.referenceRatio,alpha,q.flash>0?'#ffffff':null);
+   else AF21.base.blit(p,q.x,q.y,span,alpha,q.flash>0?'#ffffff':null);
+  }
+  ctx.restore();
+ }
  q._air13RenderedKey=p.key;q._air13Frame=p.f;return true;};
 // Keep the established formation volley, then split north/south and return continuously.
 rd21Fleet=function(b,G,D,dt){const F=D.fleet;if(!F)return;

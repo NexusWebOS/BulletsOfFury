@@ -8,7 +8,7 @@ function rr33Protected(b=boss){return rr33Group(b)&&!b.dead&&!b._rebels.frIntro?
 function rr33Log(S,event,data={}){RR33.events.push({event,time:S.t,...data});if(RR33.events.length>200)RR33.events.shift();}
 rebelSquadInit=function(b){const result=RR33.base.init.apply(this,arguments);if(b._rebels)b.name=RR33.name;return result;};
 stageLoadBegin=function(n,keys){if(n===6)Snd.prepare?.(['chargeDash','launch','impactMetal']);const live=['font_chrome',...REBEL_KEYS.map(k=>'flight_'+k)];return RR33.base.load.call(this,n,n===6?[...(keys||[]),...live.map(k=>RR33_ART.banks[k].key)]:keys);};
-function rr33Frame(q,frame){const a=RR33_ART.banks[RR33_ART.models[q.key]?.bank];if(!a||!XART.rdy(a.key))return false;frame=Math.max(0,Math.min(a.frames-1,frame|0));
+function rr33Frame(q,frame){if(typeof stormRider==='function'&&stormRider(q,frame))return true;const a=RR33_ART.banks[RR33_ART.models[q.key]?.bank];if(!a||!XART.rdy(a.key))return false;frame=Math.max(0,Math.min(a.frames-1,frame|0));
  ctx.drawImage(XART.get(a.key),frame%a.cols*a.cw,Math.floor(frame/a.cols)*a.ch,a.cw,a.ch,Math.round(q.x-a.pivot[0]),Math.round(q.y-a.pivot[1]),a.cw,a.ch);RR33.draws++;return true;}
 function rr33Text(text,x,y,variant='chrome'){const a=RR33_ART.banks['font_'+variant],glyphs=RR33_ART.font.glyphs;if(!XART.rdy(a.key))return false;const chars=Array.from(text),width=chars.reduce((n,ch)=>n+(glyphs[ch]?.advance||12),0);let left=Math.round(x-width/2);
  for(const ch of chars){const g=glyphs[ch];if(!g){left+=12;continue;}if(g.frame>=0)ctx.drawImage(XART.get(a.key),g.frame%a.cols*a.cw,Math.floor(g.frame/a.cols)*a.ch,a.cw,a.ch,left,Math.round(y-16),a.cw,a.ch);left+=g.advance;}return true;}
@@ -91,7 +91,7 @@ const rr34Ship=fr27RebelDrawShip;
 fr27RebelDrawShip=function(q){if(q._rr34Frame==null||q.dead)return rr34Ship.apply(this,arguments);
  const a=RR33_ART.banks[RR33_ART.models[q.key]?.bank];if(!a||!XART.rdy(a.key))return rr34Ship.apply(this,arguments);
  const f=q._rr34Frame,im=q.flash>0?xartTint(a.key,'#ffffff',1):XART.get(a.key),mods=fr27RebelModules(q),w=SHIP_DRAW_H*1.5;
- for(const [lo,hi,id] of [[-.5,-.17,'left'],[-.17,.17,null],[.17,.5,'right']]){if(id&&mods.find(m=>m.id===id)?.hp<=0)continue;ctx.save();ctx.beginPath();ctx.rect(q.x+(lo===-.5?-a.cw:lo*w),q.y-a.ch,lo===-.5?a.cw+hi*w:hi===.5?a.cw-lo*w:(hi-lo)*w,a.ch*2);ctx.clip();ctx.drawImage(im,f%a.cols*a.cw,Math.floor(f/a.cols)*a.ch,a.cw,a.ch,q.x-a.pivot[0],q.y-a.pivot[1],a.cw,a.ch);ctx.restore();}return true;
+ for(const [lo,hi,id] of [[-.5,-.17,'left'],[-.17,.17,null],[.17,.5,'right']]){if(id&&mods.find(m=>m.id===id)?.hp<=0)continue;ctx.save();ctx.beginPath();ctx.rect(q.x+(lo===-.5?-a.cw:lo*w),q.y-a.ch,lo===-.5?a.cw+hi*w:hi===.5?a.cw-lo*w:(hi-lo)*w,a.ch*2);ctx.clip();if(typeof stormRider!=='function'||!stormRider(q,f))ctx.drawImage(im,f%a.cols*a.cw,Math.floor(f/a.cols)*a.ch,a.cw,a.ch,q.x-a.pivot[0],q.y-a.pivot[1],a.cw,a.ch);ctx.restore();}return true;
 };
 // Prioritise the physical missile locked onto each ally; ordinary bullets are excluded.
 const rr34Navigate=s6WingNavigate;

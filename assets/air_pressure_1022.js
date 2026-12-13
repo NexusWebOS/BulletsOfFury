@@ -110,9 +110,8 @@ fb2FlightTick=function(e,dt){
    e.x+=Math.cos(a)*170*dt;e.y+=Math.sin(a)*170*dt;F.cd-=dt;
    if(F.cd<=0){F.cd=F.mode==='rain'?.12:.48;F.shots++;
     if(F.mode==='bomb'){
-     const T=F.target,offset=(F.shots-1)*40;
-     const q=groundTargetingSpawn({kind:'missile',owner:e,x:clamp(T.x+(F.shots%2?offset:-offset),camLeftX()+42,camRightX()-42),y:clamp(T.y,viewTopY()+100,VH-42),track:false,lane:false,warn:1.5,radius:30,size:92,active:.40,sound:'atomicDetonate',shake:5,onImpact:g=>{if(typeof s67AtomicImpact==='function')s67AtomicImpact(g);else explode(g.x,g.y,90,'red');}});
-     if(q){q._fb2Atom=true;q._jetBomb={x:e.x,y:e.y};}cp22Sound(e,'atomicLaunch',.4);
+     const offset=(F.shots-1)*40;
+     ca111WarbombDrop({variant:'bomb',drops:F.shots-1},{x:e.x,y:e.y},{x:F.target.x+(F.shots%2?offset:-offset),y:F.target.y});
     }else{
      const p=bf22Mount(e,F.shots%2?'port':'starboard',true),first=eBullets.length;
      eShootT(p.x,p.y,F.angle+(F.shots%2?.045:-.045),4.7,'s6tracer',{w:7,h:14,owner:e,silent:true});bf22Tag(first,e);cp22Sound(e,'enemyMachineGunLight',.12);
@@ -141,11 +140,9 @@ function cp22Tick(dt){
   return;
  }
  CP22.age+=dt;
- if(CP22.waves<3&&CP22.age>=CP22.nextWave&&stageTimer<curStage.length-5){cp22Wave();CP22.nextWave+=18;}
- for(const q of CP22.pending)q.delay-=dt;
- const due=CP22.pending.filter(q=>q.delay<=0);CP22.pending=CP22.pending.filter(q=>q.delay>0);
- for(const q of due)if(enemies.filter(e=>e._cp22Dash&&!e.dead).length<3)cp22DashSpawn(q.side,q.y);
- if(CP22.age>=CP22.nextFlyby){CP22.nextFlyby=CP22.age+9;
+ // Retired the Dasher ambush. Warned fighter flybys keep the side lanes active.
+ if(typeof stormApproachLive==='function'&&stormApproachLive())return;
+ if(CP22.age>=CP22.nextFlyby){CP22.nextFlyby=CP22.age+7.5;
   if(enemies.filter(e=>!e.dead&&e._dyingT==null).length<10&&eBullets.length<120)fb2FlightPlan(CP22.serial%2?'east':'west');
  }
 }

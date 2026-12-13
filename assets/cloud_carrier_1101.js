@@ -15,10 +15,9 @@ function sc12Exposed(e){const C=e._sc12;
  if(C.phase!=='entry'&&C.phase!=='battery')return false;
  return e._sc12Index<0?C.hullOpen&&C.phase==='battery':e._sc12Phase==='warning'||e._sc12Phase==='fire'||e._sc12Phase==='venting';
 }
-function sc12Point(C,p){const k=C.h/1024,s=C.entry==='top'?-1:1;return{x:C.x+(p[0]-256)*k*s,y:C.y+(p[1]-512)*k*s};}
+
 function sc12Quant(a){return Math.PI/2+TAU*v31Dir(a,32)/32;}
-function sc12Bore(e){const f=e._sc12Frame||0,p=CC111_ART.cannon.bores[f],a=e._sc12Angle-Math.PI/2,k=CC111_ART.cannon.worldSize/192,x=(p[0]-96)*k,y=(p[1]-96)*k;
- return{x:e.x+x*Math.cos(a)-y*Math.sin(a),y:e.y+x*Math.sin(a)+y*Math.cos(a),a:e._sc12Angle};}
+function sc12Bore(e){return stormBore(e);}
 function sc12Part(C,index,hp){
  const e=CC111.base.spawn('s6turbine',C.x,C.y,{dropOk:false});if(!e)return null;
  // Retain the actual native actor object, removing the old template controllers.
@@ -54,7 +53,10 @@ function sc12Pair(entry='bottom'){
  const left=sc12Spawn(-1,{entry,group:G});if(!left){G.done=true;return null;}
  CC111.pending.push({at:CC111.clock+1.8,side:1,opt:{entry,group:G}});return G;
 }
-function sc12Place(C){for(const e of [C.core,...C.parts]){const p=e._sc12Index<0&&C.hullOpen?C:sc12Point(C,e._sc12Index<0?CC111_ART.hull.core:CC111_ART.hull.bays[e._sc12Index]);e.x=p.x;e.y=p.y;}}
+function sc12Place(C){
+ C.core.x=C.x;C.core.y=C.y;
+ for(const e of C.parts)Object.assign(e,stormDeckPoint(C,stormHatches[e._sc12Index].xy));
+}
 function sc12Unlock(C){
  const G=C.group,all=G?G.members:[C];if(G&&all.length!==G.expected||!all.every(c=>c.phase==='battery'&&c.parts.every(e=>e.dead)))return;
  for(const c of all)if(!c.hullOpen&&!c.done){c.hullOpen=true;c.core._noHit=false;c.core.w=c.h*.14;c.core.h=c.h*.72;
@@ -110,7 +112,7 @@ function sc12Tick(dt){
   C.x=C.lane+Math.sin(CC111.clock*29+C.id)*(.6+recoil)+Math.sin(CC111.clock*13)*.35;
   if(sc12Blocked()&&C.phase!=='exit'){C.phase='exit';sc12Cancel(C);sc12Log(C,'combat-interlock');}
   if(C.phase==='entry'){
-   const target=VH*.49+C.side*12,step=[108,124,144][v31Rank()]*dt;
+   const target=VH*.49+C.side*12,step=[134,158,188][v31Rank()]*dt;
    C.y+=clamp(target-C.y,-step,step);if(Math.abs(C.y-target)<.5){C.y=target;C.phase='battery';C.arrived=CC111.clock;
     sc12Log(C,'battery-ready');}
   }else if(C.phase==='battery'){
@@ -126,7 +128,7 @@ function sc12Tick(dt){
 }
 function sc12BeamHits(){for(const C of CC111.carriers)if(C.phase==='entry'||C.phase==='battery')for(const e of C.parts)
  if(sc12Alive(e)&&e._sc12Phase==='fire'){
-  const p=sc12Bore(e),beam={...p,width:12,len:1400,active:e._sc12Age>.07&&e._sc12Age<.43};
+  const p=sc12Bore(e),beam={...p,width:12,len:stormLength(e),active:e._sc12Age>.07&&e._sc12Age<.43};
   for(const seat of seatList())withSeat(seat,()=>{if(!player.dead&&!player.out&&ep13BeamTouches(beam,player))playerHit();});
  }}
 killEnemy=function(e){
@@ -202,8 +204,7 @@ function carrierDeckShadow111(C,B,w,h){
  });
 }
 function sc12Draw(C){
- const dying=C.phase==='dying',H=CC111_ART.hull,B=CC111_ART.banks,core=C.core;
- const body=C.entry==='top'?B.hull_south:B.hull,glow=C.entry==='top'?B.hull_south_glow:B.hull_glow;
+ const dying=C.phase==='dying',core=C.core,body=stormArt[C.entry==='top'?'cloud0':'cloud1'];
  const cloudTop=C.y+C.h*.25;
  if(!dying&&cloudTop+135>=viewTopY()&&cloudTop<=VH){
   const key=CC111_CLOUDS[Math.floor(efxClock*7)%6];
@@ -216,29 +217,11 @@ function sc12Draw(C){
   }else if(XART.rdy(key))ctx.drawImage(XART.get(key),x,cloudTop,180,135);
   ctx.restore();
  }
- if(!dying)for(let i=0;i<H.engines.length;i++){const p=sc12Point(C,H.engines[i]);if(typeof ca111Exhaust==='function')ca111Exhaust(p,C.entry==='top'?-Math.PI/2:Math.PI/2,88,i,false);}
- sc12Blit(body,0,Math.PI/2,C.x,C.y,C.h/2,C.h,core.flash>0?hitFlashColor(core):null);
- if(!dying&&!(core.flash>0)){ctx.save();ctx.globalCompositeOperation='lighter';sc12Blit(glow,0,Math.PI/2,C.x,C.y,C.h/2,C.h,null,pxgStep(.5+.5*Math.sin(efxClock*(C.hullOpen?10:5))));ctx.restore();}
- for(const e of C.parts){const f=e.dead?11:e._sc12Frame,a=e._sc12Angle,size=CC111_ART.cannon.worldSize;
-  sc12Blit(B.cannon,f,a,e.x,e.y,size,size,e.flash>0?hitFlashColor(e):null);
-  if(!e.dead&&!(e.flash>0)&&sc12Exposed(e)){ctx.save();ctx.globalCompositeOperation='lighter';sc12Blit(B.cannon_glow,f,a,e.x,e.y,size,size,null,pxgStep(.5+.5*Math.sin(efxClock*22)));ctx.restore();}
- }
- // The aircraft's projected silhouette shades the deck and its mounted doors;
- // weapon light and warnings remain above that receiving surface.
- carrierDeckShadow111(C,body,C.h/2,C.h);
+ stormCloud(C,body);
  for(const e of C.parts){
   if(dying||!sc12Alive(e))continue;const p=sc12Bore(e);
   if(e._sc12Phase==='warning')combatWarningDraw(e,{x:p.x,y:p.y,ex:p.x+Math.cos(p.a)*1400,ey:p.y+Math.sin(p.a)*1400,width:12,progress:e._sc12Age/e._sc12Warm,fieldOnly:true});
-  if(e._sc12Phase==='fire'){
-   const beam=CC111_ART.beam,size=12*beam.cell/beam.alphaWidth,step=size*.68;
-   if(e._sc12Age<.17)v31Blit(I31_ART.banks.muzzle,Math.min(I31_ART.banks.muzzle.frames-1,Math.floor(e._sc12Age/.17*I31_ART.banks.muzzle.frames)),p.a,p.x,p.y,20);
-   const dx=Math.cos(p.a),dy=Math.sin(p.a),frame=Math.floor(e._sc12Age*30)%beam.frames;
-   const left=camLeftX()-size,right=camRightX()+size,top=viewTopY()-size,bottom=VH+size;
-   for(let z=size*.42;z<1400;z+=step){
-    const x=p.x+dx*z,y=p.y+dy*z;
-    if(x>=left&&x<=right&&y>=top&&y<=bottom)v31Blit(beam,frame,p.a,x,y,size);
-   }
-  }
+  if(e._sc12Phase==='fire')stormRay(e,p);
  }
  if(!dying&&C.hullOpen)bossShootGraphic(C.x,C.y-C.h*.24);
  C.rendered={hull:body.key,modules:C.parts.map(e=>({frame:e.dead?11:e._sc12Frame,angle:e._sc12Angle,bore:sc12Bore(e)}))};
@@ -259,10 +242,8 @@ updatePlay=function(dt){const active=state===GS.PLAY&&run.stage===6&&!run._gp4St
  if(active)sc12Tick(dt);const out=CC111.base.play.apply(this,arguments);if(active&&state===GS.PLAY&&!sc12Blocked())sc12BeamHits();return out;};
 stageLoadBegin=function(n,keys){
  if(n===6){
-  const effects=[CC111_ART.beam,I31_ART.banks.muzzle].flatMap(b=>v31BankPages(b)?.keys||[b.key]);
   const clouds=CC111_CLOUD_PAGE?[CC111_CLOUD_PAGE]:CC111_CLOUDS;
-  keys=[...(keys||[]),...Object.entries(CC111_ART.banks).filter(([n])=>n!=='cannon'&&n!=='cannon_glow').map(([,b])=>b.key),
-   ...SC12_CANNON_KEYS,...effects,...clouds,'nxp_radial_0','bmfx_fov_green_tall','bmfx_fov_yellow_tall','bmfx_fov_red_tall','boss_shoot_prompt'];
+  keys=[...(keys||[]),...clouds,'nxp_radial_0','bmfx_fov_green_tall','bmfx_fov_yellow_tall','bmfx_fov_red_tall','boss_shoot_prompt'];
  }
  return CC111.base.load.call(this,n,keys);
 };

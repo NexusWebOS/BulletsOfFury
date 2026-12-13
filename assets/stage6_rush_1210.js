@@ -8,19 +8,25 @@
      and join the wave as normal enemies. Furious > Hard > Normal in count and cadence.
    - extra bomber/stealth strike passes through the existing s6StrikeSpawn (warned ground strikes)
    - chain blasts on Stage-6 kills (existing explode(), capped)
-   No new art, no game.js edits. Draws once per frame from the drawBullets wrapper (world transform). */
+    During carrier and drop passes the assault clock owns the airspace. */
 (function(){
 'use strict';
 const S6R={over:[],t:0,nextSq:4,nextStrike:9,beat:14,beatKind:0,loop:false,chain:[],streak:[],stat:{sq:0,act:0,strike:0,chain:0}};
 window.S6R10=S6R;
 const D=()=>(typeof diffKey!=='undefined'?diffKey:'normal');
-const TUNE={easy:{sq:15,n:2,strike:0},normal:{sq:12,n:2,strike:22},hard:{sq:9,n:3,strike:15},furious:{sq:7,n:4,strike:11},insanity:{sq:6,n:4,strike:9}};
+const TUNE={easy:{sq:13,n:2,strike:0},normal:{sq:10,n:2,strike:18},hard:{sq:7.6,n:3,strike:13},furious:{sq:5.8,n:4,strike:9},insanity:{sq:5,n:4,strike:8}};
 const tune=()=>TUNE[D()]||TUNE.normal;
-const FLEET=['l6v_s0','l6v_s2','l6v_r0','l6v_r2','l6v_b0','l6v_b2'];
+const FLEET=['l6v_s0','l6v_s2','l6v_r0','l6v_b0'];
+const rushBegin=beginStage;
+beginStage=function(){
+ S6R.over.length=S6R.chain.length=S6R.streak.length=0;
+ Object.assign(S6R,{t:0,nextSq:3,nextStrike:7,beat:14,beatKind:0});
+ return rushBegin.apply(this,arguments);
+};
 function live(){
   if(window.S6R10_OFF) return false;
   try{
-    if(typeof run==='undefined'||!run||run.stage!==6) return false;
+    if(typeof run==='undefined'||!run||run.stage!==6||run._gp4StageX||sc12Blocked()||carrierAssaultHold111()) return false;
     if(typeof state!=='undefined'&&state!==GS.PLAY){S6R.why='state';return false;}
     if(typeof bossActive!=='undefined'&&bossActive){S6R.why='boss';return false;}
     if(typeof subBossActive!=='undefined'&&subBossActive){S6R.why='sub';return false;}
@@ -58,13 +64,13 @@ function strikePass(){
   }catch(e){S6R.stat.strikeErr=String(e);}
   return false;
 }
-function pendingFlights(){try{return (typeof fb2Flights!=='undefined'?fb2Flights.length:0)+enemies.filter(e=>e&&(e._s6Strike||e._fb2Flight)&&!e.dead).length;}catch(_){return 0;}}
+function pendingFlights(){try{return (typeof fb2Flights!=='undefined'?fb2Flights.length:0)+enemies.filter(e=>e&&(e._s6Strike||e._fb2Flight||e._cp22Flight)&&!e.dead).length;}catch(_){return 0;}}
 // ---- one warned intensity beat per ~interval in the Stage-6 miniboss and boss fights (reused systems only)
 const BEAT={easy:0,normal:34,hard:26,furious:20,insanity:18};
 function fightLive(){
   if(window.S6R10_OFF) return null;
   try{
-    if(typeof run==='undefined'||!run||run.stage!==6||state!==GS.PLAY) return null;
+    if(typeof run==='undefined'||!run||run.stage!==6||run._gp4StageX||story||thaw||fb2Talk||fb2Intro||warnT>0||bossWarned&&!bossActive||state!==GS.PLAY) return null;
     if(typeof Rival24!=='undefined'&&Rival24&&Rival24.duel) return null;
     if(typeof s6Opening!=='undefined'&&s6Opening) return null;
     const b=(typeof bossActive!=='undefined'&&bossActive&&boss&&!boss.dead)?boss:(typeof subBossActive!=='undefined'&&subBossActive&&subBoss&&!subBoss.dead)?subBoss:null;
@@ -72,43 +78,61 @@ function fightLive(){
     return b;
   }catch(_){return null;}
 }
-function spawnSquad(fight){
-  const T=tune(),L=camLeftX(),R=camRightX(),n=fight?Math.max(1,T.n-2):T.n,fromLeft=Math.random()<.5;
-  const type=FLEET[(Math.random()*FLEET.length)|0];
+S6R.bank=(left,type,count)=>spawnSquad(false,{left,type,count});
+function spawnSquad(fight,bank){
+  const T=tune(),L=camLeftX(),R=camRightX(),n=bank?.count??(fight?Math.max(1,T.n-2):T.n),fromLeft=bank?.left??(Math.random()<.5);
+  const type=bank?.type??FLEET[(Math.random()*FLEET.length)|0];
   for(let i=0;i<n;i++){
     const e=spawnEnemy(type,(L+R)/2,-200);if(!e) continue;
     const ix=enemies.indexOf(e);if(ix>=0)enemies.splice(ix,1);   // held out of combat while overhead
-    const lane=L+60+(R-L-120)*((i+.5)/n);
-    e._s6rO={t:0,dur:1.6+i*.22,x0:fromLeft?L-40:R+40,lane,y0:VH*.62-i*26,y1:60+((i*37)%60)};
-    e.x=e._s6rO.x0;e.y=e._s6rO.y0;e.vx=0;e.vy=0;
+    // Approach on a rising diagonal, then follow a tangent arc into the dive.
+    // Keep the warning inside the flight, with no stationary activation phase.
+    const side=fromLeft?1:-1,inset=60+(R-L-120)*((i+.5)/n);
+    const lane=fromLeft?L+inset:R-inset,r=72,angle=.56;
+    const warn=D()==='furious'||D()==='insanity'?.55:D()==='hard'?.7:.85;
+    const speed=(S6_FLEET_SORTIE[D()]||S6_FLEET_SORTIE.normal).entry;
+    const arc=r*(Math.PI/2+angle),lead=Math.max((inset+48-r*(1+Math.sin(angle)))/Math.cos(angle),warn*speed*.8-arc);
+    const length=lead+arc,y1=viewTopY()+110;
+    const x0=lane-side*(lead*Math.cos(angle)+r*(1+Math.sin(angle)));
+    const y0=y1-r*Math.cos(angle)+lead*Math.sin(angle);
+    e._s6rO={t:-i*.085,dur:length/(speed*.8),length,lead,side,angle,r,lane,y1,x0,y0,warn,late:i%2===1};
+    e.x=x0;e.y=y0;e.vx=0;e.vy=0;
     S6R.over.push(e);
   }
   sfx('jetWash1002');S6R.stat.sq++;
 }
 function activate(e){
   const O=e._s6rO;O.act=true;O.at=0;
-  e.x=O.lane;e.y=O.y1;e.t=0;
+  e.t=0;
   try{shake=Math.max(shake,7);}catch(_){}
   sfx('tlvJetThrust');S6R.stat.act++;
 }
 function tickOver(dt){
   for(let i=S6R.over.length-1;i>=0;i--){
     const e=S6R.over[i],O=e._s6rO;O.t+=dt;
-    if(!O.act){
-      const k=Math.min(1,O.t/O.dur),s=k*k*(3-2*k);
-      e.x=O.x0+(O.lane-O.x0)*s;e.y=O.y0+(O.y1-O.y0)*s;
-      if(k>=1)activate(e);
+    if(O.t<0)continue;
+    // Integrate a linear throttle ramp from 60% to native combat entry speed.
+    const u=Math.min(O.t/O.dur,1),d=O.length*u*(.75+.25*u);
+    const a=Math.max(0,d-O.lead)/O.r-O.angle;
+    if(d<O.lead){
+      e.x=O.x0+O.side*d*Math.cos(a);
+      e.y=O.y0+d*Math.sin(a);
     }else{
-      O.at+=dt;
-      const warn=D()==='furious'||D()==='insanity'?.55:D()==='hard'?.7:.85;
-      if(O.at>=warn){ // join the combat plane as an ordinary unit
-        S6R.over.splice(i,1);delete e._s6rO;e._s6rIn=0.35;
-        e.vy=Math.max(e.vy||0,1.1);
-        if(D()==='hard'||D()==='furious'||D()==='insanity')e.vy*=1.25;
-        enemies.push(e);rumble(.45,140);
-        try{explode(e.x,e.y-10,22,'orange',null,null,null,null,true);}catch(_){}
-      }
+      e.x=O.lane-O.side*O.r*(1-Math.sin(a));
+      e.y=O.y1-O.r*Math.cos(a);
     }
+    O.heading=O.side===1?a:Math.PI-a;
+    if(O.t<O.dur-O.warn)continue;
+    if(!O.act)activate(e);
+    O.at=O.t-O.dur+O.warn;
+    if(u<1)continue;
+    // Carry the fractional last frame through the tangent rather than
+    // snapping to the lane endpoint before the first live update.
+    e.y=O.y1+(O.t-O.dur)*1.25*O.length/O.dur;
+    S6R.over.splice(i,1);delete e._s6rO;e._s6rIn=.35;
+    stormSortie(e,O.late);
+    enemies.push(e);rumble(.45,140);
+    try{explode(e.x,e.y-10,22,'orange',null,null,null,null,true);}catch(_){}
   }
 }
 function chainBlast(dt){
@@ -129,9 +153,10 @@ window.updatePlay=function(dt){
             if((S6R.beatKind++)%2===0){spawnSquad(true);S6R.stat.bossSq=(S6R.stat.bossSq||0)+1;}
             else if(pendingFlights()<1&&strikePass()){S6R.stat.bossStrike=(S6R.stat.bossStrike||0)+1;}}}
         tickOver(d0);
-      }else if(S6R.over.length&&(typeof run==='undefined'||run.stage!==6))S6R.over.length=0;
+      }else if(S6R.over.length&&(typeof run==='undefined'||run.stage!==6||carrierAssaultHold111()||bossWarned||subBossActive||bossActive))S6R.over.length=0;
       chainBlast(d0); return r; }
     const d=Math.min(dt||0,.05);S6R.t+=d;
+    if(stormApproachLive()){tickOver(d);chainBlast(d);return r;}
     S6R.nextSq-=d;if(S6R.nextSq<=0&&S6R.over.length<6&&enemies.length<14){spawnSquad();S6R.nextSq=tune().sq*(.85+Math.random()*.3);}
     const st=tune().strike;
     if(st){S6R.nextStrike-=d;
@@ -146,7 +171,7 @@ window.updatePlay=function(dt){
 const _kill=window.killEnemy;
 window.killEnemy=function(e){
   const r=_kill.apply(this,arguments);
-  try{ if(!window.S6R10_OFF&&run&&run.stage===6&&e&&S6R.chain.length<10){
+  try{ if(!window.S6R10_OFF&&run&&run.stage===6&&!run._gp4StageX&&e&&!e._ca111&&!e._sc12&&S6R.chain.length<10){
     const s=Math.max(e.w||30,e.h||30);
     for(let k=0;k<2;k++)S6R.chain.push({t:.08+k*.11,x:e.x+(Math.random()-.5)*s*.8,y:e.y+(Math.random()-.5)*s*.8,s:s*(.45+Math.random()*.25),p:k?'orange':'red'});
     shake=Math.max(shake,3);S6R.stat.chain++;
@@ -169,10 +194,10 @@ function drawStreaks(){
   ctx.stroke();ctx.restore();
 }
 function drawOver(){
-  for(const e of S6R.over){const O=e._s6rO;if(!O)continue;
+  for(const e of S6R.over){const O=e._s6rO;if(!O||O.t<0)continue;
     let sc,al;
     if(!O.act){sc=.42;al=.75;}
-    else{const warn=D()==='furious'?.55:D()==='hard'?.7:.85,k=Math.min(1,O.at/warn);sc=.42+.58*k*k;al=.8+.2*k;
+    else{const k=Math.min(1,O.at/O.warn);sc=.42+.58*k*k;al=.8+.2*k;
       // committed warning lane down the jet's column, flashing toward red
       const fl=(Math.floor(O.at*12)%2)?.30:.16;
       ctx.save();ctx.fillStyle=k<.5?`rgba(255,220,60,${fl})`:`rgba(255,40,40,${fl})`;
@@ -186,7 +211,7 @@ function drawOver(){
 }
 const _db=window.drawBullets;
 window.drawBullets=function(){
-  try{ if(live()){drawStreaks();} if(S6R.over.length&&!window.S6R10_OFF)drawOver(); }catch(_){}
+  try{ if(live()||(carrierAssaultHold111()&&CA111.active.flight&&!sc12Blocked())){drawStreaks();} if(S6R.over.length&&(live()||fightLive()))drawOver(); }catch(_){}
   return _db.apply(this,arguments);
 };
 })();

@@ -21,7 +21,7 @@ s5SpaceTick=function(e,dt){
 };
 s6OnslaughtTick=function(W,dt){
  W.combatTime=(W.combatTime||0)+dt;
- if(bossActive||subBossActive||s6OpeningActive()||W.choice||W.fake||run._gp4StageX)return;
+ if((typeof stormApproachLive==='function'&&stormApproachLive())||bossActive||subBossActive||s6OpeningActive()||W.choice||W.fake||run._gp4StageX)return;
  W.reinforce=(W.reinforce||0)-dt;const n=diffKey==='furious'?2:diffKey==='hard'?1:0;
  const cap=diffKey==='easy'?2:[3,4,5][n],live=enemies.filter(e=>!e.dead&&e._dyingT==null&&!e.prop&&!e._prop).length;
  if(W.reinforce<=0&&live<cap){W.reinforce=diffKey==='easy'?8:[5.5,4.7,4][n];

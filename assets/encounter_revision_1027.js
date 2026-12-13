@@ -24,7 +24,7 @@ function er28WingReady(route){if(!s6Wing)s6WingInit();const W=s6Wing;
  s6WingLaunch(8,true);for(const q of W.ships){q.all=true;if(q.phase==='arrive'){q.phase='fight';q.t=1;q.x=camLeftX()+viewW()/2+(q.slot%2?1:-1)*(68+Math.floor(q.slot/2)*58);q.y=VH*.78+(q.slot%2)*26;}}
  W.er28Encounter=true;er28Log('stage6-encounter-entry',{route,allies:W.ships.length});
 }
-spawnBoss=function(kind){if(run.stage===6&&['warhive','rebelsquad'].includes(kind))er28WingReady(kind==='rebelsquad'?'right':'left');return ER28.base.spawn.apply(this,arguments);};
+spawnBoss=function(kind){if(run.stage===6&&!ROSTER17.buildingMini&&['warhive','rebelsquad'].includes(kind))er28WingReady(kind==='rebelsquad'?'right':'left');return ER28.base.spawn.apply(this,arguments);};
 spawnSubBoss=function(){if(run.stage===6&&debugFight?.stage===6){if(!s6Wing)s6WingInit();s6Wing.er28Mini=true;}return ER28.base.mini.apply(this,arguments);};
 s6OpeningTick=function(dt){if(er28Stage6Boss()||run.stage===6&&debugFight?.stage===6)return;return ER28.base.opening.apply(this,arguments);};
 s6OnslaughtTick=function(){if(er28Stage6Boss()||s6Wing?.er28Encounter&&debugFight?.stage===6)return;return ER28.base.onslaught.apply(this,arguments);};

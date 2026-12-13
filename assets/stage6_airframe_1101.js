@@ -5,18 +5,16 @@
 const S611={base:{spawn:spawnEnemy,model:r46Model,span:r46Span,pose:r46Pose,body:r46DrawBody,
  end:ai27End,shot:eShootT,early:ovSonicProjectileDraw,final:drawCombatFinalProjectile,
  flash:r46Flash,load:stageLoadBegin,draw:drawEnemy,dash:cp22DashDraw,lock:_lockLaunch,nearest:r46Nearest,flashes:drawNavalFlashes,blit:ASSETS.blit},events:[],serial:0,
- jetModels:{l6v_s0:'fighter_navy',l6v_s1:'bomber_navy',l6v_s2:'fighter_teal',
- l6v_r0:'fighter_black',l6v_r1:'bomber_black',l6v_r2:'heavy_wind',
- l6v_b0:'fighter_black',l6v_b1:'bomber_black',l6v_b2:'heavy_wind'},
+ jetModels:{l6v_s0:'fighter_navy',l6v_s2:'fighter_teal',l6v_r0:'fighter_black',l6v_b0:'fighter_black'},
  grounds:new Set(['modturret','mgturret','rockturret','turret','microturret','turdrone'])};
 for(const B of Object.values(S611_ART.banks))XART._src[B.key]=B.path;
 const S611_BROADWING_PACE={easy:.96,normal:1.05,hard:1.14,furious:1.24,insanity:1.30};
 function s611Eligible(e){return run.stage===6&&!run._gp4StageX&&e&&!e._boss&&!e.boss&&!e._mini&&!e._amini&&!e._rebels&&!e.prop&&!e._prop&&!(e._fb2Stealth&&!e._cp22Flight);}
-function s611Name(e){if(!s611Eligible(e))return null;if(e._cp22Dash||e.type==='cp22dasher')return'wind_helper';
- if(e._cp22Flight)return e._cp22Flight.mode==='charge'?'heavy_wind':e._cp22Flight.mode==='rain'?'fighter_black':'bomber_navy';
+function s611Name(e){if(!s611Eligible(e))return null;
+ if(e._cp22Flight)return e._cp22Flight.mode==='rain'?'fighter_black':e._cp22Flight.mode==='bomb'?'fighter_navy':'fighter_teal';
  if(S611.jetModels[e.type])return S611.jetModels[e.type];
- if(['s1jetbomber_b','s1jetbomber','s6bomber'].includes(e.type))return e._mission29?.bank===1||e._s6Strike?.direction==='west'||e._s6Strike?.direction==='north'?'bomber_black':'bomber_navy';
- const id=R46_ART.aliases['6|'+e.type];return({bf_sky_zephyr:'wind_zephyr',bf_sky_gale:'wind_gale',bf_sky_stratus:'wind_stratus',bf_dasher:'wind_helper'})[id]||null;}
+ if(['s1jetbomber_b','s1jetbomber','s6bomber'].includes(e.type))return 'fighter_teal';
+ const id=R46_ART.aliases['6|'+e.type];return ['bf_sky_gale','bf_sky_stratus'].includes(id)?'wind_gale':null;}
 function s611M(e){const n=s611Name(e);return n&&S611_ART.models[n];}
 function s611Log(e,event,data={}){S611.events.push({id:e?._s611?.id,type:e?.type,event,t:efxClock,...data});if(S611.events.length>1800)S611.events.shift();}
 function s611Attach(e){const n=s611Name(e);if(!n)return;const m=S611_ART.models[n];
@@ -27,8 +25,16 @@ function s611Attach(e){const n=s611Name(e);if(!n)return;const m=S611_ART.models[
 for(const [name,m]of Object.entries(S611_ART.models)){
  const B=m.bank;B.id='s611_'+name;B.nativeRatios={};B.legacyKeys=[...new Set(Object.values(R46_ART.models).filter(a=>a.stages?.includes(6)).flatMap(a=>a.legacyKeys||[]))];
 }
-spawnEnemy=function(type,x,y,opt={}){if(run.stage===6&&!run._gp4StageX&&S611.grounds.has(type))return null;
- const e=S611.base.spawn.apply(this,arguments);if(!e)return e;
+// Preserve authored wave timings and the templates used by native modular actors.
+const stormReplacements={s6dart:'s6lancer',s6mine:'s6thunder',s6probe:'s6turbine',
+ l6v_s1:'l6v_s2',l6v_r1:'l6v_r0',l6v_b1:'l6v_b0',l6v_r2:'l6v_s2',l6v_b2:'l6v_s0'};
+spawnEnemy=function(type,x,y,opt={}){
+ if(run.stage===6&&!run._gp4StageX){
+  if(S611.grounds.has(type)||type==='cp22dasher')return null;
+  type=stormReplacements[type]||type;
+ }
+ const args=Array.from(arguments);args[0]=type;
+ const e=S611.base.spawn.apply(this,args);if(!e)return e;
  s611Attach(e);
  // The shared aircraft factory can assign 'sine' to either airframe at spawn.
  // The actual fleet hull determines its approach unless a wave supplies a custom route.
@@ -80,6 +86,7 @@ function s611FlightNose(e){return s611Point(e,[64,e._s611.model==='fighter_black
 function s611Blit(B,f,a,x,y,size,tint=null,alpha=1){if(!B||!XART.rdy(B.key))return false;const d=s1aDir(a,B.dirs),c=B.cell,im=tint?xartTint(B.key,tint,1):XART.get(B.key),old=R46.painting;R46.painting=true;ctx.save();ctx.globalAlpha*=alpha;ctx.imageSmoothingEnabled=false;
  try{ctx.drawImage(im,d*c,clamp(f|0,0,B.frames-1)*c,c,c,x-size/2,y-size/2,size,size);}finally{ctx.restore();R46.painting=old;}return true;}
 r46DrawBody=function(e){const m=s611M(e);if(!m)return S611.base.body.apply(this,arguments);s611Attach(e);const B=m.bank,a=r46Angle(e),size=r46Span(e)*B.cell/B.span;
+ if(e._s611.model==='wind_gale')return stormGale(e,a);
  r46Blit(B,0,a,e.x+5,e.y+13,size,'#000000',.20);
  if(e._dyingT==null)for(const tail of m.tails){const p=s611Point(e,tail);s611Blit(S611_ART.banks.thruster,Math.floor(efxClock*24)%S611_ART.banks.thruster.frames,p.angle,p.x,p.y,m.preservedWind?30:34);}
  r46Blit(B,0,a,e.x,e.y,size,e.flash>0?hitFlashColor(e):null);
@@ -122,5 +129,5 @@ ovSonicProjectileDraw=function(b){return b?._s611Ammo?s611Projectile(b):S611.bas
 drawCombatFinalProjectile=function(b){return b?._s611Ammo?s611Projectile(b):S611.base.final.apply(this,arguments);};
 cp22DashDraw=function(e){if(!s611M(e))return S611.base.dash.apply(this,arguments);const D=e._cp22Dash;if(e.dead||e._dyingT!=null||D.phase!=='tell')return;
  const x=D.side>0?D.left+2:D.right-2;combatWarningDraw(e,{x,y:D.y,ex:D.side>0?D.right:D.left,ey:D.y,width:64,progress:clamp(D.t/D.warm,0,1),fieldOnly:true});};
-stageLoadBegin=function(n,keys){if(n===6)keys=[...(keys||[]),...Object.values(S611_ART.banks).flatMap(b=>v31BankPages(b)?.keys||[b.key])];return S611.base.load.call(this,n,keys);};
+stageLoadBegin=function(n,keys){if(n===6)keys=[...(keys||[]),...Object.entries(S611_ART.banks).filter(([name])=>/^(fighter_|wind_gale$|thruster|muzzle|slug)/.test(name)).flatMap(([,b])=>v31BankPages(b)?.keys||[b.key])];return S611.base.load.call(this,n,keys);};
 globalThis.BOF_SKY_AIRFRAMES={state:S611,art:S611_ART};

@@ -1,93 +1,131 @@
 "use strict";
-/* High-altitude airships share the assault clock. Their released warbombs are
-   native physical targets at combat depth and own their committed landing sites. */
-const WB1203_LIFE=WB1203_ART.times.reduce((a,b)=>a+b,0);
-const WB1203_HULL=CA111_ART.models.nuclear;
-XART._src[WB1203_ART.key]=WB1203_ART.path;
-XART._src[WB1203_ART.shadowKey]=WB1203_ART.shadowPath;
-
-function ca111Overflight(){
- const w=worldWidth(),size=620;
- return {t:0,launchReady:0,ships:[.24,.76].map((lane,i)=>({size,x:w*lane,baseX:w*lane,y:-size*.63,delay:i*2.65,
-  side:i?1:-1,drops:0,next:0,ready:false,departed:false})),done:false};
+// Air support passes use the assault clock. Released drops are normal physical
+// CA111 targets, with a fixed warning and one damage window per player.
+const WB1203_LIFE=.82;
+const stormDrops={
+ bomb:{size:52,blast:144,life:.82,key:'detonation',sound:'expBig',fuse:1.52},
+ nuclear:{size:68,blast:262,life:1.34,key:'nuclear',sound:'nuclearDetonate',fuse:2.04},
+ atomic:{size:64,blast:238,life:1.12,key:'atomic',sound:'atomicDetonate',fuse:1.9}
+};
+const stormRuns={
+ overflight:[['swing-elite',.2,0,150],['supersonic-regular',.55,.53,232],['compact-elite',.8,1.12,148]],
+ 'nuclear-run':[['kite-elite',.8,0,160],['strategic-elite',.38,.86,278,'nuclear']],
+ 'atomic-run':[['blade-elite',.26,0,154],['diamond-elite',.72,.6,158],['supersonic-regular',.49,1.36,228,'atomic']]
+};
+function ca111Overflight(kind='overflight'){
+ const left=camLeftX(),width=camRightX()-left;
+ return {t:0,launchReady:0,done:false,ships:stormRuns[kind].map(([id,lane,delay,size,variant='bomb'])=>{
+  const x=left+lane*width;
+  return {id,variant,size,x,y:viewTopY()-size*.55,delay,side:lane<.5?-1:1,drops:0,dir:0,ready:false,departed:false};
+ })};
 }
-function ca111OverflightPoint(s,p){return{x:s.x+(p[0]-256)*s.size/512,y:s.y+(p[1]-256)*s.size/512};}
-function ca111WarbombDrop(s,p){
- const rank=v31Rank(),target=targetShip(p.x,p.y),left=camLeftX(),right=camRightX();
- const lead=clamp((target._vx||0)*[6,9,12][rank],-66,66);
- const x=clamp(target.x+lead+s.side*(s.drops%2?70:-48),left+80,right-80);
- const y=clamp(target.y+(s.drops%2?-64:6),viewTopY()+112,VH-64);
- const e=ca111New('warhead','warbomb',p.x,p.y,EHP(19)*2);
+// Lock an approach once, then follow its tangent through a constant-radius
+// break and accelerate out through the top. Every position uses travel distance.
+function stormRunPath(s){
+ const top=viewTopY(),h=VH-top,w=camRightX()-camLeftX(),heavy=s.size>=200;
+ const dy=top+h*(heavy?.46:.36)-s.y;
+ const dx=clamp((targetShip(s.x,s.y).x-s.x)*.56,-.19*w,.19*w);
+ const a=Math.atan2(dy,dx),turn=s.side,r=Math.min(h*.17,w*(heavy?.153:.114));
+ const end=Math.PI/2+turn*Math.PI;
+ return {x:s.x,y:s.y,a,turn,r,end,leg:Math.hypot(dx,dy),arc:r*Math.abs(end-a),
+  speed:[360,406,458][v31Rank()]+(heavy?0:68),distance:0};
+}
+function stormRunMove(s,dt){
+ const P=s.path;
+ P.distance+=dt*P.speed*(P.distance>P.leg+P.arc?1.36:1);
+ const d=Math.min(P.leg,P.distance),curve=clamp(P.distance-P.leg,0,P.arc);
+ const a=P.a+P.turn*curve/P.r,out=Math.max(0,P.distance-P.leg-P.arc);
+ s.x=P.x+d*Math.cos(P.a)+P.turn*P.r*(Math.sin(a)-Math.sin(P.a));
+ s.y=P.y+d*Math.sin(P.a)+P.turn*P.r*(Math.cos(P.a)-Math.cos(a))-out;
+ s.dir=v31Dir(a,stormArt[s.id].dirs);
+ if(out>0&&s.y+s.size*.62<viewTopY())s.departed=true;
+}
+function ca111OverflightPoint(s,p){
+ const a=TAU*s.dir/stormArt[s.id].dirs,c=Math.cos(a),d=Math.sin(a);
+ const x=(p[0]-128)*s.size/256,y=(p[1]-128)*s.size/256;
+ return {x:s.x+c*x-d*y,y:s.y+d*x+c*y};
+}
+function ca111WarbombDrop(s,p,mark,variant=s.variant||'bomb'){
+ if(sc12Blocked()||CA111.actors.filter(e=>!e.dead&&e._ca111.kind==='warbomb').length>=4)return false;
+ const spec=stormDrops[variant],rank=v31Rank(),target=mark||targetShip(p.x,p.y);
+ const left=camLeftX(),right=camRightX(),inset=spec.blast*.42;
+ const x=clamp(target.x+(mark?0:s.side*(s.drops%2?72:-46)),left+inset,right-inset);
+ const y=clamp(target.y+(s.drops%2?-64:6),viewTopY()+(variant==='nuclear'?194:110),VH-60);
+ const e=ca111New('warhead','warbomb',p.x,p.y,EHP(variant==='bomb'?14:19)*2);
  if(!e)return false;
  const q=e._ca111;
- Object.assign(q,{phase:'drop',start:p,impact:{x,y},fuse:[2.08,1.88,1.70][rank],size:62,angle:Math.PI/2});
- Object.assign(e,{w:30,h:46,_shootable:true,_physicalMissile:true});
- combatAudio0927(e,'atomicLaunch',.35);ca111Log(e,'warbomb-release',{x:p.x,y:p.y,targetX:x,targetY:y,seconds:q.fuse});
+ Object.assign(q,{phase:'drop',variant,start:p,impact:{x,y},fuse:spec.fuse+[.2,.1,0][rank],size:spec.size*.75,angle:Math.PI/2});
+ Object.assign(e,{w:variant==='atomic'?42:24,h:40,_shootable:true,_physicalMissile:true,art:stormArt[variant].key});
+ combatAudio0927(e,'atomicLaunch',.35);
+ ca111Log(e,'warbomb-release',{variant,x:p.x,y:p.y,targetX:x,targetY:y,seconds:q.fuse});
  return true;
 }
 function ca111OverflightTick(F,dt){
  F.t+=dt;
  for(const s of F.ships){
   const age=F.t-s.delay;if(age<0||s.departed)continue;
-  if(!s.ready){s.ready=true;combatAudio0927(s,'tlvJetEngine',1);ca111Log(null,'airship-overhead',{side:s.side});}
-  s.y+=([148,160,175][v31Rank()]+Math.min(age,4)*9)*dt;
-  s.x=s.baseX-s.side*Math.sin(Math.min(age/8,1)*Math.PI)*65;
-  const bay=ca111OverflightPoint(s,WB1203_HULL.bay);
-  if(!sc12Blocked()&&s.drops<2&&F.t>=Math.max(s.next,F.launchReady)&&bay.y>viewTopY()+26&&bay.y<VH*.57&&bay.x>camLeftX()+18&&bay.x<camRightX()-18&&ca111WarbombDrop(s,bay)){
-   s.drops++;s.next=F.t+[1.33,1.22,1.09][v31Rank()];F.launchReady=F.t+.68;
+  if(!s.ready){s.ready=true;combatAudio0927(s,'tlvJetEngine',.55);ca111Log(null,'airship-overhead',{model:s.id,side:s.side});}
+  if(!s.path)s.path=stormRunPath(s);
+  stormRunMove(s,dt);
+  const P=s.path,ports=stormArt[s.id].ports,port=ports[s.drops%ports.length],bay=ca111OverflightPoint(s,port);
+  // The second rack drops a smaller bomb off the opposite wing on the way out.
+  const returning=P.distance>P.leg+.62*P.arc;
+  const release=s.drops===0?!returning:s.drops===1&&s.size>=200&&returning;
+  if(release&&F.t>=F.launchReady&&bay.y>viewTopY()+68&&bay.y<VH-64&&
+     bay.x>camLeftX()+12&&bay.x<camRightX()-12&&ca111WarbombDrop(s,bay,null,s.drops?'bomb':s.variant)){
+   s.drops++;s.release=F.t;s.port=port;F.launchReady=F.t+.32;
   }
-  if(s.y-s.size*.58>VH+48)s.departed=true;
  }
  F.done=F.ships.every(s=>s.departed);
 }
 function ca111DrawOverflight(shadow){
  const F=CA111.active?.flight;if(!F)return;
- const B=CA111_ART.banks.nuclear_hull,D=CA111_ART.banks.nuclear_door;
- for(const s of F.ships){if(!s.ready||s.departed)continue;
-  if(shadow){
-   if(!XART.rdy(WB1203_ART.shadowKey))continue;
-   const w=s.size*.92;ctx.save();ctx.globalAlpha*=.57;ctx.imageSmoothingEnabled=false;
-   ctx.drawImage(XART.get(WB1203_ART.shadowKey),s.x-w/2-36,s.y-w/2+100,w,w);ctx.restore();
-  }else{
-   for(let i=0;i<WB1203_HULL.engines.length;i++)ca111Exhaust(ca111OverflightPoint(s,WB1203_HULL.engines[i]),Math.PI/2,132,i,true);
-   sc12Blit(B,0,Math.PI/2,s.x,s.y,s.size,s.size);
-   const p=ca111OverflightPoint(s,WB1203_HULL.bay),k=s.size/WB1203_HULL.worldSize;
-   const age=F.t-(s.next-[1.33,1.22,1.09][v31Rank()]);
-   const frame=s.drops&&age<.72?Math.max(0,7-Math.floor(age*10)):p.y>viewTopY()-24&&s.drops<2?Math.min(6,Math.floor(Math.max(0,p.y-viewTopY()+24)/8)):0;
-   sc12Blit(D,frame,Math.PI/2,p.x,p.y,WB1203_HULL.doorWorld[0]*k,WB1203_HULL.doorWorld[1]*k);
+ for(const s of F.ships){
+  if(!s.ready||s.departed)continue;
+  const B=stormArt[s.id],frame=(Math.floor((F.t-s.delay)*14)%B.phases)*B.dirs+s.dir;
+  if(shadow)stormBlit(s.id,frame,s.x-26,s.y+67,s.size/B.span,'#000000',.34);
+  else{
+   stormBlit(s.id,frame,s.x,s.y,s.size/B.span);
+   if(s.port)stormFlash(ca111OverflightPoint(s,s.port),(F.t-s.release)/.16,44);
   }
  }
 }
 function ca111WarbombTick(e,dt){
- const q=e._ca111;q.age+=dt;
- const u=clamp(q.age/q.fuse,0,1);
- const curve=u*(.65+.35*u),lift=Math.sin(u*Math.PI)*46;
- const x=lerp(q.start.x,q.impact.x,curve),y=lerp(q.start.y,q.impact.y,curve)-lift;
- if(Math.hypot(x-e.x,y-e.y)>.01)q.angle=sc12Quant(Math.atan2(y-e.y,x-e.x));
- Object.assign(e,{x,y});q.size=lerp(62,103,u);q.frame=Math.floor(q.age*19)%8;
+ const q=e._ca111,spec=stormDrops[q.variant];q.age+=dt;
+ const u=clamp(q.age/q.fuse,0,1),curve=u*(.65+.35*u);
+ e.x=lerp(q.start.x,q.impact.x,curve);e.y=lerp(q.start.y,q.impact.y,curve)-Math.sin(u*Math.PI)*36;
+ q.size=spec.size*(.75+u*.45);q.frame=Math.floor(q.age*15)%4;
+ // Keep the physical interception box on the visible body throughout the descent.
+ e.w=q.size*(q.variant==='atomic'?.68:.36);e.h=q.size*(q.variant==='bomb'?.72:.64);
  combatWarningTick(e,'warbomb-drop',q.age,q.fuse);
- if(u===1){e.dead=true;e.hp=0;ca111FX('warbomb_blast',q.impact.x,q.impact.y,278,true);
-  combatAudio0927(e,'atomicDetonate',.45);shake=Math.max(shake,7);
-  ca111Log(e,'warbomb-impact',{...q.impact});}
+ if(u===1){
+  e.dead=true;e.hp=0;
+  const f=ca111FX('warbomb_blast',q.impact.x,q.impact.y,spec.blast,true);
+  f.variant=q.variant;f.life=spec.life;
+  combatAudio0927(e,spec.sound,.45);shake=Math.max(shake,q.variant==='bomb'?4:8);
+  ca111Log(e,'warbomb-impact',{variant:q.variant,...q.impact});
+ }
 }
 function ca111WarbombDraw(e){
- const q=e._ca111;
- const u=clamp(q.age/q.fuse,0,1);
- groundTargetReticleDraw(q.impact.x,q.impact.y,166,u,.87);
- r46Blit(CA111_ART.banks.nuclear_head,q.frame,q.angle,e.x,e.y,q.size,e.flash>0?hitFlashColor(e):null);
- if(u>.18)bossShootGraphic(e.x,e.y-q.size*.32);
+ const q=e._ca111,u=clamp(q.age/q.fuse,0,1),spec=stormDrops[q.variant];
+ groundTargetReticleDraw(q.impact.x,q.impact.y,spec.blast,u,.9);
+ stormBlit(q.variant,q.frame,e.x,e.y,q.size/stormArt[q.variant].cw,e.flash>0?hitFlashColor(e):null);
+ if(u>.14)bossShootGraphic(e.x,Math.max(viewTopY()+34,e.y-q.size*.65));
+ if(q.variant!=='bomb')campText((Math.ceil(10*(q.fuse-q.age))/10).toFixed(1),q.impact.x,q.impact.y+32,14,'#ffffff',1);
 }
-function ca111WarbombFrame(t){let i=0;for(;i<WB1203_ART.times.length-1&&t>=WB1203_ART.times[i];i++)t-=WB1203_ART.times[i];return i;}
+function ca111WarbombFrame(f){return Math.min(16,Math.floor(f.t*17/f.life));}
+// The nuclear impact is at the foot of the cloud, 82% down the source cell.
+function stormBlastY(f){return f.y-(f.variant==='nuclear'?.32*f.size:0);}
 function ca111WarbombBlast(f){
- if(!XART.rdy(WB1203_ART.key))return;
- const i=ca111WarbombFrame(f.t),s=f.size;ctx.save();ctx.imageSmoothingEnabled=false;
- ctx.drawImage(XART.get(WB1203_ART.key),...WB1203_ART.poses[i],f.x-s/2,f.y-s/2,s,s);ctx.restore();
+ const name='blast_'+stormDrops[f.variant||'bomb'].key;
+ stormBlit(name,ca111WarbombFrame(f),f.x,stormBlastY(f),f.size/stormArt[name].cw);
 }
 function ca111WarbombTouches(f,p){
- const i=ca111WarbombFrame(f.t);if(i<1||i>4)return false;
- const hot=WB1203_ART.hot[i],scale=32/f.size;
+ const i=ca111WarbombFrame(f);
+ if(i<2||i>8||Math.hypot(p.x-f.x,p.y-f.y)>f.size*.48)return false;
+ const hot=STORM12.masks[stormDrops[f.variant||'bomb'].key][i],scale=32/f.size;
  for(const dx of [-5,0,5])for(const dy of [-5,0,5]){
-  const x=Math.floor(16+(p.x+dx-f.x)*scale),y=Math.floor(16+(p.y+dy-f.y)*scale);
+  const x=Math.floor(16+(p.x+dx-f.x)*scale),y=Math.floor(16+(p.y+dy-stormBlastY(f))*scale);
   if(x>=0&&x<32&&y>=0&&y<32&&(hot[y]>>>x&1))return true;
  }
  return false;

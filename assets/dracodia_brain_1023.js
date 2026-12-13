@@ -24,7 +24,7 @@ v18Enter=function(b,n,form=0){const saved=n===2&&form===6?j3State(b).modules[6]?
 v18Model=function(b){return nb23Own(b)?'brain':NB23.base.model.apply(this,arguments);};
 function nb23Cell(bank,f=0){const rows=NB23_ART.banks[bank];return rows[Math.max(0,Math.min(rows.length-1,f|0))];}
 function nb23Actor(b){const N=b._r30.v18,P=N.attack;
- if(P?._nb23&&P.type==='eyeExpansion'){
+ if(P?._nb23&&(P.type==='eyeExpansion'||P._archon)){
   if(P.t<P.tell){const bank=NB23_ART.banks.charge;return bank[Math.min(bank.length-1,Math.floor(P.t/P.tell*bank.length))];}
   if(P.t<P.tell+P.active){const bank=NB23_ART.banks.focus;return bank[Math.floor((P.t-P.tell)*10)%bank.length];}
   // Retract through the same whole charge poses, rather than popping off a glow.

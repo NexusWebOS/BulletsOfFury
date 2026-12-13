@@ -48,13 +48,34 @@ try:
   check('Rotor advances at four times its previous authored rate',p.evaluate('HC79_ART.rotorFps===48&&HC79_ART.sourceRotorFps===12'))
   check('New jungle ground and faster near canopy both render',p.evaluate('HC79.draws.ground>0&&HC79.draws.canopy>0&&B._r30.v18.arenaPhase===2'))
   before=p.evaluate('({t:P.t,clock:B._r30.clock,rotor:Q.rotor})');p.evaluate("setState('paused')");p.evaluate(STEP,90);check('Pause freezes weapon, motion and rotor clocks',p.evaluate('({t:P.t,clock:B._r30.clock,rotor:Q.rotor})')==before);p.evaluate('setState(GS.PLAY)')
-  p.evaluate(SETUP,['furious','dash']);p.evaluate(STEP,128);check('Charge commits its warned lane and exits the foreground',p.evaluate('B.y>VH&&B._noHit'))
+  p.evaluate(SETUP,['furious','dash']);p.evaluate(STEP,76)
+  check('Banked hull and both live pods commit before the charge',p.evaluate("""()=>{
+    const shots=HC79.events.filter(e=>e.event==='gun-shot');
+    return P.locked&&Q.bank!==6&&shots.length>=8&&['left','right'].every(id=>shots.some(e=>e.part===id&&Math.abs(e.angle-Math.PI/2)>.05))
+  }"""))
+  p.evaluate('player.x=camRightX()-35');p.evaluate(STEP,32)
+  check('Charge follows the committed nose after pilot changes sides',p.evaluate("""()=>{
+    const x=B.x-P.launch.x,y=B.y-P.launch.y;
+    return y>60&&Math.abs(x*Math.sin(P.heading)-y*Math.cos(P.heading))<.1&&Math.abs(P.heading-Math.PI/2-Q.bankAngle*Math.PI/180)<.001
+  }"""))
+  p.evaluate(STEP,20);check('Charge commits its warned lane and exits the foreground',p.evaluate('B.y>VH&&B._noHit'))
   p.evaluate(STEP,145);check('Charge returns to a visible reachable hover height',p.evaluate('B.y>160&&B.y<190&&!B._noHit'))
+  check('Furious return includes three staggered five-shot waves per pod',p.evaluate("""()=>{
+    const shots=HC79.events.slice(HC79.events.findIndex(e=>e.event==='dash-return')+1).filter(e=>e.event==='gun-shot');
+    return ['left','right'].every(id=>{const rows=shots.filter(e=>e.part===id);return rows.length===15&&new Set(rows.map(e=>e.angle)).size===5})
+  }"""))
   # Native death and download return, with previous main-body limb damage.
   p.evaluate(SETUP,['furious','missiles']);p.evaluate("()=>{const J=j3State(B);v18Enter(B,2,0);J.modules[0][1].destroyed=true;J.modules[0][1].hp=0;v18Enter(B,2,1);B._r30.mode='fight';B.enter=B._noHit=false;B._lastPart=B.parts[0];modularHit(B.hp);}");p.evaluate(STEP,435)
+  # H126's destruction film precedes the native download. Wait for the actual handoff.
+  for _ in range(100):
+    if p.evaluate('B._r30.mode==="fight"&&B._r30.v18.form===0'):break
+    p.evaluate(STEP,6)
   check('Native copied-form death returns to the downloaded main arena',p.evaluate('B._r30.v18.form===0&&B._r30.mode==="fight"&&B.hp===j3State(B).max[0]'))
   check('Earlier copied-form death repairs the main body without restoring copy HP',p.evaluate('!B.parts.some(p=>p.destroyed)&&j3State(B).hp[1]===0'))
   p.evaluate(SETUP,['furious','guns']);p.evaluate('()=>{const J=j3State(B);for(const i of V18.forms)if(i!==1)J.hp[i]=0;B._lastPart=B.parts[0];modularHit(B.hp);}');p.evaluate(STEP,340)
+  for _ in range(100):
+    if p.evaluate('B._r30.mode==="dr5Death"'):break
+    p.evaluate(STEP,6)
   check('Last copied life reaches the native final destruction without an anatomy crash',p.evaluate('B._r30.mode==="dr5Death"&&B.hp===0'))
   p.evaluate(SETUP,['furious','missiles']);p.evaluate('()=>{spawnBoss("vileexistence");window.B=boss;}');check('Retry restores the original first host instead of the copied helicopter',p.evaluate('j3State(B).encounter===0&&!hc79Own(B)'))
   p.evaluate('()=>{v18Enter(B,2,0);B._r30.mode="fight";B.enter=B._noHit=false;for(const i of V18.forms)if(i!==0)j3State(B).hp[i]=0;rd78Start(B);}')
