@@ -387,35 +387,37 @@ function ts58Tick(b,dt){const T=b._ts58;dt=Math.min(.05,Math.max(0,dt));T.clock+
  if(u<T.live){if(T.phase!=='fire'){T.phase='fire';ts58Log('water-release',{kind:T.mode});}
   if(T.mode==='flyby'&&T.fly){
    const F=T.fly;
-   // High-speed lateral strafe passes (nose forward, no awkward sideways turning!)
-   if(u<1.6){
-    const p=clamp(u/1.6,0,1),nx=lerp(F.startX,F.endX,p),ny=F.y+Math.sin(p*Math.PI)*38;
-    T.vx=(F.endX-F.startX)/1.6;T.vy=0;T.angle=clamp(-T.vx/700*.08,-.08,.08);
+   // Curved strafe-and-turn pass: carves an S-arc across the arena and banks/turns into the curve!
+   if(u<1.7){
+    const p=clamp(u/1.7,0,1),nx=lerp(F.startX,F.endX,p),ny=F.y+Math.sin(p*Math.PI)*62;
+    T.vx=(F.endX-F.startX)/1.7;T.vy=Math.cos(p*Math.PI)*Math.PI*62/1.7;
+    T.angle=lerp(T.angle||0,clamp(-T.vx/480*.18,-.18,.18),Math.min(1,dt*10));
     T.protected=false;ts58Move(b,nx,ny);
     if(u>=T.next){
-     T.next=u+.18;
+     T.next=u+.28;
      for(const slot of tidalJetSlots(b,['L','R'])){
-      ts58Shot(b,slot,Math.PI/2,310,'slug');
-      ts58Shot(b,slot,Math.PI/2+(F.side>0?-.16:.16),285,'native',{_proj:'s9needle'});
+      ts58Shot(b,slot,Math.PI/2+T.angle*.6,295,'slug');
+      ts58Shot(b,slot,Math.PI/2+T.angle*.6+(F.side>0?-.18:.18),270,'native',{_proj:'s9needle'});
      }
      combatAudio0927(b,'bossfireTidalfusion',.18);
     }
-   }else if(u<3.2){
-    // Snap-strafe back across the arena in the opposite direction!
-    const p=clamp((u-1.6)/1.6,0,1),nx=lerp(F.endX,F.startX,p),ny=F.y+Math.sin(p*Math.PI)*52;
-    T.vx=(F.startX-F.endX)/1.6;T.vy=0;T.angle=clamp(-T.vx/700*.08,-.08,.08);
+   }else if(u<3.4){
+    // Curved snap-turn back across the arena in the opposite direction!
+    const p=clamp((u-1.7)/1.7,0,1),nx=lerp(F.endX,F.startX,p),ny=F.y+Math.sin(p*Math.PI)*74;
+    T.vx=(F.startX-F.endX)/1.7;T.vy=Math.cos(p*Math.PI)*Math.PI*74/1.7;
+    T.angle=lerp(T.angle||0,clamp(-T.vx/480*.18,-.18,.18),Math.min(1,dt*10));
     T.protected=false;ts58Move(b,nx,ny);
     if(u>=T.next){
-     T.next=u+.18;
+     T.next=u+.28;
      for(const slot of tidalJetSlots(b,['L','R'])){
-      ts58Shot(b,slot,Math.PI/2,320,'slug');
-      ts58Shot(b,slot,Math.PI/2+(F.side>0?.16:-.16),295,'native',{_proj:'s9needle'});
+      ts58Shot(b,slot,Math.PI/2+T.angle*.6,305,'slug');
+      ts58Shot(b,slot,Math.PI/2+T.angle*.6+(F.side>0?.18:-.18),280,'native',{_proj:'s9needle'});
      }
-     if(Math.abs(p-.5)<.12){const pods=tidalJetSlots(b,['circleL','circleR']);if(pods.length){const s=pods[0],sp=ts58Point(b,s);ts58WaterBall(b,s,Math.atan2(player.y-sp.y,player.x-sp.x),125);}}
+     if(Math.abs(p-.5)<.12){const pods=tidalJetSlots(b,['circleL','circleR']);if(pods.length){const s=pods[0],sp=ts58Point(b,s);ts58WaterBall(b,s,Math.atan2(player.y-sp.y,player.x-sp.x),120);}}
      combatAudio0927(b,'bossfireTidalfusion',.18);
     }
    }else{
-    const r=clamp((u-3.2)/1.1,0,1),k=r*r*(3-2*r);
+    const r=clamp((u-3.4)/1.0,0,1),k=r*r*(3-2*r);
     T.angle=lerp(T.angle||0,0,Math.min(1,dt*10));
     ts58Move(b,lerp(F.startX,T.home.x,k),lerp(F.y,T.home.y,k));
    }

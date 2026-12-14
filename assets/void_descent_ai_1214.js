@@ -7,11 +7,11 @@
    Set window.VD14_OFF = 1 to disable. */
 (function(){
   const DIFF_CFG = {
-    easy:     { rate: 0.62, spd: 0.78, warnAdd: 0.38, juke: 0.18, beamW: 12, split: 0,  burst: 1, lead: 0.12 },
-    normal:   { rate: 0.85, spd: 0.94, warnAdd: 0.16, juke: 0.38, beamW: 16, split: 4,  burst: 2, lead: 0.28 },
-    hard:     { rate: 1.05, spd: 1.06, warnAdd: 0.04, juke: 0.58, beamW: 20, split: 6,  burst: 2, lead: 0.45 },
-    furious:  { rate: 1.28, spd: 1.16, warnAdd: 0.00, juke: 0.78, beamW: 24, split: 8,  burst: 3, lead: 0.62 },
-    insanity: { rate: 1.45, spd: 1.24, warnAdd: -0.06,juke: 0.92, beamW: 28, split: 10, burst: 3, lead: 0.78 },
+    easy:     { rate: 0.55, spd: 0.72, warnAdd: 0.42, juke: 0.16, beamW: 12, split: 0, burst: 1, lead: 0.10, maxB: 45,  volleyGap: 0.42 },
+    normal:   { rate: 0.72, spd: 0.84, warnAdd: 0.24, juke: 0.32, beamW: 15, split: 4, burst: 1, lead: 0.22, maxB: 62,  volleyGap: 0.30 },
+    hard:     { rate: 0.88, spd: 0.94, warnAdd: 0.12, juke: 0.48, beamW: 18, split: 4, burst: 2, lead: 0.35, maxB: 78,  volleyGap: 0.22 },
+    furious:  { rate: 1.04, spd: 1.02, warnAdd: 0.04, juke: 0.64, beamW: 20, split: 6, burst: 2, lead: 0.48, maxB: 95,  volleyGap: 0.17 },
+    insanity: { rate: 1.18, spd: 1.08, warnAdd: 0.00, juke: 0.78, beamW: 22, split: 6, burst: 2, lead: 0.60, maxB: 115, volleyGap: 0.13 },
   };
 
   const ARCHETYPES = {
@@ -41,21 +41,69 @@
     wskim:         'laser',
     echof:         'photon',
     gleech:        'photon',
-    s9gunship:     'beam',
+    s9gunship:     'heavygun',
     s9prism:       'beam',
-    vmanta:        'beam',
-    s9beacon:      'plasma',
-    s9singularity: 'plasma',
-    pmine:         'plasma',
+    vmanta:        'kamikaze',
+    s9beacon:      'spinner',
+    s9singularity: 'jellybeam',
+    pmine:         'spinner',
     s9ring:        'spinner',
     s9gateturret:  'spinner',
     tsplit:        'spinner',
   };
 
+  const S9_HYDRO_DIR = 'assets/game/levels/stage_09/enemies/hydro_1214/';
+  const S9_HYDRO_SKINS = {
+    s9interceptor: { key: 's9h_delta',      file: 'delta_jet',      w: 88,  h: 100, barrels: [[-20, 26], [20, 26]], proj: 'dart',    banked: true },
+    wskim:         { key: 's9h_delta',      file: 'delta_jet',      w: 88,  h: 100, barrels: [[-20, 26], [20, 26]], proj: 'dart',    banked: true },
+    s9gunship:     { key: 's9h_twinhull',   file: 'twinhull_jet',   w: 104, h: 112, barrels: [[-21, 50], [21, 50]], proj: 'torpedo', banked: true },
+    s9prism:       { key: 's9h_nozzle',     file: 'nozzle_drone',   w: 92,  h: 100, barrels: [[-14, 46], [14, 46]], proj: 'bolt',    banked: true },
+    vmanta:        { key: 's9h_manta',      file: 'manta_drone',    w: 116, h: 102, barrels: [[-16, 40], [16, 40]], proj: 'bolt',    banked: true },
+    echof:         { key: 's9h_nautilus',   file: 'nautilus_drone', w: 96,  h: 108, barrels: [[-14, 44], [0, 48], [14, 44]], proj: 'dart', banked: true },
+    gleech:        { key: 's9h_nautilus',   file: 'nautilus_drone', w: 96,  h: 108, barrels: [[-14, 44], [0, 48], [14, 44]], proj: 'dart', banked: true },
+    s9ring:        { key: 's9h_orb',        file: 'orb_drone',      w: 88,  h: 88,  barrels: [[0, 24]],             proj: 'ring',    spin: true },
+    s9singularity: { key: 's9h_jelly_core', file: 'jelly_core',     w: 132, h: 168, barrels: [[-14, 78], [14, 78]], proj: 'bolt',    modularJelly: true },
+    s9beacon:      { key: 's9h_orb',        file: 'orb_drone',      w: 88,  h: 88,  barrels: [[0, 24]],             proj: 'ring',    spin: true },
+    pmine:         { key: 's9h_orb',        file: 'orb_drone',      w: 88,  h: 88,  barrels: [[0, 24]],             proj: 'ring',    spin: true },
+    s9gateturret:  { key: 's9h_sentinel',   file: 'sentinel_drone', w: 96,  h: 96,  barrels: [[-16, 42], [16, 42]], proj: 'dart',    banked: true },
+    tsplit:        { key: 's9h_sentinel',   file: 'sentinel_drone', w: 96,  h: 96,  barrels: [[-16, 42], [16, 42]], proj: 'dart',    banked: true },
+  };
+  const S9_HYDRO_PROJS = {
+    dart:    { key: 's9h_proj_dart',    file: 'proj_dart.png',    w: 22, h: 44, spin: false },
+    ring:    { key: 's9h_proj_ring',    file: 'proj_ring.png',    w: 36, h: 36, spin: true },
+    torpedo: { key: 's9h_proj_torpedo', file: 'proj_torpedo.png', w: 26, h: 48, spin: false },
+    bolt:    { key: 's9h_proj_bolt',    file: 'proj_bolt.png',    w: 24, h: 50, spin: false },
+  };
+  const S9_HYDRO_LOAD_KEYS = [];
+  if (typeof XART !== 'undefined' && XART._src) {
+    const seen = new Set();
+    for (const sk of Object.values(S9_HYDRO_SKINS)) {
+      if (seen.has(sk.key)) continue;
+      seen.add(sk.key);
+      XART._src[sk.key] = S9_HYDRO_DIR + sk.file + '.png';
+      XART._src[sk.key + '_hit'] = S9_HYDRO_DIR + sk.file + '_hit.png';
+      S9_HYDRO_LOAD_KEYS.push(sk.key, sk.key + '_hit');
+    }
+    for (const pr of Object.values(S9_HYDRO_PROJS)) {
+      XART._src[pr.key] = S9_HYDRO_DIR + pr.file;
+      S9_HYDRO_LOAD_KEYS.push(pr.key);
+    }
+    for (const side of ['L', 'R']) {
+      for (let i = 0; i < 3; i++) {
+        const k = 's9h_jt_' + side + i;
+        XART._src[k] = S9_HYDRO_DIR + 'jelly_tent_' + side + i + '.png';
+        XART._src[k + '_hit'] = S9_HYDRO_DIR + 'jelly_tent_' + side + i + '_hit.png';
+        S9_HYDRO_LOAD_KEYS.push(k, k + '_hit');
+      }
+    }
+  }
+
   const VD14 = {
     beams: [],
     orbs: [],
     flashes: [],
+    muzzles: [],
+    volleyCd: 0,
     stat: { jukes: 0, lasers: 0, photons: 0, beams: 0, plasmas: 0, splits: 0 },
     diffCfg() {
       const k = (typeof diffKey === 'string' && DIFF_CFG[diffKey]) ? diffKey : 'normal';
@@ -79,22 +127,40 @@
     if (e._vd14) return e._vd14;
     const role = ARCHETYPES[e.type] || 'laser';
     const d = VD14.diffCfg();
-    const baseCd = role === 'beam' ? 2.6 : role === 'plasma' ? 2.2 : role === 'spinner' ? 1.9 : 1.35;
+    const baseCd = role === 'jellybeam' ? 3.8 : role === 'beam' ? 3.6 : role === 'plasma' ? 3.0 : role === 'spinner' ? 2.6 : 2.1;
     e._vd14 = {
       role,
       age: 0,
-      cd: (baseCd * (0.55 + Math.random() * 0.45)) / d.rate,
+      vx: 0,
+      cd: (baseCd * (0.65 + Math.random() * 0.55)) / d.rate,
       jukeCd: 0.7 + Math.random() * 0.6,
       jukeVx: 0,
       jukeT: 0,
       strafeDir: Math.random() < 0.5 ? -1 : 1,
       strafeT: 1.2 + Math.random() * 1.1,
+      zigState: 'dart',
+      zigT: 0.75 + Math.random() * 0.5,
+      zigTarget: null,
+      orbitPhase: Math.random() * TAU,
+      anchorX: clamp(e.x, camLeftX() + 70, camRightX() - 70),
       burstLeft: 0,
       burstT: 0,
       burstAim: Math.PI / 2,
+      warnT: 0,
+      warnDur: 0,
+      warnAim: Math.PI / 2,
+      warnKind: null,
+      hgSide: 0,
       spinA: Math.random() * TAU,
+      hullAngle: 0,
+      jellySpinDir: Math.random() < 0.5 ? 1 : -1,
+      kamiState: 'stalk',
+      kamiT: 0.65 + Math.random() * 0.4,
+      kamiVx: 0,
+      kamiVy: 0,
       beam: null,
-      hoverY: viewTopY() + 105 + Math.random() * 145,
+      beams: [],
+      hoverY: viewTopY() + (role === 'jellybeam' ? 145 : role === 'plasma' ? 95 : role === 'beam' ? 115 : role === 'spinner' ? 125 : 140) + Math.random() * 45,
       stage: run.stage,
     };
     return e._vd14;
@@ -112,14 +178,22 @@
   }
 
   function spawnShot(e, x, y, ang, spd, kind, opts) {
-    if (eBullets.length >= 210) return null;
     const d = VD14.diffCfg();
+    if (eBullets.length >= (d.maxB || 80)) return null;
     const q = eShootT(x, y, ang, (spd * d.spd) / 60, kind, Object.assign({ owner: e, noMuzzle: true, silent: true }, opts || {}));
     if (q) q._vd14 = 1;
     return q;
   }
 
-  function addMuzzle(x, y, color) {
+  function addMuzzle(x, y, color, owner) {
+    if (owner && run.stage === 9 && S9_HYDRO_SKINS[owner.type]) {
+      const sk = S9_HYDRO_SKINS[owner.type];
+      for (const [bx, by] of sk.barrels) {
+        VD14.muzzles.push({ owner, bx, by, t: 0, life: 0.18 });
+      }
+      if (VD14.muzzles.length > 48) VD14.muzzles.splice(0, VD14.muzzles.length - 48);
+      return;
+    }
     VD14.flashes.push({ x, y, color, t: 0, life: 0.16 });
     if (VD14.flashes.length > 48) VD14.flashes.shift();
   }
@@ -149,33 +223,54 @@
     addMuzzle(e.x - dir * 16, e.y, V.stage === 8 ? '#ff44cc' : '#38f2ff');
   }
 
+  function fireHeavyWaterGun(e, V, d) {
+    // Twin-Hull Hydro-Jet: punchy alternating Heavy Machine Gun firing Heavy Water Slugs from its twin heavy barrels!
+    const sk = S9_HYDRO_SKINS[e.type];
+    const side = (V.hgSide = (V.hgSide || 0) ^ 1);
+    const b = sk && sk.barrels[side] ? sk.barrels[side] : [side ? 21 : -21, 50];
+    const sx = e.x + b[0], sy = e.y + b[1];
+    const a = V.burstAim + (Math.random() - 0.5) * 0.04;
+    const q = spawnShot(e, sx, sy, a, 355, 's9pair', { w: 18, h: 28, szMul: 1.35 });
+    if (q) q._vd14Proj = (V.burstLeft % 2 === 0) ? 'torpedo' : 'bolt';
+    // Single-barrel muzzle flash on the firing barrel + subtle kick
+    VD14.muzzles.push({ owner: e, bx: b[0], by: b[1], t: 0, life: 0.16 });
+    e.y = Math.max(viewTopY() + 36, e.y - 2.5);
+    if (typeof enemyShotSfx === 'function') enemyShotSfx('heavy');
+    VD14.stat.lasers++;
+  }
+
   function fireLaserBurst(e, V, d) {
     const a = V.burstAim;
+    const sk = V.stage === 9 ? S9_HYDRO_SKINS[e.type] : null;
     const off = Math.min(20, Math.max(10, (e.w || 36) * 0.28));
     const nx = -Math.sin(a) * off, ny = Math.cos(a) * off;
-    const kind = V.stage === 8 ? 's9needle' : 's9needle';
     const tint = V.stage === 8 ? '#ff3b7f' : '#38f2ff';
-    spawnShot(e, e.x + nx, e.y + ny, a, 325, kind, { tint, szMul: 1.05 });
-    spawnShot(e, e.x - nx, e.y - ny, a, 325, kind, { tint, szMul: 1.05 });
-    if (d.burst >= 3 && V.burstLeft === 1) {
-      spawnShot(e, e.x, e.y, a - 0.14, 295, kind, { tint });
-      spawnShot(e, e.x, e.y, a + 0.14, 295, kind, { tint });
+    const p1 = sk ? { x: e.x + sk.barrels[0][0], y: e.y + sk.barrels[0][1] } : { x: e.x + nx, y: e.y + ny };
+    const p2 = sk && sk.barrels[1] ? { x: e.x + sk.barrels[1][0], y: e.y + sk.barrels[1][1] } : { x: e.x - nx, y: e.y - ny };
+    const q1 = spawnShot(e, p1.x, p1.y, a, 315, 's9needle', { tint, szMul: 1.05 });
+    const q2 = spawnShot(e, p2.x, p2.y, a, 315, 's9needle', { tint, szMul: 1.05 });
+    if (sk) {
+      if (q1) q1._vd14Proj = sk.proj;
+      if (q2) q2._vd14Proj = sk.proj;
     }
-    addMuzzle(e.x, e.y + 12, tint);
+    addMuzzle(e.x, e.y + 12, tint, e);
     if (typeof enemyShotSfx === 'function') enemyShotSfx('laser');
     VD14.stat.lasers++;
   }
 
   function firePhotonCannon(e, V, d) {
     const a = aimLead(e, 270, d.lead);
+    const sk = V.stage === 9 ? S9_HYDRO_SKINS[e.type] : null;
     const kind = V.stage === 8 ? 's9warp' : 's9pair';
     const spread = 0.16;
-    spawnShot(e, e.x - 12, e.y + 8, a - spread, 265, kind, { curve: 0.008 });
-    spawnShot(e, e.x + 12, e.y + 8, a + spread, 265, kind, { curve: -0.008 });
+    const q1 = spawnShot(e, e.x - 14, e.y + 14, a - spread, 265, kind, { curve: 0.008 });
+    const q2 = spawnShot(e, e.x + 14, e.y + 14, a + spread, 265, kind, { curve: -0.008 });
+    if (sk) { if (q1) q1._vd14Proj = sk.proj; if (q2) q2._vd14Proj = sk.proj; }
     if (d.rate >= 1.05) {
-      spawnShot(e, e.x, e.y + 10, a, 305, 's9needle', { tint: V.stage === 8 ? '#ff88ff' : '#55ffff' });
+      const q3 = spawnShot(e, e.x, e.y + 16, a, 305, 's9needle', { tint: V.stage === 8 ? '#ff88ff' : '#55ffff' });
+      if (sk && q3) q3._vd14Proj = 'bolt';
     }
-    addMuzzle(e.x, e.y + 10, V.stage === 8 ? '#c44dff' : '#40e8ff');
+    addMuzzle(e.x, e.y + 10, V.stage === 8 ? '#c44dff' : '#40e8ff', e);
     if (typeof enemyShotSfx === 'function') enemyShotSfx('plasma');
     VD14.stat.photons++;
   }
@@ -235,17 +330,15 @@
   }
 
   function fireSpinnerCross(e, V, d) {
-    const arms = d.rate >= 1.25 ? 6 : 4;
-    V.spinA += 0.48;
+    const arms = 4;
+    const sk = V.stage === 9 ? S9_HYDRO_SKINS[e.type] : null;
+    V.spinA += 0.55;
     for (let i = 0; i < arms; i++) {
       const a = V.spinA + (i * TAU) / arms;
-      spawnShot(e, e.x, e.y, a, 215, 's9needle', { tint: V.stage === 8 ? '#ff44aa' : '#38f2ff' });
+      const q = spawnShot(e, e.x, e.y, a, 195, 's9needle', { tint: V.stage === 8 ? '#ff44aa' : '#38f2ff' });
+      if (sk && q) q._vd14Proj = i % 2 === 0 ? sk.proj : 'dart';
     }
-    if (d.rate >= 0.85) {
-      const aim = aimLead(e, 275, d.lead);
-      spawnShot(e, e.x, e.y + 8, aim, 275, V.stage === 8 ? 's9warp' : 's9pair');
-    }
-    addMuzzle(e.x, e.y, V.stage === 8 ? '#ff44aa' : '#38f2ff');
+    addMuzzle(e.x, e.y, V.stage === 8 ? '#ff44aa' : '#38f2ff', e);
     if (typeof enemyShotSfx === 'function') enemyShotSfx('laser');
     VD14.stat.lasers++;
   }
@@ -258,25 +351,69 @@
     return Math.hypot(player.x - px, player.y - py) <= halfW + 5;
   }
 
+  function startJellyTwinWaterBeams(e, V, d) {
+    // Modular Water-Blue Jelly-Brain: fires TWIN Water Laser Beams directly from both water cannons while spinning 360° across the screen!
+    const warn = Math.max(0.55, 0.80 + d.warnAdd);
+    const fireDur = 1.65;
+    V.jellySpinDir = -V.jellySpinDir;
+    const sweepRate = V.jellySpinDir * (1.75 + (d.rate - 0.6) * 0.65);
+    V.beams = [];
+    for (const bx of [-14, 14]) {
+      const B = {
+        owner: e,
+        localX: bx,
+        localY: 78,
+        x: e.x + bx,
+        y: e.y + 78,
+        angle: Math.PI / 2 + (V.hullAngle || 0),
+        sweep: sweepRate,
+        t: 0,
+        warn,
+        fire: fireDur,
+        width: Math.max(16, d.beamW * 0.92),
+        stage: 9,
+        waterBeam: true,
+        dead: false,
+      };
+      V.beams.push(B);
+      VD14.beams.push(B);
+    }
+    V.beam = V.beams[0];
+    if (typeof combatAudio0927 === 'function') combatAudio0927(e, 'bossWeaponCharge', 0.22);
+    VD14.stat.beams += 2;
+  }
+
   function tickBeams(dt) {
     for (const B of VD14.beams) {
       if (B.dead) continue;
       if (!B.owner || B.owner.dead || B.owner._dyingT != null) { B.dead = true; continue; }
       B.t += dt;
-      B.x = B.owner.x;
-      B.y = B.owner.y + 12;
+      if (B.waterBeam && B.owner._vd14) {
+        const V = B.owner._vd14;
+        if (B.t >= B.warn && B.t < B.warn + B.fire) {
+          if (B === V.beams[0]) V.hullAngle = (V.hullAngle || 0) + B.sweep * dt;
+        }
+        const ha = V.hullAngle || 0, c = Math.cos(ha), s = Math.sin(ha);
+        B.x = B.owner.x + B.localX * c - B.localY * s;
+        B.y = B.owner.y + B.localX * s + B.localY * c;
+        B.angle = Math.PI / 2 + ha;
+      } else {
+        B.x = B.owner.x;
+        B.y = B.owner.y + 12;
+      }
       if (B.t < B.warn) {
         if (typeof combatWarningTick === 'function') combatWarningTick(B.owner, 'vd14-beam', B.t, B.warn);
       } else if (B.t < B.warn + B.fire) {
         if (!B.fired) {
           B.fired = true;
           if (typeof combatAudio0927 === 'function') combatAudio0927(B.owner, 'bossfireTidalfusion', 0.16);
+          if (B.waterBeam) addMuzzle(B.x, B.y, '#38d8ff', B.owner);
           shake = Math.max(shake, 2.5);
         }
-        B.angle += B.sweep * dt;
+        if (!B.waterBeam) B.angle += B.sweep * dt;
         const ex = B.x + Math.cos(B.angle) * 900, ey = B.y + Math.sin(B.angle) * 900;
         for (const seat of seatList()) withSeat(seat, () => {
-          if (segmentHitPlayer(B.x, B.y, ex, ey, B.width * 0.45)) playerHit('Alien Void Beam');
+          if (segmentHitPlayer(B.x, B.y, ex, ey, B.width * 0.45)) playerHit(B.waterBeam ? 'Water Laser Beam' : 'Alien Void Beam');
         });
       } else {
         B.dead = true;
@@ -331,13 +468,146 @@
     VD14.orbs = VD14.orbs.filter(O => !O.dead);
   }
 
+  function applyDroneFlight(e, V, d, dt, left, right, top) {
+    const cx = (left + right) / 2, span = (right - left) * 0.44;
+    const spdMul = Math.min(1.25, d.spd);
+    if (V.role === 'kamikaze') {
+      // Stage 9 Bioluminescent Manta Kamikaze Hunter: stalks, locks onto player, rotates nose, and dives straight at you!
+      V.kamiT -= dt;
+      if (V.kamiState === 'stalk') {
+        e.x = clamp(e.x + clamp(((player ? player.x : cx) - e.x), -110 * dt, 110 * dt), left, right);
+        e.y = clamp(e.y + clamp((top + 75) - e.y, -90 * dt, 90 * dt), top, VH * 0.42);
+        if (player && !player.dead) {
+          const wantA = Math.atan2(player.y - e.y, player.x - e.x) - Math.PI / 2;
+          V.hullAngle = lerp(V.hullAngle || 0, wantA, Math.min(1, dt * 8));
+        }
+        if (V.kamiT <= 0) {
+          V.kamiState = 'lock';
+          V.kamiT = Math.max(0.32, 0.52 + d.warnAdd * 0.5);
+          if (typeof combatAudio0927 === 'function') combatAudio0927(e, 'bossWeaponCharge', 0.25);
+        }
+      } else if (V.kamiState === 'lock') {
+        if (player && !player.dead) {
+          const a = Math.atan2(player.y - e.y, player.x - e.x);
+          V.hullAngle = a - Math.PI / 2;
+          const diveSpd = (430 + (d.rate - 0.6) * 140);
+          V.kamiVx = Math.cos(a) * diveSpd;
+          V.kamiVy = Math.sin(a) * diveSpd;
+        }
+        if (V.kamiT <= 0) {
+          V.kamiState = 'dive';
+          if (typeof combatAudio0927 === 'function') combatAudio0927(e, 'jetDash', 0.2);
+        }
+      } else {
+        e.x += V.kamiVx * dt;
+        e.y += V.kamiVy * dt;
+        if (e.y > VH + 45 || e.x < left - 90 || e.x > right + 90) {
+          if (e.y > VH - 20) {
+            for (let k = 0; k < 6; k++) {
+              const q = spawnShot(e, clamp(e.x, left, right), VH - 26, -Math.PI * 0.85 + k * (Math.PI * 0.7 / 5), 215, 's9needle', { tint: '#38f2ff' });
+              if (q) q._vd14Proj = 'dart';
+            }
+          }
+          e.dead = true;
+        }
+      }
+      return;
+    }
+    if (V.role === 'jellybeam') {
+      // Modular Water-Blue Jelly-Brain: hovers smoothly across the screen while rotating & sweeping twin water laser beams!
+      V.orbitPhase += dt * (0.95 * spdMul);
+      const tx = cx + Math.sin(V.orbitPhase) * (span * 0.88);
+      const ty = V.hoverY + Math.cos(V.orbitPhase * 1.6) * 26;
+      e.x = clamp(e.x + clamp(tx - e.x, -115 * dt, 115 * dt), left + 26, right - 26);
+      e.y = clamp(e.y + clamp(ty - e.y, -55 * dt, 55 * dt), top + 20, VH * 0.48);
+      if (!V.beam) {
+        V.hullAngle = (V.hullAngle || 0) + V.jellySpinDir * 0.55 * dt;
+      }
+      return;
+    }
+    if (V.role === 'laser') {
+      // Z-Zigzag + Pause-Lock (Descent Class-1 Driller): darts diagonally to a perch, halts dead to fire, then snaps away!
+      V.zigT -= dt;
+      if (V.zigT <= 0 || !V.zigTarget) {
+        if (V.zigState === 'dart') {
+          V.zigState = 'lock';
+          V.zigT = 0.42;
+        } else {
+          V.zigState = 'dart';
+          V.zigT = 0.85 + Math.random() * 0.45;
+          const opp = e.x < cx ? lerp(cx + 25, right - 10, Math.random()) : lerp(left + 10, cx - 25, Math.random());
+          V.zigTarget = { x: clamp(opp, left, right), y: clamp(top + 70 + Math.random() * 130, top + 40, VH * 0.54) };
+        }
+      }
+      if (V.zigState === 'dart' && V.zigTarget) {
+        const dx = V.zigTarget.x - e.x, dy = V.zigTarget.y - e.y, dist = Math.max(1, Math.hypot(dx, dy));
+        const sp = Math.min(210 * spdMul, dist * 4.5);
+        e.x = clamp(e.x + (dx / dist) * sp * dt, left, right);
+        e.y = clamp(e.y + (dy / dist) * sp * 0.65 * dt, top, VH * 0.58);
+      }
+    } else if (V.role === 'photon') {
+      // Elliptical Orbit-Swoop (Descent Stalker): glides in wide figure-8 / oval arcs!
+      V.orbitPhase += dt * (1.45 * spdMul);
+      const tx = cx + Math.sin(V.orbitPhase) * span;
+      const ty = V.hoverY + Math.sin(V.orbitPhase * 2) * 44;
+      e.x = clamp(e.x + clamp(tx - e.x, -155 * dt, 155 * dt), left, right);
+      e.y = clamp(e.y + clamp(ty - e.y, -95 * dt, 95 * dt), top, VH * 0.60);
+    } else if (V.role === 'beam') {
+      // Stepped Anchor-Slide (Descent Fusion Drone): glides cleanly to an open lane, holds steady, then shifts!
+      V.strafeT -= dt;
+      if (V.strafeT <= 0) {
+        V.strafeT = 2.1 + Math.random() * 1.0;
+        V.anchorX = clamp(left + Math.random() * (right - left), left + 16, right - 16);
+      }
+      e.x = clamp(e.x + clamp(V.anchorX - e.x, -110 * dt, 110 * dt), left, right);
+      e.y = clamp(e.y + clamp(V.hoverY - e.y, -65 * dt, 65 * dt), top, VH * 0.48);
+    } else if (V.role === 'plasma') {
+      // Predatory Mirror-Hover (Descent Hulk): mirrors opposite side of player at high altitude!
+      const pRef = (player && !player.dead) ? player.x : cx;
+      const mirrorX = clamp(cx - (pRef - cx) * 0.72, left + 18, right - 18);
+      e.x = clamp(e.x + clamp(mirrorX - e.x, -85 * dt, 85 * dt), left, right);
+      e.y = clamp(e.y + clamp(V.hoverY - e.y, -55 * dt, 55 * dt), top, VH * 0.44);
+    } else {
+      // Pendulum Arc Sweep (Vortex Spinner): wide semicircular sweep across upper sky!
+      V.orbitPhase += dt * (1.1 * spdMul);
+      const tx = cx + Math.sin(V.orbitPhase) * (span * 0.92);
+      const ty = V.hoverY + Math.cos(V.orbitPhase) * 32;
+      e.x = clamp(e.x + clamp(tx - e.x, -125 * dt, 125 * dt), left, right);
+      e.y = clamp(e.y + clamp(ty - e.y, -70 * dt, 70 * dt), top, VH * 0.52);
+    }
+  }
+
+  function applyAntiStacking(activeDrones, dt, left, right, top) {
+    // Pairwise boids separation so Stage 8 & 9 enemies NEVER layer or stack on top of each other!
+    for (let i = 0; i < activeDrones.length; i++) {
+      const a = activeDrones[i];
+      for (let j = i + 1; j < activeDrones.length; j++) {
+        const b = activeDrones[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = Math.max(76, ((a.w || 48) + (b.w || 48)) * 0.58 + 28);
+        if (dist < minDist) {
+          const nx = dist > 0.5 ? dx / dist : (i % 2 ? 1 : -1);
+          const ny = dist > 0.5 ? dy / dist : (i % 2 ? -0.4 : 0.4);
+          const push = (minDist - dist) * Math.min(1, dt * 6.5) * 0.55;
+          a.x = clamp(a.x + nx * push, left, right);
+          b.x = clamp(b.x - nx * push, left, right);
+          a.y = clamp(a.y + ny * push * 0.65, top, VH * 0.64);
+          b.y = clamp(b.y - ny * push * 0.65, top, VH * 0.64);
+        }
+      }
+    }
+  }
+
   function tickDrones(dt) {
     if (!isActiveStage()) {
       if (VD14.beams.length || VD14.orbs.length) { VD14.beams = []; VD14.orbs = []; }
       return;
     }
+    VD14.volleyCd = Math.max(0, (VD14.volleyCd || 0) - dt);
     const d = VD14.diffCfg();
-    const left = camLeftX() + 36, right = camRightX() - 36, top = viewTopY() + 32;
+    const left = camLeftX() + 42, right = camRightX() - 42, top = viewTopY() + 44;
+    const onScreenDrones = [];
 
     for (let i = 0; i < enemies.length; i++) {
       const e = enemies[i];
@@ -346,68 +616,127 @@
       V.age += dt;
       V.jukeCd = Math.max(0, V.jukeCd - dt);
 
-      // Only apply Descent tactical hover-strafing & firing once on-screen
-      const onScreen = e.x >= left - 20 && e.x <= right + 20 && e.y >= top && e.y <= VH * 0.72;
-      if (!onScreen) continue;
+      // Silence legacy Stage 9 dark crackly orb spam on our custom hydro fleet so ONLY clean water weapons fire!
+      if (run.stage === 9 && S9_HYDRO_SKINS[e.type]) {
+        e.shoots = false;
+        e.fireCd = 999;
+        e._s9Cd = 999;
+        if (e._s911) { e._s911.fired = []; e._s911.cd = 999; }
+      }
 
-      // 1. Reactive Descent bullet-dodging sidestep
-      tryDescentJuke(e, V, d);
+      const onScreen = e.x >= left - 24 && e.x <= right + 24 && e.y >= top - 16 && e.y <= VH * 0.72;
+      if (!onScreen && V.role !== 'kamikaze') continue;
+      if (onScreen && V.role !== 'kamikaze') onScreenDrones.push(e);
+
+      // 1. Reactive Descent bullet-dodging sidestep OR curved banking flight pattern
+      const prevX = e.x;
+      if (V.role !== 'kamikaze' && V.role !== 'jellybeam') tryDescentJuke(e, V, d);
       if (V.jukeT > 0) {
         V.jukeT -= dt;
         e.x = clamp(e.x + V.jukeVx * dt, left, right);
-      } else if (!V.beam) {
-        // Predatory lateral hover-strafe
-        V.strafeT -= dt;
-        if (V.strafeT <= 0) {
-          V.strafeDir = -V.strafeDir;
-          V.strafeT = 0.95 + Math.random() * 1.1;
-        }
-        const strafeSpd = (V.role === 'laser' ? 78 : V.role === 'photon' ? 68 : 44) * Math.min(1.25, d.spd);
-        e.x = clamp(e.x + V.strafeDir * strafeSpd * dt, left, right);
-        if (e.x <= left + 4) V.strafeDir = 1;
-        else if (e.x >= right - 4) V.strafeDir = -1;
+      } else if (!V.beam || V.role === 'jellybeam') {
+        applyDroneFlight(e, V, d, dt, left, right, top);
       }
+      // Track smoothed lateral velocity for 5-frame banking + smooth turn-into-bank tilt!
+      const instVx = (e.x - prevX) / Math.max(0.008, dt);
+      V.vx = lerp(V.vx || 0, instVx, Math.min(1, dt * 8));
+      if (V.role !== 'kamikaze' && V.role !== 'jellybeam') {
+        V.hullAngle = lerp(V.hullAngle || 0, clamp(-V.vx / 480, -0.24, 0.24), Math.min(1, dt * 8));
+      }
+      if (V.role === 'kamikaze') continue;
 
-      // 2. Continue active multi-round laser burst
-      if (V.burstLeft > 0) {
-        V.burstT -= dt;
-        if (V.burstT <= 0) {
-          V.burstLeft--;
-          V.burstT = 0.14;
-          fireLaserBurst(e, V, d);
+      // 2. Continue active telegraph FOV warning before releasing shots!
+      if (V.warnDur > 0) {
+        V.warnT += dt;
+        if (typeof combatWarningTick === 'function') combatWarningTick(e, 'vd14-fov-' + V.warnKind, V.warnT, V.warnDur);
+        if (V.warnT >= V.warnDur) {
+          const wk = V.warnKind;
+          V.warnDur = 0; V.warnT = 0; V.warnKind = null;
+          if (wk === 'heavygun') {
+            V.burstAim = V.warnAim;
+            V.burstLeft = d.rate >= 1.0 ? 5 : 4;
+            V.burstT = 0;
+          } else if (wk === 'laser') {
+            V.burstAim = V.warnAim;
+            V.burstLeft = 1;
+            V.burstT = 0;
+          } else if (wk === 'photon') {
+            firePhotonCannon(e, V, d);
+          }
         }
         continue;
       }
 
-      // 3. Weapon cycle (skip while firing a beam)
+      // 3. Continue active multi-round burst (heavy water machine gun or twin lasers)
+      if (V.burstLeft > 0) {
+        V.burstT -= dt;
+        if (V.burstT <= 0) {
+          V.burstLeft--;
+          if (V.role === 'heavygun') {
+            V.burstT = 0.13;
+            fireHeavyWaterGun(e, V, d);
+          } else {
+            V.burstT = 0.18;
+            fireLaserBurst(e, V, d);
+          }
+        }
+        continue;
+      }
+
+      // 4. Weapon cycle gated by global volley slot + crisp FOV telegraph before firing!
       if (V.beam) continue;
       V.cd -= dt;
-      if (V.cd <= 0) {
-        if (V.role === 'laser') {
-          V.burstAim = aimLead(e, 325, d.lead);
-          V.burstLeft = d.burst;
-          V.burstT = 0;
-          V.cd = (1.55 + Math.random() * 0.55) / d.rate;
+      if (V.cd <= 0 && VD14.volleyCd <= 0) {
+        VD14.volleyCd = d.volleyGap || 0.22;
+        if (V.role === 'jellybeam') {
+          startJellyTwinWaterBeams(e, V, d);
+          V.cd = (4.6 + Math.random() * 0.8) / d.rate;
+        } else if (V.role === 'heavygun') {
+          V.warnKind = 'heavygun';
+          V.warnT = 0;
+          V.warnDur = Math.max(0.55, 0.68 + d.warnAdd * 0.6);
+          V.warnAim = aimLead(e, 355, d.lead * 0.55);
+          V.cd = (2.85 + Math.random() * 0.65) / d.rate;
+        } else if (V.role === 'laser') {
+          V.warnKind = 'laser';
+          V.warnT = 0;
+          V.warnDur = Math.max(0.45, 0.56 + d.warnAdd * 0.5);
+          V.warnAim = aimLead(e, 315, d.lead * 0.55);
+          V.cd = (2.45 + Math.random() * 0.65) / d.rate;
         } else if (V.role === 'photon') {
-          firePhotonCannon(e, V, d);
-          V.cd = (1.65 + Math.random() * 0.55) / d.rate;
+          V.warnKind = 'photon';
+          V.warnT = 0;
+          V.warnDur = Math.max(0.48, 0.58 + d.warnAdd * 0.5);
+          V.warnAim = aimLead(e, 270, d.lead * 0.5);
+          V.cd = (2.65 + Math.random() * 0.65) / d.rate;
         } else if (V.role === 'beam') {
           startVoidBeam(e, V, d);
-          V.cd = (3.25 + Math.random() * 0.75) / d.rate;
+          V.cd = (4.35 + Math.random() * 0.85) / d.rate;
         } else if (V.role === 'plasma') {
           firePlasmaOrb(e, V, d);
-          V.cd = (2.35 + Math.random() * 0.65) / d.rate;
+          V.cd = (3.35 + Math.random() * 0.75) / d.rate;
         } else {
           fireSpinnerCross(e, V, d);
-          V.cd = (1.95 + Math.random() * 0.55) / d.rate;
+          V.cd = (2.85 + Math.random() * 0.65) / d.rate;
         }
       }
     }
 
+    if (onScreenDrones.length > 1) applyAntiStacking(onScreenDrones, dt, left, right, top);
+    if (run.stage === 9) {
+      for (let i = 0; i < eBullets.length; i++) {
+        const q = eBullets[i];
+        if (!q || q.dead || q._vd14 || q._ts58Owner || q._cb112Roller || q._cb112Wave) continue;
+        const own = q._s911Owner || q.owner;
+        if (own && S9_HYDRO_SKINS[own.type]) q.dead = true;
+      }
+    }
     tickBeams(dt);
     tickOrbs(dt);
     for (const f of VD14.flashes) f.t += dt;
     VD14.flashes = VD14.flashes.filter(f => f.t < f.life);
+    for (const m of VD14.muzzles) m.t += dt;
+    VD14.muzzles = VD14.muzzles.filter(m => m.t < m.life && m.owner && !m.owner.dead);
   }
 
   function drawDescentFX() {
@@ -415,6 +744,8 @@
     if (!VD14.beams.length && !VD14.orbs.length && !VD14.flashes.length) return;
 
     ctx.save();
+    // Apply world camera offset if drawWorld has already restored it
+    if (typeof camX === 'number' && camX) ctx.translate(-camX, 0);
     // 1. Telegraphed & Firing Void Beams
     for (const B of VD14.beams) {
       const ex = B.x + Math.cos(B.angle) * 900, ey = B.y + Math.sin(B.angle) * 900;
@@ -508,8 +839,131 @@
     VD14.beams = [];
     VD14.orbs = [];
     VD14.flashes = [];
+    VD14.muzzles = [];
     return baseBegin.apply(this, arguments);
   };
+
+  // Preload Stage 9 new hydro sprites & projectiles
+  if (typeof stageLoadBegin === 'function') {
+    const baseLoad = stageLoadBegin;
+    stageLoadBegin = function(n, keys) {
+      return baseLoad.call(this, n, n === 9 ? [...(keys || []), ...S9_HYDRO_LOAD_KEYS] : keys);
+    };
+  }
+
+  // Render our palette-swapped animated Stage 9 hydro ships/drones + Modular Whipping-Tentacle Water-Blue Jelly-Brain!
+  const JELLY_TENT_SOCKETS = [
+    { side: 'L', idx: 0, sx: -22, sy: -58, phase: 0.0,  amp: 0.26 },
+    { side: 'L', idx: 1, sx: -42, sy: -46, phase: 1.1,  amp: 0.30 },
+    { side: 'L', idx: 2, sx: -52, sy: -26, phase: 2.2,  amp: 0.34 },
+    { side: 'R', idx: 0, sx:  22, sy: -58, phase: 0.4,  amp: -0.26 },
+    { side: 'R', idx: 1, sx:  42, sy: -46, phase: 1.5,  amp: -0.30 },
+    { side: 'R', idx: 2, sx:  52, sy: -26, phase: 2.6,  amp: -0.34 },
+  ];
+  if (typeof drawEnemy === 'function') {
+    const baseDrawEnemy = drawEnemy;
+    drawEnemy = function(e) {
+      if (run && run.stage === 9 && e && !e.dead && e._dyingT == null && !e._ts58 && !e._cb112 && S9_HYDRO_SKINS[e.type]) {
+        const sk = S9_HYDRO_SKINS[e.type];
+        const hit = e.flash > 0;
+        const im = typeof XART !== 'undefined' ? XART.get(hit ? sk.key + '_hit' : sk.key) : null;
+        if (im && im.complete && im.naturalWidth) {
+          const t = (efxClock || 0) + (e._et || 0);
+          const ha = e._vd14?.hullAngle || 0;
+          const V = e._vd14;
+          // Draw pixel-locked warning FOV cones in the exact same world transform as the ship!
+          if (V && V.warnDur > 0 && typeof combatWarningDraw === 'function') {
+            const prog = clamp(V.warnT / V.warnDur, 0, 1), a = V.warnAim, len = 760;
+            if (V.warnKind === 'heavygun' && sk.barrels.length >= 2) {
+              for (const [bx, by] of sk.barrels) {
+                combatWarningDraw(e, { x: e.x + bx, y: e.y + by, ex: e.x + bx + Math.cos(a) * len, ey: e.y + by + Math.sin(a) * len, width: 22, progress: prog, fieldOnly: true });
+              }
+            } else {
+              const w = V.warnKind === 'photon' ? 42 : 28;
+              combatWarningDraw(e, { x: e.x, y: e.y + 22, ex: e.x + Math.cos(a) * len, ey: e.y + 22 + Math.sin(a) * len, width: w, progress: prog, fieldOnly: true });
+            }
+          }
+          ctx.save();
+          ctx.translate(Math.round(e.x), Math.round(e.y));
+          if (sk.modularJelly) {
+            if (Math.abs(ha) > 0.005) ctx.rotate(ha);
+            const firing = !!(e._vd14?.beam) || VD14.muzzles.some(m => m.owner === e);
+            const whipMul = firing ? 1.65 : 1.0;
+            const recoilY = firing ? -4 : 0;
+            for (const ts of JELLY_TENT_SOCKETS) {
+              const tk = 's9h_jt_' + ts.side + ts.idx + (hit ? '_hit' : '');
+              const tim = XART.get(tk);
+              if (!tim || !tim.complete || !tim.naturalWidth) continue;
+              const whip = (Math.sin(t * 4.5 * whipMul + ts.phase) * ts.amp + Math.sin(t * 9.3 + ts.phase * 1.7) * (ts.amp * 0.32)) * whipMul;
+              ctx.save();
+              ctx.translate(ts.sx, ts.sy + recoilY * 0.5);
+              ctx.rotate(whip);
+              const dx = ts.side === 'L' ? -tim.width + 8 : -8;
+              const dy = -tim.height + 8;
+              ctx.drawImage(tim, dx, dy);
+              ctx.restore();
+            }
+            ctx.translate(0, recoilY);
+          } else if (sk.spin) {
+            ctx.rotate(t * 2.8);
+          } else if (Math.abs(ha) > 0.005) {
+            ctx.rotate(ha);
+          }
+          const bankRow = sk.banked ? clamp(Math.round((e._vd14?.vx || 0) / 55) + 2, 0, 4) : 0;
+          if (hit) {
+            if (sk.banked && im.height >= sk.h * 5) {
+              ctx.drawImage(im, 0, bankRow * sk.h, sk.w, sk.h, -sk.w / 2, -sk.h / 2, sk.w, sk.h);
+            } else {
+              ctx.drawImage(im, -sk.w / 2, -sk.h / 2, sk.w, sk.h);
+            }
+          } else {
+            const f = Math.floor(t * 14) % 4;
+            const sy = (sk.banked && im.height >= sk.h * 5) ? bankRow * sk.h : 0;
+            ctx.drawImage(im, f * sk.w, sy, sk.w, sk.h, -sk.w / 2, -sk.h / 2, sk.w, sk.h);
+          }
+          // Draw barrel-locked 16-bit cyan muzzle flashes in exact ship local space!
+          if (typeof er28Blit === 'function') {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            for (const m of VD14.muzzles) {
+              if (m.owner !== e) continue;
+              const mf = Math.min(3, Math.floor((m.t / m.life) * 4));
+              er28Blit('ts58_jet_muzzle', mf, m.bx, m.by);
+            }
+            ctx.restore();
+          }
+          ctx.restore();
+          return true;
+        }
+      }
+      return baseDrawEnemy.apply(this, arguments);
+    };
+  }
+
+  // Render our 4 crisp new 16-bit Stage 9 hydro projectiles + replace any legacy Stage 9 dark crackly balls with bright water orbs!
+  if (typeof drawCombatFinalProjectile === 'function') {
+    const baseDrawProj = drawCombatFinalProjectile;
+    drawCombatFinalProjectile = function(q) {
+      if (q && q._vd14Proj && S9_HYDRO_PROJS[q._vd14Proj]) {
+        const pr = S9_HYDRO_PROJS[q._vd14Proj];
+        const im = typeof XART !== 'undefined' ? XART.get(pr.key) : null;
+        if (im && im.complete && im.naturalWidth) {
+          ctx.save();
+          ctx.translate(Math.round(q.x), Math.round(q.y));
+          if (pr.spin) ctx.rotate((efxClock || 0) * 14);
+          else ctx.rotate(Math.atan2(q.vy || 1, q.vx || 0) - Math.PI / 2);
+          ctx.drawImage(im, -pr.w / 2, -pr.h / 2, pr.w, pr.h);
+          ctx.restore();
+          return true;
+        }
+      }
+      if (run && run.stage === 9 && q && !q._ts58Owner && !q._cb112Roller && !q._cb112Wave && (q.kind === 'photon' || q.kind === 'riftshot' || q.kind === 's9orb' || q.kind === 's9pair' || q.kind === 's9warp' || q._bf22Form === 'orb') && typeof er28Blit === 'function') {
+        er28Blit('ts58_roller', Math.floor((efxClock || 0) * 26) % 16, q.x, q.y);
+        return true;
+      }
+      return baseDrawProj.apply(this, arguments);
+    };
+  }
 
   window.VD14 = VD14;
 })();
