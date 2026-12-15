@@ -177,13 +177,19 @@ function groundTrafficRazorbackStep(b,dt){
   const entry=groundTrafficBossEntry(b,aim,goalY,sourceY,!!pair)||
    (R.pt>7?groundTrafficBossEntry(b,aim,goalY,sourceY):null);
   if(!entry){R.speed=0;R.trackRetry=R.pt+.5;return;}
-  b.x=entry.start.x;b.y=entry.start.y;R.trackPlaced=true;R.trackSpeed=0;R.trackSpawn=entry.goal;
+  const F=groundTrafficFootprint(b);
+  const topStartY=viewTopY()-F.h*.65-24;
+  b.x=entry.goal.x;b.y=Math.min(entry.start.y,topStartY);R.trackPlaced=true;R.trackSpeed=58;R.trackSpawn=entry.goal;
  }
  if(R.state==='arrival'){
+  const F=groundTrafficFootprint(b);
   const dist=Math.max(0,R.trackSpawn.y-b.y);
-  R.trackSpeed=Math.min(100,R.trackSpeed+110*dt);
+  R.trackSpeed=Math.min(115,R.trackSpeed+120*dt);
   const advance=Math.min(dist,R.trackSpeed*dt);
-  if(advance>0&&groundTrafficRazorbackLegal(b,b.x,b.y+advance,sourceY)){
+  const aboveTop=b.y<viewTopY()+F.h*.5;
+  if(advance>0&&(aboveTop||groundTrafficRazorbackLegal(b,b.x,b.y+advance,sourceY))){
+   b.y+=advance;R.speed=advance/dt;R.travel.left+=advance/RZB_S;R.travel.right+=advance/RZB_S;
+  }else if(advance>0&&dist>2){
    b.y+=advance;R.speed=advance/dt;R.travel.left+=advance/RZB_S;R.travel.right+=advance/RZB_S;
   }else R.trackSpeed=R.speed=0;
   return;

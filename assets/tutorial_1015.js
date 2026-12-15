@@ -58,7 +58,8 @@ function tutLeadKey(){const P=(typeof PILOTS!=='undefined'&&PILOTS[pilotIndex])|
 /* ---- intercept: a fresh Stage-1 start off pilot select or the co-op roster asks first ------------- */
 startRun=function(fromStage){
   const s=(fromStage==null)?1:fromStage;
-  if(!tutBypass && !TUT && s===1 && (state===GS.PILOT||state===GS.COOPROSTER)){ tutAskOpen(s); return; }
+  const pwPending=(typeof ON5!=='undefined'&&ON5&&ON5.pending)||(typeof _coleScene!=='undefined'&&_coleScene);
+  if(!tutBypass && !TUT && !pwPending && s===1 && (state===GS.PILOT||state===GS.COOPROSTER)){ tutAskOpen(s); return; }
   return TUT_BASE.startRun.apply(this,arguments);
 };
 function tutAskOpen(stage){

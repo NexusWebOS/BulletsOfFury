@@ -22,10 +22,10 @@ function air13Blit(p,x,y,span,alpha=1,flash=null){
  ctx.drawImage(im,sx,0,p.m.cell,p.m.cell,x-size/2,y-size/2,size,size);ctx.restore();AIR13.draws++;
 }
 function air13DrawFlight(e,g,q){
- const roll=g.type==='barrel'&&q.side<0;
- // The controller measures clockwise from north; banks measure from east.
- const p=air13Pose('flight_variant_'+g.stage,roll?'roll':'heading',roll?g.age/.8:q.angle-Math.PI/2);if(!p)return false;
- const size=64*q.scale;drawUnitShadow(e.x,e.y,size,size,.24,e);
+ // Always use clean top-down heading poses matched to exact velocity vector (no 3D roll/flip strips).
+ const heading=Number.isFinite(q.head)?q.head:(q.angle-Math.PI/2);
+ const p=air13Pose('flight_variant_'+g.stage,'heading',heading);if(!p)return false;
+ const size=64*(q.scale||1);drawUnitShadow(e.x,e.y,size,size,.24,e);
  air13Blit(p,e.x,e.y,size*p.d.referenceRatio,1,e.flash>0?hitFlashColor(e,'#ffffff'):null);e._air13RenderedKey=p.key;e._air13Frame=p.f;return true;
 }
 function air13DrawRebel(q,opt={}){
@@ -51,9 +51,8 @@ function air13DrawRebel(q,opt={}){
 /* Preserve Fury's existing evasions and the intact/damaged ownership of stealth aircraft. */
 const AIR13_FURY=furyFleetDraw;
 furyFleetDraw=function(e){
- if(run.stage!==1||e.dead||e._dyingT!=null||e._furyMove?.kind!=='roll')return AIR13_FURY.apply(this,arguments);
- const p=air13Pose(e.type,'roll',e._furyMove.t/e._furyMove.dur);if(!p)return AIR13_FURY.apply(this,arguments);
- const span=Math.max(e.w,e.h)*(p.d.nativeRatios[e.type]||1);air13Blit(p,e.x+10,e.y+18,span,.25,'#000000');air13Blit(p,e.x,e.y,span,1,tintColor(e));e._air13RenderedKey=p.key;e._air13Frame=p.f;return true;
+ // No 3D roll/flip strips on Stage 1 aircraft.
+ return AIR13_FURY.apply(this,arguments);
 };
 const AIR13_STEALTH=ap10StealthDraw;
 ap10StealthDraw=function(e){
@@ -73,8 +72,8 @@ drawEnemy=function(e){
  if(e._vp12||e.dead||e._dyingT!=null||run.stage===1)return AIR13_DRAW.apply(this,arguments);
  const d=AIR13.aliases.get(e.type),source=d?.sourceKeys?.[e.type];
  if(!d||!source||!XART.rdy(source)||(run.stage!==4&&e.hp<e.maxhp*.5))return AIR13_DRAW.apply(this,arguments);
- const request=e._air13Motion,roll=request?.kind==='roll'||e._barrelT>0;
- if(!roll&&!request&&Math.abs(e.spin||0)<.08)return AIR13_DRAW.apply(this,arguments);
+ const request=e._air13Motion,roll=false;
+ if(!request&&Math.abs(e.spin||0)<.08)return AIR13_DRAW.apply(this,arguments);
  const dur=['horizon','dreadv'].includes(e.type)?.92:.72;
  const value=roll?(request?request.t/request.dur:1-e._barrelT/dur):(request?.angle??d.heading.startAngle+(e.spin||0));
  const p=air13Pose(e.type,roll?'roll':'heading',value);if(!p)return AIR13_DRAW.apply(this,arguments);

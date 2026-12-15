@@ -13845,20 +13845,31 @@ function modularGroundTurretSpawn(stageNum,weapon,index){
   if(!run||run.stage!==stageNum||bossActive||subBossActive)return null;
   if(stageNum===1&&mapScroll<850)return null;
   const W=worldWidth(),left=camLeftX(),right=camRightX();
-  const target=left+(index%2?.76:.24)*(right-left),mapY=levelSrcY()+42;
-  let x=null;
-  for(let d=0;d<=210;d+=14){
-    for(const s of d?[1,-1]:[1]){const q=clamp(target+s*d,left+26,right-26);
-      if(tankDrivable(q,mapY,false)){x=q;break;}}
-    if(x!=null)break;
+  let x=null,spawnY=-45;
+  if(stageNum===1){
+    // Mount Stage 1 turrets directly on top of the far-left and far-right brown cliff plateaus.
+    const side=index%2?1:-1;
+    x=side>0?(W-38):46;
+    spawnY=side>0?16:-84; // Left cliff turret 10px more north (-84), right cliff turret 30px more south (+16) onto flat plateau
+  }else{
+    const target=left+(index%2?.76:.24)*(right-left),mapY=levelSrcY()+42;
+    for(let d=0;d<=210;d+=14){
+      for(const s of d?[1,-1]:[1]){const q=clamp(target+s*d,left+26,right-26);
+        if(tankDrivable(q,mapY,false)){x=q;break;}}
+      if(x!=null)break;
+    }
   }
   /* Stages with continuous paved or built-up ground may not publish a tank mask.
      Their flanking emplacement art is a visible stationary platform. */
   if(x==null&&[2,3,4,6,7,8].includes(stageNum))x=target;
   if(x==null)return null;
-  const turret=spawnEnemy('modturret',x,-45,{_modStage:stageNum,_modWeapon:weapon,_modIndex:index});
+  const turret=spawnEnemy('modturret',x,spawnY,{_modStage:stageNum,_modWeapon:weapon,_modIndex:index});
   // Anchor the emplacement to one terrain row; only its head rotates.
-  if(turret&&turret._modTurret){turret._modTurret.mapX=turret.x;turret._modTurret.mapY=levelSrcY()+turret.y;}
+  // Preserve Stage 1's exact cliff-plateau Y offset against spawnEnemy arrival clamping (furious_review_0927).
+  if(turret&&turret._modTurret){
+    if(stageNum===1){turret.y=spawnY;turret._spawnY=spawnY;}
+    turret._modTurret.mapX=turret.x;turret._modTurret.mapY=levelSrcY()+turret.y;
+  }
   return turret;
 }
 function _planSorted(P,stageNum){
@@ -31923,7 +31934,17 @@ function retinaBossTargets(b){
   if(!sectional&&!retinaHullProtected(b))a.push(b);
   return a;
 }
-function retinaTargetValid(t){return !!(t&&!t.dead&&_lockTargets().indexOf(t)>=0);}
+function isOnScreenTarget(t){
+  if(!t||t.dead)return false;
+  const x=t.x,y=(t._drawY!=null?t._drawY:t.y);
+  if(!Number.isFinite(x)||!Number.isFinite(y))return false;
+  const hw=Math.min(48,(t.w||24)*0.5),hh=Math.min(48,(t.h||24)*0.5);
+  const L=(typeof camLeftX==='function'?camLeftX():0)-10;
+  const R=(typeof camRightX==='function'?camRightX():VW)+10;
+  const T=(typeof viewTopY==='function'?viewTopY():PLAY.y)-4;
+  return (x+hw)>=L&&(x-hw)<=R&&(y+hh)>=T&&(y-hh)<=VH+4;
+}
+function retinaTargetValid(t){return !!(t&&!t.dead&&isOnScreenTarget(t)&&_lockTargets().indexOf(t)>=0);}
 function retinaMissileDamage(t,dmg,shot){
   if(!retinaTargetValid(t))return false;
   const savedBullet=_dmgBullet,savedSrc=_dmgSrc;
@@ -31998,11 +32019,11 @@ function prismRaySteer(b,dt){
 }
 function _lockTargets(){
   const t=[];
-  if(s6OpeningActive())for(const m of s6Opening.shots)if(!m.dead&&m._shootable)t.push(m);
-  for(const e of enemies)if(!e.dead&&e.y>PLAY.y-8&&e.y<VH)t.push(e);
-  if(typeof subBoss!=='undefined'&&subBossActive)t.push(...retinaBossTargets(subBoss));
-  if(bossActive)t.push(...retinaBossTargets(boss));
-  if(typeof rival!=='undefined'&&rival&&rival.phase==='fight'&&rival.hp>0&&!rival.dead)t.push(rival);
+  if(s6OpeningActive())for(const m of s6Opening.shots)if(!m.dead&&m._shootable&&isOnScreenTarget(m))t.push(m);
+  for(const e of enemies)if(!e.dead&&isOnScreenTarget(e))t.push(e);
+  if(typeof subBoss!=='undefined'&&subBossActive)for(const q of retinaBossTargets(subBoss))if(isOnScreenTarget(q))t.push(q);
+  if(bossActive)for(const q of retinaBossTargets(boss))if(isOnScreenTarget(q))t.push(q);
+  if(typeof rival!=='undefined'&&rival&&rival.phase==='fight'&&rival.hp>0&&!rival.dead&&isOnScreenTarget(rival))t.push(rival);
   return t;
 }
 /* Directional Retina Scan upgrade: four independent authored retinas, each with a
@@ -36595,21 +36616,41 @@ function updatePlay(dt){
     }
     if(b.kind==='gmiss'||b.kind==='nukem'){
       b.t=(b.t||0)+dt;
+      if(b.tgt) b._hadTarget=true;
       const t=retinaTargetValid(b.tgt)?b.tgt:null;
-      if(!t)b.tgt=null;
-      const tx=(t&&!t.dead)?t.x:b.x, ty=(t&&!t.dead)?((t._drawY!=null?t._drawY:t.y)):-40;
-      const flank=t&&typeof fr27HammerAim==='function'?fr27HammerAim(b,t):null;
-      let a=Math.atan2((flank?flank.y:ty)-b.y,(flank?flank.x:tx)-b.x);
-      if(b._frHammerRoute){const old=Number.isFinite(b.ang)?b.ang:-Math.PI/2,turn=Math.atan2(Math.sin(a-old),Math.cos(a-old));a=old+clamp(turn,-12*dt,12*dt);}
-      b.vx=Math.cos(a)*b.spd; b.vy=Math.sin(a)*b.spd; b.x+=b.vx; b.y+=b.vy; b.ang=a;
+      if(!t && b.tgt){
+        // Target died or flew off-screen: immediately lose lock and never follow off-screen!
+        b.tgt=null;
+        b._lostLock=true;
+      }
+      const tx=(t&&!t.dead)?t.x:null, ty=(t&&!t.dead)?((t._drawY!=null?t._drawY:t.y)):null;
+      if(t&&!t.dead){
+        const flank=typeof fr27HammerAim==='function'?fr27HammerAim(b,t):null;
+        let a=Math.atan2((flank?flank.y:ty)-b.y,(flank?flank.x:tx)-b.x);
+        if(b._frHammerRoute){const old=Number.isFinite(b.ang)?b.ang:-Math.PI/2,turn=Math.atan2(Math.sin(a-old),Math.cos(a-old));a=old+clamp(turn,-12*dt,12*dt);}
+        b.vx=Math.cos(a)*b.spd; b.vy=Math.sin(a)*b.spd; b.ang=a;
+      } else {
+        // Unguided or lost-lock: fly straight along current heading (never steer off-screen)
+        const a=Number.isFinite(b.ang)?b.ang:-Math.PI/2;
+        b.vx=Math.cos(a)*b.spd; b.vy=Math.sin(a)*b.spd; b.ang=a;
+      }
+      b.x+=b.vx; b.y+=b.vy;
       if(Math.random()<0.6) particles.push({x:b.x-b.vx,y:b.y-b.vy,vx:rnd(-0.3,0.3),vy:rnd(0.2,0.8),life:rnd(0.2,0.4),t:0,r:rnd(1,2),color:'#9aa0aa'});
-      let reach=(t&&!t.dead)? (Math.abs(b.x-tx)<14&&Math.abs(b.y-ty)<14) : (b.y<PLAY.y+6);
-      if(!t||t.dead){ // unguided: detonate on the first thing it touches
-        for(const e of enemies){ if(!e.dead && Math.abs(e.x-b.x)<(e.w/2+7) && Math.abs(e.y-b.y)<(e.h/2+9)){ reach=true;b._impactTarget=e;break; } }
-        if(!reach){b._impactTarget=missileComponentTargetAt(b.x,b.y,Math.max(b.w,b.h)*.35);if(b._impactTarget)reach=true;}
-        if(!reach && boss && bossActive && !boss.dead && bossHitTest(b.x,b.y)){ reach=true;b._impactTarget=boss; }
-        if(!reach && typeof subBoss!=='undefined' && subBoss && subBossActive && !subBoss.dead && Math.abs(subBoss.x-b.x)<(subBoss.w/2+8) && Math.abs((subBoss._drawY||subBoss.y)-b.y)<(subBoss.h/2+8) && subBossSolidAt(b.x,b.y)!==false){ reach=true;b._impactTarget=subBoss; }   // 1017: the pellet box - a missile over bare air beside the hull flies on to the piece it was aimed at
-        if(!reach){ for(const p of powerups){ if(spaceShootableContainer(p) && Math.abs(p.x-b.x)<(p.w/2+7) && Math.abs(p.y-b.y)<(p.h/2+9)){ reach=true; break; } } }
+      const _mL=(typeof camLeftX==='function'?camLeftX():0), _mR=(typeof camRightX==='function'?camRightX():VW), _mT=(typeof viewTopY==='function'?viewTopY():PLAY.y);
+      const _offScreen=(b.x<_mL-6||b.x>_mR+6||b.y<_mT-6||b.y>VH+6);
+      if(_offScreen){
+        // Never follow or explode onto off-screen targets — self-destruct harmlessly at screen edge.
+        b.dead=true;
+        explode(clamp(b.x,_mL+8,_mR-8),clamp(b.y,_mT+8,VH-8),20,'red');
+        continue;
+      }
+      let reach=(t&&!t.dead)? (Math.abs(b.x-tx)<14&&Math.abs(b.y-ty)<14) : false;
+      if(!t||t.dead){ // unguided: detonate only on visible on-screen targets
+        for(const e of enemies){ if(!e.dead && isOnScreenTarget(e) && Math.abs(e.x-b.x)<(e.w/2+7) && Math.abs(e.y-b.y)<(e.h/2+9)){ reach=true;b._impactTarget=e;break; } }
+        if(!reach){const mc=missileComponentTargetAt(b.x,b.y,Math.max(b.w,b.h)*.35);if(mc&&isOnScreenTarget(mc)){b._impactTarget=mc;reach=true;}}
+        if(!reach && boss && bossActive && !boss.dead && isOnScreenTarget(boss) && bossHitTest(b.x,b.y)){ reach=true;b._impactTarget=boss; }
+        if(!reach && typeof subBoss!=='undefined' && subBoss && subBossActive && !subBoss.dead && isOnScreenTarget(subBoss) && Math.abs(subBoss.x-b.x)<(subBoss.w/2+8) && Math.abs((subBoss._drawY||subBoss.y)-b.y)<(subBoss.h/2+8) && subBossSolidAt(b.x,b.y)!==false){ reach=true;b._impactTarget=subBoss; }
+        if(!reach){ for(const p of powerups){ if(spaceShootableContainer(p) && isOnScreenTarget(p) && Math.abs(p.x-b.x)<(p.w/2+7) && Math.abs(p.y-b.y)<(p.h/2+9)){ reach=true; break; } } }
       }
       if(boss&&boss._vile&&bossActive&&!boss.dead&&typeof vile25ShieldDeflect==='function'&&vile25ShieldDeflect(boss,b))continue;
       if(reach){
@@ -36617,7 +36658,7 @@ function updatePlay(dt){
         if(b.kind==='nukem'){ nukeAt(b.x,b.y); }
         else {
           explode(b.x,b.y,30,'red'); (Audio.SFX.missileHit||Audio.SFX.expBig)();
-          const direct=(t&&!t.dead)?t:(b._impactTarget&&!b._impactTarget.dead?b._impactTarget:null);
+          const direct=(t&&!t.dead&&isOnScreenTarget(t))?t:(b._impactTarget&&!b._impactTarget.dead&&isOnScreenTarget(b._impactTarget)?b._impactTarget:null);
           _lastHitX=b.x;_lastHitY=b.y;
           if(direct){
              if(retinaTargetValid(direct))retinaMissileDamage(direct,b.dmg,b);
@@ -36625,12 +36666,12 @@ function updatePlay(dt){
              else if(typeof subBoss!=='undefined'&&direct===subBoss)hitSubBoss(b.dmg,b.x,b.y);
              else if(enemies.includes(direct))hitEnemy(direct,b.dmg);
            }
-          // The blast reaches nearby live components, including helpers and shield nodes.
+          // The blast reaches nearby live on-screen components, including helpers and shield nodes.
           const owners=missileBlastComponents(b.x,b.y,90,10,b,direct);
-          for(const e of enemies){ if(!e.dead && e!==direct && dist2(e.x,e.y,b.x,b.y)<90*90) hitEnemy(e,10); }
-          if(boss && bossActive && !boss.dead && direct!==boss && !owners.has(boss) && dist2(boss.x,boss.y,b.x,b.y)<110*110) hitBoss(8);
-          if(typeof subBoss!=='undefined' && subBoss && subBossActive && !subBoss.dead && direct!==subBoss && !owners.has(subBoss) && dist2(subBoss.x,subBoss.y,b.x,b.y)<110*110) hitSubBoss(8);
-          for(const p of powerups){ if(spaceShootableContainer(p) && dist2(p.x,p.y,b.x,b.y)<90*90){ p.hp=(p.hp||5)-b.dmg; p.flash=0.12; weaponHitSfx('normal'); if(p.hp<=0){ p.dead=true; breakContainer(p); } } }
+          for(const e of enemies){ if(!e.dead && isOnScreenTarget(e) && e!==direct && dist2(e.x,e.y,b.x,b.y)<90*90) hitEnemy(e,10); }
+          if(boss && bossActive && !boss.dead && isOnScreenTarget(boss) && direct!==boss && !owners.has(boss) && dist2(boss.x,boss.y,b.x,b.y)<110*110) hitBoss(8);
+          if(typeof subBoss!=='undefined' && subBoss && subBossActive && !subBoss.dead && isOnScreenTarget(subBoss) && direct!==subBoss && !owners.has(subBoss) && dist2(subBoss.x,subBoss.y,b.x,b.y)<110*110) hitSubBoss(8);
+          for(const p of powerups){ if(spaceShootableContainer(p) && isOnScreenTarget(p) && dist2(p.x,p.y,b.x,b.y)<90*90){ p.hp=(p.hp||5)-b.dmg; p.flash=0.12; weaponHitSfx('normal'); if(p.hp<=0){ p.dead=true; breakContainer(p); } } }
         }
       }
       continue;
@@ -39779,18 +39820,16 @@ function ovSweepGunAim(b,x,y,aim){
   return eAimDown(Math.atan2(reach,edge-x));
 }
 function ovTwinMG(b,sweep){
-  // burst twin machine guns from the nose chainguns. kind:'mg' routes through the engine's
-  // FIRETYPES alias (mg -> 'pellet') = the REAL mfx_bmg_0..3 orange tracer art with flicker + glow.
+  // burst twin machine guns from the nose chainguns along the helicopter's actual facing direction.
+  // Machine gun bullets are NON-shootable (_shootable:false, _weaponProof:true).
   const L=ovFacingMount(b,-10,54),R=ovFacingMount(b,10,54),nz=[L.x,L.y],nz2=[R.x,R.y];
   const s=4.2;
-  /* clamped through the shared cone too — the boss's nose guns were the fourth
-     unclamped muzzle, and Mike wants machine-gun bursts from it, not strays. */
   const turn=ovWallTurn(b);
-  const aim=sweep?Math.PI/2+(b._pivot||0):turn?Math.PI/2+turn*Math.PI/4:aimPlayer(nz[0],nz[1]);
-  const a1=sweep?ovSweepGunAim(b,nz[0],nz[1],aim-.05):turn?aim-.05:eAimDown(aim-.05);
-  const a2=sweep?ovSweepGunAim(b,nz2[0],nz2[1],aim+.05):turn?aim+.05:eAimDown(aim+.05);
-  eBullets.push({x:nz[0],y:nz[1],vx:Math.cos(a1)*s*DIFF.ebSpeed, vy:Math.sin(a1)*s*DIFF.ebSpeed, w:5,h:12, kind:'mg', _ph:(Math.random()*4)|0});
-  eBullets.push({x:nz2[0],y:nz2[1],vx:Math.cos(a2)*s*DIFF.ebSpeed, vy:Math.sin(a2)*s*DIFF.ebSpeed, w:5,h:12, kind:'mg', _ph:(Math.random()*4)|0});
+  const faceAng=Math.PI/2+(turn!==null?turn*Math.PI/4:(b._pivot||0));
+  const a1=sweep?ovSweepGunAim(b,nz[0],nz[1],faceAng-.035):faceAng-.035;
+  const a2=sweep?ovSweepGunAim(b,nz2[0],nz2[1],faceAng+.035):faceAng+.035;
+  eBullets.push({x:nz[0],y:nz[1],vx:Math.cos(a1)*s*DIFF.ebSpeed, vy:Math.sin(a1)*s*DIFF.ebSpeed, w:5,h:12, kind:'mg', _ph:(Math.random()*4)|0, _shootable:false, _weaponProof:true, _ordinaryHostile:true});
+  eBullets.push({x:nz2[0],y:nz2[1],vx:Math.cos(a2)*s*DIFF.ebSpeed, vy:Math.sin(a2)*s*DIFF.ebSpeed, w:5,h:12, kind:'mg', _ph:(Math.random()*4)|0, _shootable:false, _weaponProof:true, _ordinaryHostile:true});
   navalFlash(null,{x:nz[0],y:nz[1]},0.74,S1_MUZZLE_ROTARY,{n:6,hpx:35,life:0.12,
     follow:()=>ovFacingMount(b,-10,54)});
   navalFlash(null,{x:nz2[0],y:nz2[1]},0.74,S1_MUZZLE_ROTARY,{n:6,hpx:35,life:0.12,
@@ -39820,16 +39859,14 @@ function ovGreenVolley(b){
   }
 }
 function ovRotorTempest(b){
+  // Sonic orb (s1windVortex) removed per playtest feedback; fire directional wind blades only.
   stageRevisionCue(b,'overlordWind',.20);
-  const C=ovMount(b,0,12),L=ovMount(b,-48,41),R=ovMount(b,46,41);
+  const L=ovMount(b,-48,41),R=ovMount(b,46,41);
   const blades=[[-0.54,L,-0.8],[-0.31,L,-0.48],[0.31,R,0.48],[0.54,R,0.8]];
   for(let i=0;i<blades.length;i++){
     const row=blades[i];
     eShootT(row[1][0],row[1][1],Math.PI/2+row[0],4.15,'s1windBlade',{w:12,h:18,curve:row[2],silent:true,impact:'green'});
   }
-  eShootT(C[0],C[1],Math.PI/2,1.85,'s1windVortex',{w:20,h:20,szMul:1.16,silent:true,impact:'green'});
-  navalFlash(null,{x:C[0],y:C[1]},1.2,'s1fx_wind_vortex',{n:6,hpx:104,life:0.32,anchor:0.5,
-    follow:()=>{const p=ovMount(b,0,12);return {x:p[0],y:p[1]};}});
 }
 const OV_CHARGE_BEATS=8, OV_CHARGE_TELL=1.60, OV_CHARGE_FLASH=.105;
 const OV_PASS_LANES=[86,188,292,394];
@@ -39844,9 +39881,11 @@ function ovChargeOrigin(b,T){
 }
 function ovPassRain(b,Q){
   const y=(b._drawY!=null?b._drawY:b.y)+b.h*.26,spread=Q.pass===3?[-34,-11,11,34]:[-28,0,28];
+  const baseA=Math.PI/2+(b._pivot||0);
   for(let i=0;i<spread.length;i++){
-    const x=b.x+spread[i],a=Math.PI/2+(i-(spread.length-1)/2)*.045;
-    eShootT(x,y,a,b._crit?5.5:5.0,'mg',{w:5,h:12,silent:i>0,impact:'yellow'});
+    const x=b.x+spread[i],a=baseA+(i-(spread.length-1)/2)*.045;
+    const q=eShootT(x,y,a,b._crit?5.5:5.0,'mg',{w:5,h:12,silent:i>0,impact:'yellow'});
+    if(q){q._shootable=false;q._weaponProof=true;q._ordinaryHostile=true;}
     navalFlash(null,{x:x,y:y},.68,S1_MUZZLE_ROTARY,{n:6,hpx:30,life:.10});
   }
   stageRevisionCue(b,'overlordGun',.075);
@@ -40161,7 +40200,7 @@ function updateOverlordX(b, dt){
       b._ovFlightT=0;b._ovFlight=b._ovFlight==='hunt'?'orbit':'hunt';
       if(b._ovFlight==='orbit')b._ovOrbitStart=Math.atan2((b.y-bobTargetY)/(VH*.115),(b.x-VW*.5)/(VW*.34));
     }
-    const oldX=b.x;
+    const oldX=b.x, oldY=b.y;
     if(b._ovFlight==='hunt'){
       b._ovTrackT=(b._ovTrackT||0)-dt;
       if(b._ovTrackT<=0){b._ovTrackT=.20;b._ovTargetX=targetShip(b.x,b.y).x;}
@@ -40175,8 +40214,10 @@ function updateOverlordX(b, dt){
       const oy=(orbitY-b.y)*(1-Math.pow(.90,dt*60));
       b.y+=clamp(oy,-105*dt,105*dt);
     }
-    const lateral=b.x-oldX;
-    b._pivot=clamp((b._pivot||0)*0.58-lateral*0.11,-0.72,0.72);
+    // Orient the helicopter's nose along its flight velocity so it always flies & shoots the way it faces.
+    const mvX=b.x-oldX, mvY=b.y-oldY, mvSpd=Math.hypot(mvX,mvY)/Math.max(0.001,dt);
+    const wantPiv=mvSpd>14 ? clamp(-Math.atan2(mvX, Math.max(60, mvY+95)), -0.78, 0.78) : 0;
+    b._pivot=lerp(b._pivot||0, wantPiv, Math.min(1, dt*8.5));
     if(run.stage===1&&diffKey==='furious'&&b.kind==='damkeeper'&&!b._mgN){
       const p=targetShip(b.x,b.y),lane=(p.x-camLeftX())/viewW(),dx=p.x-b.x;
       b._ovWallTurn=(lane<.16||lane>.84)&&Math.abs(dx)>=Math.max(46,Math.abs(p.y-b.y)*.36)?-Math.sign(dx):0;
@@ -40298,19 +40339,31 @@ function updateOverlordX(b, dt){
     // curves in from the chosen side, circles 1.25 turns around the playfield corners, then settles.
     const re=b._re; re.t+=dt;
     if(re.t<0.56){
+      const prevX=b.x, prevY=b.y;
       const u=clamp(re.t/0.56,0,1),e=u*u*(3-2*u);
       const cornerX=re.from<0?58:VW-58;
       b.x=lerp(re.startX,cornerX,e);
       b.y=lerp(re.startY,VH*0.18,e)-Math.sin(u*Math.PI)*42;
-      b._pivot=lerp(b._pivot,-re.from*0.76,0.22);
+      const rdx=b.x-prevX, rdy=b.y-prevY;
+      if(Math.hypot(rdx,rdy)>0.2){
+        const want=Math.atan2(rdy,rdx)-Math.PI/2;
+        const delta=Math.atan2(Math.sin(want-(b._pivot||0)),Math.cos(want-(b._pivot||0)));
+        b._pivot=(b._pivot||0)+delta*0.28;
+      }
     } else if(re.t<3.16){
+      const prevX=b.x, prevY=b.y;
       const u=clamp((re.t-0.56)/2.60,0,1);
       const startA=re.from<0?Math.PI:0;
       const a=startA+(-re.from)*TAU*1.25*u;
       const rx=VW*(0.43-0.05*u), ry=VH*(0.30-0.055*u);
       b.x=VW*0.5+Math.cos(a)*rx;
       b.y=VH*0.25+Math.sin(a)*ry;
-      b._pivot=lerp(b._pivot,clamp(Math.cos(a)*(-re.from)*0.76,-0.76,0.76),0.26);
+      const rdx=b.x-prevX, rdy=b.y-prevY;
+      if(Math.hypot(rdx,rdy)>0.2){
+        const want=Math.atan2(rdy,rdx)-Math.PI/2;
+        const delta=Math.atan2(Math.sin(want-(b._pivot||0)),Math.cos(want-(b._pivot||0)));
+        b._pivot=(b._pivot||0)+delta*0.32;
+      }
       re.fire-=dt;
       if(re.fire<=0){ re.fire=b._enraged?0.085:0.125; ovTwinMG(b); }
       re.rocket-=dt;
@@ -46602,14 +46655,14 @@ function applyS1Tank(c, type){
    ⚠ w/h drive the HITBOX as well as the draw, so these are genuinely easier to hit now. If they
    play too soft, raise hp — do not shrink them back. */
 const S1_JETS = {
-  s1jetdelta:    {art:'s1jetDelta',   atk:'mg',      w:78, h:81, hp:9,  score:380, spd:96},
-  s1jetbomber:   {art:'s1jetBomber',  atk:'missile', w:100,h:89, hp:14, score:520, spd:78},
+  s1jetdelta:    {art:'s1jetDelta',   atk:'mg',      w:78, h:81, hp:9,  score:380, spd:148},
+  s1jetbomber:   {art:'s1jetBomber',  atk:'missile', w:75, h:67, hp:6,  score:520, spd:78},
   /* ⚠ THE BLACK ONES FIRE 25% FASTER (drop 0808w). Mike: "make the black ones 25% faster on fire
      rate than the others." Expressed as a MULTIPLIER on the gap rather than a second set of
      hardcoded timings — 0.75 of the interval is 25% faster, and it stays correct if the base
      cadence is ever retuned. */
-  s1jetdelta_b:  {art:'s1jetDeltaB',  atk:'mg',      w:78, h:81, hp:12, score:470, spd:104, blk:true, fireMul:0.75},
-  s1jetbomber_b: {art:'s1jetBomberB', atk:'salvo',   w:100,h:89, hp:18, score:640, spd:86,  blk:true, fireMul:0.75},
+  s1jetdelta_b:  {art:'s1jetDeltaB',  atk:'mg',      w:78, h:81, hp:12, score:470, spd:162, blk:true, fireMul:0.75},
+  s1jetbomber_b: {art:'s1jetBomberB', atk:'salvo',   w:75, h:67, hp:8,  score:640, spd:86,  blk:true, fireMul:0.75},
 };
 const JET_MG_GAP   = 0.20;      // the player's own cadence — "like a player would"
 const JET_BURST    = 6;         // rounds before it lets off
@@ -46770,8 +46823,8 @@ const NEF_S1 = {
   s1tanklight:     {art:'nef_s1_jungle_mini_tank', pat:'s1tank', atk:'cannon',  w:38, h:52, hp:10, score:340},
   s1tankapc:       {art:'nef_s1_jungle_apc',       pat:'s1tank', atk:'kick',    w:39, h:62, hp:13, score:400},
   s1truckmissile:  {art:'nef_s1_rocket_buggy',     pat:'s1tank', atk:'jungleMissile', w:42, h:62, hp:12, score:520, wheels:true},
-  s1jetdelta:      {art:'nef_s1_camo_attack_jet',  pat:'s1jet',  atk:'mg',      w:73, h:81, hp:9,  score:380, spd:96},
-  s1jetbomber:     {art:'nef_s1_jungle_bomber',    pat:'s1jet',  atk:'missile', w:101,h:89, hp:14, score:520, spd:78},
+  s1jetdelta:      {art:'nef_s1_camo_attack_jet',  pat:'s1jet',  atk:'mg',      w:73, h:81, hp:9,  score:380, spd:148},
+  s1jetbomber:     {art:'nef_s1_jungle_bomber',    pat:'s1jet',  atk:'missile', w:76, h:67, hp:6,  score:520, spd:78},
   s1boatgun:       {art:'nef_s1_missile_gunboat',  pat:'naval',  atk:'missile', w:41, h:64, hp:14, score:420},
   s1boatpatrol:    {art:'nef_s1_river_patrol_boat',pat:'naval',  atk:'mg',      w:43, h:68, hp:18, score:560},
   /* BLACK CAMO — same vehicle, night paint, same stat deltas the old rows carried. */
@@ -46779,8 +46832,8 @@ const NEF_S1 = {
   s1tanklight_b:   {art:'nef_s1_jungle_mini_tank', pat:'s1tank', atk:'cannon',  w:38, h:52, hp:13, score:420, blk:true},
   s1tankapc_b:     {art:'nef_s1_jungle_apc',       pat:'s1tank', atk:'kick',    w:39, h:62, hp:16, score:500, blk:true},
   s1truckmissile_b:{art:'nef_s1_rocket_buggy',     pat:'s1tank', atk:'jungleMissile', w:42, h:62, hp:15, score:640, blk:true, wheels:true},
-  s1jetdelta_b:    {art:'nef_s1_camo_attack_jet',  pat:'s1jet',  atk:'mg',      w:73, h:81, hp:12, score:470, spd:104, blk:true, fireMul:0.75},
-  s1jetbomber_b:   {art:'nef_s1_jungle_bomber',    pat:'s1jet',  atk:'salvo',   w:101,h:89, hp:18, score:640, spd:86,  blk:true, fireMul:0.75},
+  s1jetdelta_b:    {art:'nef_s1_camo_attack_jet',  pat:'s1jet',  atk:'mg',      w:73, h:81, hp:12, score:470, spd:162, blk:true, fireMul:0.75},
+  s1jetbomber_b:   {art:'nef_s1_jungle_bomber',    pat:'s1jet',  atk:'salvo',   w:76, h:67, hp:8,  score:640, spd:86,  blk:true, fireMul:0.75},
   /* NEW UNITS — no old counterpart, so no wave fields them yet. They exist here so the art is
      live and addressable; placing them in the stage 1 plan is the next pass. */
   s1corvette:      {art:'nef_s1_river_corvette',   pat:'naval',  atk:'mg',      w:48, h:76, hp:24, score:720, blk:true},
@@ -47989,7 +48042,9 @@ function playPauseChoose(index){
   else if(index===1||index===5)playPauseExit(index===5);
   else if(index===2){
     if(typeof Rival24!=='undefined'&&Rival24.restart()){playPause=null;return;}
-    const n=run.stage;setState(GS.PLAY);playPause=null;beginStage(n);player.reset();setState(GS.PLAY);
+    const n=run.stage;playPause=null;beginStage(n);player.reset();
+    if(n===8&&run._l78Entry){l78EntryStart();setState(GS.WARPENTRY);}
+    else setState(GS.LAUNCH);
     if(Audio.startMusic)Audio.startMusic(curStage.music);
   }else{
     playPause.mode=index===3?'options':'help';Input.clearTaps();
@@ -65811,21 +65866,30 @@ function sselShipUpdate(dt){
   if(typeof sselBoot!=='undefined' && sselBoot>0){ return; }   // wait for the flags to finish
   const dest=sselFlagXY(sselCursor); if(!dest) return;
   if(!sselShip){
-    // enters from OFF THE LEFT EDGE of the map, heading for stage 1
-    const first=sselFlagXY(1)||dest;
-    sselShip={x:-70, y:first.y, tx:first.x, ty:first.y, t:0, phase:'flyin', bank:0, trail:0, cur:1};
+    // Dramatic campaign-map fly-in: enter off the western ocean, fly over Fury HQ, then bank to the level.
+    const c2=(typeof cmap2On==='function' && cmap2On());
+    const hq=(c2 && typeof cmap2World==='function' && cmap2World('hq')) || null;
+    const sx=c2 ? -260 : -70;
+    const sy=hq ? hq.y + 180 : dest.y;
+    sselShip={x:sx, y:sy, tx:dest.x, ty:dest.y, t:0, phase:'flyin', wp:hq ? {x:hq.x, y:hq.y} : null, bank:0, trail:0, cur:sselCursor};
   }
   const sh=sselShip;
   sh.t+=dt;
   /* ⚠ 0912v: COMPARE THE STAGE, NOT THE POINT. On the map in pieces sselFlagXY is a live world point that
      changes every frame, so "the target moved" stopped meaning "the cursor moved" and mapMove fired at 60Hz
      for as long as the map was up (measured in the trailer capture: 1,200 plays in 1,140 frames). */
-  if(sh.cur!==sselCursor){ if(sh.cur!=null && Audio.SFX.mapMove) Audio.SFX.mapMove(); sh.cur=sselCursor; }   // cursor moved to a new stage
-  sh.tx=dest.x; sh.ty=dest.y;
+  if(sh.cur!==sselCursor){ if(sh.cur!=null && Audio.SFX.mapMove) Audio.SFX.mapMove(); sh.cur=sselCursor; sh.wp=null; }   // cursor moved to a new stage
+  let aimX=dest.x, aimY=dest.y;
+  if(sh.phase==='flyin' && sh.wp){
+    const wd=Math.hypot(sh.wp.x-sh.x, sh.wp.y-sh.y);
+    if(wd<90) sh.wp=null;
+    else { aimX=sh.wp.x; aimY=sh.wp.y; }
+  }
+  sh.tx=aimX; sh.ty=aimY;
   const dx=sh.tx-sh.x, dy=sh.ty-sh.y;
   const d=Math.hypot(dx,dy);
-  // EASE: fast when far, gently slowing as it arrives — never a snap, never a dead stop
-  const k = (sh.phase==='flyin') ? 0.055 : 0.075;
+  // EASE: brisk cruise while flying in across the continent, then smoothly settle on the level
+  const k = (sh.phase==='flyin') ? (sh.wp ? 0.048 : 0.062) : 0.078;
   sh.x += dx*Math.min(1, dt*60*k);
   sh.y += dy*Math.min(1, dt*60*k);
   /* FACE THE DIRECTION OF TRAVEL horizontally only. Map travel keeps the last
@@ -65834,15 +65898,15 @@ function sselShipUpdate(dt){
   if(!sh.face) sh.face=1;
   sh.head=sh.face*Math.PI/2;
   sh.bank=0;
-  if(sh.phase==='flyin' && d<4){ sh.phase='idle'; }
+  if(sh.phase==='flyin' && !sh.wp && d<12){ sh.phase='idle'; }
   sh.moving = d>3;
   // engine trail while it is actually travelling
   sh.trail-=dt;
   if(sh.moving && sh.trail<=0){
-    sh.trail=0.03;
+    sh.trail=0.025;
     if(typeof particles!=='undefined'){
       particles.push({x:sh.x-sh.face*17, y:sh.y, vx:rnd(-0.2,0.2), vy:rnd(0.1,0.5),
-        life:rnd(0.18,0.36), t:0, r:rnd(1,2.2), color: d>90?'#ffd27a':'#8fd0ff'});
+        life:rnd(0.22,0.42), t:0, r:rnd(1.2,2.6), color: (sh.phase==='flyin'||d>90)?'#ffd27a':'#8fd0ff'});
     }
   }
 }
@@ -73920,13 +73984,16 @@ function drawLaunch(dt){
   if(ph==='run'){
     drawLaunch._spd=Math.min(_spdCap, drawLaunch._spd+(_space?2600:1500)*dt);
     drawLaunch._dist+=drawLaunch._spd*dt;
-    const _launchEnd=_gravityStage?(SEG_B3+SEG_B1+240):(_space||_s6)?(SEG_B3+240):(LAUNCH_LAND-LAUNCH_BRAKE_DIST);
+    const _launchEnd=_gravityStage?(SEG_B3+SEG_B1+240):(_space||_s6)?(SEG_B3+240):Math.min(LAUNCH_LAND-LAUNCH_BRAKE_DIST, 3800);
     if(drawLaunch._dist>=_launchEnd){
       if(_s6){ /* The carrier and stealth intercept are the playable opening, before GO. */
         if(typeof stageLoadReady!=='function'||stageLoadReady(6))finishLaunch();
         else {drawLaunch._phase='load';drawLaunch._pt=0;}
       }
-      else {drawLaunch._phase='brake';drawLaunch._pt=0;if(Audio.SFX.brake)Audio.SFX.brake();}
+      else {
+        if(!_space && !_s6 && drawLaunch._dist < LAUNCH_LAND - LAUNCH_BRAKE_DIST) drawLaunch._dist = LAUNCH_LAND - LAUNCH_BRAKE_DIST;
+        drawLaunch._phase='brake';drawLaunch._pt=0;if(Audio.SFX.brake)Audio.SFX.brake();
+      }
     }
     /* STAGE 6 is the exception Mike called out: runway -> SKY. It keeps climbing instead of
        settling onto ground, and the cloud deck thickens as it goes. */
@@ -74016,7 +74083,7 @@ function drawLaunch(dt){
     drawLaunch._spd=_s6?STAGE6_SKY_CRUISE:((run.stage===5||run.stage===9)?STAGE5_SPACE_CRUISE:LAUNCH_PLAY_SCROLL);
     const _rng=(typeof levelScrollRange==='function')?levelScrollRange():0;
     mapScroll=_rng>0?Math.min(_rng,mapScroll+drawLaunch._spd*dt):mapScroll+drawLaunch._spd*dt;
-    if(typeof stageLoadReady!=='function'||stageLoadReady(run.stage)){
+    if(typeof stageLoadReady!=='function'||stageLoadReady(run.stage)||drawLaunch._pt>=1.5){
       if(_s6)finishLaunch();else {drawLaunch._phase='cd';drawLaunch._pt=0;}
     }
   } else {

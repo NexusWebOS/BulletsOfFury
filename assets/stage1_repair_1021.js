@@ -5,15 +5,15 @@ const S1R21={base:{naval:navalTick,flash:navalFlash,draw:drawEnemy,ov:updateOver
  ready:damAssaultReady1002,raid:damAssaultTick1002,die:bossDie,play:updatePlay},events:[]};
 function s1r21Boat(e){return run.stage===1&&e&&!e.dead&&e._dyingT==null&&/^(s1boatgun|s1boatpatrol|s1corvette)$/.test(e.type);}
 function s1r21Bow(e){
- if(e.type==='s1corvette')return s1bCorvetteMuzzle(e);
- const size=Math.max(e.w,e.h)*1.10,health=e.hp/Math.max(1,e.maxhp),pose=health>.65?0:health>.35?1:2;
- const tip=(e.type==='s1boatgun'?[117,119,113]:[121,122,122])[pose];
- return{x:e.x,y:e.y+(e._navBob||0)+(tip-64)*size/128};
+ // Center the warning FOV directly on the boat's hull centerline (e.x) at its forward bow.
+ const size=Math.max(e.w||48,e.h||64)*1.10;
+ const bowOff=e.type==='s1corvette'?(e.h||80)*0.42:(size*0.42);
+ return{x:e.x,y:e.y+(e._navBob||0)+bowOff};
 }
 function s1r21BowWarning(e,progress,width){
  if(e._beached)return;
  const p=s1r21Bow(e);
- combatWarningDraw(e,{x:p.x,y:p.y,ex:p.x,ey:p.y+480,progress,width,fieldOnly:true});
+ combatWarningDraw(e,{x:p.x,y:p.y,ex:p.x,ey:p.y+480,progress,width,fieldOnly:true,_centeredBoatFov:true});
 }
 navalTick=function(e,dt){
  if(!s1r21Boat(e))return S1R21.base.naval.apply(this,arguments);
@@ -61,26 +61,16 @@ updateOverlordX=function(b,dt){
  }
  return S1R21.base.ov.apply(this,arguments);
 };
-// The former pre-boss bomber gate is now the attack after his destruction.
+// Post-helicopter air raid disabled per playtest feedback — Stage 1 clears cleanly after boss kill.
 damAssaultReady1002=function(){return run.stage===1?true:S1R21.base.ready.apply(this,arguments);};
 bossDie=function(){
- const b=boss,after=run.stage===1&&b&&b.kind==='damkeeper'&&!b.dead;
- const r=S1R21.base.die.apply(this,arguments);
- if(after&&b.dead){run._damAssault1002={t:0,next:0,waves:0,done:false,afterHelicopter:true};S1R21.events.push({kind:'post-helicopter-raid-pending'});}
- return r;
+ return S1R21.base.die.apply(this,arguments);
 };
 damAssaultTick1002=function(dt){
- if(run.stage!==1)return S1R21.base.raid.apply(this,arguments);
- const A=run._damAssault1002;
- if(!A?.afterHelicopter||!boss?.dead||boss.dying<8.6)return;
- if(!A.started){A.started=true;Audio.startMusic(curStage.music||'stage');}
+ if(run.stage===1)return;
  return S1R21.base.raid.apply(this,arguments);
 };
 updatePlay=function(dt){
- const A=run.stage===1?run._damAssault1002:null,hold=A?.afterHelicopter&&!A.done,wasDone=A?.done;
- if(hold)stageEnding=0;
- const r=S1R21.base.play.apply(this,arguments);
- if(hold&&!wasDone&&A.done){stageEnding=5.79;S1R21.events.push({kind:'post-helicopter-raid-clear'});}
- return r;
+ return S1R21.base.play.apply(this,arguments);
 };
 window.BOF_STAGE1_REPAIR=S1R21;

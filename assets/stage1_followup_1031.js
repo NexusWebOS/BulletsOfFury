@@ -80,42 +80,48 @@ navalTick=function(e,dt){
 function s1bGroundHead(e){return s1aPoseAngle(e._modTurret.angle,64);}
 function s1bGroundMuzzle(e,side){const T=e._modTurret,angle=s1bGroundHead(e),a=angle-Math.PI/2,c=Math.cos(a),s=Math.sin(a),k=e.w*.96/256;
  const x=(T.weapon==='mg'?(side<0?92:163):(side<0?73:182))-128,y=(T.weapon==='mg'?218:196)-128;
- return{x:e.x+(x*c-y*s)*k,y:e.y+(x*s+y*c)*k,angle};}
+ return{x:e.x+(x*c-y*s)*k,y:(e.y-5)+(x*s+y*c)*k,angle};}
 modularGroundTurretTick=function(e,dt){
- const T=e?._modTurret;if(!T||!['mg','missile'].includes(T.weapon)||!s1bAlive(e))return S1B.base.groundTick.apply(this,arguments);
+ const T=e?._modTurret;
+ // Stage 1 ground turrets should never fire sonic waves from MG turrets; convert sonic -> mg on Stage 1.
+ if(T&&run.stage===1&&T.weapon==='sonic')T.weapon='mg';
+ if(!T||!['mg','missile'].includes(T.weapon)||!s1bAlive(e))return S1B.base.groundTick.apply(this,arguments);
  e._s1bTurret=true;const target=targetShip(e.x,e.y),want=Math.atan2(target.y-e.y,target.x-e.x);
- if(T.mode==='wait')T.angle+=clamp(s1aAngle(want-T.angle),-dt*turretSpeed15(2.8),dt*turretSpeed15(2.8));
+ // Rotate smoothly during BOTH wait and tell so the barrels visibly turn to face the player before firing!
+ if(T.mode==='wait'||T.mode==='tell')T.angle+=clamp(s1aAngle(want-T.angle),-dt*turretSpeed15(3.6),dt*turretSpeed15(3.6));
  if(e.y<32||e.y>VH-44||bossActive||subBossActive)return;T.timer-=dt;
+ const aligned=Math.abs(s1aAngle(want-T.angle))<0.18;
  if(T.mode==='tell'){
   if(T.weapon==='missile')return;T._s1bTell+=dt;combatWarningTick(e,'s1b-emplacement',T._s1bTell,.65);
  }
  if(T.timer>0)return;
  if(T.mode==='wait'){
+  if(!aligned)return; // Wait until barrel has turned toward target before telegraphing/firing!
   T.mode='tell';T.timer=.65;T._s1bTell=0;T.target={x:target.x,y:target.y};
   if(T.weapon==='missile'){const lock=enemyLockOn(e,.72,{fire:()=>{if(!s1bAlive(e))return;T.mode='burst';T.timer=0;T.shots=1;}});if(!lock){T.mode='wait';T.timer=.3;}}
   return;
  }
- if(T.mode==='tell'){T.mode='burst';T.shots=6;T.timer=0;}
+ if(T.mode==='tell'){if(!aligned){T.timer=.05;return;}T.mode='burst';T.shots=6;T.timer=0;}
  if(T.mode==='burst'){
   const rocket=T.weapon==='missile';s1bPair(e,[-1,1].map(side=>()=>s1bGroundMuzzle(e,side)),rocket?'s1jungleMissile':'s1bullet',rocket?3.2:4.8,false,rocket);
   T.shots--;T.timer=turretInterval15(.11);if(T.shots<=0){T.mode='wait';T.timer=turretInterval15(rocket?3:1.75);}
  }
 };
 drawModularGroundTurret=function(e){
- const T=e?._modTurret;if(!T||!['mg','missile'].includes(T.weapon)||!s1bAlive(e))return S1B.base.groundDraw.apply(this,arguments);
+ const T=e?._modTurret;
+ if(T&&run.stage===1&&T.weapon==='sonic')T.weapon='mg';
+ if(!T||!['mg','missile'].includes(T.weapon)||!s1bAlive(e))return S1B.base.groundDraw.apply(this,arguments);
  const bk='overhaul_ground_base_'+T.stage;if(!XART.rdy(bk))return false;const size=e.w*1.27,tint=tintColor(e),im=tint?xartTint(bk,tint,tint==='#ffffff'?1:.55):XART.get(bk);
- ctx.drawImage(im,e.x-size/2,e.y-size/2,size,size);s1bBlit('head_'+T.weapon,0,s1bGroundHead(e),e.x,e.y,e.w*.96,tint);
- if(T.mode==='tell'&&T.weapon==='mg'){const m=s1bGroundMuzzle(e,0);combatWarningDraw(e,{x:m.x,y:m.y,ex:T.target.x,ey:T.target.y,progress:T._s1bTell/.65,width:27});}
+ ctx.drawImage(im,e.x-size/2,e.y-size/2,size,size);s1bBlit('head_'+T.weapon,0,s1bGroundHead(e),e.x,e.y-5,e.w*.96,tint);
+ if(T.mode==='tell'&&T.weapon==='mg'){
+  const m=s1bGroundMuzzle(e,0);
+  combatWarningDraw(e,{x:m.x,y:m.y,ex:m.x+Math.cos(m.angle)*640,ey:m.y+Math.sin(m.angle)*640,progress:T._s1bTell/.65,width:27});
+ }
  return true;
 };
 tankTick=function(e,dt){
- if(!s1bLand(e))return S1B.base.tank.apply(this,arguments);
- tankMotionTick(e,dt,TANK_SPD);e.shoots=false;e.fk=null;e._atk='mg';
- const A=e._s1bMG||(e._s1bMG={cd:.75,left:0}),light=s1bLight(e),rank=s1bRank(),T=targetShip(e.x,e.y);A.cd-=dt;
- if(A.cd>0||e.y<viewTopY()+35||e.y>VH-95||T.y<e.y+65||!eb11Ready(e))return;
- if(A.left<=0)A.left=light?8:5;
- s1bPair(e,[-1,1].map(side=>()=>s1aTankMuzzle(e,side)),'s1bullet',light?5.3+rank*.2:4.8,light);
- e._recoil=.08;A.left--;A.cd=A.left>0?(light?[.11,.09,.065][rank]:.16):(light?[1,.8,.6][rank]:[1.85,1.4,1.15][rank]);
+ // Stage 1 tanks are missile-only (dual missiles for regular green tanks, rapid missiles for black/gray variant).
+ return S1B.base.tank.apply(this,arguments);
 };
 drawModularTank=function(e){
  if(!s1bLand(e))return S1B.base.tankDraw.apply(this,arguments);

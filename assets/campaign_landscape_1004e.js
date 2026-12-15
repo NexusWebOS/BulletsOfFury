@@ -46,34 +46,40 @@ cmap2Clamp=function(p,z){
  return {x:MAP4E.w>2*hw?clamp(p.x,hw-100,MAP4E.w-hw+100):MAP4E.w/2,
   y:MAP4E.h>2*hh?clamp(p.y,hh-80,MAP4E.h-hh+80):MAP4E.h/2};
 };
-// The whole continent fits above progression and the briefing. It is visible
-// after the boot zoom; a new selected region then pulls the camera closer.
+// The whole continent fits above progression and the briefing. Stay comfortably
+// zoomed out so the player sees the wider theater, their fly-in from HQ, and neighbors.
 map30Overview=function(){return {x:MAP4E.w/2,y:1135,
- z:Math.min((campaignViewWidth()-150)/MAP4E.w,(CM2_BAND_BOT-CM2_BAND_TOP-16)/MAP4E.landH)};};
+ z:Math.min((campaignViewWidth()-180)/MAP4E.w,(CM2_BAND_BOT-CM2_BAND_TOP-28)/MAP4E.landH)};};
 cmap2Reset=function(opts){const r=MAP4E_BASE.reset.apply(this,arguments);
  MAP4E.last=sselCursor;MAP4E.focus=!!(opts?.unlock||opts?.bonusUnlock);MAP4E.bootPending=!!opts?.boot;MAP4E.readiness=false;MAP4E.xPreview=false;MAP4E.xMouse=false;
- cmap2.clouds=null;const t=map30Overview();cmap2.cam={...t,z:t.z*(opts?.boot ? .72 : 1)};return r;};
+ cmap2.clouds=null;const t=map30Overview();cmap2.cam={...t,z:t.z*(opts?.boot ? .78 : .96)};return r;};
 cmap2Frame=function(a,b){const p=cmap2World(a),q=cmap2World(b);if(!p||!q)return map30Overview();
  const margin=Math.max(cmap2Size(a),cmap2Size(b));
- return {x:(p.x+q.x)/2,y:(p.y+q.y)/2,z:Math.min(.34,
-  (campaignViewWidth()-170)/(Math.abs(p.x-q.x)+margin+150),
-  (CM2_BAND_BOT-CM2_BAND_TOP-24)/(Math.abs(p.y-q.y)+margin*.8+150))};
+ return {x:(p.x+q.x)/2,y:(p.y+q.y)/2,z:Math.min(.25,
+  (campaignViewWidth()-190)/(Math.abs(p.x-q.x)+margin+180),
+  (CM2_BAND_BOT-CM2_BAND_TOP-32)/(Math.abs(p.y-q.y)+margin*.85+180))};
 };
 cmap2CameraTick=function(dt,cine,selected){
  map4eWarm();const ready=XART.rdy('map4e_landscape')&&MAP4E.keys.every(k=>XART.rdy('map4e_region_'+k));
  MAP4E.readiness=ready;
- if(MAP4E.bootPending&&sselBoot===0&&ready){MAP4E.bootPending=false;MAP4E.focus=true;}
+ const flyingIn=!!(typeof sselShip!=='undefined'&&sselShip&&sselShip.phase==='flyin');
+ if(MAP4E.bootPending&&sselBoot===0&&ready&&!flyingIn){MAP4E.bootPending=false;MAP4E.focus=true;}
  if(selected!==MAP4E.last&&sselBoot===0){MAP4E.focus=true;MAP4E.last=selected;}
  let t=map30Overview();
- if(sselBoot>0){const u=clamp((sselBootT-1.7)/3.2,0,1),e=u*u*(3-2*u);t.z*=lerp(.72,1,e);}
+ if(sselBoot>0){const u=clamp((sselBootT-1.7)/3.2,0,1),e=u*u*(3-2*u);t.z*=lerp(.78,1,e);}
+ else if(flyingIn){
+  // Wide zoomed-out tracking shot as the player flies into the map from offscreen/HQ to the level.
+  const sh=sselShip,p=cmap2World(selected)||t;
+  t={x:lerp(t.x,(sh.x+p.x)*0.5,0.45),y:lerp(t.y,(sh.y+p.y)*0.5,0.45),z:Math.min(0.21,t.z*1.04)};
+ }
  else if(s9MapCine||riftReturn)t=cmap2Frame(5,9);
  else if(Rival24.flying)t=cmap2Frame(6,'hub');
- else if(Rival24.mapFocused||MAP4E.xPreview){const p=cmap2World('hub');t={x:p.x,y:p.y-150,z:.31};}
+ else if(Rival24.mapFocused||MAP4E.xPreview){const p=cmap2World('hub');t={x:p.x,y:p.y-150,z:.24};}
  else if(Rival24.mapAvailable&&[6,7].includes(selected))t=cmap2Frame(selected,'hub');
  else if(cine||selected===9||MAP4E.focus){const p=cmap2World(cine?.stage||selected);
-  if(p)t={...p,z:Math.min(.40,(CM2_BAND_BOT-CM2_BAND_TOP-42)/(cmap2Size(cine?.stage||selected)*.85))};}
+  if(p)t={...p,z:Math.min(.23,(CM2_BAND_BOT-CM2_BAND_TOP-48)/(cmap2Size(cine?.stage||selected)*1.35))};}
  if(cmap2.focus==='bar'&&!cine&&!s9MapCine&&!riftReturn)t=map30Overview();
- const ease=1-Math.exp(-Math.max(0,dt)*(sselBoot>0?1.6:MAP4E.focus?1.4:2.6));
+ const ease=1-Math.exp(-Math.max(0,dt)*(sselBoot>0?1.6:flyingIn?2.2:MAP4E.focus?1.8:2.6));
  for(const k of ['x','y','z'])cmap2.cam[k]+=(t[k]-cmap2.cam[k])*ease;
 };
 function map4eBlit(key,x,y,s,alpha=1){if(!XART.rdy(key))return false;

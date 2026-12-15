@@ -461,7 +461,7 @@ updatePlay=function(dt){const out=PR118_PLAY_B.apply(this,arguments);if(state===
    warning sat in the middle of the craft. Centred warnings now start at the nose, along the aimed line. */
 const PR118_WARN=combatWarningDraw;
 combatWarningDraw=function(owner,q){
- if(run.stage===1&&owner&&q&&!q.alertOnly&&!owner._boss&&!owner._amini&&owner!==boss&&owner!==subBoss&&Number.isFinite(q.ex+q.ey)&&Number.isFinite(owner.x)){
+ if(run.stage===1&&owner&&q&&!q.alertOnly&&!q._centeredBoatFov&&!owner._boss&&!owner._amini&&owner!==boss&&owner!==subBoss&&Number.isFinite(q.ex+q.ey)&&Number.isFinite(owner.x)){
   const oy=Number.isFinite(owner._drawY)?owner._drawY:owner.y,off=Math.hypot(q.x-owner.x,q.y-oy),L=Math.hypot(q.ex-q.x,q.ey-q.y);
   if(off<=12&&L>1){const r=Math.max(owner.w||0,owner.h||0)*.46;return PR118_WARN.call(this,owner,{...q,x:owner.x+(q.ex-q.x)/L*r,y:oy+(q.ey-q.y)/L*r});}
  }

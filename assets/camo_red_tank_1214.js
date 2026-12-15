@@ -59,11 +59,8 @@
   const CRT14 = {
     serial: 0,
     debris: [],
-    s1Waves: [
-      { at: 39.2, done: false, kind: 'camored_mgtank', fx: 0.40, dy: -68 },
-      { at: 43.2, done: false, kind: 'panzer_tank',    fx: 0.56, dy: -68 },
-      { at: 47.0, done: false, kind: 'camored_mgtank', fx: 0.64, dy: -68 },
-    ],
+    // Red/Camo MG tank is Stage 4 highway only (not Level 1).
+    s1Waves: [],
     s4Waves: [
       { at: 16.5, done: false, kind: 'camored_mgtank', fx: 0.50, dy: -82 },
       { at: 26.5, done: false, kind: 'panzer_tank',    fx: 0.50, dy: -82 },
@@ -106,7 +103,10 @@
 
     const rank = rankIdx();
     const coop = (typeof coopActive === 'function' && coopActive()) ? 1.5 : 1.0;
-    const baseHp = kind === 'panzer_tank' ? [110, 132, 158, 185, 210][rank] : [95, 115, 138, 165, 185][rank];
+    const s1 = (typeof run !== 'undefined' && run && run.stage === 1);
+    const baseHp = s1
+      ? (kind === 'panzer_tank' ? [52, 64, 78, 92, 108][rank] : [44, 54, 66, 78, 92][rank])
+      : (kind === 'panzer_tank' ? [110, 132, 158, 185, 210][rank] : [95, 115, 138, 165, 185][rank]);
     const turretMax = Math.round(baseHp * coop);
     const hullMax = Math.max(30, Math.round(turretMax * 0.5));
     const totalHp = turretMax + hullMax;

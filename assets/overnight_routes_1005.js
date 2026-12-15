@@ -34,4 +34,4 @@ function on5LaunchEncounter(E){
 }
 startRun=function(fromStage=1){const E=ON5.pending;ON5.pending=null;const r=ON5R.start.apply(this,arguments);
  if(E&&E.stage===fromStage)on5LaunchEncounter(E);return r;};
-setState=function(next){const r=ON5R.state.apply(this,arguments);if(ON5.pending&&![GS.DIFF,GS.PILOT,GS.PILOT2,GS.INTRO,GS.PLAY,GS.LAUNCH,GS.LOADOUT].includes(state))ON5.pending=null;return r;};
+setState=function(next){const r=ON5R.state.apply(this,arguments);if(ON5.pending&&![GS.DIFF,GS.PILOT,GS.PILOT2,GS.COOPROSTER,GS.TUTASK,GS.INTRO,GS.PLAY,GS.LAUNCH,GS.LOADOUT].includes(state))ON5.pending=null;return r;};

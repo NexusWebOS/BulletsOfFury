@@ -15,9 +15,9 @@
 (function(){
   const TC14 = {
     s1Waves: [
-      { at: 37.8, done: false, units: [['s1tanklight', 0.24, -44], ['s1tankapc', 0.52, -78], ['s1tanklight', 0.78, -112]] },
-      { at: 40.8, done: false, units: [['s1tankheavy', 0.20, -48], ['s1tanklight', 0.50, -92], ['s1tankheavy', 0.80, -136]] },
-      { at: 48.2, done: false, units: [['s1tankheavy', 0.28, -50], ['s1tankapc', 0.54, -96], ['s1tankheavy', 0.76, -140]] },
+      { at: 37.8, done: false, units: [['s1tanklight', 0.24, -44], ['s1tankapc', 0.52, -78], ['s1tankheavy', 0.78, -112]] },
+      { at: 43.0, done: false, units: [['s1tankheavy_b', 0.30, -48], ['s1tankheavy', 0.68, -96]] },
+      { at: 50.5, done: false, units: [['s1tankheavy', 0.26, -50], ['s1tankheavy_b', 0.56, -96], ['s1tankheavy_b', 0.78, -142]] },
     ],
     s4Waves: [
       { at: 13.5, done: false, units: [['s4minitank', 0.34, -72], ['s4minitank', 0.66, -124]] },
@@ -374,6 +374,11 @@
       }
 
       const rk = typeof rosterKey === 'function' ? rosterKey(e.type) : e.type;
+      // Preserve Stage 1's jungle tank controller (stage1_amplify_1031.js):
+      // regular tanks are dual missile launchers (no MG), black/gray variant is rapid missile launcher.
+      if (run.stage === 1 && /^s1tank(?:heavy|light|apc)(?:_b)?$/.test(rk)) {
+        return baseTankTick.apply(this, arguments);
+      }
       const isHeavy = /^s1tankheavy(?:_b)?$/.test(rk) || e.type === 's7tank';
       const isLightOrApc = /^s1tank(?:light|apc)/.test(rk);
       if (!isHeavy && !isLightOrApc) return baseTankTick.apply(this, arguments);
