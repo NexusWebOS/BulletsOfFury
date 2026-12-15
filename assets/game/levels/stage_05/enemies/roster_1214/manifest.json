@@ -1,0 +1,49 @@
+{
+  "owner": "_BUILD_SOURCE/build_stage5_roster_1214.py",
+  "source": "_shots/s5_concepts/s5_alien_fighters_concept.jpg",
+  "source_sha256": "a8ffea756f7f0e4bfc1f3555c19a031469b276ce041088d25aa2f62326a7ddfe",
+  "units": {
+    "rift_lancer": {
+      "name": "rift_lancer",
+      "cell": [
+        96,
+        104
+      ],
+      "cols": 4,
+      "rows": 5,
+      "sheet": "assets/game/levels/stage_05/enemies/roster_1214/rift_lancer.png",
+      "sheet_size": [
+        384,
+        520
+      ],
+      "sheet_sha256": "33e262509f2ec312721a76d2c361ce5df014aad7bdc92eb9f1c190f1254e5cfd",
+      "hit": "assets/game/levels/stage_05/enemies/roster_1214/rift_lancer_hit.png",
+      "hit_size": [
+        96,
+        520
+      ],
+      "hit_sha256": "464f320b45927092d1814b497f763ff89d9629ca9f324dae3a855a64bacf1507"
+    },
+    "nebula_dart": {
+      "name": "nebula_dart",
+      "cell": [
+        96,
+        104
+      ],
+      "cols": 4,
+      "rows": 5,
+      "sheet": "assets/game/levels/stage_05/enemies/roster_1214/nebula_dart.png",
+      "sheet_size": [
+        384,
+        520
+      ],
+      "sheet_sha256": "210975ea3e43ecafff9529c60ab6fb7a3a46d78e95715b95208eb89f822a9269",
+      "hit": "assets/game/levels/stage_05/enemies/roster_1214/nebula_dart_hit.png",
+      "hit_size": [
+        96,
+        520
+      ],
+      "hit_sha256": "8697dea8f88ffcd5a13ee85d9965563aeffd17f122aeb45ec2989907c90cf7d8"
+    }
+  }
+}
