@@ -1,0 +1,34 @@
+{
+  "owner": "_BUILD_SOURCE/build_camo_red_tank_1214.py",
+  "source": "Pixel_Art_Armored_Tank_Sprite_Sheet.png",
+  "hull_size": [
+    76,
+    88
+  ],
+  "hull_ring_pivot": [
+    38,
+    42
+  ],
+  "turret_size": [
+    76,
+    104
+  ],
+  "turret_pivot": [
+    38,
+    32
+  ],
+  "guns": {
+    "left": [
+      -16,
+      29
+    ],
+    "right": [
+      14,
+      29
+    ],
+    "center": [
+      0,
+      50
+    ]
+  }
+}
