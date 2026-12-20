@@ -5053,6 +5053,123 @@ let _masterSrcY = 0;
 const ARENA_LAVA_SPD = 150;     // px/sec — the ARENA's own rate, deliberately faster than the level
 let _arenaHold = false;
 let _arenaLavaScroll = 0;
+let _s2BossSeq = null;
+function s2BossSeqStart(){
+  const W=(typeof worldWidth==='function')?worldWidth():VW;
+  // Pre-warm all Furnace Tyrant plates immediately so fly-past parts render crisp on frame 1.
+  try{
+    if(typeof XART!=='undefined'&&typeof BOFX!=='undefined'&&BOFX.img){
+      for(const k in BOFX.img) if(k.indexOf('fzt_')===0){ XART.rdy(k); if(XART._touch) XART._touch(k); }
+    }
+  }catch(_w){}
+  _s2BossSeq={
+    phase:'flypast', t:0, totalT:0,
+    lavaSpd:12, terrainSpd:40, peakSpd:340,
+    warned:false, cues:{},
+    parts:[
+      // Parts streak past Axel heading NORTH toward the caldera at normal scroll speed BEFORE any speedup!
+      {key:'fzt_arm_flame_intact',  start:0.15, dur:1.35, x0:W*0.24, x1:W*0.20, scale:0.96, rot:-0.05, whoosh:false},
+      {key:'fzt_arm_cannon_intact', start:0.95, dur:1.35, x0:W*0.76, x1:W*0.80, scale:0.96, rot:0.05,  whoosh:false},
+      {key:'fzt_body_intact',       start:1.80, dur:1.45, x0:W*0.46, x1:W*0.48, scale:1.06, rot:0,     whoosh:false},
+      {key:'fzt_head_intact',       start:2.35, dur:1.25, x0:W*0.56, x1:W*0.52, scale:1.00, rot:0,     whoosh:false}
+    ]
+  };
+  if(typeof story!=='undefined') story=null;
+  if(typeof _bossCard!=='undefined') _bossCard=null;
+}
+function s2BossSeqTick(dt){
+  const S=_s2BossSeq; if(!S||run.stage!==2) return;
+  S.t+=dt; S.totalT+=dt;
+  if(S.phase==='flypast'){
+    // Beat 1: NORMAL steady scroll (40 px/s, lava 12 px/s) — NO speedup while boss parts fly past us!
+    S.terrainSpd=40; S.lavaSpd=12;
+    const vh=(typeof VH==='number')?VH:512;
+    for(const p of S.parts){
+      const lt=S.t-p.start;
+      if(lt>=0&&!p.whoosh){
+        p.whoosh=true;
+        if(typeof Audio!=='undefined'&&Audio.SFX)(Audio.SFX.jetDash||Audio.SFX.furnaceServo)?.();
+        shake=Math.max(shake||0,p.key==='fzt_body_intact'?4.5:2.5);
+      }
+      if(lt>=0&&lt<=p.dur&&typeof spark==='function'&&Math.random()<0.65){
+        const u=clamp(lt/p.dur,0,1);
+        const px=lerp(p.x0,p.x1,u), py=lerp(vh+145,-210,u);
+        spark(px+(Math.random()-0.5)*22,py+42,'#ff7a22',2);
+      }
+    }
+    // Wait until EVERY boss part has clearly flown past us off the top of the screen (3.75s)
+    if(S.t>=3.75){
+      S.phase='speedup'; S.t=0;
+      // Gracefully retire any lingering straggler jets so the volcanic chase approach is clean & cinematic.
+      for(const e of enemies){
+        if(!e||e.dead||e._boss||e._amini)continue;
+        if(e._v31&&e._v31.beams)e._v31.beams.length=0;
+        if(e._v31&&typeof v31Mode==='function'&&e._v31.phase!=='exit')v31Mode(e,'exit');
+      }
+      const winH=Math.round((typeof viewH==='function')?viewH():VH);
+      const curSrc=Math.max(0,Number.isFinite(_masterSrcY)?(_masterSrcY+((typeof viewTopY==='function')?viewTopY():0)):1200);
+      const remDist=Math.max(winH*1.15, curSrc+winH+36);
+      // Smooth slow-start cubic ease-in over 4.00s: gently ramps from 40 px/s up to chase pace without a harsh jump!
+      S.peakSpd=clamp((remDist-40*4.00)/(0.50*4.00)+40, 240, 520);
+      if(typeof Audio!=='undefined'&&Audio.SFX) Audio.SFX.jetDash?.();
+    }
+  }else if(S.phase==='speedup'){
+    // Beat 2: ONLY AFTER boss parts flew past us, slowly & smoothly speed up toward the caldera!
+    const u=clamp(S.t/4.00,0,1);
+    const ease=u*u*(3-2*u);
+    S.terrainSpd=lerp(40, S.peakSpd||340, ease);
+    S.lavaSpd=lerp(12, ARENA_LAVA_SPD, ease);
+    if(u>0.25&&typeof spark==='function'&&Math.random()<0.45&&player&&!player.dead){
+      spark(player.x+(Math.random()-0.5)*14,player.y+18,'#ffaa44',1);
+    }
+    if(!S.warned&&S.t>=1.60){
+      S.warned=true; bossWarned=true; warnT=2.4; warnKind='boss';
+      (Audio.SFX.alertBossIncoming||Audio.SFX.bossAlarm)();
+      shake=Math.max(shake||0,4);
+    }
+    if(bossActive&&boss&&!boss.dead){
+      S.phase='boss'; S.t=0; S.lavaSpd=ARENA_LAVA_SPD;
+    }
+  }else if(S.phase==='boss'){
+    S.lavaSpd=ARENA_LAVA_SPD;
+  }
+}
+function s2BossSeqDraw(){
+  const S=_s2BossSeq; if(!S||run.stage!==2||S.phase!=='flypast') return;
+  const vh=(typeof VH==='number')?VH:512;
+  ctx.save(); ctx.imageSmoothingEnabled=false;
+  for(const p of S.parts){
+    const lt=S.t-p.start; if(lt<0||lt>p.dur) continue;
+    const u=clamp(lt/p.dur,0,1);
+    const x=lerp(p.x0,p.x1,u), y=lerp(vh+145,-210,u);
+    const im=typeof fztImg==='function'?fztImg(p.key):(typeof XART!=='undefined'&&XART.rdy(p.key)?XART.get(p.key):null);
+    if(!im) continue;
+    const w=im.width||im.naturalWidth, h=im.height||im.naturalHeight;
+    const sc=(p.scale||1)*(typeof FZT_S==='number'?FZT_S:0.46);
+    // Soft shadow cast on the volcanic terrain far below
+    if(typeof xartTint==='function'){
+      const sh=xartTint(p.key,'#000000',1);
+      if(sh){
+        ctx.save(); ctx.translate(x+22,y+30); ctx.rotate(p.rot||0); ctx.scale(sc*0.92,sc*0.92);
+        ctx.globalAlpha=0.30; ctx.drawImage(sh,-w/2,-h/2,w,h); ctx.restore();
+      }
+    }
+    // Glowing volcanic thruster flare behind each streaking boss component
+    ctx.save(); ctx.translate(x,y); ctx.rotate(p.rot||0);
+    ctx.globalCompositeOperation='lighter';
+    const g=ctx.createRadialGradient(0,h*sc*0.34,2,0,h*sc*0.42,w*sc*0.58);
+    g.addColorStop(0,'rgba(255,240,170,0.90)');
+    g.addColorStop(0.45,'rgba(255,110,20,0.55)');
+    g.addColorStop(1,'rgba(255,40,0,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,h*sc*0.40,w*sc*0.58,0,TAU); ctx.fill();
+    ctx.restore();
+    // Crisp boss component flying north ahead of Axel
+    ctx.save(); ctx.translate(x,y); ctx.rotate(p.rot||0); ctx.scale(sc,sc);
+    ctx.drawImage(im,-w/2,-h/2,w,h);
+    ctx.restore();
+  }
+  ctx.restore();
+}
 /* 0918c (Mike): "When we get to the boss fight, please darken our tileset ... that makes it easier to see our
    boss and his projectiles." Stage 2 keeps drawing its own master through the fight (continuousBoss), and the
    top of that plate is a bright orange lava field - the same colours as the Furnace Tyrant, his fire shield and
@@ -5074,6 +5191,34 @@ function arenaBossDimDraw(dt){
   ctx.fillStyle='rgb('+Math.round(255*k)+','+Math.round(255*k*0.93)+','+Math.round(255*k*0.9)+')';
   const W=(typeof worldWidth==='function')?worldWidth():VW;
   ctx.fillRect(-40,viewFillY(),W+80,viewFillH()); ctx.restore();
+}
+let _s2BgDarkLv=0;
+function s2BgDarkenDraw(dt){
+  if(typeof run==='undefined' || !run || run.stage!==2){ _s2BgDarkLv=0; return; }
+  // Stage 2 atmospheric 50% background-layer darken for 3 dramatic moments:
+  // 1. Lava waves approaching right after warnings -> holds through all 3 waves -> fades back after all 3 pass.
+  const lavaWaves=!!(typeof wfx!=='undefined' && wfx && wfx.fseq && wfx.fseq.ph==='waves');
+  // 2. Approaching & fighting the Stage 2 Miniboss (Inferno Reaver) -> fades back when cleared.
+  const miniBoss=!!((typeof warnKind!=='undefined' && warnKind==='sub' && warnT>0) ||
+                    (typeof subBossActive!=='undefined' && subBossActive && subBoss && !subBoss.dead));
+  // 3. Right before the Volcanic Harrier arrives (2.2s pre-fade in recoup window) & while the Harrier is active.
+  const nextWave=(typeof stagePlan!=='undefined' && Array.isArray(stagePlan) && typeof waveIdx==='number' && waveIdx<stagePlan.length) ? stagePlan[waveIdx] : null;
+  const harrierPre=!!(nextWave && nextWave.fn && nextWave.fn._s2Harrier && typeof stageTimer==='number' && stageTimer>=nextWave.t-2.2);
+  const harrierLive=!!(typeof v31CarrierActive==='function' && v31CarrierActive());
+  const want=lavaWaves || miniBoss || harrierPre || harrierLive;
+  const d=(typeof dt==='number' && isFinite(dt) && dt>0) ? Math.min(dt,0.1) : 1/60;
+  const fadeT=want ? 0.72 : 0.92;
+  _s2BgDarkLv=clamp(_s2BgDarkLv+(want ? d/fadeT : -d/fadeT),0,1);
+  if(_s2BgDarkLv<=0.001) return;
+  const headRoom=clamp(1-(_arenaDimLv||0),0,1);
+  const r=_s2BgDarkLv, ease=r*r*(3-2*r);
+  const alpha=0.50*ease*headRoom;
+  if(alpha<=0.002) return;
+  ctx.save();
+  ctx.fillStyle='rgba(0,0,0,'+alpha.toFixed(3)+')';
+  const W=(typeof worldWidth==='function')?worldWidth():VW;
+  ctx.fillRect(-40,viewFillY(),W+80,viewFillH());
+  ctx.restore();
 }
 /* STAGE 7 TERRAIN DESPILL (Mike, 0824). The corrected sewer plate already carries real alpha for
    the sludge channels, so those pixels must remain transparent. What is still visible in-game is
@@ -5466,14 +5611,30 @@ function drawLevelMaster(dt){
   /* The caldera now CONNECTS to its boss arena. Lava is already the continuous backing layer;
      slide the last terrain window down over it when the boss arrives, revealing that same moving
      tile bed from the top until the field is fully open lava. No one-frame background swap. */
-  if(run.stage===2&&(_realBossRun||_arenaHold)){
-    drawLevelMaster._l2Join=Math.min(winH,(drawLevelMaster._l2Join||0)+dt*210);
-    /* Travel past the remaining authored terrain, not just the old screen crop.
-       Otherwise a boss reached before srcY=0 exposes a straight cut through the
-       mountain as that cropped rectangle slides down. Keep the same join clock;
-       reveal the source rows above the crop at their native 1:1 scale. */
-    _floorDy=drawLevelMaster._l2Join*(srcY+winH)/winH;
-  }else if(run.stage===2)drawLevelMaster._l2Join=0;
+  /* Stage 2 boss approach & caldera transition:
+     - During `flypast`, terrain keeps normal 40 px/s scroll (ZERO speedup while boss parts fly past us!).
+     - During `speedup` (ONLY AFTER parts fly past), smoothly accelerate along the remaining mountain
+       and glide past the volcano crater rim out over continuous flowing lava.
+     - During the boss fight itself, gently finish sliding any remaining crater rim off screen (no instant warp!). */
+  if(run.stage===2){
+    const _seq=_s2BossSeq;
+    const _maxSlide=srcY+winH+24;
+    if(_seq&&_seq.phase==='flypast'){
+      drawLevelMaster._l2Slide=0;
+      _floorDy=0;
+    }else if(_seq&&_seq.phase==='speedup'){
+      const extraSpd=Math.max(0,(_seq.terrainSpd||40)-40);
+      drawLevelMaster._l2Slide=Math.min(_maxSlide,(drawLevelMaster._l2Slide||0)+dt*extraSpd);
+      _floorDy=drawLevelMaster._l2Slide;
+    }else if(_realBossRun||_arenaHold){
+      const curSlide=drawLevelMaster._l2Slide||0;
+      drawLevelMaster._l2Slide=Math.min(_maxSlide,curSlide+dt*240);
+      _floorDy=drawLevelMaster._l2Slide;
+    }else{
+      drawLevelMaster._l2Slide=0;
+      drawLevelMaster._l2Join=0;
+    }
+  }
   /* Stage 4's boss is a chase, not a roadblock. Loop the clean upper-highway kilometre at more
      than four times the stage cruise speed until the boss dies. Restricting the source window to
      rows 0..1024 keeps hangars/checkpoints from teleporting into the chase loop. */
@@ -6321,16 +6482,20 @@ function bossHealthVisible(b){
   if(b._whv&&b._whv.mode==='death')return false;
   if(b._whv&&b._whv.mode==='carrier')return whvOnScreen(b);
   if(b.kind==='damkeeper'&&b._ovIntro&&!b._ovIntro.done)return b._ovIntro.phase!=='approach'&&b._ovIntro.phase!=='whip';
+  if(b._furnace&&b._fz&&b._fz.phase==='intro')return (b._fz.pt||0)>=1.95;
   const F=b._s9fusion;
   return !(F&&F.phase!=='tidal');
 }
 function bossHealthFraction(b){
   if(!b)return 0;
   if(b.kind==='damkeeper'&&b._ovIntro&&!b._ovIntro.done)return clamp(b._ovIntro.gauge||0,0,1);
+  if(b._furnace&&b._fz&&b._fz.phase==='intro')return clamp(b._fz.introHpGauge||0,0,1);
   return clamp((b.hp||0)/(b.maxhp||1),0,1);
 }
 function bossHealthAlpha(b){
-  return (b&&b.kind==='damkeeper'&&b._ovIntro&&!b._ovIntro.done)?clamp(b._ovIntro.alpha||0,0,1):1;
+  if(b&&b.kind==='damkeeper'&&b._ovIntro&&!b._ovIntro.done)return clamp(b._ovIntro.alpha||0,0,1);
+  if(b&&b._furnace&&b._fz&&b._fz.phase==='intro')return clamp(b._fz.introAlpha||0,0,1);
+  return 1;
 }
 function drawHUDCustom(){
   // DROP 0720 — new HUD bar (SCORE/HI SCORE/LIVES/BOMBS/EQUIPMENT: SHIELD/SPEED/WEAP)
@@ -6399,7 +6564,7 @@ function drawHUDCustom(){
        frames before the bar art decodes, so there is never simply nothing. */
     if(typeof bossActive!=='undefined' && bossActive && boss && bossHealthVisible(boss)
        && typeof drawHealthBarV2==='function'){
-      const _r=clamp((boss.hp||0)/(boss.maxhp||1),0,1);
+      const _r=bossHealthFraction(boss);
       const _bw=VW*0.72, _by=VH-58;
       ctx.save();
       ctx.fillStyle='rgba(5,7,10,0.85)';
@@ -6470,7 +6635,7 @@ function drawHUDCustomImg(){
   let ix=VW-10;
   // shield/speed/missile now shown as EQUIPMENT pips in the HUD — no below-HUD icons
   if(boss && bossActive && bossHealthVisible(boss)){
-    const by=HUDH+6, bw=VW-44, bxs=22, r=clamp(boss.hp/boss.maxhp,0,1);
+    const by=HUDH+6, bw=VW-44, bxs=22, r=bossHealthFraction(boss);
     // v2.0 per-stage themed boss bar (frame + 8-frame animated fill), legacy gradient fallback
     /* ⚠ THE SECOND BOSS BAR, AND THE LAST nbb_ BLIT (drop 0810n). Mike: "The hud and fills,
        remove and make your own please for all bosses and mini bosses."
@@ -8518,7 +8683,7 @@ function infusionAuraDraw(b){
 const FORGE_COMBOS_PER_STAGE=2, FORGE_RESPECS_PER_STAGE=2, FORGE_LOADOUT_MAX=6;
 /* 0917: 4 (flamethrower / ice breath), 6 (laser mist) and 8 (the lightning orb) joined once their
    rounds were measured to be carriers - Mike's equip rule names them as an upgrade type of their own. */
-const FORGE_WEAPONS=Object.freeze([0,1,2,3,4,5,6,7,8]);
+const FORGE_WEAPONS=Object.freeze([0,1,3,4,5,6,7,8]); // Homing Missiles (slot 2) disabled; players use Retina missiles
 /* the ARMORY's tab strip gets nine columns now, so a tab wears a SHORT name; the box under the Forge's
    own loadout still uses the full one (WEAPONS / weaponDisplayName). */
 const FORGE_TAB_NAME=Object.freeze({0:'MG',1:'SPREAD',2:'MISSILE',3:'LASER',4:'FLAME',5:'ORB',6:'MIST',7:'CHAIN',8:'BOLT'});
@@ -11389,11 +11554,10 @@ const DRONE_BEHAV = {
 
      tellMul stretches the tell. A mini is bigger and hits harder, so it warns for longer; that is
      the difficulty ramp's trade made in reverse, and it is what keeps a heavyweight readable. */
-  caldera:        {hz:0.50, amp:6,  bank:0.06, spin:0,     glowHz:1.8, thr:'volcanic', mount:'rear',
-                   atk:'ring', cd:1.9, n:8, spd:2.4, tellMul:1.35,
-                   cycle:[{atk:'strafe', n:3, spd:4.2},           // cinderwasp's question
-                          {atk:'lob',    n:3, spd:2.2},           // basaltbomber's
-                          {atk:'ring',   n:8, spd:2.4}]},         // magmaorb's
+  caldera:        {hz:0.50, amp:5,  bank:0.05, spin:0,     glowHz:2.2, thr:'volcanic', mount:'rear',
+                   atk:'caldera_napalm', cd:1.65, n:2, spd:2.85, tellMul:1.25,
+                   cycle:[{atk:'caldera_napalm', n:2, spd:2.85, spread:0.14},
+                          {atk:'caldera_napalm', n:2, spd:3.15, spread:0.24}]},
   frostbite:      {hz:0.42, amp:7,  bank:0.05, spin:0,     glowHz:1.5, thr:'ice', mount:'side',
                    atk:'burst', cd:2.0, n:5, spd:2.6, arc:1.5, tellMul:1.35,
                    cycle:[{atk:'lance', n:2, spd:6.0},            // sharddart's
@@ -11703,6 +11867,23 @@ function droneMove(e, D, dt){
       if(D.phase==='tell' || D.phase==='commit') e.vy += (0 - e.vy)*Math.min(1, dt*6);
       else e.vy += (0.85 - e.vy)*Math.min(1, dt*2);
       break;
+    /* CALDERA (Iron Maw) — holds upper arena cleanly, strafes smoothly, NEVER drifts off/vanishes! */
+    case 'caldera': {
+      const L = (typeof camLeftX==='function'?camLeftX():0) + 84;
+      const R = (typeof camRightX==='function'?camRightX():VW) - 84;
+      const cx = (L + R) * 0.5;
+      const targetY = PLAY.y + 148 + Math.sin(D.t * 1.15) * 26;
+      if(e.y < PLAY.y + 115){
+        e.vy += (1.85 - e.vy) * Math.min(1, dt * 4);
+        e.vx = 0;
+      } else {
+        const wantX = cx + Math.sin(D.t * 0.95 + D.ph) * Math.min(148, (R - L) * 0.36);
+        const dx = wantX - e.x, dy = targetY - e.y;
+        e.vx = clamp(dx * 0.045, -2.1, 2.1);
+        e.vy = clamp(dy * 0.045, -1.2, 1.2);
+        e.x = clamp(e.x + e.vx * 60 * dt, L, R);
+      }
+      break; }
     /* BASALTBOMBER — "can you read an arc?"
        Stays high and slow deliberately. It is the unit you have TIME to answer, sitting underneath
        the fast ones — the level needs something that punishes camping without demanding reflex. */
@@ -11939,6 +12120,26 @@ function droneFire(e){
   if(_s4Mini) _iceKind=(_atk==='burst')?'s4rail':((_atk==='lob')?'s4bomb':((_atk==='ring')?'s4rocket':'s4brass'));
   if(_C) D.cyc = ((D.cyc||0) + 1) % B.cycle.length;
   switch(_atk){
+    case 'caldera_napalm': {
+      // Iron Maw / Caldera dual animated molten napalm orbs fired from its measured left & right cannons!
+      const cw = e.w || 104, ch = e.h || 104;
+      const ports = [
+        {px: e.x - cw*0.27, py: e.y + (D.hover||0) + ch*0.21, off: -(_C?.spread || 0.14)},
+        {px: e.x + cw*0.26, py: e.y + (D.hover||0) + ch*0.21, off:  (_C?.spread || 0.14)},
+      ];
+      for(const pt of ports){
+        const a = _base + pt.off;
+        eBullets.push({
+          x: pt.px, y: pt.py,
+          vx: Math.cos(a)*B_spd*_sp, vy: Math.sin(a)*B_spd*_sp,
+          w: 22, h: 22, dmg: 1, t: 0, kind: 's2slag',
+          _mwKind: 'furyOrb', _lavaPhase: Math.random()*8,
+          _shootable: true, _energyOrdnance: true, hp: 3, _noArsenal: true,
+        });
+        if(typeof V31!=='undefined' && typeof v31Flash==='function') v31Flash(e, {x:pt.px, y:pt.py, angle:a}, 42);
+      }
+      if(Audio.SFX && Audio.SFX.magmaOrb) Audio.SFX.magmaOrb();
+      break; }
     case 'lance':                                   // one fast aimed shot
       for(let i=0;i<B_n;i++) push(Math.cos(_base)*B_spd, Math.sin(_base)*B_spd, 12);
       break;
@@ -12086,6 +12287,12 @@ function droneDraw(e){
       ctx.translate(e.x + sd*(w*0.42), yy);        // out at the flanks, mid height
       if(sd>0) ctx.scale(-1,1);                    // right side: mirror so the plume blows outward
       ctx.drawImage(ti, -tw*0.86, -th/2, tw, th);  // nozzle at the hull, plume trailing away
+    } else if(slug==='caldera'){
+      /* CALDERA (Iron Maw) measured twin rear thruster pods at x = +/-0.24*w, y = -0.37*h */
+      const th=h*0.30*dip*flick, tw=th*aspect;
+      ctx.translate(e.x + sd*(w*0.24), yy - h*0.37);
+      ctx.rotate(Math.PI/2);
+      ctx.drawImage(ti, -tw*0.92, -th/2, tw, th);
     } else {
       /* REAR MOUNT, CORRECTED (drop 0801as). Mike: "flip the thrusters vertically and move them to
          above the barrels on the lava guy not below the ship."
@@ -12127,6 +12334,37 @@ function droneDraw(e){
      once tight for the core itself, once soft and larger for the bloom around it. The hull stays
      exactly as painted. */
   const gl=droneGlow(slug), g=D.glow||0.7;
+  if(slug==='caldera' && e.flash<=0){
+    // Live 16-bit pixel glow for Caldera's molten octagonal core, side circular orbs, and twin cannons!
+    if(!droneDraw._calderaGlow && im && im.naturalWidth){
+      try{
+        const cv=document.createElement('canvas'); cv.width=im.naturalWidth; cv.height=im.naturalHeight;
+        const gx=cv.getContext('2d'); gx.drawImage(im,0,0);
+        const id=gx.getImageData(0,0,cv.width,cv.height), d=id.data;
+        for(let i=0;i<d.length;i+=4){
+          const a=d[i+3]; if(a<24){d[i+3]=0;continue;}
+          const r=d[i], gr=d[i+1], b=d[i+2];
+          const hot=(r>175 && r>gr*1.12 && r>b*1.9) || (r>215 && gr>140 && b<120);
+          if(hot){ d[i]=Math.min(255,r+40); d[i+1]=Math.min(255,gr+28); d[i+2]=Math.round(b*0.6); d[i+3]=a; }
+          else d[i+3]=0;
+        }
+        gx.putImageData(id,0,0);
+        droneDraw._calderaGlow=cv;
+      }catch(_e){}
+    }
+    const cg=droneDraw._calderaGlow;
+    if(cg){
+      const tellBoost = D.phase==='tell' ? (0.45 + 0.55*Math.abs(Math.sin(D.t*28)))*(D.tellK||0.5) : 0;
+      const pulse = clamp(0.32 + 0.48*(0.5 + 0.5*Math.sin(D.t*7.5 + D.ph)) + tellBoost, 0.25, 1.0);
+      ctx.globalCompositeOperation='lighter';
+      ctx.globalAlpha=pulse;
+      ctx.drawImage(cg, -w/2, -h/2, w, h);
+      if(tellBoost>0.15){
+        ctx.globalAlpha=clamp(tellBoost*0.85,0,0.85);
+        ctx.drawImage(cg, -w*0.52, -h*0.52, w*1.04, h*1.04);
+      }
+    }
+  }
   const ck='ndc_'+slug+'_'+D.fi;
   if(XART.rdy(ck)){
     const cm=XART.get(ck);
@@ -12491,7 +12729,7 @@ function spawnArsenalMini(slug){
   const W=(typeof worldWidth==='function')?worldWidth():VW;
   const e={type:slug, x:W/2, y:-M.size*0.8, vx:0, vy:0.9, w:M.size, h:M.size,
            hp:hp, maxhp:hp, fireCd:9, fireRate:9, t:0, pattern:'sine', amp:5, phase:0,
-           score:M.score, shoots:false, _amini:slug, _aminiName:M.name};
+           score:M.score, shoots:false, _amini:slug, _aminiName:M.name, _v31KeepOffscreen:slug==='caldera'};
   droneInit(e, slug);
   e._dr.ent = ENTRY_DUR;        // no entrance sweep: it arrives, it does not strafe past
   e._dr.entry = 0.9;            // a beat on screen before its first tell
@@ -13825,7 +14063,7 @@ function modularGroundTurretPlan(P,stageNum){
   if(![1,2,3,4,6,7,8].includes(stageNum)||!Array.isArray(P))return;
   const rank=diffKey==='furious'?2:diffKey==='hard'?1:diffKey==='normal'?0:-1;
   if(rank<0)return;
-  const count=rank===2?7:rank===1?4:2;
+  const count=stageNum===2?(rank===2?4:rank===1?3:2):(rank===2?7:rank===1?4:2);
   const roster={1:['mg','missile'],2:['missile','laser'],3:['laser','sonic'],
     4:['mg','missile','laser'],6:['mg','laser','sonic'],7:['mg','laser','sonic'],
     8:['missile','laser','sonic']}[stageNum];
@@ -13846,13 +14084,14 @@ function modularGroundTurretSpawn(stageNum,weapon,index){
   if(stageNum===1&&mapScroll<850)return null;
   const W=worldWidth(),left=camLeftX(),right=camRightX();
   let x=null,spawnY=-45;
+  const target=left+(index%2?.76:.24)*(right-left);
   if(stageNum===1){
     // Mount Stage 1 turrets directly on top of the far-left and far-right brown cliff plateaus.
     const side=index%2?1:-1;
     x=side>0?(W-38):46;
     spawnY=side>0?16:-84; // Left cliff turret 10px more north (-84), right cliff turret 30px more south (+16) onto flat plateau
   }else{
-    const target=left+(index%2?.76:.24)*(right-left),mapY=levelSrcY()+42;
+    const mapY=levelSrcY()+42;
     for(let d=0;d<=210;d+=14){
       for(const s of d?[1,-1]:[1]){const q=clamp(target+s*d,left+26,right-26);
         if(tankDrivable(q,mapY,false)){x=q;break;}}
@@ -14352,66 +14591,59 @@ function buildStagePlan(stageNum){
        hulls entering on separated lanes.  The large centre mark remains the existing miniboss
        gate (SUBBOSS[2]); its combat is intentionally untouched until the morning review. */
     add(2.0, ()=> encounterRipple([
-      {type:'ash',fx:.34},{type:'ash',fx:.66}
-    ],.24));
-    add(4.2, ()=> encounterRipple([
-      {type:'skim',x:offLeftX(42),y:VH*.12},{type:'skim',x:offRightX(42),y:VH*.22}
-    ],.42));
-    add(6.6, ()=> encounterRipple([
-      {type:'cinderwasp',fx:.24,ai:{kind:'curve',dir:1,slowY:VH*.24}},
-      {type:'cinderwasp',fx:.50,ai:{kind:'rush',slowY:VH*.32}},
-      {type:'cinderwasp',fx:.76,ai:{kind:'curve',dir:-1,slowY:VH*.40}}
-    ],.24));
-    add(9.4, ()=> encounterRipple([
-      {type:'lance',fx:.26},{type:'cinderwasp',fx:.50},{type:'lance',fx:.74}
-    ],.27));
-    add(12.0,()=> encounterRipple([
-      {type:'skim',fx:.34,ai:{kind:'rush',slowY:VH*.24}},
-      {type:'skim',fx:.66,ai:{kind:'rush',slowY:VH*.34}}
-    ],.30));
-    add(14.7,()=> encounterRipple([
-      {type:'basaltbomber',fx:.22,ai:{kind:'curve',dir:1,slowY:VH*.25}},
-      {type:'basaltbomber',fx:.50,ai:{kind:'charge',slowY:VH*.34,forkY:VH*.52}},
-      {type:'basaltbomber',fx:.78,ai:{kind:'curve',dir:-1,slowY:VH*.43}}
+      {type:'ash',fx:.32},{type:'ash',fx:.68}
     ],.28));
-    add(17.8,()=> encounterRipple([
-      {type:'cruc',fx:.27},{type:'lavasnake',fx:.73}
-    ],.36));
-    add(20.3,()=> encounterRipple([
-      {type:'lance',fx:.18},{type:'ash',fx:.39},{type:'ash',fx:.61},{type:'lance',fx:.82}
-    ],.22));
+    add(4.8, ()=> encounterRipple([
+      {type:'skim',x:offLeftX(42),y:VH*.14},{type:'skim',x:offRightX(42),y:VH*.26}
+    ],.45));
+    add(7.6, ()=> encounterRipple([
+      {type:'cinderwasp',fx:.22,ai:{kind:'curve',dir:1,slowY:VH*.24}},
+      {type:'cinderwasp',fx:.50,ai:{kind:'rush',slowY:VH*.32}},
+      {type:'cinderwasp',fx:.78,ai:{kind:'curve',dir:-1,slowY:VH*.40}}
+    ],.28));
+    add(10.8, ()=> encounterRipple([
+      {type:'lance',fx:.50},{type:'cinderwasp',fx:.22},{type:'cinderwasp',fx:.78}
+    ],.32));
+    add(14.2,()=> encounterRipple([
+      {type:'basaltbomber',fx:.26,ai:{kind:'curve',dir:1,slowY:VH*.25}},
+      {type:'basaltbomber',fx:.74,ai:{kind:'curve',dir:-1,slowY:VH*.36}}
+    ],.34));
+    add(17.2,()=> encounterRipple([
+      {type:'ac10firejet',fx:.50}
+    ],.38));
 
-    /* Existing centre miniboss gate lands here.  Leave a clean approach so its warning and entry
-       are not buried under a fresh wave; the director resumes after the encounter. */
-    add(24.2,()=> encounterRipple([
-      {type:'miner',fx:.24},{type:'lavamaw',fx:.50},{type:'miner',fx:.76}
-    ],.32));
-    add(27.2,()=> encounterRipple([
-      {type:'cinderwasp',fx:.18,ai:{kind:'diag',slowY:VH*.24}},
-      {type:'skim',fx:.50,ai:{kind:'loop',dir:1,slowY:VH*.28}},
-      {type:'cinderwasp',fx:.82,ai:{kind:'diag',slowY:VH*.36}}
-    ],.25));
-    add(30.5,()=> encounterRipple([
-      {type:'pod',fx:.28},{type:'carrier',fx:.50},{type:'pod',fx:.72}
-    ],.32));
-    add(34.0,()=> encounterRipple([
+    /* Existing centre miniboss gate (Inferno Reaver) lands around ~34% (t ~ 20.4s). Leave a clean
+       approach; post-miniboss leads into a calm recoup beat and the Giant Volcanic Carrier set-piece! */
+    add(23.6,()=> encounterRipple([
+      {type:'lavamaw',fx:.17},{type:'ash',fx:.36},{type:'ash',fx:.64}
+    ],.36));
+    add(26.8,()=> encounterRipple([
+      {type:'cinderwasp',fx:.22,ai:{kind:'diag',slowY:VH*.24}},
+      {type:'skim',x:offLeftX(42),y:VH*.20},
+      {type:'lavamaw',fx:.83}
+    ],.28));
+    /* Calm recoup window (27.5s..32.2s: no enemies) -> Giant Stage-6-scale Volcanic Carrier Harrier set-piece! */
+    const _s2HarrierWave=()=> encounterRipple([
+      {type:'carrier',fx:.50}
+    ],.10);
+    _s2HarrierWave._s2Harrier=true;
+    add(32.2, _s2HarrierWave);
+    add(35.8,()=> encounterRipple([
       {type:'skim',x:offLeftX(44),y:VH*.16},{type:'firejet1002',fx:.50},
       {type:'skim',x:offRightX(44),y:VH*.28}
-    ],.40));
-    /* Volcano crown: the eight marked positions arrive as two four-unit files, never one crowded
-       row.  Fast ash craft clear their own hitboxes before the second file reaches the screen. */
-    add(38.0,()=> encounterRipple([
-      {type:'ash',fx:.16},{type:'ash',fx:.38},{type:'ash',fx:.62},{type:'ash',fx:.84}
-    ],.23));
-    add(40.5,()=> encounterRipple([
-      {type:'cinderwasp',fx:.20,ai:{kind:'curve',dir:1,slowY:VH*.22}},
-      {type:'cinderwasp',fx:.42,ai:{kind:'rush',slowY:VH*.30}},
-      {type:'cinderwasp',fx:.64,ai:{kind:'rush',slowY:VH*.38}},
-      {type:'cinderwasp',fx:.82,ai:{kind:'curve',dir:-1,slowY:VH*.46}}
-    ],.23));
-    add(curStage.length-4, ()=> encounterRipple([
-      {type:'disc',fx:.24},{type:'cinderwasp',fx:.50},{type:'disc',fx:.76}
-    ],.30));
+    ],.42));
+    /* Volcano crown: agile ash/interceptor waves leading into the Solar Disc wheel vanguard. */
+    add(39.6,()=> encounterRipple([
+      {type:'ash',fx:.20},{type:'ash',fx:.42},{type:'ash',fx:.58},{type:'ash',fx:.80}
+    ],.26));
+    add(43.0,()=> encounterRipple([
+      {type:'ac10firejet',fx:.50},
+      {type:'cinderwasp',fx:.22,ai:{kind:'curve',dir:1,slowY:VH*.26}},
+      {type:'cinderwasp',fx:.78,ai:{kind:'curve',dir:-1,slowY:VH*.36}}
+    ],.28));
+    add(curStage.length-6.5, ()=> encounterRipple([
+      {type:'disc',fx:.28},{type:'disc',fx:.72}
+    ],.32));
     return _planSorted(P,stageNum);
   }
   if(stageNum===3){ // ICE STILL CAN'T SEE — 0830 all-cryo encounter-map director.
@@ -18566,12 +18798,14 @@ function magmaWardBarrierFrame(b){
 }
 function magmaWardBarrierDraw(b){
   const H=b&&b._mwBarrier;if(!H||typeof XART==='undefined')return;
+  const introSh=(b._furnace&&b._fz&&b._fz.phase==='intro')?clamp(b._fz.introShieldGauge||0,0,1):1;
+  if(introSh<=0.01)return;
   const cy=(b._drawY!=null?b._drawY:b.y),q=H.active?1:clamp(H.breakT/.72,0,1),k=magmaWardBarrierFrame(b);
   if(q>0&&k){const raw=XART.get(k),ratio=clamp(H.hp/Math.max(1,H.maxhp),0,1),
       col=H.hit>0?hitFlashColor(b,'#ffffff'):(ratio>.66?'#ff2f18':(ratio>.33?'#8b8b8b':'#ffffff')),
       im=(H.active&&typeof xartTint==='function'&&H.hit>0)?(xartTint(k,col,.96)||raw):raw,
-      base=(b._ship==='infernoreaver'?304:288),s=base+(H.hit>0?16:0)+(1-q)*34;
-    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(H.active?.72:.62*q)+(H.hit>0?.22:0);
+      base=(b._ship==='infernoreaver'?304:288),s=(base+(H.hit>0?16:0)+(1-q)*34)*(0.72+0.28*introSh);
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=((H.active?.72:.62*q)+(H.hit>0?.22:0))*introSh;
     ctx.drawImage(im,b.x-s/2,cy-s/2,s,s);ctx.restore();
   }
   if(H.active&&!b._fz){const bw=Math.min(150,b.w*.70),ratio=clamp(H.hp/Math.max(1,H.maxhp),0,1),y=cy-b.h*.56-10;
@@ -18798,6 +19032,11 @@ function _mwGlowSprite(k,s){
 }
 function magmaWardProjectileDraw(b){
   if(!b||!b._mwKind||typeof XART==='undefined')return false;
+  if(typeof av3MagmaOrbDraw==='function'&&XART.rdy('av3_reaver_magma_orb')){
+    const s=b._mwKind==='fireball'?64:b._mwKind==='furyOrb'?46:34;
+    if(b._lavaPhase==null)b._lavaPhase=Math.random()*8;
+    return av3MagmaOrbDraw(b.x,b.y,s,b.t||0,b._lavaPhase);
+  }
   if(b._mwKind==='furyOrb'){
     if(!XART.rdy('magma_orb_0918'))return false;
     const im=XART.get('magma_orb_0918'),d=48+Math.sin((b.t||0)*20)*2;
@@ -21316,12 +21555,14 @@ function fztFlashSprite(key,x,y,a,s,alpha,sx,sy,tint){
 }
 function furnaceInit(b){
   b._furnace=true; b.enter=false; b.fireCd=999; b.name=(SHIPBOSS[b._ship]&&SHIPBOSS[b._ship].name)||'FURNACE TYRANT';
+  if(typeof _s2BossSeq!=='undefined'&&_s2BossSeq){ _s2BossSeq.phase='boss'; _s2BossSeq.lavaSpd=ARENA_LAVA_SPD; }
   const W=(typeof worldWidth==='function')?worldWidth():VW;
   b.x=W/2;
   b._fz={phase:'intro', pt:0, t:0, attack:'assembly', at:0, idx:-1, serial:0, dir:1, a:0,
     arm:{left:{a:0,recoil:0,charge:0}, right:{a:0,recoil:0,charge:0}}, pools:{}, max:{}, hpSync:false,
     beams:[], tells:[], fx:[], charge:0, trans:0, shotBeat:-1, burstBeat:-1, startX:W/2, endX:W/2,
-    introY0:null, cues:{}, eye:{'-1':Math.PI*0, '1':0}, eyeLock:0, lanceX:W/2, ppx:null, pvx:0, pvy:0, ppy:null, flash:{},
+    introY0:null, introAlpha:0, introHpGauge:0, introShieldGauge:0, introHpBeat:-1, introShBeat:-1,
+    cues:{}, eye:{'-1':Math.PI*0, '1':0}, eyeLock:0, lanceX:W/2, ppx:null, pvx:0, pvy:0, ppy:null, flash:{},
     rollY:null,rollStartY:null,rollFrom:null,rollTo:null,rollLeg:-1,rollLive:false,furyRoll:null,eyeBeat:-1,eyeTargets:[],eyeOffsets:[],eyeSplitDir:1,eyeMuzzles:[]};
   try{ if(typeof XART!=='undefined') for(const k in BOFX.img) if(k.indexOf('fzt_')===0){ XART.rdy(k); if(XART._touch) XART._touch(k); } }catch(_fw){}
 }
@@ -21491,8 +21732,27 @@ function furnaceIntro(b,dt){
   if(t>=5.42) cue('rH',()=>fztSfx('furnaceChainReel'));
   if(t>=6.43) cue('lH',()=>{ fztSfx('furnaceArmLock'); shake=Math.max(shake||0,13); });
   if(t>=6.65) cue('ps',()=>{ fztSfx('furnacePowerSurge'); shake=Math.max(shake||0,11); });
+  // Smooth HUD Boss Health & Fire Shield bar fade-in and animated fill (never pops in already 100% full!)
+  F.introAlpha = t < 1.95 ? 0 : clamp((t - 1.95) / 0.65, 0, 1);
+  if(t < 2.65){
+    F.introHpGauge = 0;
+    F.introShieldGauge = 0;
+  }else if(t < 6.55){
+    const hpU = clamp((t - 2.65) / 3.90, 0, 1);
+    F.introHpGauge = hpU;
+    F.introShieldGauge = 0;
+    const beat = Math.min(11, Math.floor(hpU * 12));
+    if(beat > (F.introHpBeat ?? -1)){ F.introHpBeat = beat; if(typeof Audio!=='undefined'&&Audio.SFX&&Audio.SFX.blip) Audio.SFX.blip(); }
+  }else{
+    F.introHpGauge = 1;
+    const shU = clamp((t - 6.65) / 1.55, 0, 1);
+    F.introShieldGauge = shU;
+    const sBeat = Math.min(7, Math.floor(shU * 8));
+    if(sBeat > (F.introShBeat ?? -1)){ F.introShBeat = sBeat; if(typeof Audio!=='undefined'&&Audio.SFX&&Audio.SFX.blip) Audio.SFX.blip(); }
+    if(shU >= 1 && !F.cues.shDone){ F.cues.shDone = true; if(typeof Audio!=='undefined'&&Audio.SFX&&Audio.SFX.select) Audio.SFX.select(); }
+  }
   if(t>8.1) b.y=fztMix(fztPy(340), fztPy(240), fztSmooth((t-8.1)/1.1));
-  if(t>=9.2){ b.y=fztPy(240); furnaceEnter(b,'arms'); }
+  if(t>=9.2){ F.introAlpha=1; F.introHpGauge=1; F.introShieldGauge=1; b.y=fztPy(240); furnaceEnter(b,'arms'); }
 }
 function furnaceCannon(b,t,period,lockPose){
   const F=b._fz; if(F.pools.right<=0) return;
@@ -25163,7 +25423,7 @@ function spawnBoss(kind){
 }
 
 /* ===================== SUB-BOSS (mid-stage) ===================== */
-function spawnSubBoss(){ if(Audio.SFX&&Audio.SFX.enemyunit)Audio.SFX.enemyunit(); return spawnSubBoss__inner.apply(null,arguments); }
+function spawnSubBoss(){ if(Audio.SFX&&Audio.SFX.enemyunit)Audio.SFX.enemyunit(); const _out=spawnSubBoss__inner.apply(null,arguments); if(Audio.startMusic && run.stage===2 && window.BOFA && BOFA.music && BOFA.music.mini2 && !(Snd && Snd._curMus==='mini2')) Audio.startMusic('mini2'); return _out; }
 function spawnSubBoss__inner(kind){
   if(typeof DEAD_SUBBOSS!=='undefined' && DEAD_SUBBOSS[kind]){
     /* retired: clear the gate so the stage proceeds to its real boss instead of stalling */
@@ -26397,6 +26657,7 @@ function bossShieldFrac(b){
   const H=b._mwBarrier;
   // The detached Furnace head cannot rearm the discarded body shield.
   if(b._fz && b._fz.phase==='head' && (!H || !H.active)) return null;
+  if(b._furnace && b._fz && b._fz.phase==='intro' && H && H.maxhp>0) return clamp(b._fz.introShieldGauge||0,0,1);
   if(H && H.maxhp>0) return H.active ? clamp(H.hp/H.maxhp,0,1) : 0;
   const S=b._s4war && b._s4war.shield;
   if(S && S.nodes && S.nodes.length){
@@ -27544,7 +27805,8 @@ function iceBurst(x,y,n,lv,opt){
 /* RAIDEN-STYLE AUTO HOMING MISSILES — auto-fires alongside the primary weapon.
    Count + tracking scale with run.missileLevel (1..5). Pilot-colored art. */
 function autoFireMissiles(){
-  const lv=clamp(run.missileLevel||0,1,5); if(lv<=0) return;
+  // Homing Missiles weapon/auto-missile powerup disabled (players use Retina lock-on missiles).
+  return;
   const n = lv;                                   // 1 missile at L1 up to 5 at L5
   const dmg = 3 + Math.floor(lv/2);
   const turn = 0.14 + lv*0.012;                   // higher level = tighter tracking
@@ -29697,8 +29959,8 @@ function pShoot(){
     player._mgMuzT=0.07; player._mgMuzLv=Math.max(1,Math.min(8,lv));
     Audio.SFX.spread();
     }
-  } else if(w===2){ // MISSILE — salvo of homing missiles (real pilot-colored missile art, Raiden-style tracking)
-    const n = 1+Math.floor((lv+1)/2)+(forgeActiveTier(2)>=3?1:0);
+  } else if(w===2){ // Homing Missiles weapon disabled -> fall back cleanly to Machine Gun
+    run.weapon=0; return pShoot();
     // The III missile form adds a separate warhead to each volley.
     const dmg = 3 + Math.floor(lv/2);
     const turn = 0.13 + lv*0.012;
@@ -30213,7 +30475,7 @@ function dropPowerup(x,y,forceKind,noInfuse){
    Laser Mist joins ordinary ground-weapon RNG only after a real Stage-9 boss kill. Space crates
    remain the three Gravity Mode systems, so the reward cannot replace them. */
 function crateWeaponPool(unfiltered){
-  const _pool=[0,1,2,3,4,5];
+  const _pool=[0,1,3,4,5]; // Homing Missiles (slot 2) disabled as weapon & powerup drop
   const _space=(typeof spaceWeaponsActive==='function'&&spaceWeaponsActive());
   if(typeof laserMistIsUnlocked==='function'&&laserMistIsUnlocked()&&!_space)_pool.push(6);
   if(typeof chaingunIsUnlocked==='function'&&chaingunIsUnlocked()&&!_space&&!(typeof colePilot==='function'&&colePilot()))_pool.push(7);
@@ -30501,11 +30763,8 @@ function applyPowerup(p){
         if(Audio.SFX&&Audio.SFX.hit)Audio.SFX.hit();break;
       }
       if(typeof polishRememberWeapon==='function')polishRememberWeapon(_wt);
-      if(_wt===2){ // MISSILES is no longer a swappable weapon -> level up the auto-missiles instead
-        run.missileLevel=clamp((run.missileLevel||0)+1,0,5);
-        achievementWeaponMax(2,run.missileLevel);
-        if(typeof arcadeBanner==='function') arcadeBanner('LVL '+run.missileLevel+' MISSILES');
-        Audio.SFX.weapon(); break;
+      if(_wt===2){ // Homing Missiles weapon/powerup disabled -> fall back cleanly to Machine Gun upgrade
+        _wt=0;
       }
       // First time acquiring this weapon (level 0/undefined) -> level 1. Otherwise level up.
       const _cur=(run.wlevels[_wt]|0);
@@ -34371,7 +34630,7 @@ function beginStage(num){
   if(run){ run._stageCombos=[]; run._stageElements=[]; run._forgeShown=false; }
   if(typeof bombReset==='function') bombReset();   /* a fuse never carries into the next stage (0917c) */
   efxBursts=[]; geysers=[];                         /* nor a burst or a geyser (0918) */
-  s2Vents=[]; fireDebris=[]; zoneCols=[]; s2VentT=S2VENT.first; _arenaDimLv=0;   /* nor a vent, debris or zone column (0918b) */   /* and the powers-gained page starts empty (0917b) */
+  s2Vents=[]; fireDebris=[]; zoneCols=[]; s2VentT=S2VENT.first; _arenaDimLv=0; _s2BgDarkLv=0;   /* nor a vent, debris or zone column (0918b) */   /* and the powers-gained page starts empty (0917b) */
   stylish=null;
   stageStats={kills:0,shots:0,hits:0,livesStart:run.lives,scoreStart:run.score,spawned:0,deaths:0,missiles:0,scoreMax:0,
               dmgDealt:0,dmgTaken:0, mslHits:0, spShots:0, spHits:0, spDmg:0, pickups:0, pickupsSeen:0, wpn:{},
@@ -34434,6 +34693,7 @@ function beginStage(num){
   if(specialActive('freezer')){ timeScale=1; try{ if(Snd&&Snd.cur) Snd.cur.playbackRate=1; }catch(e){} }
   special=null; retina.target=null; timeScale=1; zaps.length=0; missileRush=null; clearPilotFX();
   warnT=0; warnKind=null; bossWarned=false; _sc1=false; _sc2=false; _mc1=false; _mc2=false;
+  _s2BossSeq=null; if(typeof drawLevelMaster==='function'){ drawLevelMaster._l2Slide=0; drawLevelMaster._l2Join=0; }
   waveIdx=0; _s1GroundHold=false; _adaptiveSpawnT=6.5; _adaptiveSpawnSeq=0;
   stagePlan=buildStagePlan(num);
   /* SORT AT THE ONE PLACE THE PLAN IS BUILT (drop 0801jx). The dispatcher walks
@@ -34981,7 +35241,7 @@ function updatePlay(dt){
   updateMissileRush(dt);
   for(const ni of nukeImpacts) ni.t+=dt;
   if(nukeImpacts.length) nukeImpacts=nukeImpacts.filter(ni=>ni.t<ni.dur);
-  if(!(run.stage===6&&s6OpeningActive())&&!(typeof carrierAssaultHold111==='function'&&carrierAssaultHold111()))stageTimer+=dt;
+  if(!(run.stage===6&&s6OpeningActive())&&!(typeof carrierAssaultHold111==='function'&&carrierAssaultHold111())&&!(typeof v31CarrierActive==='function'&&v31CarrierActive()))stageTimer+=dt;
   if(!player.dead){
     run._lifeCombatT=(run._lifeCombatT||0)+dt*timeScale;
     run._lifeThreat=Math.max(run._lifeThreat||0,(typeof playerArsenalScore==='function'?playerArsenalScore():0));
@@ -35190,14 +35450,10 @@ function updatePlay(dt){
       else cd = _weaponCadence();
       player.fireCd=(cd!=null?cd:0.2)*(specialActive('maverick')||specialActive('yuri')?1:(1-(PILOTMOD?PILOTMOD.fire:0))); pShoot();
     }
-    // ---- RAIDEN-STYLE AUTO HOMING MISSILES ---- fire alongside the primary ONLY while firing
+    // Homing Missiles auto-fire disabled on ground stages (players use manual Retina lock-on missiles).
     if(spaceWeaponsActive())spaceVolleyAutoTick(dt,firing);
     else{
-      run._mslCd=(run._mslCd||0)-dt;
-      if(firing && (run.missileLevel||0)>0 && run._mslCd<=0 && !player.dead && !specialActive('cole') && !specialActive('falva')){
-        autoFireMissiles();
-        run._mslCd=({1:0.9,2:0.75,3:0.6,4:0.5,5:0.42})[clamp(run.missileLevel,1,5)]||0.7;
-      }
+      run.missileLevel=0;
     }
     retinaScanHeldFire();
     if(Input.tapSeat(_seat,'bomb')&&!retina._autoMissileFired){
@@ -35271,7 +35527,7 @@ function updatePlay(dt){
      wall — ground units spawning from the top would be driving out of solid concrete. The spawn
      director is already gated on !bossActive; this makes the intent explicit and covers the
      boss-defeated tail as well. */
-  if(!bossActive && !bossDefeated && !(run.stage===6&&s6OpeningActive()) && !(typeof carrierAssaultHold111==='function'&&carrierAssaultHold111())){
+  if(!bossActive && !bossDefeated && !(run.stage===6&&s6OpeningActive()) && !(typeof carrierAssaultHold111==='function'&&carrierAssaultHold111()) && !(typeof v31CarrierActive==='function'&&v31CarrierActive())){
     if(run.stage===6&&s6Wing&&((s6Wing.choice&&!s6Wing.route)||s6Wing.fake))stageTimer=Math.min(stageTimer,curStage.length-.25);
     // density guard: cap on-screen enemies AND require a short gap between waves so the player
     // always has a lane to maneuver — never an unavoidable wall.
@@ -35436,21 +35692,30 @@ function updatePlay(dt){
       lifeUpRolled=true;
       if(chance(lifeDropChance(.02))){ dropPowerup(rnd(camLeftX()+40,camRightX()-40), -10, 'life'); }
     }
+    // Stage 2 Lava Harrier Set-Piece Gate: freeze final boss progression until the Harrier encounter is defeated!
+    if(run.stage===2 && typeof v31CarrierActive==='function' && v31CarrierActive()){ stageTimer-=dt; }
+    // Stage 2 Boss Approach Sequence: first boss parts fly past us at normal speed,
+    // ONLY AFTER they pass do we slowly speed up over the caldera and trigger the boss warning!
+    if(run.stage===2 && _s2BossSeq && !bossDefeated){ s2BossSeqTick(dt); }
     // trigger boss (via WARNING)
-    if(!globalThis.BOF_REGULAR_WAVE_REVIEW && !bossWarned && stageTimer>=curStage.length && !(typeof carrierAssaultPending111==='function'&&carrierAssaultPending111()) && (run.stage!==1||typeof damAssaultReady1002!=='function'||damAssaultReady1002()) && enemies.length<=7 && (run.stage!==6||!s6Wing||s6Wing.route&&(s6Wing.routeFightT||0)>=32) && (run.stage!==7||mapScroll>=(typeof s7mEndScroll==='function'?s7mEndScroll():levelScrollRange()-610)-8)){
-      bossWarned=true; warnT=2.4; warnKind='boss';
-      /* the new klaxon, with bossAlarm behind it. 2.60s TAME gate - a warning that can retrigger
-         is not a warning. */
-      (Audio.SFX.alertBossIncoming||Audio.SFX.bossAlarm)(); shake=Math.max(shake,4);
-      story=null;_bossCard=null;
-      /* Clear anything still driving down at the dam. On stage 1 the level halts at the wall, so a
-         tank that spawned a moment earlier would keep rolling out of the concrete. */
-      if(run.stage===1){
-        for(const e of enemies){
-          if(e.dead) continue;
-          if(e.pattern==='ground'||e.pattern==='tankpatrol'||e.type==='tank'||e.type==='htank'||e.type==='roadtank'){
-            if(typeof unitDeathFX==='function') unitDeathFX(e,null,'red');
-            e.dead=true;
+    if(!globalThis.BOF_REGULAR_WAVE_REVIEW && !bossWarned && stageTimer>=curStage.length && !(run.stage===2&&typeof v31CarrierActive==='function'&&v31CarrierActive()) && !(typeof carrierAssaultPending111==='function'&&carrierAssaultPending111()) && (run.stage!==1||typeof damAssaultReady1002!=='function'||damAssaultReady1002()) && enemies.length<=7 && (run.stage!==6||!s6Wing||s6Wing.route&&(s6Wing.routeFightT||0)>=32) && (run.stage!==7||mapScroll>=(typeof s7mEndScroll==='function'?s7mEndScroll():levelScrollRange()-610)-8)){
+      if(run.stage===2){
+        if(!_s2BossSeq) s2BossSeqStart();
+      } else {
+        bossWarned=true; warnT=2.4; warnKind='boss';
+        /* the new klaxon, with bossAlarm behind it. 2.60s TAME gate - a warning that can retrigger
+           is not a warning. */
+        (Audio.SFX.alertBossIncoming||Audio.SFX.bossAlarm)(); shake=Math.max(shake,4);
+        story=null;_bossCard=null;
+        /* Clear anything still driving down at the dam. On stage 1 the level halts at the wall, so a
+           tank that spawned a moment earlier would keep rolling out of the concrete. */
+        if(run.stage===1){
+          for(const e of enemies){
+            if(e.dead) continue;
+            if(e.pattern==='ground'||e.pattern==='tankpatrol'||e.type==='tank'||e.type==='htank'||e.type==='roadtank'){
+              if(typeof unitDeathFX==='function') unitDeathFX(e,null,'red');
+              e.dead=true;
+            }
           }
         }
       }
@@ -36186,7 +36451,7 @@ function updatePlay(dt){
     if(e.hp<=0 && !e.dead){ killEnemy(e); }
     // off-screen cull — but racers legitimately spawn below the screen and fly UP, so don't cull
     // one while it's still entering (flyin) or has never yet come on-screen.
-    const _racerEntering = _sideSkimmer || (!!e._gf113&&!e._gf113.released&&e._gf113.phase!=='exit') || (e.pattern==='racer' && (e._phase==null || e._phase==='cross' || e._phase==='curl' || e._phase==='dive'))
+    const _racerEntering = !!e._v31KeepOffscreen || _sideSkimmer || (!!e._gf113&&!e._gf113.released&&e._gf113.phase!=='exit') || (e.pattern==='racer' && (e._phase==null || e._phase==='cross' || e._phase==='curl' || e._phase==='dive'))
       || (e.pattern==='sideswirl' && e._phase!=='dive')
       || (e.pattern==='jetflyby' && e._phase!=='exit')
       || (e._s8mega==='s8spread' && ((e._side>0&&e.x<0)||
@@ -36933,15 +37198,16 @@ function updatePlay(dt){
       const _solid = _inBox ? ((typeof subBossSolidAt==='function') ? subBossSolidAt(b.x,b.y) : null) : false;
       if(_inBox && (_solid===null || _solid===true)){
         const _rawSd=(b._bossDmg!=null)?b._bossDmg:b.dmg;
+        const _rvShielded=!!(subBoss._av3Reaver&&typeof av3CoreLocked==='function'&&av3CoreLocked(subBoss)&&typeof av3IsCenter==='function'&&typeof av3ReaverAt==='function'&&av3IsCenter(av3ReaverAt(subBoss,b.x,b.y)));
         if(pierce){ b._bt=(b._bt||0)-dt; if(b._bt<=0){
           const _sd=helixEncounterDamage(b,subBoss,_rawSd);
-          if(_sd>0){hitSubBoss(_sd, b.x, b.y);if(b.kind==='sonic')sonicImpact(b.x,b.y,b._p);else if(typeof wc1031Handles!=='function'||!wc1031Handles(b))explode(b.x,b.y,6,'red');
+          if(_sd>0){hitSubBoss(_sd, b.x, b.y);if(!_rvShielded){if(b.kind==='sonic')sonicImpact(b.x,b.y,b._p);else if(typeof wc1031Handles!=='function'||!wc1031Handles(b))explode(b.x,b.y,6,'red');}
             if(b.kind==='mavlaser'&&!b._burstVolley)b.dead=true; }
           b._bt=0.10;
         } }
         else {
           const _sd=helixEncounterDamage(b,subBoss,_rawSd);
-          if(_sd>0){hitSubBoss(_sd, b.x, b.y);if(b.kind==='nade') nadeBlast(b);else if(typeof wc1031Handles!=='function'||!wc1031Handles(b))explode(b.x,b.y,8,'red');b.dead=true;}
+          if(_sd>0){hitSubBoss(_sd, b.x, b.y);if(!_rvShielded){if(b.kind==='nade') nadeBlast(b);else if(typeof wc1031Handles!=='function'||!wc1031Handles(b))explode(b.x,b.y,8,'red');}b.dead=true;}
         }
       }
     }
@@ -37944,11 +38210,11 @@ function playerHit(source){
   run.spaceWeapon=0;run.spaceLevels=[0,1,1];run.spaceAkimbo=0;run._spaceVolleyCd=0;
   if(run._groundLoadout){
     run._groundLoadout.wlevel=1;run._groundLoadout.wlevels=WEAPONS.map(()=>1);
-    run._groundLoadout.missileLevel=1;
+    run._groundLoadout.missileLevel=0;
   }
   if(typeof spaceShadowCancel==='function')spaceShadowCancel();
   run.speed=0; run.speedLevel=0; run.speedT=0;
-  run.missileLevel=1;   // every weapon system, including passive auto-missiles, returns to level 1
+  run.missileLevel=0;   // Homing Missiles weapon/auto-missile powerup disabled
   // lose the active special on death (Maverick venom, Yuri chain, etc.)
   if(special){ if(typeof endSpecial==='function') endSpecial(); special=null; }
   /* AND THE LOANED WEAPONS (drop 0810f). Mike: "needs to goes away after 15 seconds or when she
@@ -41750,6 +42016,7 @@ function drawBG(dt){
   const rivalStage=typeof Rival24!=='undefined'&&Rival24.arenaStage();
   if(rivalStage){const saved=run.stage;try{run.stage=rivalStage;_drawBGCore(dt);}finally{run.stage=saved;}return;}
   _drawBGCore(dt);stageSceneryDraw(dt);
+  if(typeof s2BgDarkenDraw==='function') s2BgDarkenDraw(dt);
 }
 function _drawBGCore(dt){
   // stage 1 places its tanks and boats off this mask, and the master path below RETURNS —
@@ -74727,6 +74994,7 @@ function drawWorld(dt){
   if(typeof late27Draw==='function')late27Draw(false);
   if(typeof s7mWarnings==='function')s7mWarnings(false);
   if(typeof tb28Draw==='function')tb28Draw(false);
+  if(typeof s2BossSeqDraw==='function') s2BossSeqDraw();
   if(boss) drawBoss();
   if(boss && boss._morphT!=null && typeof vileMorphDraw==='function') vileMorphDraw(boss);
   if(subBoss){drawSubBoss();encounterDamageOverlay(subBoss,true);}
@@ -74826,6 +75094,7 @@ function drawWorld(dt){
   drawSpaceArmoryHelpers();
   overlordIntroOverflightDraw();
   stage4OverflightDraw();
+  if(run.stage===2 && typeof v31DrawOverflight==='function') v31DrawOverflight();
   if(run.stage===5 && typeof s5RunForegroundDraw==='function') s5RunForegroundDraw();
   if(typeof lzMountDraw==='function') lzMountDraw();  // pack: "above ship body"
   /* Juggernaut's charge aura and his wrecking balls ride OVER the hull, with the rest of the
@@ -79068,7 +79337,9 @@ function s2VentTick(dt){
       if(typeof shake!=='undefined') shake=Math.max(shake,6); } }
   s2Vents=s2Vents.filter(function(v){ return v.t<(v.warn||S2VENT.warn)+0.05; });
   const on=run && run.stage===2 && (!bossActive||(s2FurnaceHazardWindow()&&!(wfx&&wfx.fseq))) && player && !player.dead
-           && !(typeof spaceWeaponsActive==='function'&&spaceWeaponsActive());
+           && !(typeof spaceWeaponsActive==='function'&&spaceWeaponsActive())
+           && !(typeof _s2BossSeq!=='undefined'&&_s2BossSeq)
+           && !(typeof stageTimer==='number'&&stageTimer>=27.2&&stageTimer<=32.6);
   if(!on) return;
   s2VentT-=dt; if(s2VentT>0) return;
   s2VentT=rnd(S2VENT.gap[0],S2VENT.gap[1])*s2VentDiff();

@@ -1,7 +1,7 @@
 'use strict';
 /* October 23 player-review corrections. Part pools are real damage budgets;
    projectile collision, held beams and Retina use the same exposed geometry. */
-const ER23={events:[],base:{intercept:enemyOrdnanceCanIntercept,reaverInit:er26Init,
+const ER23={events:[],base:{intercept:enemyOrdnanceCanIntercept,element:typeof enemyOrdnanceElement==='function'?enemyOrdnanceElement:null,reaverInit:er26Init,
  reaverHit:av3ReaverHit,reaverAt:av3ReaverAt,at:mr27At,bomberAt:siegeBomberAt,
  coreAt:stage4CoreTurretAt,shieldAt:stage4ShieldNodeAt,coreTarget:stage4CoreTurretTarget,
  throwReflect:hammerThrowReflect,throwTick:hammerBoomerangTick,targetable:hammerWeaponTargetable,
@@ -28,40 +28,57 @@ hitBoss=function(dmg){const b=boss;
 };
 function er23Log(event,data={}){ER23.events.push({event,t:efxClock,...data});if(ER23.events.length>400)ER23.events.shift();}
 function er23Sonic(q){return !!q&&(q.kind==='sg10pressure'||q.kind==='rzbSonic'||q._ovSonicWave);}
-enemyOrdnanceCanIntercept=function(q){return !er23Sonic(q)&&ER23.base.intercept.apply(this,arguments);};
+function er23ReaverProof(q){return !!q&&(q._reaverNoShoot||(q._er26Source==='magmaward'&&!q._isPhysicalMissile&&(q._er26Art==='fire'||q.kind==='magma'||q._lavaShrapnel)));}
+enemyOrdnanceCanIntercept=function(q){return !er23Sonic(q)&&!er23ReaverProof(q)&&ER23.base.intercept.apply(this,arguments);};
+if(typeof enemyOrdnanceElement==='function'&&ER23.base.element){enemyOrdnanceElement=function(q){return er23ReaverProof(q)?null:ER23.base.element.apply(this,arguments);};}
 
 function er23ReaverBudget(b){const M=b?._av3Reaver;if(!M||M.er23Budget===b.maxhp)return;const prior=M.er23Budget;M.er23Budget=b.maxhp;
- const ratios=Object.fromEntries(M.parts.map(p=>[p.id,prior?Math.max(0,p.hp)/p.maxhp:1]));
- const weights={core:.34,wingL:.12,wingR:.12,gunL:.15,gunR:.15,nose:.12};let assigned=0;
- for(const p of M.parts){p.hp=p.maxhp=p.id==='core'?b.maxhp:Math.floor(b.maxhp*weights[p.id]);if(p.id!=='core')assigned+=p.hp;}
+ const ratios=Object.fromEntries(M.parts.map(p=>[p.id,prior?Math.max(0,p.hp)/Math.max(1,p.maxhp):1]));
+ // Center assembly (core + nose) is shielded until ALL 4 outer modular pieces (wings + machine guns) are destroyed.
+ const weights={core:.34,wingL:.15,wingR:.15,gunL:.18,gunR:.18,nose:0};let assigned=0;
+ for(const p of M.parts){
+  if(p.id==='nose'){p.hp=p.maxhp=1;continue;}
+  p.hp=p.maxhp=p.id==='core'?b.maxhp:Math.floor(b.maxhp*weights[p.id]);
+  if(p.id!=='core')assigned+=p.hp;
+ }
  const core=av3Part(b,'core');core.hp=core.maxhp=b.maxhp-assigned;
- for(const p of M.parts)p.hp=p.maxhp*ratios[p.id];b.hp=M.parts.reduce((n,p)=>n+p.hp,0);
+ for(const p of M.parts)if(p.id!=='nose')p.hp=p.maxhp*ratios[p.id];
+ b.hp=M.parts.reduce((n,p)=>n+(p.id==='nose'?0:Math.max(0,p.hp)),0);
  er23Log('reaver-budget',{total:b.maxhp,parts:M.parts.map(p=>({id:p.id,hp:p.hp}))});
 }
 er26Init=function(b){const r=ER23.base.reaverInit.apply(this,arguments);er23ReaverBudget(b);return r;};
-av3ReaverAt=function(b,x,y){const id=ER23.base.reaverAt.apply(this,arguments);if(id!=='core')return id;
+av3ReaverAt=function(b,x,y){const id=ER23.base.reaverAt.apply(this,arguments);if(!av3IsCenter(id))return id;
  // Open firing corridors to the wings and guns instead of consuming shots on
  // the protected central plate below their actual pixels.
- for(const p of b._av3Reaver.parts)if(p.id!=='core'&&!p.dead){const q=av3PartPoint(b,p),shape=av3PartPose(b,p);
+ for(const p of b._av3Reaver.parts)if(!av3IsCenter(p.id)&&!p.dead){const q=av3PartPoint(b,p),shape=av3PartPose(b,p);
   if(Math.abs(x-q.x)<Math.max(9,shape.w*.28)&&y>q.y)return null;}
  return id;
 };
 av3ReaverHit=function(b,dmg,x,y,part){
  if(!b?._av3Reaver)return ER23.base.reaverHit.apply(this,arguments);
- er23ReaverBudget(b);if(b.dead||b.enter||b._noHit||!(dmg>0))return;
- const id=part||(Number.isFinite(x)&&Number.isFinite(y)?av3ReaverAt(b,x,y):'core'),p=av3Part(b,id);if(!p||p.dead)return;
- if(id==='core'&&b._av3Reaver.parts.some(q=>q.id!=='core'&&!q.dead)){p.flash=.12;weaponHitSfx('shield');return;}
+ er23ReaverBudget(b);if(b.dead||b.enter||b._noHit||!(dmg>0))return false;
+ const id=part||(Number.isFinite(x)&&Number.isFinite(y)?av3ReaverAt(b,x,y):'core'),p=av3Part(b,id);if(!p||p.dead)return false;
+ // Center assembly (core + nose) CANNOT take damage or flash white until ALL 4 outer modular pieces are destroyed!
+ if(av3IsCenter(id)&&av3CoreLocked(b)){
+  const cp=av3Part(b,'core');if(cp)cp.armorPing=.26;
+  p.armorPing=.26;
+  if(typeof spark==='function')spark(Number.isFinite(x)?x:b.x,Number.isFinite(y)?y:b.y,'#66f0ff',4);
+  if(typeof av3Sound==='function')av3Sound('impact_energy',.52,.14);
+  weaponHitSfx('shield');
+  return false;
+ }
  const actual=Math.min(dmg,p.hp),oldHP=b.hp;
  // The native hit owner retains elemental damage, sounds, reward and death.
  AV3_R.hit.call(this,actual,x,y);const dealt=Math.min(p.hp,Math.max(0,oldHP-b.hp));
  p.hp-=dealt;p.flash=.16;if(p.hp<=0)av3Break(b,p);
- b.hp=b._av3Reaver.parts.reduce((n,q)=>n+Math.max(0,q.hp),0);
+ b.hp=b._av3Reaver.parts.reduce((n,q)=>n+(q.id==='nose'?0:Math.max(0,q.hp)),0);
  if(dealt>0)av3Sound('impact_metal',.75,.10);
+ return dealt>0;
 };
 ER23.base.reaverTargets=retinaBossTargets;
 retinaBossTargets=function(b){if(!b?._av3Reaver)return ER23.base.reaverTargets.apply(this,arguments);if(b.dead||b.enter||b._noHit)return [];
- er23ReaverBudget(b);const attached=b._av3Reaver.parts.some(p=>p.id!=='core'&&!p.dead);
- return b._av3Reaver.parts.filter(p=>!p.dead&&(!attached||p.id!=='core')).map(p=>{const q=av3PartPose(b,p);return retinaDynamicPiece(b,'reaver-'+p.id,p.id,()=>({...av3PartPoint(b,p),hp:p.hp,dead:b.dead||p.dead}),d=>{const at=av3PartPoint(b,p);av3ReaverHit(b,d,at.x,at.y,p.id);},q.w*.75,q.h*.8);});
+ er23ReaverBudget(b);const locked=av3CoreLocked(b);
+ return b._av3Reaver.parts.filter(p=>!p.dead&&!(locked?av3IsCenter(p.id):p.id==='nose')).map(p=>{const q=av3PartPose(b,p);return retinaDynamicPiece(b,'reaver-'+p.id,p.id,()=>({...av3PartPoint(b,p),hp:p.hp,dead:b.dead||p.dead}),d=>{const at=av3PartPoint(b,p);av3ReaverHit(b,d,at.x,at.y,p.id);},q.w*.75,q.h*.8);});
 };
 
 function er23ModuleLane(b,x,y){

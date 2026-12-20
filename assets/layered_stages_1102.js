@@ -7,7 +7,7 @@ const LS112={base:{cfg:_levelCfg,master:drawLevelMaster,begin:beginStage,load:st
  falls:drawLiquidFalls,signs:drawRoadSigns,clean:stage7CleanTerrain,sewer:fr28SewerMaster,
  loop6:bg6LoopDraw,realmLoop:fr27LoopTerrain,objects6:l6ObjsDraw,objects8:l8ObjsDraw,xdraw:stageXArenaDraw,xready:stageXArenaReady,
  highwayDirector:hm17Director,shoulder:hm17Shoulder,transition6:stage6TransitionBackgroundDraw},
- arrays:new Map(),masks:new Map(),draws:{},clock:{},stage:0,roadTravel:0,chaseTravel:0,xTravel:0,last:null};
+ arrays:new Map(),masks:new Map(),draws:{},clock:{},stage:0,roadTravel:0,chaseTravel:0,xTravel:0,lavaScroll:0,lavaLastT:null,last:null};
 for(const a of Object.values(LS112_ART.levels))XART._src[a.key]=a.path;
 for(const a of Object.values(LS112_ART.banks))XART._src[a.key]=a.path;
 for(const a of [LS112_ART.highway,LS112_ART.sewerExit])XART._src[a.key]=a.path;
@@ -18,7 +18,7 @@ function ls112Keys(n){const a=LS112_ART.levels[String(n)];if(!a)return[];const b
 function ls112Warm(n){for(const k of ls112Keys(n))XART.rdy(k);}
 stageLoadBegin=function(n,keys){if(ls112Live(n))keys=[...(keys||[]),...ls112Keys(n)];return LS112.base.load.call(this,n,keys);};
 warmStage=function(n){if(ls112Live(n))ls112Warm(n);return LS112.base.warm.apply(this,arguments);};
-beginStage=function(n){const result=LS112.base.begin.apply(this,arguments);LS112.stage=n;LS112.roadTravel=LS112.chaseTravel=LS112.xTravel=0;LS112.clock={};LS112.last=null;
+beginStage=function(n){const result=LS112.base.begin.apply(this,arguments);LS112.stage=n;LS112.roadTravel=LS112.chaseTravel=LS112.xTravel=0;LS112.lavaScroll=0;LS112.lavaLastT=null;LS112.clock={};LS112.last=null;
  if(ls112Live(n)){ls112Warm(n);_tankMask=null;_tankMaskKey=null;_groundSrcPrev=null;_groundDy=0;delete _wwCache[n];}return result;};
 _levelCfg=function(stage=run.stage){const cfg=LS112.base.cfg.apply(this,arguments);if(!cfg||!ls112Live(stage))return cfg;const a=LS112_ART.levels[String(stage)];
  return{...cfg,master:a.key,plateW:a.w,h:a.h,scrollLen:a.nativeRange,liquid:a.material?'ls112:'+a.material:null,tile:1,fps:8,
@@ -27,8 +27,16 @@ function ls112Frame(a,frame,x,y){if(!XART.rdy(a.key))return false;const f=((Math
  ctx.drawImage(XART.get(a.key),f%a.cols*a.w,Math.floor(f/a.cols)*a.h,a.w,a.h,Math.round(x),Math.round(y),a.w,a.h);return true;}
 function ls112Bed(name,width=worldWidth(),top=viewTopY(),height=viewH()){
  const a=LS112_ART.materials[name];if(!a||!XART.rdy(a.key))return false;
- const t=Math.max(0,efxClock),f=Math.floor(t*a.fps)%a.frames,x0=Math.floor((camLeftX()*.68)%a.w)-a.w,
-  y0=Math.floor(top+(t*(name==='space'?5:12))%a.h)-a.h;
+ const t=Math.max(0,efxClock),f=Math.floor(t*a.fps)%a.frames,x0=Math.floor((camLeftX()*.68)%a.w)-a.w;
+ let travel=t*(name==='space'?5:12);
+ if(name==='lava'&&run&&run.stage===2){
+  const dtBed=LS112.lavaLastT==null?0:clamp(t-LS112.lavaLastT,0,0.1);
+  LS112.lavaLastT=t;
+  const spd=(typeof _s2BossSeq!=='undefined'&&_s2BossSeq)?(_s2BossSeq.lavaSpd||12):((bossActive&&boss&&!boss.dead)||_arenaHold?(typeof ARENA_LAVA_SPD==='number'?ARENA_LAVA_SPD:150):12);
+  LS112.lavaScroll=(LS112.lavaScroll||0)+dtBed*spd;
+  travel=LS112.lavaScroll;
+ }
+ const y0=Math.floor(top+((travel%a.h)+a.h)%a.h)-a.h;
  for(let y=y0;y<top+height;y+=a.h)for(let x=x0;x<width;x+=a.w)ls112Frame(a,f,x,y);
  LS112.clock.bed={name,time:t,frame:f,x:x0,y:y0};ls112Count('bed-'+name);return true;
 }

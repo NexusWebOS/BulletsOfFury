@@ -170,7 +170,7 @@ razorbackNext=function(b){if(b===subBoss&&b._rzb.state!=='arrival'&&!b._rzb.wave
  }return BH25.base.rzbNext.apply(this,arguments);};
 razorbackUpdate=function(b,dt){b._bh25Dt=dt;return BH25.base.rzbTick.apply(this,arguments);};
 razorbackCombat=function(b){if(b._bh25)return bh25Tick(b,b._bh25Dt||1/60);return BH25.base.rzbCombat.apply(this,arguments);};
-er26Next=function(b){const kind=b===subBoss?({magmaward:'reaver',frostcruiser:'frost',olivewarden:'olive'})[b._ship]:null;
+er26Next=function(b){const kind=b===subBoss?({frostcruiser:'frost',olivewarden:'olive'})[b._ship]:null;
  if(b._bh25Queued===kind&&!bh25Ports(b,kind).length)delete b._bh25Queued;
  if(kind&&(b._bh25Queued===kind||bh25Due(b,kind,3))&&bh25Ports(b,kind).length){
   if(kind==='olive'&&(b._sa14?.escortTurn||enemies.some(e=>e._sa14Escort?.owner===b&&!e.dead))){b._bh25Queued=kind;return BH25.base.erNext.apply(this,arguments);}

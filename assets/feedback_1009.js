@@ -248,23 +248,26 @@ av3ReaverAt=function(b,x,y){const r=FB9_RV.at.apply(this,arguments);
  const q=av3PartPose(b,av3Part(b,'core'));return Math.hypot(x-q.x,y-q.y)<=q.w*.56?'core':null;};
 function fb9BodyStart(b){
  const R=b._er26;b.hp=Math.min(b.hp,Math.ceil(b.maxhp*.28));
+ const core=av3Part(b,'core');if(core)core.hp=Math.min(core.hp,b.hp);
  b._l23Beam=null;if(R){R.warnings=[];R.mode='recover';}groundTargetingCancel(b);
  b.w=b.h=104;b._noHit=false;b._s4MiniSafe=false;
  b._fb9Body={mode:'expose',t:0,spin:0,spinV:2,n:0,lift:0,vx:0,vy:0,shotCd:0,
   home:{x:(camLeftX()+camRightX())/2,y:R?R.home:150},warn:null,land:null,lvl:typeof er26Level==='function'?er26Level():0};
  explode(b.x,b.y,96,'orange');shake=Math.max(shake,8);
- if(typeof floatText==='function')floatText(b.x,b.y-60,'CORE EXPOSED','#ffb347');
  if(Audio.SFX.bossPhase)Audio.SFX.bossPhase();
 }
 function fb9BodyShot(b,a,speed,large){
  const q=eShootT(b.x,b._drawY??b.y,a,speed,'magma',{w:large?20:12,h:large?20:12,silent:true,noMuzzle:true});
  q._boss=true;q._noArsenal=true;q._er26Art='fire';q._er26Source='magmaward';q._er26Draw=large?44:30;
- q._er26Charred=!!(b._er26&&b._er26.level===2);q._weaponProof=true;return q;
+ q._er26Charred=!!(b._er26&&b._er26.level===2);q._weaponProof=true;q._shootable=false;q._reaverNoShoot=true;return q;
 }
 function fb9BodyTick(b,dt){
  const B=b._fb9Body,M=b._av3Reaver,core=av3Part(b,'core');
  M.clock+=dt;for(const p of M.parts){p.flash=Math.max(0,p.flash-dt);p.kick=Math.max(0,p.kick-dt*35);}
  for(const d of M.debris){d.t+=dt;d.pose.x+=d.vx*dt;d.pose.y+=d.vy*dt;d.pose.a+=d.spin*dt;}M.debris=M.debris.filter(d=>d.t<1.2);
+ if(M.shieldPower>0)M.shieldPower=Math.max(0,M.shieldPower-dt/1.35);
+ if(M.shieldDownFX){M.shieldDownFX.t+=dt;if(M.shieldDownFX.t>=M.shieldDownFX.dur)M.shieldDownFX=null;}
+ if(typeof av3OrbMortarTick==='function')av3OrbMortarTick(b,dt);
  B.t+=dt;b.fireCd=999;
  const L=camLeftX()+56,Rx=camRightX()-56,Top=PLAY.y+64,Bot=VH-64,lv=B.lvl,next=m=>{B.mode=m;B.t=0;};
  const ease=k=>{b.x+=(B.home.x-b.x)*Math.min(1,dt*k);b.y+=(B.home.y-b.y)*Math.min(1,dt*k);};

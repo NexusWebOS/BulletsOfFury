@@ -53,10 +53,10 @@ const CFG={
   1:{fly:/^s1jet/,swap:{s1jetdelta:['s1jetdelta_b'],s1jetdelta_b:['s1jetdelta']},
      squad:['s1jetdelta','s1jetdelta_b','s1jetbomber'],side:[],file:['s1jetdelta','s1jetdelta_b'],
      kind:'missile',pal:'orange',cap:7,w:[3,2,2,2],noJitter:true},
-  2:{fly:/^(ash|skim|cinderwasp|lance|firejet1002|ac10firejet|basaltbomber|cruc|disc)$/,
-     swap:{ash:['cinderwasp'],cinderwasp:['ash'],lance:['ac10firejet'],ac10firejet:['lance'],pod:['lavamaw'],lavamaw:['pod']},
-     squad:['ash','cinderwasp','lance'],side:['skim'],file:['cinderwasp','ash'],
-     kind:'lava',pal:'red',w:[3,3,2,2]},
+  2:{fly:/^(ash|skim|cinderwasp|lance|firejet1002|ac10firejet|basaltbomber|disc)$/,
+     swap:{ash:['cinderwasp'],cinderwasp:['ash'],lance:['ac10firejet'],ac10firejet:['lance']},
+     squad:['ash','cinderwasp'],side:['skim'],file:['cinderwasp','ash'],
+     kind:'lava',pal:'red',cap:7,w:[2,3,0,1]},
   3:{fly:/^(sharddart|glaciercarrier|cryoeye|s3interceptor|ac10icejet)$/,
      swap:{sharddart:['s3interceptor'],s3interceptor:['sharddart']},
      squad:['sharddart','s3interceptor'],side:[],file:['sharddart','s3interceptor'],
@@ -106,7 +106,9 @@ function regular(){
     const n=run&&run.stage;
     if(!on(n)||run._gp4StageX)return false;
     if(state!==GS.PLAY)return false;
-    if(bossActive||subBossActive||bossWarned||bossDefeated||(warnT>0)||stageEnding)return false;
+    if(bossActive||subBossActive||bossWarned||bossDefeated||(warnT>0)||stageEnding||(typeof _s2BossSeq!=='undefined'&&_s2BossSeq)||(typeof v31CarrierActive==='function'&&v31CarrierActive()))return false;
+    // Stage 2 calm recoup window right before the Giant Volcanic Carrier set-piece (27.5s..33.0s)
+    if(n===2&&stageTimer>=27.5&&stageTimer<=33.0)return false;
     const th=g('thaw');if(g('story')||g('fb2Talk')||g('debugFight')||(th&&!th.done))return false;
     const RV=g('Rival24');if(RV&&RV.duel)return false;
     const CD=g('BOFCinematicDirector');if(CD&&CD.live)return false;
@@ -114,9 +116,11 @@ function regular(){
     if(!Array.isArray(stagePlan)||!stagePlan.length)return false;
     const L=curStage&&curStage.length||60;
     if(stageTimer<3.5||stageTimer>L-5)return false;
-    // leave the miniboss its runway: no extras from 2.5 s before its slot until it is beaten
+    // leave the miniboss (SUBBOSS or ARSENAL_MINIS) its runway: no extras from 3.5 s before its slot until it is beaten
     const SB=SUBBOSS&&SUBBOSS[n];
-    if(SB&&!subBossDone&&(subBossTriggered||stageTimer>=L*SB.at-2.5))return false;
+    if(SB&&!subBossDone&&(subBossTriggered||stageTimer>=L*SB.at-3.5))return false;
+    const AM=(typeof ARSENAL_MINIS!=='undefined'&&ARSENAL_MINIS&&ARSENAL_MINIS[n])?(typeof AMINI_CFG!=='undefined'&&AMINI_CFG&&AMINI_CFG[ARSENAL_MINIS[n]]):null;
+    if(AM&&!subBossDone&&(subBossTriggered||stageTimer>=L*AM.at-3.5))return false;
     if(n===5){const s=g('s5run');if(s&&!s.done)return false;if(run._heartMode)return false;}
     return true;
   }catch(_){return false;}

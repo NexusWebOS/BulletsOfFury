@@ -79,7 +79,7 @@ if(typeof INFUSION_CARRIERS==='object'&&!Object.isFrozen(INFUSION_CARRIERS))Obje
 // The Hammer family (Chronos, the Stage-8 Hammer form) also takes rounds through hammerBossDamage directly.
 EL11.base.hammer=hammerBossDamage;
 hammerBossDamage=function(b,dmg){const r=EL11.base.hammer.apply(this,arguments);if(!EL11.busy&&b)el11BossProc(b,b===subBoss?'sub':'boss',dmg);return r;};
-hitSubBoss=function(dmg){const b=subBoss,r=EL11.base.sub.apply(this,arguments);if(!EL11.busy)el11BossProc(b,'sub',dmg);return r;};
+hitSubBoss=function(dmg){const b=subBoss,hp0=b?.hp,r=EL11.base.sub.apply(this,arguments);if(!EL11.busy&&b&&b.hp<hp0)el11BossProc(b,'sub',dmg);return r;};
 EL11.base.fx2=updateEffects;
 updateEffects=function(dt){const r=EL11.base.fx2.apply(this,arguments);
  if(state===GS.PLAY)for(const [b,which] of [[boss,'boss'],[subBoss,'sub']]){if(!b||b.dead||!(b._el11Poison>0))continue;

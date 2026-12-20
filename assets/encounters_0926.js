@@ -179,8 +179,137 @@ function frostCruiserCombat1001(b,dt){
   }
   R.shots++;
 }
+function reaverOrbitMove(b,R,dt,tightHunt=false,committingBurst=false){
+  // Predatory strafing + orbiting flight with live velocity lead prediction:
+  // hunts & orbits accurately on Hard and Furious, then briefly commits its lane while rumbling
+  // through a straight MG pellet burst so a sharp player can cleanly dodge without god mode!
+  const n=R.level;
+  const easy=diffKey==='easy',insane=diffKey==='insanity';
+  const rawMax=easy?120:insane?430:[175,280,395][n];
+  const maxSpd=committingBurst?rawMax*.24:rawMax;
+  const orbitRate=easy?1.30:insane?3.85:[1.85,2.75,3.55][n];
+  const trackGain=easy?1.9:insane?8.0:[2.7,4.8,7.2][n];
+  const leadSec=easy?0:insane?.34:[.08,.20,.30][n];
+  const baseRx=easy?(tightHunt?96:145):insane?(tightHunt?10:28):(tightHunt?[72,34,14][n]:[118,68,36][n]);
+  const baseRy=easy?34:insane?44:[38,44,48][n];
+  const L=camLeftX()+Math.max(76,(b.w||190)*.38);
+  const Rx=camRightX()-Math.max(76,(b.w||190)*.38);
+  const minY=PLAY.y+90,maxY=Math.min(R.home+88,VH*.45);
+  const T=(typeof targetShip==='function')?targetShip(b.x,b.y):player;
+  const tx=Number.isFinite(T?.x)?T.x:(L+Rx)*.5;
+  const rawVx=(R.lastTx!=null&&dt>0.0005)?clamp((tx-R.lastTx)/dt,-480,480):0;
+  R.lastTx=tx;
+  R.pVx=(R.pVx||0)+(rawVx-(R.pVx||0))*Math.min(1,dt*10);
+  const aimX=tx+R.pVx*leadSec;
+  R.orbitT=(R.orbitT||0)+dt*(committingBurst?orbitRate*.25:orbitRate);
+  const fireLock=(R.t>=R.warm&&R.mode!=='recover')?[1.0,.62,.40][n]:1.0;
+  const rx=baseRx*fireLock;
+  const wantX=clamp(aimX+Math.sin(R.orbitT)*rx,L,Rx);
+  const wantY=clamp(R.home+Math.cos(R.orbitT*.88)*baseRy,minY,maxY);
+  const dx=wantX-b.x,dy=wantY-b.y;
+  const dist=Math.hypot(dx,dy);
+  if(dist>0.5){
+    const step=Math.min(dist,Math.min(maxSpd,dist*trackGain)*dt);
+    b.x+=dx/dist*step;
+    b.y+=dy/dist*step;
+  }
+  b.x=clamp(b.x,L,Rx);
+  b.y=clamp(b.y,minY,maxY);
+  b._drawY=b.y;
+}
+function reaverCombat1219(b,dt){
+  // Stage 2 Miniboss (Inferno Reaver): authentic twin heavy volcanic machine guns,
+  // wing-mounted shootable fire missiles, straight rumbling nose MG pellet bursts (no unfair constant spread),
+  // and predatory strafe/orbit hunting!
+  const R=b._er26,n=R.level,t=R.t;
+  if(R.mode==='overdrive'){reaverOrbitMove(b,R,dt,false,false);er28Combat(b,dt);return;}
+  const M=b._av3Reaver;
+  const liveGuns=['gunL','gunR'].filter(id=>!M||!M.parts.find(p=>p.id===id)?.dead);
+  const liveWings=['wingL','wingR'].filter(id=>!M||!M.parts.find(p=>p.id===id)?.dead);
+  const moving=/strafe|pass/.test(R.mode);
+  const noseOnly=!liveGuns.length;
+  const bursting=!!(M&&(M.fireRumble||0)>0);
+  reaverOrbitMove(b,R,dt,noseOnly||!moving,noseOnly&&bursting);
+  R.warnings=[];
+  const doMissiles=/mortar|bombard|eruption/.test(R.mode)&&liveWings.length>0;
+  const doBeam=/lance/.test(R.mode)&&(!M||!M.parts.find(p=>p.id==='nose')?.dead);
+  if(doBeam){
+    if(!R.beamStarted){
+      const slots=liveGuns.length?liveGuns.map(id=>id==='gunL'?'L':'R'):['C'];
+      const angles=slots.map(s=>s==='L'?Math.PI/2+.12:s==='R'?Math.PI/2-.12:Math.PI/2);
+      l23BossBeamStart(b,'inferno',slots,angles,2.1,R.live*.75,.24,22);
+      R.beamStarted=true;R.dur=2.1+R.live*.75+.24;
+    }
+    if(b._l23Beam)l23BossBeamTick(b,dt);
+    if(b._smz)b._smz.fam='magma';
+    return;
+  }
+  const activeSlots=doMissiles?liveWings.map(id=>id==='wingL'?'L':'R'):(liveGuns.length?liveGuns.map(id=>id==='gunL'?'L':'R'):['C']);
+  if(t<R.warm){
+    for(const slot of activeSlots){
+      const p=shipBossMount(b,slot);
+      // Center nose MG burst ALWAYS fires straight forward (Math.PI/2); articulated guns clamp to forward arc!
+      const rawA=Math.atan2((R.target?.y??player.y)-p.y,(R.target?.x??player.x)-p.x);
+      const a=slot==='C'?Math.PI/2:(Math.PI/2+clamp(rawA-Math.PI/2,-.42,.42));
+      er26Warning(b,slot,a,slot==='C'?24:(doMissiles?34:20));
+    }
+    combatWarningTick(b,'reaver-'+R.serial,t,R.warm);
+    return;
+  }
+  R.shot-=dt;if(R.shot>0)return;
+  const wave=R.wave++;
+  if(doMissiles){
+    const wid=liveWings[wave%liveWings.length],wp=M?.parts.find(p=>p.id===wid);
+    const p=(wp&&typeof av3PartPoint==='function')?av3PartPoint(b,wp,wid==='wingL'?.28:.72,.82):shipBossMount(b,wid==='wingL'?'L':'R');
+    const rawAim=Math.atan2(player.y-p.y,player.x-p.x);
+    const aim=Math.PI/2+clamp(rawAim-Math.PI/2,-.38,.38);
+    const spd=3.3+n*.35;
+    for(const off of (n>=2?[-.14,.14]:[0])){
+      const q=eShootT(p.x,p.y,aim+off,spd,'s1jungleMissile',{w:10,h:22,silent:true});
+      if(q&&!q.dead){
+        Object.assign(q,{_boss:true,_noArsenal:true,_shootable:true,_weaponProof:false,_isPhysicalMissile:true,hp:2,spd,ang:aim+off,homing:n>=1,turn:.012+n*.003,_v31Kind:'fire_missile',_er26Source:'magmaward'});
+      }
+    }
+    shipBossMuzzleStart(b,[wid==='wingL'?'L':'R'],{life:.16,hpx:34,fam:'missile'});
+    er26Sound('enemyMissile','missile');
+    R.shot=[.82,.68,.56][n];
+  }else if(liveGuns.length>0){
+    const gid=liveGuns[wave%liveGuns.length],slot=gid==='gunL'?'L':'R';
+    const p=shipBossMount(b,slot);
+    const rawAim=Math.atan2((R.target?.y??player.y)-p.y,(R.target?.x??player.x)-p.x);
+    const baseAim=Math.PI/2+clamp(rawAim-Math.PI/2,-.42,.42);
+    const sweep=moving?Math.sin(wave*.42)*.12:((wave%5)-2)*.04;
+    const angle=Math.PI/2+clamp((baseAim+sweep)-Math.PI/2,-.45,.45);
+    if(typeof mr27Fire==='function')mr27Fire(b,slot,angle);
+    if(M)M.fireRumble=.08;
+    const spd=4.9+n*.45;
+    const q=eShootT(p.x,p.y,angle,spd,'s2needle',{w:7,h:18,silent:true});
+    if(q&&!q.dead){q._boss=true;q._noArsenal=true;q._weaponProof=true;q._shootable=false;q._reaverNoShoot=true;q._v31Kind='slug';q._er26Source='magmaward';}
+    shipBossMuzzleStart(b,[slot],{life:.10,hpx:30,fam:'mg'});
+    (Audio.SFX.enemyMachineGunHeavy||Audio.SFX.machineGun)?.();
+    R.shot=(wave%5===4)?[.62,.48,.38][n]:[.12,.10,.085][n];
+  }else{
+    // Straight-forward rumbling machine gun pellet burst (NO wide spread — shakes/rumbles as it fires, then pauses so player can dodge!)
+    const p=shipBossMount(b,'C');
+    const burstLen=[5,6,7][n];
+    const step=wave%burstLen;
+    const jitter=(step%2===0?1:-1)*0.022;
+    const fwd=Math.PI/2+jitter;
+    const spd=[4.8,5.4,6.0][n];
+    const q=eShootT(p.x+(step%2===0?-3:3),p.y,fwd,spd,'s2needle',{w:7,h:16,silent:true});
+    if(q&&!q.dead){q._boss=true;q._noArsenal=true;q._weaponProof=true;q._shootable=false;q._reaverNoShoot=true;q._v31Kind='slug';q._er26Source='magmaward';}
+    const np=M&&typeof av3Part==='function'?av3Part(b,'nose'):null;
+    if(np)np.kick=4.5;
+    if(M)M.fireRumble=.16;
+    shipBossMuzzleStart(b,['C'],{life:.09,hpx:32,fam:'mg'});
+    (Audio.SFX.enemyMachineGunHeavy||Audio.SFX.machineGun)?.();
+    R.shot=(step===burstLen-1)?[.98,.80,.66][n]:[.078,.068,.060][n];
+  }
+  R.shots++;
+}
 function er26Combat(b,dt){
   const R=b._er26,n=R.level,t=R.t,live=t-R.warm,speed=3.4+n*.48+R.phase*.18+(R.form==='fire'?.35:0),mode=R.mode;
+  if(b._ship==='magmaward'){reaverCombat1219(b,dt);return;}
   if(b._ship==='frostcruiser'&&typeof frostCruiserCombat1001==='function'){frostCruiserCombat1001(b,dt);return;}
   if(typeof polishEncounterAttack==='function'&&polishEncounterAttack(b,dt))return;
   if(er28Combat(b,dt))return;
@@ -284,6 +413,11 @@ function er26DamageClamp(b,dmg){
 }
 function er26ProjectileDraw(q){
   if(!q._er26Art)return false;
+  if(q._lavaShrapnel&&typeof av3LavaShrapnelDraw==='function')return av3LavaShrapnelDraw(q);
+  if(q._er26Art==='fire'&&typeof av3MagmaOrbDraw==='function'&&XART.rdy('av3_reaver_magma_orb')){
+    if(q._lavaPhase==null)q._lavaPhase=Math.random()*8;
+    return av3MagmaOrbDraw(q.x,q.y,Math.max(30,q._er26Draw||32),q.t||0,q._lavaPhase);
+  }
   const frame=Math.floor((q.t||0)*12)%8;
   const key='mwfx_fireball_'+frame;
   if(!XART.rdy(key))return true; // warmed at encounter spawn, never fall through to generic darts
@@ -327,7 +461,9 @@ function er26Tick(b,dt){
   if(b._s4war)return er26WarTick(b,dt);
   er26Seeds(b,dt);
   if(R.mode==='recover'){
-    er26Move(b,R,R.t/R.dur);if(R.t>=R.dur){R.passFrom=null;er26Next(b);}return true;
+    if(b._ship==='magmaward')reaverOrbitMove(b,R,dt,false);
+    else er26Move(b,R,R.t/R.dur);
+    if(R.t>=R.dur){R.passFrom=null;er26Next(b);}return true;
   }
   if(R.mode==='form-change'){
     er26Move(b,R,R.t/R.dur);

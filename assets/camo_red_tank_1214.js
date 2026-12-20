@@ -28,6 +28,26 @@
       hasCenter: true,
       score: 2100,
     },
+    s2_flametank: {
+      dir: 'assets/game/levels/stage_02/enemies/volcanic_flametank/',
+      prefix: 's2ft_',
+      hullW: 76, hullH: 88, turW: 76, turH: 96, pivX: 38, pivY: 32,
+      guns: { left: [-10, 52], right: [9, 52] },
+      hasCenter: false,
+      volcanic: true,
+      flamer: true,
+      score: 2200,
+    },
+    s2_siegetank: {
+      dir: 'assets/game/levels/stage_02/enemies/volcanic_siegetank/',
+      prefix: 's2st_',
+      hullW: 76, hullH: 88, turW: 76, turH: 104, pivX: 38, pivY: 32,
+      guns: { left: [-20, 39], right: [19, 39], center: [0, 69] },
+      hasCenter: true,
+      volcanic: true,
+      flamer: false,
+      score: 2500,
+    },
   };
 
   const LOAD_KEYS = [];
@@ -52,7 +72,7 @@
   if (typeof stageLoadBegin === 'function') {
     const baseLoad = stageLoadBegin;
     stageLoadBegin = function(n, keys) {
-      return baseLoad.call(this, n, (n === 1 || n === 4) ? [...(keys || []), ...LOAD_KEYS] : keys);
+      return baseLoad.call(this, n, (n === 1 || n === 2 || n === 4) ? [...(keys || []), ...LOAD_KEYS] : keys);
     };
   }
 
@@ -61,6 +81,13 @@
     debris: [],
     // Red/Camo MG tank is Stage 4 highway only (not Level 1).
     s1Waves: [],
+    // Stage 2 volcanic cliff-road Fire Tanks (3 curated flat-mountain-mesa encounters,
+    // timed cleanly to wide inland mesas well clear of mini-volcanoes, bridges, buildings, and cliff edges).
+    s2Waves: [
+      { at: 11.8, done: false, kind: 's2_flametank', fx: 0.50, dy: -64 },
+      { at: 25.4, done: false, kind: 's2_siegetank', fx: 0.50, dy: -64 },
+      { at: 44.8, done: false, kind: 's2_flametank', fx: 0.50, dy: -64 },
+    ],
     s4Waves: [
       { at: 16.5, done: false, kind: 'camored_mgtank', fx: 0.50, dy: -82 },
       { at: 26.5, done: false, kind: 'panzer_tank',    fx: 0.50, dy: -82 },
@@ -95,18 +122,66 @@
     };
   }
 
+  function s2RoadOk(x, y) {
+    if (typeof levelSrcY !== 'function') return true;
+    const sy = levelSrcY() + y;
+    if (window.S2_TERRAIN_GEO && typeof window.S2_TERRAIN_GEO.tankSafe === 'function') {
+      return window.S2_TERRAIN_GEO.tankSafe(x, sy);
+    }
+    if (typeof tankDrivable !== 'function') return true;
+    return tankDrivable(x, sy, false) && tankDrivable(x - 68, sy, false) && tankDrivable(x + 68, sy, false) &&
+           tankDrivable(x, sy - 48, false) && tankDrivable(x, sy + 48, false);
+  }
+
+  function s2FindRoadX(preferX, y) {
+    const W = typeof worldWidth === 'function' ? worldWidth() : 680;
+    const center = W * 0.5;
+    const base = clamp(Number.isFinite(preferX) ? preferX : center, 130, W - 130);
+    if (s2RoadOk(base, y)) return base;
+    for (let d = 8; d <= 200; d += 8) {
+      for (const s of [-1, 1]) {
+        const q = clamp(center + s * d, 130, W - 130);
+        if (s2RoadOk(q, y)) return q;
+      }
+    }
+    return null;
+  }
+
+  function s2BestMesaSpot(preferX, y) {
+    // Search slight vertical & horizontal offsets near spawn so the tank always enters solidly
+    // centered on flat inland mountain rock — never on a bridge, cone, or cliff edge.
+    const W = typeof worldWidth === 'function' ? worldWidth() : 680;
+    for (let row = 0; row <= 160; row += 16) {
+      const sy = y - row;
+      const rx = s2FindRoadX(preferX || W * 0.5, sy);
+      if (rx != null && s2RoadOk(rx, sy + 48)) return { x: rx, y: sy };
+    }
+    const rx = s2FindRoadX(preferX || W * 0.5, Math.max(y, 16));
+    return rx != null ? { x: rx, y } : null;
+  }
+
   function spawnHeavyModularTank(x, y, opt = {}) {
     if (!enabled()) return null;
     const kind = (opt.kind && SPECS[opt.kind]) ? opt.kind : 'camored_mgtank';
     const sp = SPECS[kind];
     for (const k of LOAD_KEYS) XART.rdy(k);
 
+    if (sp.volcanic) {
+      const spot = s2BestMesaSpot(x, y);
+      if (!spot) return null; // Never spawn a volcanic tank near lava, bridges, or mini-volcanoes!
+      x = spot.x;
+      y = spot.y;
+    }
+
     const rank = rankIdx();
     const coop = (typeof coopActive === 'function' && coopActive()) ? 1.5 : 1.0;
     const s1 = (typeof run !== 'undefined' && run && run.stage === 1);
+    const s2 = !!sp.volcanic;
     const baseHp = s1
       ? (kind === 'panzer_tank' ? [52, 64, 78, 92, 108][rank] : [44, 54, 66, 78, 92][rank])
-      : (kind === 'panzer_tank' ? [110, 132, 158, 185, 210][rank] : [95, 115, 138, 165, 185][rank]);
+      : s2
+        ? (kind === 's2_siegetank' ? [58, 72, 88, 106, 124][rank] : [50, 62, 76, 92, 108][rank])
+        : (kind === 'panzer_tank' ? [110, 132, 158, 185, 210][rank] : [95, 115, 138, 165, 185][rank]);
     const turretMax = Math.round(baseHp * coop);
     const hullMax = Math.max(30, Math.round(turretMax * 0.5));
     const totalHp = turretMax + hullMax;
@@ -151,9 +226,10 @@
 
   function fireMgRound(e, side) {
     const C = e._crt14;
+    const sp = SPECS[C.kind];
     const p = gunPoint(e, side < 0 ? 'left' : 'right');
     const rank = rankIdx();
-    const kind = run.stage === 4 ? 's4brass' : 's1bullet';
+    const kind = sp.volcanic ? 's2needle' : (run.stage === 4 ? 's4brass' : 's1bullet');
     const spd = 4.6 + rank * 0.24;
     const b = eShootT(p.x, p.y, p.angle, spd, kind, {
       owner: e, noMuzzle: true, silent: true, w: 8, h: 18,
@@ -161,13 +237,16 @@
     if (b && !b.dead && !b._ai27Held) {
       b._weaponProof = true;
       b._shootable = false;
-      if (run.stage === 4) b._s411Art = 'slug';
+      if (sp.volcanic) { b._v31Kind = 'slug'; b._noArsenal = true; }
+      else if (run.stage === 4) b._s411Art = 'slug';
       else b._s1aSlug = true;
     }
     if (side < 0) C.recoilL = 0.095;
     else C.recoilR = 0.095;
 
-    if (typeof wm26Emit === 'function' && run.stage === 4) {
+    if (sp.volcanic && typeof v31Flash === 'function') {
+      v31Flash(e, { x: p.x, y: p.y, angle: p.angle }, 34);
+    } else if (typeof wm26Emit === 'function' && run.stage === 4) {
       wm26Emit(e, p.x, p.y, p.angle, 'mg', null, { size: 30, life: 0.11 });
     } else if (typeof s1aFlash === 'function' && run.stage === 1) {
       s1aFlash(e, { x: p.x, y: p.y, angle: p.angle }, 'muzzle', 34);
@@ -180,22 +259,49 @@
     }
   }
 
+  function fireFlameRocket(e, side) {
+    const C = e._crt14;
+    const p = gunPoint(e, side < 0 ? 'left' : 'right');
+    const rank = rankIdx();
+    const spd = 3.1 + rank * 0.22;
+    const b = eShootT(p.x, p.y, p.angle + (side < 0 ? -0.06 : 0.06), spd, 's1jungleMissile', {
+      owner: e, noMuzzle: true, silent: true, w: 10, h: 22,
+    });
+    if (b && !b.dead && !b._ai27Held) {
+      b._v31Kind = 'fire_missile';
+      b._noArsenal = true;
+      b._shootable = true;
+      b._weaponProof = false;
+      b._isPhysicalMissile = true;
+      b.hp = 2;
+    }
+    if (side < 0) C.recoilL = 0.12;
+    else C.recoilR = 0.12;
+    if (typeof v31Flash === 'function') v31Flash(e, { x: p.x, y: p.y, angle: p.angle }, 38);
+    if (typeof enemyShotSfx === 'function') enemyShotSfx('s1jungleMissile');
+    else if (typeof Audio !== 'undefined' && Audio.SFX) Audio.SFX.enemyMissile?.();
+  }
+
   function firePanzerCannon(e) {
     const C = e._crt14;
+    const sp = SPECS[C.kind];
     const p = gunPoint(e, 'center');
     const rank = rankIdx();
     const spd = 3.85 + rank * 0.25;
-    const kind = run.stage === 4 ? 's4brass' : 's1cannon';
+    const kind = sp.volcanic ? 's2slag' : (run.stage === 4 ? 's4brass' : 's1cannon');
     const b = eShootT(p.x, p.y, p.angle, spd, kind, {
-      owner: e, noMuzzle: true, silent: true, w: 12, h: 24, szMul: 1.15,
+      owner: e, noMuzzle: true, silent: true, w: sp.volcanic ? 18 : 12, h: sp.volcanic ? 18 : 24, szMul: 1.2,
     });
     if (b && !b.dead && !b._ai27Held) {
-      b._weaponProof = true;
-      b._shootable = false;
-      if (run.stage === 4) b._armor17Shell = true;
+      b._weaponProof = !sp.volcanic;
+      b._shootable = !!sp.volcanic;
+      if (sp.volcanic) { b._v31Kind = 'orb'; b._noArsenal = true; b.hp = 3; }
+      else if (run.stage === 4) b._armor17Shell = true;
     }
     C.recoilC = 0.18;
-    if (typeof wm26Emit === 'function' && run.stage === 4) {
+    if (sp.volcanic && typeof v31Flash === 'function') {
+      v31Flash(e, { x: p.x, y: p.y, angle: p.angle }, 48);
+    } else if (typeof wm26Emit === 'function' && run.stage === 4) {
       wm26Emit(e, p.x, p.y, p.angle, 'mg', null, { size: 44, life: 0.16 });
     } else if (typeof s1aFlash === 'function' && run.stage === 1) {
       s1aFlash(e, { x: p.x, y: p.y, angle: p.angle }, 'rocket_muzzle', 48);
@@ -203,7 +309,7 @@
       navalFlash(null, { x: p.x, y: p.y, aim: p.angle }, 1.0,
         typeof S1_MUZZLE_MILITARY !== 'undefined' ? S1_MUZZLE_MILITARY : null, { n: 6, hpx: 44, life: 0.16 });
     }
-    if (typeof Audio !== 'undefined' && Audio.SFX) (Audio.SFX.tankCannon || Audio.SFX.enemyHeavyLaser)?.();
+    if (typeof Audio !== 'undefined' && Audio.SFX) (Audio.SFX.tankCannon || Audio.SFX.magmaOrb || Audio.SFX.enemyHeavyLaser)?.();
     if (typeof shake === 'number') shake = Math.max(shake, 4);
   }
 
@@ -249,7 +355,20 @@
     const vh = typeof VH === 'number' ? VH : 512;
     const T = typeof targetShip === 'function' ? targetShip(e.x, e.y) : { x: worldWidth() / 2, y: 420 };
     const rank = rankIdx();
-    const isPanzer = C.kind === 'panzer_tank';
+    const sp = SPECS[C.kind];
+    const isPanzer = C.kind === 'panzer_tank' || C.kind === 's2_siegetank';
+    const isFlamer = !!sp.flamer;
+
+    // Keep Volcanic Fire Tanks strictly inland on Stage 2's flat mountain mesas —
+    // never colliding with mini-volcano cones and never drifting near cliff edges or bridges!
+    if (sp.volcanic && e.y > topY - 90 && e.y < vh + 40) {
+      const W = typeof worldWidth === 'function' ? worldWidth() : 680;
+      const curOk = s2RoadOk(e.x, e.y);
+      const laneX = s2FindRoadX(curOk ? clamp(e.x, W * 0.36, W * 0.64) : W * 0.5, e.y);
+      if (laneX != null && Math.abs(laneX - e.x) > 4) {
+        e.x += clamp(laneX - e.x, -85 * dt, 85 * dt);
+      }
+    }
 
     // --- STAGE B: TURRET BLOWN OFF (NO SHOOTING; HALT OR PANIC EMERGENCY REVERSE!) ---
     if (!C.turretAlive) {
@@ -259,7 +378,7 @@
         if (typeof addTrail === 'function') addTrail(e.x + (Math.random() - 0.5) * 12, e.y - 4, 'jet');
         else if (typeof explode === 'function') explode(e.x + (Math.random() - 0.5) * 10, e.y - 4, 16, 'orange');
       }
-      if (C.phase === 'panic_reverse') {
+      if (C.phase === 'panic_reverse' && (!sp.volcanic || s2RoadOk(e.x, e.y - 34))) {
         const revSpeed = -74;
         if (typeof groundTrafficTrack === 'function') groundTrafficTrack(e, revSpeed, dt);
         else e.y += revSpeed * dt;
@@ -281,7 +400,22 @@
     const wantPlayer = Math.atan2(T.y - (e.y - 2), T.x - e.x);
 
     if (C.phase === 'roll') {
-      const spd = e.y < topY + 115 ? 72 : 46;
+      let spd = e.y < topY + 115 ? 72 : 44;
+      // Lookahead cliff & mini-volcano guard: if rolling further south would approach a cone,
+      // cliff bend, or bridge, steer smoothly onto safe flat rock OR halt firmly to fire!
+      if (sp.volcanic && e.y > topY + 24) {
+        const aheadOk = s2RoadOk(e.x, e.y + 38);
+        if (!aheadOk) {
+          const altX = s2FindRoadX(e.x, e.y + 38);
+          if (altX != null && Math.abs(altX - e.x) <= 72 && s2RoadOk(altX, e.y)) {
+            e.x += clamp(altX - e.x, -75 * dt, 75 * dt);
+            spd *= 0.65;
+          } else {
+            spd = 0; // Hold firmly on flat mountain plateau instead of ever touching a cone or cliff edge!
+            if (inView) C.cd = Math.min(C.cd, 0.08);
+          }
+        }
+      }
       if (typeof groundTrafficTrack === 'function') groundTrafficTrack(e, spd, dt);
       else e.y += spd * dt;
       C.angle += clamp(angleDelta(C.angle, wantPlayer), -dt * 3.0, dt * 3.0);
@@ -289,12 +423,25 @@
 
       if (inView && C.cd <= 0) {
         C.sweepCenter = clamp(wantPlayer, Math.PI * 0.22, Math.PI * 0.78);
-        if (C.attackCycle % 2 === 0) {
+        if (isFlamer) {
+          if (C.attackCycle % 2 === 0) {
+            // Volcanic Flamethrower Tank: sweeping twin flamethrower blast!
+            C.phase = 'flame-tell';
+            C.t = 0; C.round = 0; C.beat = 0;
+            C.warm = [0.74, 0.66, 0.58, 0.50, 0.45][rank];
+            C.aimAngle = wantPlayer;
+            if (typeof Audio !== 'undefined' && Audio.SFX) Audio.SFX.bossWeaponCharge?.();
+          } else {
+            // Alternate with shootable volcanic flame rockets!
+            C.phase = 'rocket-salvo';
+            C.t = 0; C.round = 0; C.beat = 0.20;
+          }
+        } else if (C.attackCycle % 2 === 0) {
           C.phase = 'sweep';
           C.t = 0; C.round = 0; C.beat = 0.20;
           C.sweepDir = (C.attackCycle % 4 === 0) ? 1 : -1;
         } else if (isPanzer) {
-          // Panzer commits FOV warning then fires heavy long-barrel cannon salvo!
+          // Panzer / Volcanic Siege Tank commits FOV warning then fires giant center cannon!
           C.phase = 'cannon-tell';
           C.t = 0; C.round = 0; C.beat = 0;
           C.warm = [0.76, 0.68, 0.60, 0.52, 0.46][rank];
@@ -305,6 +452,63 @@
           C.t = 0; C.round = 0; C.beat = 0.24;
         }
         C.attackCycle++;
+      }
+    } else if (C.phase === 'flame-tell') {
+      // STOPPED ON CLIFF: Aims twin flamethrower barrels smoothly at player with warning tell!
+      if (typeof groundTrafficTrack === 'function') groundTrafficTrack(e, 0, dt);
+      C.aimAngle = wantPlayer;
+      C.angle += clamp(angleDelta(C.angle, C.aimAngle), -dt * 4.2, dt * 4.2);
+      e._modAngle = C.angle;
+      if (typeof combatWarningTick === 'function') combatWarningTick(e, 's2ft-flame', C.t, C.warm);
+      if (C.t >= C.warm) {
+        C.phase = 'flame-fire'; C.t = 0;
+        C.sweepDir = (C.attackCycle % 4 === 0) ? 1 : -1;
+        C.sweepCenter = C.angle;
+        if (typeof Audio !== 'undefined' && Audio.SFX) (Audio.SFX.flameThrowerStart || Audio.SFX.enemyFlameBolt)?.();
+      }
+    } else if (C.phase === 'flame-fire') {
+      // STOPPED ON CLIFF: Blazing twin volcanic flamethrower cone sweep!
+      if (typeof groundTrafficTrack === 'function') groundTrafficTrack(e, 0, dt);
+      const dur = 1.45;
+      const u = clamp(C.t / dur, 0, 1);
+      const sweepOffset = Math.sin(u * Math.PI) * 0.34 * C.sweepDir;
+      C.angle = C.sweepCenter + sweepOffset;
+      e._modAngle = C.angle;
+      // Real flamethrower cone collision from both brass barrels
+      const flameLen = 175;
+      for (const slot of ['left', 'right']) {
+        const p = gunPoint(e, slot);
+        if (typeof seatList === 'function') {
+          for (const seat of seatList()) withSeat(seat, () => {
+            if (player.dead || player.out) return;
+            const dx = player.x - p.x, dy = player.y - p.y;
+            const c = Math.cos(p.angle), s = Math.sin(p.angle);
+            const along = dx * c + dy * s, across = Math.abs(-dx * s + dy * c);
+            if (along > 0 && along < flameLen && across < (12 + along * 0.14) + (player._hx || 8)) {
+              playerHit('Volcanic tank flamethrower');
+            }
+          });
+        }
+      }
+      if (C.t >= dur) {
+        C.phase = 'roll'; C.t = 0;
+        C.cd = [1.45, 1.25, 1.05, 0.88, 0.76][rank];
+      }
+    } else if (C.phase === 'rocket-salvo') {
+      // STOPPED ON CLIFF: Fires shootable volcanic flame rockets!
+      if (typeof groundTrafficTrack === 'function') groundTrafficTrack(e, 0, dt);
+      C.angle += clamp(angleDelta(C.angle, wantPlayer), -dt * 4.4, dt * 4.4);
+      e._modAngle = C.angle;
+      const rockets = [2, 2, 3, 4, 4][rank];
+      if (C.beat <= 0 && C.round < rockets) {
+        fireFlameRocket(e, C.barrelSide);
+        C.barrelSide *= -1;
+        C.round++;
+        C.beat = 0.24;
+      }
+      if (C.round >= rockets && C.beat <= 0) {
+        C.phase = 'roll'; C.t = 0;
+        C.cd = [1.5, 1.3, 1.1, 0.92, 0.78][rank];
       }
     } else if (C.phase === 'sweep') {
       // STOPPED: Sweeping left -> right -> left alternating twin-MG fire!
@@ -422,6 +626,14 @@
             }
           }
           if (C.turretAlive) {
+            if (C.phase === 'flame-fire' && typeof v31Blit === 'function' && typeof V31_ART !== 'undefined' && V31_ART.banks?.flamethrower) {
+              // Draw twin roaring flamethrower cones right beneath the brass barrel tips so the nozzles sit seamlessly on top!
+              for (const slot of ['left', 'right']) {
+                const p = gunPoint(e, slot);
+                v31Blit(V31_ART.banks.flamethrower, Math.floor(C.t * 22) % 4, p.angle,
+                  p.x + Math.cos(p.angle) * 52, p.y + Math.sin(p.angle) * 52, 168);
+              }
+            }
             let tKey = K.turret;
             if (C.recoilC > 0 && K.turretC) tKey = K.turretC;
             else if (C.recoilL > 0) tKey = K.turretL;
@@ -448,9 +660,22 @@
                 ex: p.x + Math.cos(p.angle) * 900,
                 ey: p.y + Math.sin(p.angle) * 900,
                 progress: clamp(C.t / Math.max(0.05, C.warm), 0, 1),
-                width: 18,
+                width: sp.volcanic ? 26 : 18,
                 fieldOnly: true,
               });
+            }
+            if (C.phase === 'flame-tell' && typeof combatWarningDraw === 'function') {
+              for (const slot of ['left', 'right']) {
+                const p = gunPoint(e, slot);
+                combatWarningDraw(e, {
+                  x: p.x, y: p.y,
+                  ex: p.x + Math.cos(p.angle) * 195,
+                  ey: p.y + Math.sin(p.angle) * 195,
+                  progress: clamp(C.t / Math.max(0.05, C.warm), 0, 1),
+                  width: 34,
+                  fieldOnly: true,
+                });
+              }
             }
           }
           ctx.restore();
@@ -516,6 +741,15 @@
               }
             }
           }
+        } else if (run.stage === 2) {
+          for (const w of CRT14.s2Waves) {
+            if (!w.done && stageTimer >= w.at) {
+              w.done = true;
+              const L = typeof camLeftX === 'function' ? camLeftX() : 0;
+              const R = typeof camRightX === 'function' ? camRightX() : W;
+              spawnHeavyModularTank(L + (R - L) * w.fx, w.dy, { kind: w.kind });
+            }
+          }
         } else if (run.stage === 4) {
           for (const w of CRT14.s4Waves) {
             if (!w.done && stageTimer >= w.at) {
@@ -535,6 +769,7 @@
       const r = baseBegin.apply(this, arguments);
       CRT14.debris = [];
       for (const w of CRT14.s1Waves) w.done = false;
+      for (const w of CRT14.s2Waves) w.done = false;
       for (const w of CRT14.s4Waves) w.done = false;
       return r;
     };

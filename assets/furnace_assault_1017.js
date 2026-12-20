@@ -92,7 +92,7 @@ function f17PaintHead(b){
  const rect=[-a.pivot[0]*scale,-a.pivot[1]*scale,a.w*scale,a.h*scale];ctx.drawImage(im,...rect);
  if(a.glowKey&&XART.rdy(a.glowKey)){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.15+.55*Q.charge;ctx.drawImage(XART.get(a.glowKey),...rect);ctx.restore();}
  const flash=Math.max(b.flash||0,F.flash.head||0);
- if(flash>0){const hit=xartTint(a.key,hitFlashColor(b),.9);if(hit){ctx.save();ctx.globalAlpha=clamp(flash/.16,0,1)*.85;ctx.drawImage(hit,...rect);ctx.restore();}}
+ if(flash>0){const hit=xartTint(a.key,hitFlashColor(b,'#ffffff'),1);if(hit){ctx.save();ctx.globalAlpha=clamp(flash/.12,0,1);ctx.drawImage(hit,...rect);ctx.restore();}}
  ctx.restore();FURNACE17.draws.head++;FURNACE17.last={key:a.key,bank,index,rotation,roll:Q.roll,sockets:f17Sockets(b),phase:Q.phase,flash};return true;
 }
 furnaceDraw=function(b){

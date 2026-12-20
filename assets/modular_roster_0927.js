@@ -18,7 +18,7 @@ function mr27Blit(skin,cell,p,flash,form,owner){
   const im=mr27Cell(skin,cell,form);if(!im)return false;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(p.x,p.y);ctx.rotate(p.rot||0);
   ctx.drawImage(im,-p.w/2,-p.h/2,p.w,p.h);
-  if(flash>0){const white=mr27Cell(skin,cell,hitFlashColor(owner||p));ctx.globalAlpha=Math.min(cell===0?.30:.65,flash*(cell===0?2:4));   /* 1017: a struck module reads clearly */ctx.drawImage(white,-p.w/2,-p.h/2,p.w,p.h);}
+  if(flash>0){const white=mr27Cell(skin,cell,hitFlashColor(owner||p,'#ffffff'));ctx.globalAlpha=Math.min(cell===0?.85:1.0,flash*8);ctx.drawImage(white,-p.w/2,-p.h/2,p.w,p.h);}
   ctx.restore();return true;
 }
 function mr27Init(b){

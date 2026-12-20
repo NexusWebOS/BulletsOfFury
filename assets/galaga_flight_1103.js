@@ -91,6 +91,8 @@ function gf113Exit(e){
  return gf113Track([{x:e.x,y:e.y},{x:lerp(e.x,x,.45),y:e.y+74},{x,y:VH+120}]);
 }
 function gf113Attach(e){if(!gf113Eligible(e)||e._gf113)return;
+ // Stage 2 bespoke arcade elites, carrier, skimmer & carrier elites own their own flight choreography.
+ if(run.stage===2&&e._v31&&['thunder','interceptor','carrier','elite','skimmer'].includes(e._v31.model))return;
  const L=camLeftX(),R=camRightX(),W=R-L,span=Math.max(e._drawW||e.w||40,e._drawH||e.h||40),model=gf113Model(e);
  let size=span>=112?'large':span>=82?'medium':'small';
  if(run.stage===1)size=e.type.endsWith('_b')?'medium':'small';
