@@ -418,6 +418,15 @@ function er26ProjectileDraw(q){
     if(q._lavaPhase==null)q._lavaPhase=Math.random()*8;
     return av3MagmaOrbDraw(q.x,q.y,Math.max(30,q._er26Draw||32),q.t||0,q._lavaPhase);
   }
+  if((q._i31Kind==='blizzard_ball'||(q._er26Art==='ice'&&q._er26Large))&&XART.rdy('i31_hq_blizzard_ball')){
+    const im=XART.get('i31_hq_blizzard_ball'),fw=Math.floor(im.width/4),fh=im.height;
+    const ph=q._blizzPhase||0,t=q.t||0,fi=Math.floor(t*12+ph)%4,s=q._er26Draw||60;
+    ctx.save();ctx.translate(Math.round(q.x),Math.round(q.y));ctx.rotate(t*5.4+ph);ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(im,fi*fw,0,fw,fh,-s/2,-s/2,s,s);
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.22+.14*(.5+.5*Math.sin(t*14+ph));
+    ctx.drawImage(im,fi*fw,0,fw,fh,-s*.53,-s*.53,s*1.06,s*1.06);
+    ctx.restore();return true;
+  }
   const frame=Math.floor((q.t||0)*12)%8;
   const key='mwfx_fireball_'+frame;
   if(!XART.rdy(key))return true; // warmed at encounter spawn, never fall through to generic darts

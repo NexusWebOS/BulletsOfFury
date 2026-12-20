@@ -5220,6 +5220,28 @@ function s2BgDarkenDraw(dt){
   ctx.fillRect(-40,viewFillY(),W+80,viewFillH());
   ctx.restore();
 }
+let _s3BgDarkLv=0;
+function s3BgDarkenDraw(dt){
+  if(typeof run==='undefined' || !run || run.stage!==3){ _s3BgDarkLv=0; return; }
+  // Stage 3 atmospheric 40% background-layer darken during Frost Cruiser miniboss & Cryo Spear boss
+  const miniBoss=!!((typeof warnKind!=='undefined' && warnKind==='sub' && warnT>0) ||
+                    (typeof subBossActive!=='undefined' && subBossActive && subBoss && !subBoss.dead));
+  const mainBoss=!!((typeof warnKind!=='undefined' && warnKind==='boss' && warnT>0) ||
+                    (typeof bossActive!=='undefined' && bossActive && boss && !boss.dead));
+  const want=miniBoss || mainBoss;
+  const d=(typeof dt==='number' && isFinite(dt) && dt>0) ? Math.min(dt,0.1) : 1/60;
+  const fadeT=want ? 0.85 : 1.05;
+  _s3BgDarkLv=clamp(_s3BgDarkLv+(want ? d/fadeT : -d/fadeT),0,1);
+  if(_s3BgDarkLv<=0.001) return;
+  const r=_s3BgDarkLv, ease=r*r*(3-2*r);
+  const alpha=0.40*ease;
+  if(alpha<=0.002) return;
+  ctx.save();
+  ctx.fillStyle='rgba(4,10,22,'+alpha.toFixed(3)+')';
+  const W=(typeof worldWidth==='function')?worldWidth():VW;
+  ctx.fillRect(-40,viewFillY(),W+80,viewFillH());
+  ctx.restore();
+}
 /* STAGE 7 TERRAIN DESPILL (Mike, 0824). The corrected sewer plate already carries real alpha for
    the sludge channels, so those pixels must remain transparent. What is still visible in-game is
    a separate set of OPAQUE purple/magenta edge pixels baked into the masonry and pipework. Clean
@@ -14655,77 +14677,59 @@ function buildStagePlan(stageNum){
        Numbered circles are released in number order.  The large unnumbered centre circle is the
        existing Stage-3 miniboss gate. Stage 3 never borrows a volcanic unit. */
 
-    /* Lower broken-island run: red 1..6, followed by the second red 1..4 file. */
+    /* Lower broken-island run: crisp, non-stacking autonomous Cryo Drone choreography! */
     add(2.0, ()=> encounterRipple([
-      {type:'sharddart',fx:.16,ai:{kind:'curve',dir:1,slowY:VH*.18}},
-      {type:'sharddart',fx:.64,ai:{kind:'rush',slowY:VH*.24}},
-      {type:'sharddart',fx:.44,ai:{kind:'diag',slowY:VH*.30}},
-      {type:'sharddart',fx:.22,ai:{kind:'curve',dir:-1,slowY:VH*.36}},
-      {type:'sharddart',fx:.52,ai:{kind:'charge',slowY:VH*.42,forkY:VH*.56}},
-      {type:'sharddart',fx:.78,ai:{kind:'curve',dir:-1,slowY:VH*.48}}
-    ],.24));
+      {type:'sharddart',fx:.22,ai:{kind:'curve',dir:1,slowY:VH*.20}},
+      {type:'sharddart',fx:.50,ai:{kind:'rush',slowY:VH*.24}},
+      {type:'sharddart',fx:.78,ai:{kind:'curve',dir:-1,slowY:VH*.20}}
+    ],.38));
     let diamondLaunched=false;
-    add(5.5,()=>{
+    add(6.0,()=>{
       if(diamondLaunched||bossActive||subBossActive)return;
       diamondLaunched=true;i31DiamondWave({type:'s3interceptor',dive:'ac10icejet'});
     });
 
-    /* Green circles live in the outside water lanes.  They are separated left/right rather than
-       stacked, so a pair never shares a hitbox or reads as one fused barge. */
-    // 0914: cryo-barge event stored in docs/STAGE3_STORED_BOATS_0914.json.
+    /* Cryo Optic Sentinel Pair (left/right flanks) + crisp Shard-Dart hunter wing */
+    add(11.6,()=> encounterRipple([
+      {type:'cryoeye',fx:.22,ai:{kind:'loop',dir:1,slowY:VH*.28}},
+      {type:'cryoeye',fx:.78,ai:{kind:'loop',dir:-1,slowY:VH*.32}},
+      {type:'sharddart',fx:.50,ai:{kind:'diag',slowY:VH*.24}}
+    ],.42));
+    /* Glacier Drone Tender Elite with wide Shard-Dart escort */
+    add(16.6,()=> encounterRipple([
+      {type:'glaciercarrier',fx:.50,ai:{kind:'curve',dir:1,slowY:VH*.26}},
+      {type:'sharddart',fx:.20,ai:{kind:'diag',slowY:VH*.22}},
+      {type:'sharddart',fx:.80,ai:{kind:'diag',slowY:VH*.22}}
+    ],.40));
 
-    /* Yellow 1..4 files climb the connected ice path. Their three ICE silhouettes rotate roles,
-       while the numbered route order remains fixed. */
-    add(11.5,()=> encounterRipple([
-      {type:'sharddart',fx:.28,ai:{kind:'curve',dir:1,slowY:VH*.20}},
-      {type:'glaciercarrier',fx:.42,ai:{kind:'rush',slowY:VH*.28}},
-      {type:'cryoeye',fx:.58,ai:{kind:'loop',dir:1,slowY:VH*.32}},
-      {type:'sharddart',fx:.74,ai:{kind:'curve',dir:-1,slowY:VH*.40}}
-    ],.25));
-    // 0914: cryo-barge event stored in docs/STAGE3_STORED_BOATS_0914.json.
-    add(17.2,()=> encounterRipple([
-      {type:'sharddart',fx:.22,ai:{kind:'diag',slowY:VH*.20}},
-      {type:'glaciercarrier',fx:.40,ai:{kind:'curve',dir:1,slowY:VH*.28}},
-      {type:'cryoeye',fx:.60,ai:{kind:'loop',dir:-1,slowY:VH*.34}},
-      {type:'sharddart',fx:.78,ai:{kind:'diag',slowY:VH*.42}}
-    ],.24));
+    /* Isolated Cryo Shatter Minelayer corridor before Frost Cruiser miniboss */
+    add(20.8,()=>encounterRipple([{type:'s3mine',fx:.50}],.36));
 
-    /* The newly authored ice drone uses the native shard-mine's three-slot radial
-       escape gate. Keep it isolated from the numbered interceptor files. */
-    add(20.4,()=>encounterRipple([{type:'s3mine',fx:.50}],.36));
-
-    /* Large centre circle / miniboss gate: deliberately clear for its warning and entrance. */
-    add(25.8,()=> encounterRipple([
-      {type:'sharddart',fx:.24,ai:{kind:'curve',dir:1,slowY:VH*.20}},
-      {type:'cryoeye',fx:.42,ai:{kind:'rush',slowY:VH*.28}},
-      {type:'glaciercarrier',fx:.60,ai:{kind:'rush',slowY:VH*.36}},
-      {type:'sharddart',fx:.78,ai:{kind:'curve',dir:-1,slowY:VH*.44}}
-    ],.24));
-    // 0914: cryo-barge event stored in docs/STAGE3_STORED_BOATS_0914.json.
-    add(32.0,()=> encounterRipple([
-      {type:'sharddart',fx:.20,ai:{kind:'curve',dir:1,slowY:VH*.18}},
-      {type:'glaciercarrier',fx:.32,ai:{kind:'rush',slowY:VH*.24}},
-      {type:'cryoeye',fx:.44,ai:{kind:'loop',dir:1,slowY:VH*.28}},
-      {type:'sharddart',fx:.56,ai:{kind:'charge',slowY:VH*.33,forkY:VH*.50}},
-      {type:'glaciercarrier',fx:.68,ai:{kind:'rush',slowY:VH*.38}},
-      {type:'cryoeye',fx:.80,ai:{kind:'loop',dir:-1,slowY:VH*.42}},
-      {type:'sharddart',fx:.50,ai:{kind:'curve',dir:-1,slowY:VH*.48}}
-    ],.23));
-    // 0914: cryo-barge event stored in docs/STAGE3_STORED_BOATS_0914.json.
-    /* A second drone owns the far-bank approach; Furious fields a separated partner. */
-    add(36.5,()=>encounterRipple(diffKey==='furious'?
-      [{type:'s3mine',fx:.28},{type:'s3mine',fx:.72}]:
-      [{type:'s3mine',fx:.68}],.42));
-    add(40.0,()=> encounterRipple([
-      {type:'sharddart',fx:.18,ai:{kind:'diag',slowY:VH*.20}},
-      {type:'glaciercarrier',fx:.38,ai:{kind:'curve',dir:1,slowY:VH*.27}},
-      {type:'cryoeye',fx:.62,ai:{kind:'loop',dir:-1,slowY:VH*.34}},
-      {type:'sharddart',fx:.82,ai:{kind:'diag',slowY:VH*.42}}
-    ],.24));
-    add(curStage.length-4,()=> encounterRipple([
-      {type:'sharddart',fx:.38,ai:{kind:'curve',dir:1,slowY:VH*.24}},
-      {type:'sharddart',fx:.62,ai:{kind:'curve',dir:-1,slowY:VH*.32}}
-    ],.31));
+    /* Post-miniboss Snowstorm Escalation: clean separated drone pincers (no 7-unit pileups!) */
+    add(26.6,()=> encounterRipple([
+      {type:'sharddart',fx:.20,ai:{kind:'curve',dir:1,slowY:VH*.20}},
+      {type:'cryoeye',fx:.76,ai:{kind:'loop',dir:-1,slowY:VH*.30}},
+      {type:'sharddart',fx:.50,ai:{kind:'rush',slowY:VH*.24}}
+    ],.40));
+    add(31.8,()=> encounterRipple([
+      {type:'glaciercarrier',fx:.30,ai:{kind:'rush',slowY:VH*.25}},
+      {type:'cryoeye',fx:.74,ai:{kind:'loop',dir:-1,slowY:VH*.32}},
+      {type:'sharddart',fx:.52,ai:{kind:'diag',slowY:VH*.24}}
+    ],.44));
+    /* Cryo Shatter Minelayer bank pass (Furious fields separated pair) */
+    add(36.8,()=>encounterRipple(diffKey==='furious'?
+      [{type:'s3mine',fx:.26},{type:'s3mine',fx:.74}]:
+      [{type:'s3mine',fx:.66}],.48));
+    /* Final Cryo Vanguard before Cryo Spear Boss */
+    add(40.8,()=> encounterRipple([
+      {type:'ac10icejet',fx:.28},
+      {type:'cryoeye',fx:.72,ai:{kind:'loop',dir:-1,slowY:VH*.30}},
+      {type:'sharddart',fx:.50,ai:{kind:'diag',slowY:VH*.22}}
+    ],.42));
+    add(curStage.length-4.5,()=> encounterRipple([
+      {type:'sharddart',fx:.34,ai:{kind:'curve',dir:1,slowY:VH*.24}},
+      {type:'sharddart',fx:.66,ai:{kind:'curve',dir:-1,slowY:VH*.28}}
+    ],.36));
     return _planSorted(P,stageNum);
   }
   if(stageNum===4){ // CROUCHING MISSILES HIDDEN DEATH — high-speed Blacksite highway chase.
@@ -25057,8 +25061,9 @@ function shipBossDraw(b){
   }else ctx.drawImage(im, -w/2, -h/2, w, dh);
   if((b.flash||0)>0 && typeof xartTint==='function'){
     const _s9Hit=b._ship==='tidalsovereign';
+    const _s3Soft=(b._ship==='cryospear'||b._ship==='frostcruiser');
     const t=xartTint(_ak, _s9Hit?'#63c9eb':hitFlashColor(b,'#ffffff'), 0.9);
-    if(t){ctx.globalAlpha=Math.min(1,(b.flash/0.18))*(_s9Hit?0.32:0.85);
+    if(t){ctx.globalAlpha=Math.min(1,(b.flash/0.18))*(_s9Hit?0.32:_s3Soft?0.34:0.85);
       if(_mk2Cannon){const _th=Math.max(1,Math.round((t.height||im.naturalHeight||im.height)*2/3));ctx.drawImage(t,0,0,t.width,_th,-w/2,-h/2,w,h);}
       else ctx.drawImage(t,-w/2,-h/2,w,dh);ctx.globalAlpha=1;}
   }
@@ -33022,8 +33027,19 @@ function thawLines(pk){
     : "Then let's show them what BURNING feels like.";
   return [{who:'ship', t:ship}, {who:'pilot', t:grin}];
 }
+function pilotShipAvatarKey(pk){
+  const k=String(pk||(typeof _pilotKey==='function'?_pilotKey():(typeof run!=='undefined'&&run?run.pilot:'axel'))).toLowerCase();
+  for(const cand of ['ship_'+k+'_pv2','ship_'+k]){
+    if(typeof XART!=='undefined'){
+      if(XART.rdy(cand)) return cand;
+      if(XART._touch) XART._touch(cand);
+    }
+  }
+  return 'ship_'+k+'_pv2';
+}
 function thawStart(){
   const pk=(typeof _pilotKey==='function')?_pilotKey():'yuri';
+  pilotShipAvatarKey(pk);
   thaw={ pk:pk, lines:thawLines(pk), i:0, t:0, done:false };
 }
 function thawTick(dt){
@@ -33070,6 +33086,7 @@ function thawDraw(){
     full:  L.t,
     fade:  a,
     portrait: (L.who==='pilot') ? thaw.pk : false,
+    portraitKey: (L.who==='ship') ? pilotShipAvatarKey(thaw.pk) : undefined,
     emo:   'smile'
   });
 }
@@ -34247,8 +34264,13 @@ function elementalDamageResult(t,role,b,dmg,x,y){
     return {dmg:base*((reaction==='fire'||reaction==='ice')?1.5:1),reaction:reaction};
   }
   if(reaction==='fire'||reaction==='ice'){
-    const mult=1.5;
-    elementalCriticalText(t,reaction,x,y);
+    const isS3BossFire=(reaction==='fire'&&run&&run.stage===3&&(role==='boss'||role==='subboss'));
+    const mult=isS3BossFire?2.0:1.5;
+    elementalCriticalText(t,reaction,x,y,isS3BossFire?'2X FIRE CRIT!':null);
+    if(isS3BossFire&&typeof spark==='function'){
+      const sx=Number.isFinite(x)?x:t.x,sy=Number.isFinite(y)?y:(t._drawY??t.y);
+      for(let k=0;k<3;k++)spark(sx+(Math.random()-.5)*14,sy+(Math.random()-.5)*14,k%2?'#ff7a22':'#ffdd44',1);
+    }
     return{dmg:elementalAlreadyScaled(b,reaction)?dmg:dmg*mult,reaction:reaction};
   }
   if(reaction!=='absorb-fire'&&reaction!=='absorb-ice')return{dmg:dmg,reaction:reaction};
@@ -34262,13 +34284,13 @@ function elementalDamageResult(t,role,b,dmg,x,y){
 }
 /* October 1: the weakness tint belongs to the struck silhouette, including modules. */
 function hitFlashColor(t,fallback){return t&&['#ff3b30','#83d9ff'].includes(t._hitFlashColor)?t._hitFlashColor:'#ffffff';}
-function elementalCriticalText(t,reaction,x,y){
+function elementalCriticalText(t,reaction,x,y,label){
   if(!t||t._noHit||t.enter||t.dead)return;
   const now=typeof stageTimer==='number'?stageTimer:0;
   if(t._elemCritNext!=null&&now<t._elemCritNext&&t._elemCritReaction===reaction)return;
   t._elemCritNext=now+.45;t._elemCritReaction=reaction;
   const tx=Number.isFinite(x)?x:t.x,ty=Number.isFinite(y)?y:(t._drawY??t.y);
-  floaters.push({x:tx,y:ty-24,txt:'+50% DMG CRIT',color:reaction==='ice'?'#83d9ff':'#ff3b30',t:0,life:.85,elementCrit:true});
+  floaters.push({x:tx,y:ty-24,txt:label||'+50% DMG CRIT',color:reaction==='ice'?'#83d9ff':'#ff3b30',t:0,life:.85,elementCrit:true});
 }
 // A flat color mask keeps white bitmap glyph highlights from washing out the critical hue.
 // Reuse the authored dialogue glyphs, with a one-pixel dark outline for busy backgrounds.
@@ -34630,7 +34652,7 @@ function beginStage(num){
   if(run){ run._stageCombos=[]; run._stageElements=[]; run._forgeShown=false; }
   if(typeof bombReset==='function') bombReset();   /* a fuse never carries into the next stage (0917c) */
   efxBursts=[]; geysers=[];                         /* nor a burst or a geyser (0918) */
-  s2Vents=[]; fireDebris=[]; zoneCols=[]; s2VentT=S2VENT.first; _arenaDimLv=0; _s2BgDarkLv=0;   /* nor a vent, debris or zone column (0918b) */   /* and the powers-gained page starts empty (0917b) */
+  s2Vents=[]; fireDebris=[]; zoneCols=[]; s2VentT=S2VENT.first; _arenaDimLv=0; _s2BgDarkLv=0; _s3BgDarkLv=0;   /* nor a vent, debris or zone column (0918b) */   /* and the powers-gained page starts empty (0917b) */
   stylish=null;
   stageStats={kills:0,shots:0,hits:0,livesStart:run.lives,scoreStart:run.score,spawned:0,deaths:0,missiles:0,scoreMax:0,
               dmgDealt:0,dmgTaken:0, mslHits:0, spShots:0, spHits:0, spDmg:0, pickups:0, pickupsSeen:0, wpn:{},
@@ -37058,7 +37080,23 @@ function updatePlay(dt){
         else if(boss._r30&&typeof on5FinaleLaser==='function')on5FinaleLaser(b,dt,true);
         else if(b._bt<=0&&_s4t){boss._s4CoreHit=_s4t;_lastHitX=_s4t.x;_lastHitY=_s4t.y;hitBoss(b.dmg*elementMultiplier(attackElement('flame'),flameIsIce()?'icebreath':'flamethrower'));weaponHitSfx(attackElement('flame')); flameContactSound();b._bt=FLAME_TICK;}
         else if(b._bt<=0&&_s4n){boss._s4ShieldHit=_s4n;_lastHitX=_s4n.x;_lastHitY=_s4n.y;hitBoss(b.dmg*elementMultiplier(attackElement('flame'),flameIsIce()?'icebreath':'flamethrower'));weaponHitSfx(attackElement('flame')); flameContactSound();b._bt=FLAME_TICK;}
-        else if(b._bt<=0 && flameHit(b, boss.x, (boss._drawY!=null?boss._drawY:boss.y), boss.w, boss.h)){ hitBoss(b.dmg*elementMultiplier(attackElement('flame'),flameIsIce()?'icebreath':'flamethrower')); weaponHitSfx(attackElement('flame')); flameContactSound(); b._bt=FLAME_TICK; }
+        else if(b._bt<=0 && flameHit(b, boss.x, (boss._drawY!=null?boss._drawY:boss.y), boss.w, boss.h)){
+          const _fby=(boss._drawY!=null?boss._drawY:boss.y);
+          let _fHitX=clamp(b.x,boss.x-boss.w*.45,boss.x+boss.w*.45), _fHitY=clamp(_fby,b.top,b.bot);
+          if(boss._mr27&&typeof mr27Shape==='function'){
+            let _bestD=1e9;
+            for(const _mp of boss._mr27.parts){
+              if(!_mp||_mp.dead)continue;
+              const _ps=mr27Shape(boss,_mp.id);
+              if(flameHit(b,_ps.x,_ps.y,_ps.w*1.12,_ps.h*1.12)){
+                const _d=Math.abs(_ps.x-b.x);
+                if(_d<_bestD){_bestD=_d;_fHitX=_ps.x;_fHitY=_ps.y;}
+              }
+            }
+          }
+          _lastHitX=_fHitX;_lastHitY=_fHitY;
+          hitBoss(b.dmg*elementMultiplier(attackElement('flame'),flameIsIce()?'icebreath':'flamethrower')); weaponHitSfx(attackElement('flame')); flameContactSound(); b._bt=FLAME_TICK;
+        }
       }
       if(typeof subBoss!=='undefined' && subBoss && subBossActive && !subBoss.dead && !subBoss.enter){
         b._sbt=(b._sbt||0)-dt;
@@ -38382,11 +38420,15 @@ function hitBoss(dmg){
   if(boss && boss._sx && typeof sxHit==='function'){
     sxHit(boss, dmg, (_lastHitX!=null?_lastHitX:boss.x), (_lastHitY!=null?_lastHitY:boss.y));
   }
+  const _mrBossPiece=boss._mr27&&typeof mr27At==='function'?mr27At(boss,_lastHitX,_lastHitY):null;
   if(boss._mr27)dmg=mr27Damage(boss,dmg,_lastHitX,_lastHitY);
   if(boss.modular){ modularHit(dmg); return; }
   if(boss._s3Thermo&&typeof s3ThernoModuleHit==='function')dmg=s3ThernoModuleHit(boss,dmg,(_lastHitX!=null?_lastHitX:boss.x),(_lastHitY!=null?_lastHitY:boss.y));
   if(typeof stage4WarfareClampDamage==='function')dmg=stage4WarfareClampDamage(boss,dmg);
-  boss.hp-=dmg; markHit(boss); if(typeof stageStats!=='undefined')stageStats.dmgDealt+=dmg;
+  boss.hp-=dmg;
+  // Modular pieces flash ONLY themselves on hit; shield-absorbed hits (dmg<=0) flash only the shield!
+  if(dmg>0&&!(_mrBossPiece&&_mrBossPiece!=='core')) markHit(boss);
+  if(typeof stageStats!=='undefined')stageStats.dmgDealt+=dmg;
   if(typeof stage4WarfareAfterDamage==='function')stage4WarfareAfterDamage(boss);
   const ratio=boss.hp/boss.maxhp;
   boss.dmgState = ratio>0.75?0 : ratio>0.5?1 : ratio>0.25?2 : ratio>0.08?3 : 4;
@@ -42017,6 +42059,7 @@ function drawBG(dt){
   if(rivalStage){const saved=run.stage;try{run.stage=rivalStage;_drawBGCore(dt);}finally{run.stage=saved;}return;}
   _drawBGCore(dt);stageSceneryDraw(dt);
   if(typeof s2BgDarkenDraw==='function') s2BgDarkenDraw(dt);
+  if(typeof s3BgDarkenDraw==='function') s3BgDarkenDraw(dt);
 }
 function _drawBGCore(dt){
   // stage 1 places its tanks and boats off this mask, and the master path below RETURNS —

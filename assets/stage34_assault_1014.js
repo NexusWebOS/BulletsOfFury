@@ -75,7 +75,7 @@ er26Set=function(b,mode){
  R._sa14={aim:{x:player.x,y:player.y},from:{x:b.x,y:b.y},shot:0,wave:0,
   beep:0,thunder:0,released:false,moveTo:b.x,seek:null};
  R.warm=mode==='sa14-lock'?c.lock:mode==='sa14-ice'||mode==='sa14-storm'?c.warm+.55:c.warm;
- R.live=mode==='sa14-mg'?2.6:mode==='sa14-rockets'?c.waves*c.gap+.5:mode==='sa14-ice'||mode==='sa14-storm'?3.6:1.8;
+ R.live=mode==='sa14-mg'?2.6:mode==='sa14-rockets'?(b._ship==='cryospear'?2.55:c.waves*c.gap+.5):mode==='sa14-ice'||mode==='sa14-storm'?3.6:1.8;
  R.dur=R.warm+R.live;R.warnings=[];b._l23Beam=null;b._ap10Storm=null;
  if(b._mr27)b._mr27.ram1002=null;
  if(sa14Mini(b)){const m=sa14MiniCfg();R.warm=m.warm;R.live=mode==='sa14-mg'?(m.rounds-1)*m.mg+.40:(m.waves-1)*m.gap+.45;R.dur=R.warm+R.live;}
@@ -115,18 +115,97 @@ function sa14Rev(b,progress,dt){const A=sa14State(b);shake=Math.max(shake,1.2+pr
 }
 function sa14Warning(b,point,target,width,progress){b._er26.warnings.push({x:point.x,y:point.y,
  angle:Math.atan2(target.y-point.y,target.x-point.x),width,progress});}
-function sa14FanWarning(b,progress){const T=b._er26._sa14,count=7+vp12Tier()*2,gap=(T.wave%3)+2,p=shipBossMount(b,'C');
- for(let i=0;i<count;i++){if(i===gap||i===gap+1)continue;const angle=Math.PI/2+(i-(count-1)/2)*.145;
+function sa14IceAngles(b){
+ const T=b._er26._sa14,count=7+vp12Tier()*2,mid=(count-1)/2;
+ if(T._iceBuiltWave===T.wave&&Array.isArray(T._iceAngles)&&T._iceAngles.length)return T._iceAngles;
+ T._iceBuiltWave=T.wave;
+ const out=[];
+ if(b._ship==='cryospear'){
+  // Alternating + RNG Blizzard Ball patterns: never leave the middle permanently safe;
+  // forces active left/right strafing OR shooting a Blizzard Ball (hp:2) straight ahead for a safety pocket!
+  const step=.152;
+  const rngShift=(Math.random()-.5)*.075;
+  const sideFlip=T.wave===0?(Math.random()<.5?-1:1):-(T._iceSide||1);
+  T._iceSide=sideFlip;
+  const pat=(T.wave+(T._iceSeed??(T._iceSeed=Math.floor(Math.random()*3))))%3;
+  // Pick a 2-ball safe gap that alternates sides and NEVER sits dead-center on Wave 0!
+  let gapIdx;
+  if(pat===0){
+   // Center-breaker wall: dense Blizzard Balls straight down center; safe gap off to left or right!
+   gapIdx=sideFlip<0?Math.max(1,Math.floor(mid-2.2)):Math.min(count-3,Math.ceil(mid+1.2));
+  }else if(pat===1){
+   // Counter-flank pinch: safe corridor flips to opposite outer-mid flank + slight RNG skew!
+   gapIdx=sideFlip<0?1:count-3;
+  }else{
+   // Alternating weave aimed slightly toward player's lane so camping center gets pressed!
+   const p=shipBossMount(b,'C');
+   const playerBias=clamp((Math.atan2(player.y-p.y,player.x-p.x)-Math.PI/2)/step,-2,2);
+   const avoid=Math.round(mid+playerBias);
+   gapIdx=sideFlip<0?clamp(avoid-3,1,count-3):clamp(avoid+2,1,count-3);
+  }
+  for(let i=0;i<count;i++){
+   if(i===gapIdx||i===gapIdx+1)continue;
+   const stagger=(pat===2&&(i%2===1))?.026:0;
+   out.push(Math.PI/2+(i-mid)*step+rngShift+stagger);
+  }
+  T._iceAngles=out;
+  return out;
+ }
+ const gap=(T.wave%3)+2;
+ for(let i=0;i<count;i++){if(i===gap||i===gap+1)continue;out.push(Math.PI/2+(i-mid)*.145);}
+ T._iceAngles=out;return out;
+}
+function sa14FanWarning(b,progress){const p=shipBossMount(b,'C');
+ for(const angle of sa14IceAngles(b)){
   sa14Warning(b,p,{x:p.x+Math.cos(angle)*VH,y:p.y+Math.sin(angle)*VH},16,progress);
  }}
 function sa14Slug(b,slot,target,spread=0){if(!mr27CanFire(b,slot))return;
- const mount=shipBossMount(b,slot),angle=Math.atan2(target.y-mount.y,target.x-mount.x)+spread;
- mr27Fire(b,slot,angle);const p=shipBossMount(b,slot),q=eShootT(p.x,p.y,angle,(sa14Mini(b)?sa14MiniCfg():sa14Cfg()).speed,'mg',{w:7,h:17,silent:true});
- Object.assign(q,{_boss:true,_noArsenal:true,_weaponProof:true,_shootable:false,mg:true,_coldTracer1002:true,_er26Source:b._ship,_sa14Slug:true});
- shipBossMuzzleStart(b,[slot],{fam:'mg',life:.10,hpx:34});Audio.SFX.enemyMachineGunHeavy?.();b._er26.shots++;
- sa14Log('gun-shot',b,{slot,target:{...target}});
+ const mount=shipBossMount(b,slot);
+ const side=slot==='L'?-1:slot==='R'?1:0;
+ const baseAngle=b._ship==='cryospear'&&typeof mr27AimRot==='function'
+  ?Math.PI/2+mr27AimRot(target.x-mount.x,target.y-mount.y,.52,side)
+  :Math.atan2(target.y-mount.y,target.x-mount.x);
+ const angle=baseAngle+spread;
+ mr27Fire(b,slot,baseAngle);
+ // Cryo Spear's side cannons are TRUE DUAL-BARREL machine guns (L0+L1 and R0+R1)!
+ const barrels=(b._ship==='cryospear'&&(slot==='L'||slot==='R'))?[slot+'0',slot+'1']:[slot];
+ const overMG=b._ship==='cryospear'&&b._rd19?.subZeroProfile==='GUNS_OVERCLOCK';
+ const spd=(sa14Mini(b)?sa14MiniCfg():sa14Cfg()).speed*(overMG?1.18:1);
+ for(const br of barrels){
+  const p=shipBossMount(b,br),q=eShootT(p.x,p.y,angle,spd,'mg',{w:7,h:17,silent:true});
+  Object.assign(q,{_boss:true,_noArsenal:true,_weaponProof:true,_shootable:false,mg:true,_coldTracer1002:true,_er26Source:b._ship,_sa14Slug:true});
+  b._er26.shots++;
+ }
+ if(b._ship==='cryospear'){
+  const gp=mr27Part(b,slot==='L'?'gunL':'gunR');
+  if(gp){gp._mgFlash=[.13,.13];}
+ }else shipBossMuzzleStart(b,barrels,{fam:'mg',life:.10,hpx:28});
+ Audio.SFX.enemyMachineGunHeavy?.();
+ sa14Log('gun-shot',b,{slot,barrels,target:{...target}});
 }
 function sa14Missiles(b,target,lock=false){let count=0;
+ if(b._ship==='cryospear'&&typeof mr27RimeRackFireTube==='function'){
+  for(const slot of ['ROCKET_L','ROCKET_R']){
+   if(!mr27CanFire(b,slot))continue;
+   const fired=mr27RimeRackFireTube(b,slot);
+   if(!fired)continue;
+   const outer=(fired.tube===0||fired.tube===3);
+   const sideDir=slot.endsWith('L')?-1:1;
+   const rawA=Math.atan2(target.y-fired.y,target.x-fired.x)-Math.PI/2;
+   const baseAim=Math.PI/2+clamp(Math.atan2(Math.sin(rawA),Math.cos(rawA)),-.42,.42);
+   // Outer tubes flare outward in a wide curving pincer (1.1s homing lock, still 100% shootable!); inner tubes fire straight & fast at retina!
+   const a=outer?(Math.PI/2+sideDir*.46+(fired.tube===0?-.12:.12)):(baseAim+(fired.tube===1?-.05:.05));
+   const spd=outer?(3.35+vp12Tier()*.35):(3.95+vp12Tier()*.42);
+   const q=eShootT(fired.x,fired.y,a,spd,'emissile',{w:12,h:28,silent:true});
+   Object.assign(q,{_boss:true,_noArsenal:true,_shootable:true,_weaponProof:false,hp:2,
+    spd,ang:a,homing:outer,_frostHoming:outer,turn:outer?(.017+vp12Tier()*.004):0,
+    _i31Kind:'rime_cryo_missile',_bf22Theme:'i31_hq',_er26Source:b._ship,_sa14Missile:true,_sa14Target:{...target}});
+   if(typeof spark==='function')for(let k=0;k<4;k++)spark(fired.x+(Math.random()-.5)*8,fired.y,'#8cf8ff',1);
+   count++;
+  }
+  if(count){Audio.SFX.missile?.();sa14Log('missile-volley',b,{count,lock,target:{...target}});}
+  return count;
+ }
  for(const slot of ['ROCKET_L','ROCKET_R']){if(!mr27CanFire(b,slot))continue;
   const initial=shipBossMount(b,slot),angle=Math.atan2(target.y-initial.y,target.x-initial.x);mr27Fire(b,slot,angle);
   const p=shipBossMount(b,slot);
@@ -137,16 +216,33 @@ function sa14Missiles(b,target,lock=false){let count=0;
   }shipBossMuzzleStart(b,[slot],{fam:'missile',life:.18,hpx:34});
  }if(count){Audio.SFX.missile?.();sa14Log('missile-volley',b,{count,lock,target:{...target}});}return count;
 }
-function sa14Balls(b,ice,behind=false){const R=b._er26,T=R._sa14,c=sa14Cfg(),count=7+vp12Tier()*2;
+function sa14Balls(b,ice,behind=false){const R=b._er26,T=R._sa14,c=sa14Cfg();
+ const planned=ice?sa14IceAngles(b):null,count=planned?planned.length:(7+vp12Tier()*2);
  const gap=(T.wave%3)+2,angles=[];
- for(let i=0;i<count;i++){if(i===gap||i===gap+1)continue;
-  const angle=Math.PI/2+(i-(count-1)/2)*.145;
+ for(let i=0;i<count;i++){
+  let angle;
+  if(planned){angle=planned[i];}
+  else{if(i===gap||i===gap+1)continue;angle=Math.PI/2+(i-(count-1)/2)*.145;}
   const p=behind?{x:b.x+(i-(count-1)/2)*4,y:(b._drawY??b.y)+b.h*.35}:shipBossMount(b,'C');
-  const q=ice?er26Shot(b,p,angle,2.8+vp12Tier()*.3,{large:true}):stage4WarfareShot(b,p,angle,2.8+vp12Tier()*.35,'orb',{szMul:.7});
+  const spd=ice?(2.65+vp12Tier()*.28+(T.wave%2?.14:0)):(2.8+vp12Tier()*.35);
+  const q=ice?er26Shot(b,p,angle,spd,{large:true}):stage4WarfareShot(b,p,angle,spd,'orb',{szMul:.7});
   if(q.dead)continue;q._er26Source=b._ship;q._sa14Volley=true;
+  if(ice){
+   q._i31Kind='blizzard_ball';q._bf22Theme='i31_hq';q._blizzPhase=i*.85+Math.random()*2;q._er26Draw=60;
+   if(b._ship==='cryospear'){
+    q.hp=2;
+    // Mark 1 (Normal) or 2 (Hard/Furious) highlighted Blizzard Balls per salvo to shatter mid-screen into 4-way diagonal Frost Shards unless shot down!
+    const tier=vp12Tier();
+    const isShatter=(tier>=1&&(i===1||i===count-2))||(tier===0&&i===Math.floor(count/2));
+    if(isShatter&&diffKey!=='easy'){
+     q._blizzShatterMark=true;
+     q._i31FrostSplit={t:0,at:1.05,n:4,spd:3.1+tier*.2,rotOff:Math.PI/4};
+    }
+   }
+  }
   if(!ice){s4ac13Mark(q);q._sa14Electric=true;q._weaponProof=true;q._shootable=false;q._s3kOriginalProof=true;}
   angles.push(angle);
- }T.wave++;R.shots+=angles.length;shake=Math.max(shake,ice?4:6);
+ }T.wave++;T._iceBuiltWave=-1;R.shots+=angles.length;shake=Math.max(shake,ice?4:6);
  (ice?Audio.SFX.expIce:Audio.SFX.geyserLightning)?.();
  shipBossMuzzleStart(b,['C'],{fam:ice?'cryo':'lightning',life:.22,hpx:70});
  sa14Log(ice?'ice-volley':'lightning-volley',b,{wave:T.wave,gap,angles,x:b.x,y:b.y});
@@ -186,11 +282,27 @@ function sa14Attack(b,dt){const R=b._er26,A=sa14State(b),T=R._sa14,c=sa14Cfg(),m
  if(R.t<R.warm){if(R.t<R.warm-.4)T.aim={x:player.x,y:player.y};
   const slots=mode==='sa14-rockets'?['ROCKET_L','ROCKET_R']:mode==='sa14-mg'?['L','R']:['C'];
   if(charged)sa14FanWarning(b,R.t/R.warm);
-  else for(const slot of slots)if(mr27CanFire(b,slot))sa14Warning(b,shipBossMount(b,slot),T.aim,28,R.t/R.warm);
+  else if(b._ship==='cryospear'&&mode==='sa14-rockets'){
+   // Cryo Spear uses targeting RETINAS (no FOV cones!) for wing missile launches!
+   T.retina={x:T.aim.x,y:T.aim.y,p:clamp(R.t/Math.max(.05,R.warm),0,1),locked:R.t>=R.warm-.4};
+   T.beep-=dt;if(T.beep<=0){T.beep=.22;Audio.SFX.lockon?.();}
+  }else for(const slot of slots)if(mr27CanFire(b,slot)){
+   const mp=shipBossMount(b,slot);
+   if(b._ship==='cryospear'&&mode==='sa14-mg'&&typeof mr27AimRot==='function'){
+    const side=slot==='L'?-1:slot==='R'?1:0;
+    const a=Math.PI/2+mr27AimRot(T.aim.x-mp.x,T.aim.y-mp.y,.52,side);
+    sa14Warning(b,mp,{x:mp.x+Math.cos(a)*VH,y:mp.y+Math.sin(a)*VH},28,R.t/R.warm);
+   }else sa14Warning(b,mp,T.aim,28,R.t/R.warm);
+  }
   combatWarningTick(b,'sa14-'+R.serial,R.t,R.warm);
   if(charged){A.glow=R.t/R.warm;T.thunder-=dt;if(T.thunder<=0){T.thunder=.42;Audio.SFX.geyserLightning?.();sa14Log('charge-thunder',b);}}
   else if(mode==='sa14-rockets')sa14Rumble(b,.25,dt);
   b._drawY=b.y;return true;
+ }
+ if(b._ship==='cryospear'&&mode==='sa14-rockets'&&T.retina){
+  // Keep locked retina pulsing briefly while the 4-tube Cryo Missile salvo launches, then fade out on reload!
+  if(T.wave<4){T.retina.p=1;T.retina.locked=true;}
+  else T.retina=null;
  }
  A.glow=charged?Math.max(0,A.glow-dt*3):0;T.shot-=dt;
  if(charged){b.x+=clamp(T.moveTo-b.x,-115*dt,115*dt);
@@ -202,9 +314,22 @@ function sa14Attack(b,dt){const R=b._er26,A=sa14State(b),T=R._sa14,c=sa14Cfg(),m
    if(mode==='sa14-ice')T.moveTo=Math.min(camRightX()-b.w*.32,b.x+20+vp12Tier()*3);
   }
  }else if(T.shot<=0){
-  if(mode==='sa14-mg'){const slot=T.wave++%2?'R':'L';sa14Slug(b,slot,T.aim,(T.wave%5-2)*.025);T.shot=c.mg+(T.wave%12===0?.32:0);}
-  else if(mode==='sa14-rockets'&&T.wave<c.waves){sa14Missiles(b,T.aim);T.wave++;T.shot=c.gap;}
- }b._drawY=b.y;if(R.t>=R.dur)er26Set(b,'recover');return true;
+  if(mode==='sa14-mg'){
+   const slot=T.wave++%2?'R':'L';
+   const overMG=b._ship==='cryospear'&&b._rd19?.subZeroProfile==='GUNS_OVERCLOCK';
+   sa14Slug(b,slot,T.aim,(T.wave%5-2)*(overMG?.018:.022));
+   T.shot=(b._ship==='cryospear'?c.mg*(overMG?.88:1.32):c.mg)+(T.wave%10===0?(overMG?.18:.34):0);
+  }
+  else if(mode==='sa14-rockets'){
+   const salvoOver=b._ship==='cryospear'&&b._rd19?.subZeroProfile==='ROCKET_SALVO';
+   const maxW=b._ship==='cryospear'?(salvoOver?8:4):c.waves;
+   if(T.wave<maxW){
+    if(salvoOver&&T.wave===4&&typeof mr27RimeRackStartReload==='function'){mr27RimeRackStartReload(b);T.shot=.62;T.wave++;return true;}
+    sa14Missiles(b,T.aim);T.wave++;T.shot=b._ship==='cryospear'?(salvoOver?.20:.24):c.gap;
+   }
+   else if(b._ship==='cryospear'&&typeof mr27RimeRackStartReload==='function'){mr27RimeRackStartReload(b);T.shot=99;}
+  }
+ }b._drawY=b.y;if(R.t>=R.dur){if(b._ship==='cryospear'&&mode==='sa14-rockets'&&typeof mr27RimeRackStartReload==='function')mr27RimeRackStartReload(b);er26Set(b,'recover');}return true;
 }
 function sa14Overflight(b,dt){const R=b._er26,A=sa14State(b),T=R._sa14,t=R.t,top=PLAY.y+135,bottom=PLAY.y+PLAY.h+190;
  const ease=k=>{k=clamp(k,0,1);return k*k*(3-2*k);};R.warnings=[];

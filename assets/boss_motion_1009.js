@@ -196,13 +196,15 @@ s7mDraw=function(b){const r=BM9.base.s7Draw.apply(this,arguments),M=b?._s7mod;if
    projectile director, no changed revival count and no new shootable pellets. */
 function bm9Turrets(b){return !!b?._mr27&&['frostcruiser','cryospear','stormsovereign','olivewarden'].includes(b._ship);}
 mr27Shape=function(b,id){const q=BM9.base.shape.apply(this,arguments),p=mr27Part(b,id);if(bm9Turrets(b)&&id.startsWith('gun')){
- const kick=p?.recoil||0;q.y+=kick*3;q.x+=Math.sin(q.rot)*kick*8;q.y-=Math.cos(q.rot)*kick*8;}return q;};
+ const kick=clamp(p?.recoil||0,0,1),amp=b._ship==='cryospear'?3.5:8;q.y+=kick*3;q.x+=Math.sin(q.rot)*kick*amp;q.y-=Math.cos(q.rot)*kick*amp;}return q;};
 mr27Tick=function(b,dt){const r=BM9.base.moduleTick.apply(this,arguments);if(bm9Turrets(b)&&b._er26?.mode==='hc-relay1007'){
  for(const L of b._hc1007?.lines||[]){const p=mr27Part(b,L.id==='L'?'gunL':'gunR');if(p&&!p.dead)p.rot=L.angle-Math.PI/2;}}return r;};
 function bm9Charge(q,progress,t,color,size){const row=color==='ice'?4:0,f=row+Math.min(3,Math.floor(clamp(progress,0,.999)*4));
  ctx.save();ctx.globalCompositeOperation='lighter';bm9Draw('turret_charge',f,q.x,q.y,size/443,t*2.5);ctx.restore();}
 mr27Draw=function(b){const r=BM9.base.moduleDraw.apply(this,arguments);if(!bm9Turrets(b)||b.dead||b.enter||b._s4war?.shield?.rearming)return r;
  const R=b._er26,H=b._hc1007;if(!R||R.mode==='recover')return r;
+ // Cryo Spear uses its dedicated 16-bit pixel-art laser/MG/rocket muzzle flashes & synced shoulder orbs!
+ if(b._ship==='cryospear')return r;
  const slots=['L','R'];for(const slot of slots){if(!mr27CanFire(b,slot))continue;const L=H?.lines?.find(q=>q.id===slot),age=L?H.age-L.delay:R.t,warm=L?H.warm:R.warm;
   if(age<0||age>=warm||!(warm>0))continue;const q=shipBossMount(b,slot),p=clamp(age/warm,0,1),color=run.stage===3?'ice':'gold',mini=b===subBoss;
   bm9Charge(q,p,b.t||0,color,mini?30:47);const T=L?H.target:R.s3kAim||R.target||player;

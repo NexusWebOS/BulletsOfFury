@@ -92,16 +92,15 @@ mr27Shape=function(b,id){const q=S3K_BASE.shape.apply(this,arguments),p=mr27Part
 mr27Tick=function(b,dt){S3K_BASE.tick.apply(this,arguments);if(!s3kOwns(b)||!b._mr27)return;
   const R=b._er26;if(!R)return;
   if(R.t<(R.warm||0)-.4)R.s3kAim={x:player.x,y:player.y};
+  // Cryo Spear turret rotation is owned solely by the unified controller in modular_roster_0927.js
+  // (plus rd19Lasers during laser fire) — never overwrite p.rot here or fight with sa14-mg / rd19-lasers!
+  if(b._ship==='cryospear')return;
   const target=R.s3kAim||R.target||player;
   for(const p of b._mr27.parts){if(p.dead)continue;
-    const base=S3K_BASE.shape(b,p.id),orbit=R.mode==='rime-orbit1004k'&&p.id.startsWith('gun');
-    if(orbit){const a=R.t*.9+(p.id==='gunL'?Math.PI:0),C=R.s3kOrbit;
-      const to={x:clamp(C.x+Math.cos(a)*105,camLeftX()+45,camRightX()-45),y:clamp(C.y+Math.sin(a)*68,PLAY.y+70,VH-115)};
-      p._s3kPos=p._s3kPos||{x:base.x,y:base.y};p._s3kPos.x=lerp(p._s3kPos.x,to.x,Math.min(1,dt*4));p._s3kPos.y=lerp(p._s3kPos.y,to.y,Math.min(1,dt*4));
-    }else if(p._s3kPos){p._s3kPos.x=lerp(p._s3kPos.x,base.x,Math.min(1,dt*7));p._s3kPos.y=lerp(p._s3kPos.y,base.y,Math.min(1,dt*7));
-      if(Math.hypot(p._s3kPos.x-base.x,p._s3kPos.y-base.y)<1)delete p._s3kPos;}
+    if(!p.id.startsWith('gun')){p.rot+=(0-p.rot)*Math.min(1,dt*8);continue;}
     const q=mr27Shape(b,p.id),B=b._l23Beam,slot=p.id==='gunL'?'L0':'R0',idx=B?B.slots.indexOf(slot):-1;
-    const a=idx>=0?B.angles[idx]-Math.PI/2:Math.atan2(target.y-q.y,target.x-q.x)-Math.PI/2;
+    const raw=idx>=0?B.angles[idx]-Math.PI/2:Math.atan2(target.y-q.y,target.x-q.x)-Math.PI/2;
+    const a=clamp(Math.atan2(Math.sin(raw),Math.cos(raw)),-.54,.54);
     const da=Math.atan2(Math.sin(a-p.rot),Math.cos(a-p.rot));p.rot+=clamp(da,-dt*2.8,dt*2.8);
   }
 };

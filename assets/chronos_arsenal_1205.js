@@ -7,7 +7,7 @@ const CA1205={base:{plane:hammerOnPlayerPlane,spawn:spawnBoss,tick:updateBoss,dr
  lock:cycleLock,world:drawWorld,state:setState,paint:eh7Paint,missileAim:fr27HammerAim},events:[]};
 const CA1205_TIER=['easy','normal','hard','furious','insanity'];
 const CA1205_REEL='chronus-transform',CA1205_ROTOR_FRAMES=36;
-Object.assign(CA1205_ART,CA1206_ROTARY_ART,CA1208_STRIKE_ART,CA1212_ART);
+Object.assign(CA1205_ART,typeof CA1206_ROTARY_ART!=='undefined'?CA1206_ROTARY_ART:{},typeof CA1208_STRIKE_ART!=='undefined'?CA1208_STRIKE_ART:{},typeof CA1212_ART!=='undefined'?CA1212_ART:{});
 const CA1205_UNFOLD=CA1205_ART.unfold_identity,CA1205_STANCE=CA1205_UNFOLD.count-1;
 const CA1205_UNFOLD_MS=CA1205_UNFOLD.ends[CA1205_STANCE],CA1205_UNFOLD_TIME=CA1205_UNFOLD_MS/1000;
 const CA1205_AIRS=CA1205_ART.chromium_fighter.angles;
