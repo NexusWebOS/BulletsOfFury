@@ -1344,7 +1344,7 @@
       e.hp = e.maxhp = e._maxhp = Math.max(10, Math.round(e.hp * mult));
     }
     if (e._esh && e._esh.max > 0) {
-      e._esh.max = e._esh.hp = Math.max(12, Math.round(e._esh.max * 0.48));
+      e._esh.max = e._esh.energy = Math.max(12, Math.round(e._esh.max * 0.48));
     }
   }
 
@@ -1743,6 +1743,63 @@
         return;
       }
       return _origS7Warn.apply(this, arguments);
+    };
+  }
+
+  // Replace chunky orange fire shock rings in Stage 7 Toxic Sewer with crisp acid-emerald rings!
+  if (typeof spawnShockRing === "function") {
+    const _origS7Shock = spawnShockRing;
+    spawnShockRing = function (x, y, r, flavour) {
+      if (isS7()) {
+        S7O.shockRings = S7O.shockRings || [];
+        S7O.shockRings.push({
+          x, y, t: 0, dur: 0.34,
+          r0: Math.max(8, (r || 48) * 0.20),
+          r1: Math.min(92, Math.max(36, (r || 48) * 0.92)),
+          col: flavour === "blue" ? "#68f4ff" : "#78ff5c",
+        });
+        if (S7O.shockRings.length > 24) S7O.shockRings.shift();
+        return;
+      }
+      return _origS7Shock.apply(this, arguments);
+    };
+  }
+
+  // Tick & draw Stage 7 acid shock rings cleanly inside drawBullets
+  if (typeof updatePlay === "function") {
+    const _origS7Up = updatePlay;
+    updatePlay = function (dt) {
+      const res = _origS7Up.apply(this, arguments);
+      if (isS7() && S7O.shockRings && S7O.shockRings.length) {
+        const st = Math.min(0.05, Math.max(0, dt || 0));
+        for (const sr of S7O.shockRings) sr.t += st;
+        S7O.shockRings = S7O.shockRings.filter(sr => sr.t < sr.dur);
+      }
+      return res;
+    };
+  }
+  if (typeof drawBullets === "function") {
+    const _origS7Db = drawBullets;
+    drawBullets = function () {
+      const res = _origS7Db.apply(this, arguments);
+      if (isS7() && S7O.shockRings && S7O.shockRings.length) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (const sr of S7O.shockRings) {
+          const u = clamp(sr.t / sr.dur, 0, 1);
+          const rad = sr.r0 + (sr.r1 - sr.r0) * u;
+          ctx.globalAlpha = (1 - u) * 0.85;
+          ctx.strokeStyle = sr.col;
+          ctx.lineWidth = Math.max(1.5, (1 - u) * 4.2);
+          ctx.beginPath(); ctx.arc(Math.round(sr.x), Math.round(sr.y), Math.round(rad), 0, TAU); ctx.stroke();
+          ctx.globalAlpha = (1 - u) * 0.50;
+          ctx.strokeStyle = "#ecffd8";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(Math.round(sr.x), Math.round(sr.y), Math.round(rad * 0.84), 0, TAU); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      return res;
     };
   }
 
