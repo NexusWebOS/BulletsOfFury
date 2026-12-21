@@ -285,7 +285,8 @@ function cb112FlightWarnings(e){const q=e._cb112,north=q.phase==='flight-warn-n'
  for(let n=0;n<5;n++){const tick=first+Math.ceil(n*interval*60-1e-7),y=origin+dy*tick,x0=q.lane+Math.sin(tick/60*7)*4;if(y<PLAY.y+40||y>VH-40)continue;ports.forEach((p,i)=>{const x=x0+(p[0]-128)*k,yy=y+(p[1]-128)*k;if(yy<PLAY.y+15||yy>VH-15)return;const angle=i?0:Math.PI,len=i?camRightX()-x+30:x-camLeftX()+30;cb112Warn(e,x,yy,angle,q.t/.85,110,len);q.warnLanes.push({x,y:yy,angle,width:110});});}
 }
 s911Draw=function(e){if(!cb112Own(e))return CB112.base.draw.apply(this,arguments);const q=e._cb112;if(!q)return CB112.base.draw(e);const v=cb112Visual(e)[0],hit=e.flash>0?hitFlashColor(e):null,dying=e.dead||e._dyingT!=null;
- v31Blit(v.B,v.f,v.angle,e.x,e.y,v.B.cell*v.scale,hit);if(!hit&&!dying)cb112Flow(v.flow,v.f,e.x,e.y,v.B.cell*v.scale,q.age);
+ v31Blit(v.B,v.f,v.angle,e.x,e.y,v.B.cell*v.scale,null);if(!dying)cb112Flow(v.flow,v.f,e.x,e.y,v.B.cell*v.scale,q.age);
+ if(hit){ctx.save();ctx.globalAlpha=Math.min(/ff[4-7]|red|orange/i.test(hit)?0.46:0.32,(e.flash||0)*2.8);v31Blit(v.B,v.f,v.angle,e.x,e.y,v.B.cell*v.scale,hit);ctx.restore();}
  const ports=s911Guns(e);if(!dying&&['grenade-charge','grenades','tidal-charge','tidal','mega-tidal-charge','mega-tidal','depth-charge'].includes(q.phase)){
   const both=/tidal|depth/.test(q.phase),n=Math.floor(q.t/(q.interval||.44)),chosen=n%2?0:1;
   ports.forEach((p,i)=>{if(!both&&i!==chosen)return;const cycle=q.t/.78%1,u=q.phase==='grenades'?q.t/q.interval%1:q.phase==='tidal'||q.phase==='mega-tidal'?clamp(cycle/.5,0,1):clamp(q.t/.7,0,1);if(q.phase==='grenades'&&u>.65||(q.phase==='tidal'||q.phase==='mega-tidal')&&cycle>.62)return;const size=(12+26*(q.phase==='mega-tidal-charge'?1.35:q.phase==='grenades'?Math.min(1,u/.55):u))*q.scale;v31Blit(S911_ART.banks.water_grenade,0,Math.PI/2+q.age*TAU*2.2,p.x,p.y,size);});

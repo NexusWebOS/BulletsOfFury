@@ -74,7 +74,7 @@ function rd30MainBody(b){const model=V18_ART.models.colossus,now=v18Frame(b),pha
  for(const id of ['left','core','right']){const p=b.parts.find(p=>p.id===id),a=now[id];if(!p||p.destroyed||!a||!XART.rdy(a.key))continue;
   const im=acting?XART.get(a.key):rd30Mixed(XART.get(a.key),XART.get(next[id].key),mix,a.key+'>'+next[id].key);
   ctx.drawImage(im,b.x-160*k,b.y-160*k,320*k,320*k);
-  if(Math.max(p.flash||0,b.flash||0)>0){ctx.save();ctx.globalAlpha*=r25Pulse(b,Math.max(p.flash||0,b.flash||0),b._r30.clock);ctx.drawImage(xartTint(a.key,'#fff',1),b.x-160*k,b.y-160*k,320*k,320*k);ctx.restore();}
+  if(Math.max(p.flash||0,b.flash||0)>0){ctx.save();ctx.globalAlpha*=Math.min(.38,r25Pulse(b,Math.max(p.flash||0,b.flash||0),b._r30.clock)*.45);ctx.drawImage(xartTint(a.key,'#fff',1),b.x-160*k,b.y-160*k,320*k,320*k);ctx.restore();}
  }
 }
 v19Body=function(b){if(rd30Own(b)&&b._r30.v18.form===0&&b._r30.mode==='fight')return rd30MainBody(b);return RD30.base.body.apply(this,arguments);};
@@ -82,7 +82,7 @@ v19Paint=function(v,b){if(!hc22Own(b)||!v.a||!v.key.startsWith('v18_helicopter_'
  const model=V18_ART.models.helicopter,phase=b._r30.clock*model.fps,f=Math.floor(phase)%model.frames.length,next=model.frames[(f+1)%model.frames.length][v.p.id],a=v.a;
  const im=rd30Mixed(XART.get(v.key),XART.get(next.key),phase-Math.floor(phase),v.key+'>'+next.key);
  ctx.save();ctx.translate(v.ax,v.ay);ctx.rotate(v.rot||0);ctx.drawImage(im,-v.anchor[0]*v.k,-v.anchor[1]*v.k,a.w*v.k,a.h*v.k);
- if(Math.max(b.flash||0,v.p.flash||0)>0){ctx.globalAlpha*=.9;ctx.drawImage(xartTint(v.key,'#fff',1),-v.anchor[0]*v.k,-v.anchor[1]*v.k,a.w*v.k,a.h*v.k);}ctx.restore();
+ if(Math.max(b.flash||0,v.p.flash||0)>0){ctx.globalAlpha*=.36;ctx.drawImage(xartTint(v.key,'#fff',1),-v.anchor[0]*v.k,-v.anchor[1]*v.k,a.w*v.k,a.h*v.k);}ctx.restore();
 };
 function rd30BrainBlend(b){const a=nb23Actor(b),P=b._r30.v18.attack,bank=P?._nb23&&P.type==='eyeExpansion'&&P.t>=P.tell&&P.t<P.tell+P.active?'focus':!P||P.type!=='eyeExpansion'?'brain':null;
  if(!bank)return{a,im:XART.get(a.key),mix:0};const rows=NB23_ART.banks[bank],phase=(bank==='focus'?P.t-P.tell:b._r30.v18.brainAge)*10,i=Math.floor(phase)%rows.length,z=rows[(i+1)%rows.length],mix=phase-Math.floor(phase);

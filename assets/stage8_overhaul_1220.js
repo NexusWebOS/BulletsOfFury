@@ -237,6 +237,7 @@
     beginStage = function (n) {
       if (n === 8) {
         window.VD14_OFF = true;
+        window.WV13_OFF_8 = 1;
         S8O.clock = 0;
         S8O.bgDarken = 0;
         S8O.dreadnought = null;
