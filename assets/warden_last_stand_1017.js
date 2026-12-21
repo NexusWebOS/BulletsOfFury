@@ -32,18 +32,46 @@ const WLS17_CFG={
  furious:{fanWarm:.92, fanWaves:5,fanGap:.27,fanSpeed:4.2,ramWarm:.95, ramTrack:.62,ramSpeed:920,returnSpeed:340,escort:.50}
 };
 function wls17Cfg(){return WLS17_CFG[diffKey==='insanity'?'furious':diffKey]||WLS17_CFG.normal;}
-function wls17Exposed(b){return sa14Mini(b)&&!!b._mr27&&b._mr27.parts.length>0&&b._mr27.parts.every(p=>p.dead);}
+// Weapon-only checks: core is NOT a weapon, so once all 5 weapon parts die (or all 3 MG turrets die!), Iron Warden IMMEDIATELY goes into Core Overdrive!
+function wls17WeaponParts(b){return (b&&b._mr27&&b._mr27.parts)?b._mr27.parts.filter(p=>p.id!=='core'):[];}
+function wls17TurretsDown(b){
+ if(!sa14Mini(b)||!b._mr27)return false;
+ const guns=b._mr27.parts.filter(p=>p.id==='gunL'||p.id==='gunR'||p.id==='gunC');
+ return guns.length>0&&guns.every(p=>p.dead);
+}
+function wls17RocketsDown(b){
+ if(!sa14Mini(b)||!b._mr27)return false;
+ const rks=b._mr27.parts.filter(p=>p.id==='rocketL'||p.id==='rocketR');
+ return rks.length>0&&rks.every(p=>p.dead);
+}
+function wls17Exposed(b){
+ if(!sa14Mini(b)||!b._mr27)return false;
+ const wp=wls17WeaponParts(b);
+ return wp.length>0&&wp.every(p=>p.dead);
+}
 function wls17Mode(m){return m==='sa14-corefan'||m==='sa14-ram';}
-// The fan's lanes around straight down from the core: count, spacing and the committed gap.
-function wls17FanLanes(b){const T=b._er26._sa14,count=9+vp12Tier()*2,out=[];
- for(let i=0;i<count;i++){if(i===T.gap||i===T.gap+1)continue;out.push(Math.PI/2+(i-(count-1)/2)*.13);}return out;}
+// Readable arcade fan from the core: 7..9 rounds spaced cleanly with a committed 2-lane weave gap (never a 15-wide wall!).
+function wls17FanLanes(b){const T=b._er26._sa14,count=7+Math.min(2,vp12Tier()),out=[];
+ const gap=clamp(T.gap??2,1,count-3);
+ for(let i=0;i<count;i++){if(i===gap||i===gap+1)continue;out.push(Math.PI/2+(i-(count-1)/2)*.155);}return out;}
 
 er26Book=function(b){
- if(wls17Exposed(b))return ['sa14-corefan','sa14-ram','sa14-corefan','sa14-corefan','sa14-ram'];
+ if(wls17Exposed(b))return ['sa14-corefan','sa14-ram','sa14-corefan','sa14-ram'];
+ if(wls17TurretsDown(b))return ['sa14-corefan','sa14-rockets','sa14-ram','sa14-corefan'];
+ if(wls17RocketsDown(b))return ['sa14-mg','sa14-corefan','sa14-mg','sa14-ram'];
  return WLS17.base.book.apply(this,arguments);
 };
 er26Set=function(b,mode){
- if(sa14Mini(b)&&wls17Exposed(b)&&(mode==='sa14-mg'||mode==='sa14-rockets'))mode='sa14-corefan';   // a turn chosen the frame the last module died
+ if(sa14Mini(b)){
+  if(wls17Exposed(b)&&(mode==='sa14-mg'||mode==='sa14-rockets'))mode=(WLS17.serial%2)?'sa14-ram':'sa14-corefan';
+  else if(wls17TurretsDown(b)&&mode==='sa14-mg')mode=(WLS17.serial%2)?'sa14-ram':'sa14-corefan';
+  else if(wls17RocketsDown(b)&&mode==='sa14-rockets')mode='sa14-corefan';
+  if((wls17TurretsDown(b)||wls17Exposed(b))&&!b._wlsOverdriveAnnounced){
+   b._wlsOverdriveAnnounced=true;
+   if(typeof floatText==='function')floatText(b.x,Math.max(120,b.y+30),'TURRETS DOWN — CORE OVERDRIVE!','#ff7b29');
+   shake=Math.max(shake||0,7);wls17Sfx('bossPhase');
+  }
+ }
  const r=WLS17.base.set.call(this,b,mode);
  if(!sa14Mini(b)||!wls17Mode(mode))return r;
  const R=b._er26,T=R._sa14,c=wls17Cfg();T.wls=++WLS17.serial;T.home={x:b.x,y:b.y};
@@ -65,18 +93,30 @@ sa14MiniAttack=function(b,dt){
 };
 function wls17CoreFan(b,dt){
  const R=b._er26,T=R._sa14,c=wls17Cfg(),A=sa14State(b),p=shipBossMount(b,'C');
+ // Aggressive overdrive strafing + rumble while Iron Warden vents molten core barrages!
+ if(typeof player!=='undefined'&&player&&!player.dead){
+  const har=window.__BOF_STAGE4_OVERHAUL_1220?.harrier;
+  const harBusy=har&&!har.dead&&har._s4Harrier&&['descend_deploy','open_deploy','cover'].includes(har._s4Harrier.phase);
+  const wantX=harBusy
+   ?(har._s4Harrier.stationX<340?Math.min(camRightX()-108,520):Math.max(camLeftX()+108,160))
+   :clamp(player.x+Math.sin(R.t*2.4)*70,camLeftX()+b.w*.42,camRightX()-b.w*.42);
+  b.x+=clamp(wantX-b.x,-125*dt,125*dt);b._drawY=b.y;
+ }
  if(R.t<R.warm){
-  for(const a of wls17FanLanes(b))sa14Warning(b,p,{x:p.x+Math.cos(a)*VH,y:p.y+Math.sin(a)*VH},16,R.t/R.warm);
+  if(typeof sa14Rumble==='function')sa14Rumble(b,.34,dt);
+  for(const a of wls17FanLanes(b))sa14Warning(b,p,{x:p.x+Math.cos(a)*VH,y:p.y+Math.sin(a)*VH},5,R.t/R.warm);
   combatWarningTick(b,'warden-core-'+T.wls,R.t,R.warm);return true;
  }
  T.shot-=dt;
  if(T.shot<=0&&T.wave<c.fanWaves){
   for(const a of wls17FanLanes(b)){
-   const q=eShootT(p.x,p.y,a,c.fanSpeed,'mg',{w:8,h:18,silent:true});
+   const q=eShootT(p.x,p.y,a,c.fanSpeed,'mg',{w:9,h:20,silent:true});
    Object.assign(q,{_boss:true,_noArsenal:true,_weaponProof:true,_shootable:false,mg:true,_er26Source:b._ship,_wls17:true});
   }
-  shipBossMuzzleStart(b,['C'],{fam:'mg',life:.14,hpx:52});wls17Sfx('wardenGun');wls17Sfx('enemyMachineGunBurst');
-  shake=Math.max(shake,2);R.shots=(R.shots||0)+1;T.wave++;T.shot=c.fanGap;
+  if(typeof spawnShockRing==='function'&&T.wave===0)spawnShockRing(p.x,p.y,110,'orange');
+  if(typeof spark==='function')for(let k=0;k<8;k++)spark(p.x+(Math.random()-.5)*22,p.y,'#ff8c2b',1);
+  shipBossMuzzleStart(b,['C'],{fam:'mg',life:.16,hpx:58});wls17Sfx('wardenGun');wls17Sfx('enemyMachineGunBurst');
+  shake=Math.max(shake,3.2);R.shots=(R.shots||0)+1;T.wave++;T.shot=c.fanGap;
   sa14Log('core-fan',b,{wave:T.wave,gap:T.gap});
  }
  if(R.t>=R.dur)er26Set(b,'recover');return true;
@@ -174,9 +214,17 @@ function wing17JetTick(e,dt){
  const c=wing17Cfg(),W=b._wing17;A.t+=dt;e.fireCd=999;e.vx=e.vy=0;
  const px=e.x,py=e.y,o=wing17Orbit(b,A.slot,W.t);
  if(A.t<WING17_ENTRY){const u=clamp(A.t/WING17_ENTRY,0,1),k=u*u*(3-2*u);
-  // The enlarged fly-in is above the combat plane for its ENTIRE scaling pass.
-  // North/south/side entries and respawns share this gate; orbit restores contact.
-  e.x=lerp(A.from.x,o.x,k);e.y=lerp(A.from.y,o.y,k);e._noHit=true;A.phase='enter';}
+  if(A.fromHarrier){
+   // Two-stage curved exit straight out of the Warship Harrier's open hangar bay mouth while scaling 0.18 -> 1.0!
+   const exitSide=(A.slot&&A.slot.i%2)?1:-1;
+   const mx=A.from.x+exitSide*56,my=A.from.y+96;
+   const t1=1-k;
+   e.x=t1*t1*A.from.x+2*t1*k*mx+k*k*o.x;
+   e.y=t1*t1*A.from.y+2*t1*k*my+k*k*o.y;
+  }else{
+   e.x=lerp(A.from.x,o.x,k);e.y=lerp(A.from.y,o.y,k);
+  }
+  e._noHit=true;A.phase='enter';}
  else{e.x=o.x;e.y=o.y;e._noHit=false;if(A.phase==='enter')A.phase='orbit';}
  const mv=Math.hypot(e.x-px,e.y-py);
  if(A.phase!=='warn'&&A.phase!=='fire'&&mv>.05)A.angle=Math.atan2(e.y-py,e.x-px);
@@ -201,13 +249,22 @@ sa14Escorts=function(b,dt){
  return r;
 };
 updatePlay=function(dt){for(const e of enemies)if(e._wing17&&!e.dead&&e._dyingT==null)wing17JetTick(e,dt);return WLS17.base.update.apply(this,arguments);};
-drawEnemy=function(e){if(!e._wing17)return WLS17.base.enemy.apply(this,arguments);
- if(e.dead)return;const A=e._wing17,p=air13Pose('flight_variant_4','heading',A.angle);if(!p)return;
- const s=A.t<WING17_ENTRY?lerp(1.45,1,clamp(A.t/WING17_ENTRY,0,1)):1;
- drawUnitShadow(e.x,e.y+18,96*s,96*s,.34,e);
- air13Blit(p,e.x,e.y,96*s*p.d.referenceRatio,1,e.flash>0?hitFlashColor(e,'#ffffff'):null);
+function wing17DrawJet(e){
+ if(!e||e.dead)return;const A=e._wing17,p=air13Pose('flight_variant_4','heading',A.angle);if(!p)return;
+ const u=clamp(A.t/WING17_ENTRY,0,1),ease=1-Math.pow(1-u,2.2);
+ const s=A.t<WING17_ENTRY?(A.fromHarrier?lerp(.18,1,ease):lerp(1.45,1,u)):1;
+ if(!(A.fromHarrier&&A.t<WING17_ENTRY*.45))drawUnitShadow(e.x,e.y+18,96*s,96*s,.34,e);
+ air13Blit(p,e.x,e.y,96*s*p.d.referenceRatio,1,null);
+ if(e.flash>0)air13Blit(p,e.x,e.y,96*s*p.d.referenceRatio,Math.min(.32,e.flash*3.0),hitFlashColor(e,'#ffe4b5'));
  if(A.phase==='warn')combatWarningDraw(e,{x:e.x,y:e.y,ex:A.aim.x,ey:A.aim.y,width:30,progress:clamp(A.wt/wing17Cfg().tell,0,1),alertX:e.x,alertY:e.y-56});
  e._air13RenderedKey=p.key;e._air13Frame=p.f;
+}
+window.wing17DrawJet=wing17DrawJet;
+drawEnemy=function(e){if(!e._wing17)return WLS17.base.enemy.apply(this,arguments);
+ if(e.dead)return;
+ // Launching Harrier bay jets render right on top of the Harrier's open hangar doors in the post-boss pass!
+ if(e._wing17.fromHarrier&&e._wing17.t<WING17_ENTRY)return true;
+ wing17DrawJet(e);
 };
 er26Draw=function(b){const r=WLS17.base.draw.apply(this,arguments);
  const W=b&&b._wing17;if(W&&sa14Mini(b)&&!b.dead)for(const s of W.slots)if(!s.e&&s.warn>0){

@@ -48,6 +48,22 @@
       flamer: false,
       score: 2500,
     },
+    s4_desert_mgtank: {
+      dir: 'assets/game/levels/stage_04/enemies/desert_mgtank/',
+      prefix: 's4dm_',
+      hullW: 64, hullH: 74, turW: 64, turH: 81, pivX: 32, pivY: 27,
+      guns: { left: [-8, 39], right: [7, 39] },
+      hasCenter: false,
+      score: 1900,
+    },
+    s4_desert_panzer: {
+      dir: 'assets/game/levels/stage_04/enemies/desert_panzer/',
+      prefix: 's4dp_',
+      hullW: 64, hullH: 74, turW: 64, turH: 88, pivX: 32, pivY: 27,
+      guns: { left: [-14, 24], right: [12, 24], center: [0, 42] },
+      hasCenter: true,
+      score: 2300,
+    },
   };
 
   const LOAD_KEYS = [];
@@ -89,10 +105,10 @@
       { at: 44.8, done: false, kind: 's2_flametank', fx: 0.50, dy: -64 },
     ],
     s4Waves: [
-      { at: 16.5, done: false, kind: 'camored_mgtank', fx: 0.50, dy: -82 },
-      { at: 26.5, done: false, kind: 'panzer_tank',    fx: 0.50, dy: -82 },
-      { at: 37.0, done: false, kind: 'camored_mgtank', fx: 0.50, dy: -82 },
-      { at: 46.5, done: false, kind: 'panzer_tank',    fx: 0.50, dy: -82 },
+      { at: 7.8,  done: false, kind: 's4_desert_mgtank', fx: 0.474, dy: -82 },
+      { at: 19.2, done: false, kind: 's4_desert_panzer', fx: 0.526, dy: -82 },
+      { at: 33.5, done: false, kind: 's4_desert_mgtank', fx: 0.474, dy: -82 },
+      { at: 41.5, done: false, kind: 's4_desert_panzer', fx: 0.526, dy: -82 },
     ],
   };
 
@@ -166,6 +182,18 @@
     const sp = SPECS[kind];
     for (const k of LOAD_KEYS) XART.rdy(k);
 
+    if (typeof run !== 'undefined' && run && run.stage === 4) {
+      const teslaPad = !!(typeof PR118 !== 'undefined' && PR118 && PR118.padGuy);
+      const nearBoss = typeof stageTimer !== 'undefined' && typeof curStage !== 'undefined' && curStage && stageTimer >= (curStage.length || 52) - 8.5;
+      if (teslaPad || nearBoss ||
+          (typeof subBossActive !== 'undefined' && subBossActive && subBoss && !subBoss.dead) ||
+          (typeof bossActive !== 'undefined' && bossActive && boss && !boss.dead)) return null;
+      x = clamp(x, 255, 425);
+      const liveGnd = (typeof enemies !== 'undefined' && enemies)
+        ? enemies.filter(o => o && !o.dead && o._dyingT == null && (o._armor17 || o._crt14 || o._s4ElecTank || o.type === 'sandtank' || o.type === 's4missile' || o.type === 's4tanker' || o.type === 's4tractor' || o.type === 's4sam'))
+        : [];
+      if (liveGnd.length >= 3 || liveGnd.some(o => Math.abs(o.x - x) < 88 && Math.abs(o.y - y) < 195)) return null;
+    }
     if (sp.volcanic) {
       const spot = s2BestMesaSpot(x, y);
       if (!spot) return null; // Never spawn a volcanic tank near lava, bridges, or mini-volcanoes!
@@ -287,29 +315,34 @@
     const sp = SPECS[C.kind];
     const p = gunPoint(e, 'center');
     const rank = rankIdx();
-    const spd = 3.85 + rank * 0.25;
-    const kind = sp.volcanic ? 's2slag' : (run.stage === 4 ? 's4brass' : 's1cannon');
+    const isDesertPanzer = C.kind === 's4_desert_panzer';
+    const spd = isDesertPanzer ? (3.1 + rank * 0.22) : (3.85 + rank * 0.25);
+    const kind = sp.volcanic ? 's2slag' : (isDesertPanzer ? 's4missile' : (run.stage === 4 ? 's4brass' : 's1cannon'));
     const b = eShootT(p.x, p.y, p.angle, spd, kind, {
-      owner: e, noMuzzle: true, silent: true, w: sp.volcanic ? 18 : 12, h: sp.volcanic ? 18 : 24, szMul: 1.2,
+      owner: e, noMuzzle: true, silent: true,
+      w: sp.volcanic ? 18 : (isDesertPanzer ? 13 : 12),
+      h: sp.volcanic ? 18 : (isDesertPanzer ? 28 : 24),
+      szMul: 1.25,
     });
     if (b && !b.dead && !b._ai27Held) {
-      b._weaponProof = !sp.volcanic;
-      b._shootable = !!sp.volcanic;
+      b._weaponProof = !(sp.volcanic || isDesertPanzer);
+      b._shootable = !!(sp.volcanic || isDesertPanzer);
       if (sp.volcanic) { b._v31Kind = 'orb'; b._noArsenal = true; b.hp = 3; }
+      else if (isDesertPanzer) { b.hp = 2; b._s4Accel = 1.15; b._s4Max = spd + 2.2; }
       else if (run.stage === 4) b._armor17Shell = true;
     }
-    C.recoilC = 0.18;
+    C.recoilC = 0.22;
     if (sp.volcanic && typeof v31Flash === 'function') {
       v31Flash(e, { x: p.x, y: p.y, angle: p.angle }, 48);
     } else if (typeof wm26Emit === 'function' && run.stage === 4) {
-      wm26Emit(e, p.x, p.y, p.angle, 'mg', null, { size: 44, life: 0.16 });
+      wm26Emit(e, p.x, p.y, p.angle, isDesertPanzer ? 'missile' : 'mg', null, { size: isDesertPanzer ? 52 : 44, life: 0.18 });
     } else if (typeof s1aFlash === 'function' && run.stage === 1) {
       s1aFlash(e, { x: p.x, y: p.y, angle: p.angle }, 'rocket_muzzle', 48);
     } else if (typeof navalFlash === 'function') {
       navalFlash(null, { x: p.x, y: p.y, aim: p.angle }, 1.0,
         typeof S1_MUZZLE_MILITARY !== 'undefined' ? S1_MUZZLE_MILITARY : null, { n: 6, hpx: 44, life: 0.16 });
     }
-    if (typeof Audio !== 'undefined' && Audio.SFX) (Audio.SFX.tankCannon || Audio.SFX.magmaOrb || Audio.SFX.enemyHeavyLaser)?.();
+    if (typeof Audio !== 'undefined' && Audio.SFX) (isDesertPanzer ? (Audio.SFX.enemyMissile || Audio.SFX.missile) : (Audio.SFX.tankCannon || Audio.SFX.magmaOrb || Audio.SFX.enemyHeavyLaser))?.();
     if (typeof shake === 'number') shake = Math.max(shake, 4);
   }
 
@@ -356,7 +389,7 @@
     const T = typeof targetShip === 'function' ? targetShip(e.x, e.y) : { x: worldWidth() / 2, y: 420 };
     const rank = rankIdx();
     const sp = SPECS[C.kind];
-    const isPanzer = C.kind === 'panzer_tank' || C.kind === 's2_siegetank';
+    const isPanzer = C.kind === 'panzer_tank' || C.kind === 's2_siegetank' || C.kind === 's4_desert_panzer';
     const isFlamer = !!sp.flamer;
 
     // Keep Volcanic Fire Tanks strictly inland on Stage 2's flat mountain mesas —
@@ -401,6 +434,10 @@
 
     if (C.phase === 'roll') {
       let spd = e.y < topY + 115 ? 72 : 44;
+      // Convoy brake on Stage 4: never roll into or stack on top of a tank ahead in the same lane!
+      if (typeof run !== 'undefined' && run && run.stage === 4 && typeof window.s4LaneAheadBlocked === 'function' && window.s4LaneAheadBlocked(e, 126)) {
+        spd = 0;
+      }
       // Lookahead cliff & mini-volcano guard: if rolling further south would approach a cone,
       // cliff bend, or bridge, steer smoothly onto safe flat rock OR halt firmly to fire!
       if (sp.volcanic && e.y > topY + 24) {
@@ -524,6 +561,8 @@
         fireMgRound(e, C.barrelSide);
         C.barrelSide *= -1;
         C.round++;
+        // Desert Panzer fires its center rocket launcher mid-sweep AND on dedicated rocket turns so all 3 barrels shine!
+        if (C.kind === 's4_desert_panzer' && C.round === 4) firePanzerCannon(e);
         C.beat = [0.11, 0.095, 0.085, 0.075, 0.068][rank];
       }
       if (C.t >= dur) {
@@ -620,7 +659,7 @@
           if (C.hullFlash > 0) {
             const hhIm = XART.get(K.hullHit);
             if (hhIm && hhIm.complete && hhIm.naturalWidth) {
-              ctx.globalAlpha = Math.min(1, C.hullFlash * 7);
+              ctx.globalAlpha = Math.min(0.40, C.hullFlash * 3.0);
               ctx.drawImage(hhIm, Math.round(e.x - sp.hullW / 2), Math.round(e.y - sp.hullH / 2), sp.hullW, sp.hullH);
               ctx.globalAlpha = 1;
             }
@@ -647,7 +686,7 @@
               if (C.turretFlash > 0) {
                 const thIm = XART.get(K.turretHit);
                 if (thIm && thIm.complete && thIm.naturalWidth) {
-                  ctx.globalAlpha = Math.min(1, C.turretFlash * 7);
+                  ctx.globalAlpha = Math.min(0.40, C.turretFlash * 3.0);
                   ctx.drawImage(thIm, -sp.pivX, -sp.pivY, sp.turW, sp.turH);
                 }
               }

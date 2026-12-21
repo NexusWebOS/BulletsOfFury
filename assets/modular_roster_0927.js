@@ -42,17 +42,29 @@ function mr27Cell(skin,cell,form){
   MR27_CACHE.set(id,c);return c;
 }
 function mr27Blit(skin,cell,p,flash,form,owner){
-  const im=mr27Cell(skin,cell,form);if(!im)return false;
+  // For neutral (un-tinted) draws, blit DIRECTLY from the decoded master sheet (zero offscreen canvas memory pressure,
+  // immune to browser GPU canvas eviction during long fights like Stage 4 Storm Sovereign!).
+  let im=null,srcRect=null;
+  if(!form&&cell<100&&MR27_ART[skin]&&MR27_ART[skin].cells&&MR27_ART[skin].cells[cell]&&XART.rdy('mr27_'+skin)){
+    im=XART.get('mr27_'+skin);
+    srcRect=MR27_ART[skin].cells[cell];
+  }else{
+    im=mr27Cell(skin,cell,form);
+  }
+  if(!im)return false;
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(p.x,p.y);ctx.rotate(p.rot||0);
-  ctx.drawImage(im,-p.w/2,-p.h/2,p.w,p.h);
+  if(srcRect)ctx.drawImage(im,srcRect[0],srcRect[1],srcRect[2],srcRect[3],-p.w/2,-p.h/2,p.w,p.h);
+  else ctx.drawImage(im,-p.w/2,-p.h/2,p.w,p.h);
   if(flash>0){
     const fc=hitFlashColor(owner||p,'#ffffff');
     const isFire=fc==='#ff3b30';
     const white=mr27Cell(skin,cell,fc);
-    // Vivid red Fire hit-flash matching all other enemies; clean softer white flash on kinetic hits!
-    const cap=isFire?(cell===0?.84:.92):(skin==='rime'?(cell===0?.40:.52):(cell===0?.85:1.0));
-    ctx.globalAlpha=Math.min(cap,flash*(isFire?7.5:(skin==='rime'?4.0:8)));
-    ctx.drawImage(white,-p.w/2,-p.h/2,p.w,p.h);
+    // Vivid red Fire hit-flash matching all other enemies; clean non-blinding flash on kinetic hits across Rime, Iron & Storm!
+    const cap=isFire?(cell===0?.84:.92):(cell===0?.38:.48);
+    if(white){
+      ctx.globalAlpha=Math.min(cap,flash*(isFire?7.5:3.8));
+      ctx.drawImage(white,-p.w/2,-p.h/2,p.w,p.h);
+    }
   }
   ctx.restore();return true;
 }
@@ -66,7 +78,12 @@ function mr27Init(b){
     const hpBoost=diffKey==='easy'?0.85:diffKey==='normal'?0.98:diffKey==='hard'?1.08:1.18;
     b.maxhp=Math.ceil(b.maxhp*hpBoost);b.hp=b.maxhp;
   }
-  if(skin==='iron')b.name='IRON WARDEN';
+  if(skin==='iron'){
+    b.name='IRON WARDEN';
+    // Rebalance Stage 4 Miniboss HP so Iron Warden (~1930 HP on Furious) is punchier than Final Boss Storm Sovereign (~2943 HP)
+    const ironScale=diffKey==='easy'?0.86:diffKey==='normal'?0.80:diffKey==='hard'?0.72:0.60;
+    b.maxhp=Math.ceil(b.maxhp*ironScale);b.hp=b.maxhp;
+  }
   const partFracs=skin==='rime'?[['gunL',.115],['gunR',.115],['rocketL',.075],['rocketR',.075]]:[['gunL',.09],['gunR',.09],['rocketL',.055],['rocketR',.055]];
   for(const [id,f] of partFracs){
     const hp=Math.ceil(b.maxhp*f);b._mr27.parts.push({id,hp,maxhp:hp,flash:0,rot:0,recoil:0,dead:false});
@@ -122,6 +139,37 @@ function mr27RimeRackStartReload(b){
     mr27RimeRackEnsure(p);
     if(p._tubes.some(v=>v===0)&&p._reloadState==='ready'){p._reloadState='empty_wait';p._reloadDelay=.42;p._reloadT=0;}
   }
+}
+function mr27IronPixelGlow(cell){
+  const id='iron_pxg:'+cell;if(MR27_CACHE.has(id))return MR27_CACHE.get(id);
+  let src=null,r=null;
+  if(cell>=100&&typeof WC18_ART!=='undefined'){
+    const a=WC18_ART.frames[cell-100];if(!a||!XART.rdy(a.key))return null;
+    src=XART.get(a.key);r=[0,0,src.width,src.height];
+  }else{
+    if(!XART.rdy('mr27_iron'))return null;
+    src=XART.get('mr27_iron');r=MR27_ART.iron.cells[cell];
+  }
+  if(!src||!r)return null;
+  const cv=document.createElement('canvas');cv.width=r[2];cv.height=r[3];
+  const g=cv.getContext('2d');g.drawImage(src,...r,0,0,cv.width,cv.height);
+  try{
+    const im=g.getImageData(0,0,cv.width,cv.height),d=im.data;
+    for(let i=0;i<d.length;i+=4){
+      if(d[i+3]<30){d[i+3]=0;continue;}
+      const R=d[i],G=d[i+1],B=d[i+2];
+      // Extract Iron Warden's glowing red-orange hull indicators, turret optic LEDs, breech heat vents & rocket warhead bays!
+      const hot=(R>155&&(R-B)>68&&G<175)||(R>200&&G>110&&B<95);
+      if(hot){
+        const k=clamp((R-125)/125,.5,1);
+        d[i]=255;
+        d[i+1]=Math.min(255,Math.round(G*1.15+55*k));
+        d[i+2]=Math.min(180,Math.round(B*.6+24*k));
+        d[i+3]=Math.round(d[i+3]*k);
+      }else d[i+3]=0;
+    }
+    g.putImageData(im,0,0);MR27_CACHE.set(id,cv);return cv;
+  }catch(_e){MR27_CACHE.set(id,null);return null;}
 }
 function mr27RimePixelGlow(cell){
   const id='rime_pxg:'+cell;if(MR27_CACHE.has(id))return MR27_CACHE.get(id);
@@ -266,7 +314,15 @@ function mr27Fire(b,slot,a){
     p.recoil=id.startsWith('rocket')?.55:b._er26?.mode==='rd19-lasers'?1:.62;
     return;
   }
-  p.rot=a-Math.PI/2;p.recoil=1;
+  // Iron Warden & Storm Sovereign: enforce strict outward-only gimbal arc on gunL/gunR so turrets NEVER spin 180° backwards or cross-fire!
+  if(id==='gunL'||id==='gunR'){
+    const side=id==='gunL'?-1:1;
+    p.rot=mr27AimRot(Math.cos(a),Math.sin(a),.52,side);
+    p.recoil=.78;
+    return;
+  }
+  // Rocket pods remain fixed-forward on wings (never spin sideways/backwards)
+  p.rot=0;p.recoil=.70;
 }
 function mr27At(b,x,y){
   if(!b||b.dead||b.enter||b._noHit)return null;
@@ -349,10 +405,16 @@ function mr27Tick(b,dt){
       p.rot+=delta*Math.min(1,dt*rate);
       continue;
     }
-    const target=R.target||player,a=Math.atan2(target.y-q.y,target.x-q.x)-Math.PI/2;
-    const beam=b._l23Beam,slot=p.id==='gunL'?'L0':'R0',idx=beam?beam.slots.indexOf(slot):-1;
-    const wanted=idx>=0?beam.angles[idx]-Math.PI/2:p.id.startsWith('gun')?clamp(a,-.42,.42):0;
-    p.rot+=(wanted-p.rot)*Math.min(1,dt*4);
+    // Iron Warden & Storm Sovereign: smooth outward-only turret tracking (gunL: [0..+0.52], gunR: [-0.52..0], rockets: 0)
+    // Eliminates backwards 180-deg spins and inward cross-firing across hull!
+    const aimPt=(R?._sa14?.aim&&R?.mode==='sa14-mg')?R._sa14.aim:(R?.target||player);
+    let wanted=0;
+    if(p.id==='gunL'||p.id==='gunR'){
+      const side=p.id==='gunL'?-1:1;
+      wanted=aimPt?mr27AimRot(aimPt.x-q.x,aimPt.y-q.y,.52,side):0;
+    }
+    const delta=Math.atan2(Math.sin(wanted-p.rot),Math.cos(wanted-p.rot));
+    p.rot+=delta*Math.min(1,dt*8);
   }
 }
 function mr27Targets(b,a){
@@ -454,6 +516,17 @@ function mr27Draw(b){
   const shape=MR27_ART[M.skin].cells[0],scale=Math.min(b.w/shape[2],b.h/shape[3]),form=M.skin==='rime'?(b._rd19?.blackIce?'blackice':(b._s3Nuclear?b._er26.form:null)):null;
   const hullRot=M.skin==='rime'?(b._bodyRot||0):0,cy=b._drawY??b.y;
   mr27Blit(M.skin,0,{x:b.x,y:cy,w:shape[2]*scale,h:shape[3]*scale,rot:hullRot},b.flash,form,b);
+  if(M.skin==='iron'){
+    const hg=mr27IronPixelGlow(0);
+    if(hg){
+      const R=b._er26,firing=R&&(R.mode==='sa14-mg'||R.mode==='sa14-rockets'||R.mode==='sa14-corefan');
+      const pulse=.45+.55*Math.sin((M.clock||0)*(firing?14:5.5));
+      ctx.save();ctx.translate(b.x,cy);ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=false;
+      ctx.globalAlpha=clamp(.34+pulse*.34+(firing?.28:0),0,.95);
+      ctx.drawImage(hg,Math.round(-shape[2]*scale/2),Math.round(-shape[3]*scale/2),Math.round(shape[2]*scale),Math.round(shape[3]*scale));
+      ctx.restore();
+    }
+  }
   if(M.skin==='rime'){
     const hg=mr27RimePixelGlow(0),S=mr27RimeSyncLevel(b);
     if(hg){
@@ -474,6 +547,27 @@ function mr27Draw(b){
     const p=mr27Shape(b,q.id),fl=M.skin==='rime'?(q.flash||0):Math.max(q.flash,b.flash||0);
     if(M.skin==='rime'&&q.id.startsWith('rocket')&&mr27RimeRackDraw(b,q,p,fl))continue;
     mr27Blit(M.skin,p.cell,p,fl,form,M.skin==='rime'?q:b);
+    if(M.skin==='iron'){
+      // Zero-Gen warm orange-red indicator light & warhead bay glow on Iron Warden's twin MG turrets, center gun & rocket pods!
+      const ig=mr27IronPixelGlow(p.cell);
+      if(ig){
+        const R=b._er26,activePart=(R?.mode==='sa14-mg'&&q.id.startsWith('gun'))||(R?.mode==='sa14-rockets'&&q.id.startsWith('rocket'));
+        const pulse=.45+.55*Math.sin((M.clock||0)*(activePart?16:6)+(q.id.endsWith('R')?1.5:0));
+        ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=false;
+        ctx.translate(p.x,p.y);ctx.rotate(p.rot||0);
+        ctx.globalAlpha=clamp(.35+pulse*.35+(activePart?.32:0),0,.96);
+        ctx.drawImage(ig,-p.w/2,-p.h/2,p.w,p.h);
+        // Fiery rocket pod bay glow halo while locking / firing Retina missiles!
+        if(q.id.startsWith('rocket')&&R?.mode==='sa14-rockets'){
+          const g=ctx.createRadialGradient(0,0,2,0,0,p.w*.85);
+          g.addColorStop(0,'rgba(255,210,110,'+(0.55+pulse*.35).toFixed(3)+')');
+          g.addColorStop(0.5,'rgba(255,95,20,'+(0.32+pulse*.22).toFixed(3)+')');
+          g.addColorStop(1,'rgba(255,50,0,0)');
+          ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,p.w*.85,0,Math.PI*2);ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
     if(M.skin==='rime'&&q.id.startsWith('gun')){
       // Synced crisp 16-bit pixel glow on the dual MG turret cyan coils & optic domes!
       const gg=mr27RimePixelGlow(p.cell),S=mr27RimeSyncLevel(b);

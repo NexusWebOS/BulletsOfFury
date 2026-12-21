@@ -178,36 +178,159 @@ s113Script=function(stage){const rows=PR118.base.s113Script.apply(this,arguments
    moving road: a stand-in of the boss sits on the pad as it scrolls in, the six coils charge him, the shield forms and
    he launches away. It cannot be hit and touches no clock, wave or enemy. The real boss then arrives on the stage's own
    schedule. window.PR118_PAD_OFF=1 removes it. */
-const PR118_PAD={x:338,cy:2354,startY:-30,small:.38};
-PR118.padGuy=null;PR118.padLine=null;PR118.padDone=false;
+const PR118_PAD={x:338,cy:2354,startY:-30,small:.66};
+PR118.padGuy=null;PR118.padLine=null;PR118.padDone=false;PR118.pursuitT=0;
 function pr118PadOn(){return !window.PR118_PAD_OFF&&run.stage===4&&!debugFight&&ls112Live(4);}
 function pr118PadY(){const T=LS112.clock.terrain;return T&&T.stage===4?PR118_PAD.cy-T.source+viewTopY():null;}
 function pr118PadMake(y){const sb=boss,sa=bossActive,sub=subBoss;let g=null;
  try{PR118.base.spawnBoss.call(null,'stormsovereign');g=boss;}catch(_e){g=null;}boss=sb;bossActive=sa;subBoss=sub;
  PR118.padDone=true;if(!g)return;const A=sa14State(g);g.enter=false;g.x=PR118_PAD.x;g.y=y;g._noHit=true;A.angle=0;A.scale=PR118_PAD.small;A.depth=false;
  for(let i=0;i<12;i++)XART.rdy('s4w_lightning_shield_'+i);XART.rdy('cfx_stage4_chain_lightning');
- g._pr118Pad={t:0,launch:5,fly:1.2,shieldAt:3.3,done:false,lit:0,cued:{}};PR118.padGuy=g;}
+ g._pr118Pad={t:0,launch:4.6,fly:1.45,shieldAt:2.9,done:false,lit:0,cued:{},empFlash:0,pulseCd:0};PR118.padGuy=g;}
 function pr118PadUpdate(dt){if(!pr118PadOn()||state!==GS.PLAY)return;
  const L=PR118.padLine;if(L){L.age+=dt;if(L.age>=L.duration)PR118.padLine=null;}
+ if(PR118.pursuitT>0){
+  PR118.pursuitT=Math.max(0,PR118.pursuitT-dt);
+  // High-speed highway pursuit surge while catching up to fleeing Storm Sovereign!
+  if(!bossActive&&typeof LS112!=='undefined'){
+   LS112.roadTravel=(LS112.roadTravel||0)+dt*220;
+   if(typeof player!=='undefined'&&player&&!player.dead&&typeof spark==='function'&&Math.random()<.7){
+    spark(player.x+(Math.random()-.5)*14,player.y+24,'#6cf8ff',1);
+    spark(player.x+(Math.random()-.5)*10,player.y+28,'#ffffff',1);
+   }
+  }else if(bossActive)PR118.pursuitT=0;
+ }
  let g=PR118.padGuy;
  if(!g){if(!PR118.padDone&&!boss&&!bossActive&&!subBossActive){const y=pr118PadY();if(y!=null&&y>=PR118_PAD.startY&&y<VH)pr118PadMake(y);}return;}
  if(boss&&bossActive){PR118.padGuy=null;return;}
  const P=g._pr118Pad,A=sa14State(g),y=pr118PadY();P.t+=dt;const t=P.t,cue=(k,f)=>{if(!P.cued[k]){P.cued[k]=1;f();}};
- const lit=clamp(Math.floor((t-.6)/.3)+1,0,6);if(lit>P.lit){P.lit=lit;Snd.play('crackle');}
- if(t>=P.shieldAt)cue('shield',()=>{Audio.SFX.bossPhase?.();});
- if(t<P.launch){A.scale=PR118_PAD.small;if(y!=null)g.y=y;return;}
- cue('launch',()=>{Snd.play('jetDash');shake=Math.max(shake,5);P.from=g.y;const text="I guess that's the signal we found. Don't let it get away!";PR118.padLine={who:run.pilot==='decker'?'COLE':'DECKER',text,age:0,duration:text.length/38+2.7};});
- const u=clamp((t-P.launch)/P.fly,0,1),e=u*u;A.scale=lerp(PR118_PAD.small,1,e);g.y=lerp(P.from,-220,e);if(u>=1){P.done=true;PR118.padGuy=null;}}
+ P.empFlash=Math.max(0,(P.empFlash||0)-dt*1.9);
+ const lit=clamp(Math.floor((t-.45)/.32)+1,0,6);if(lit>P.lit){P.lit=lit;Snd.play('crackle');shake=Math.max(shake,1.8+lit*.45);
+  if(typeof spawnShockRing==='function'&&y!=null)spawnShockRing(g.x,y,85+lit*22,'blue');
+ }
+ P.pulseCd-=dt;
+ if(t<P.launch&&lit>=3&&P.pulseCd<=0&&y!=null){
+  P.pulseCd=.55;Audio.SFX.geyserLightning?.();shake=Math.max(shake,2.8);
+  if(typeof spark==='function')for(let k=0;k<8;k++)spark(g.x+(Math.random()-.5)*90,y+(Math.random()-.5)*70,'#7cf8ff',1);
+ }
+ if(t>=P.shieldAt)cue('shield',()=>{Audio.SFX.bossPhase?.();P.empFlash=1.0;shake=Math.max(shake,7);
+  if(typeof spawnShockRing==='function'&&y!=null)spawnShockRing(g.x,y,240,'blue');});
+ if(t<P.launch){
+  A.scale=lerp(PR118_PAD.small,PR118_PAD.small+.10,clamp((t-P.shieldAt)/1.4,0,1));
+  const vib=t>P.shieldAt?Math.sin(t*56)*3.8:0;
+  g.x=PR118_PAD.x+vib;
+  if(y!=null)g.y=y;return;
+ }
+ cue('launch',()=>{
+  Snd.play('jetDash');Audio.SFX.chargeDash?.();shake=Math.max(shake,10);P.empFlash=1.0;P.from=g.y;
+  PR118.pursuitT=5.5;
+  if(typeof spawnShockRing==='function')spawnShockRing(g.x,g.y,310,'blue');
+  if(typeof floatText==='function')floatText(g.x,Math.max(120,g.y-20),'AFTERBURNER PURSUIT!','#7cf8ff');
+  const text="ALL SIX COILS OVERCHARGED! HIT AFTERBURNERS — DON'T LET SOVEREIGN ESCAPE!";
+  PR118.padLine={who:run.pilot==='decker'?'COLE':'DECKER',text,age:0,duration:text.length/34+3.0};
+ });
+ const u=clamp((t-P.launch)/P.fly,0,1),e=u*u;A.scale=lerp(PR118_PAD.small+.10,1.16,e);g.x=PR118_PAD.x;g.y=lerp(P.from,-260,e);
+ if(typeof spark==='function'){
+  spark(g.x-26*A.scale,g.y+58*A.scale,'#6cf8ff',2);spark(g.x+26*A.scale,g.y+58*A.scale,'#ffffff',2);
+ }
+ if(u>=1){P.done=true;PR118.padGuy=null;}}
 PR118.base.spawnBoss=spawnBoss;
-PR118.base.padBegin=beginStage;beginStage=function(){PR118.padGuy=null;PR118.padLine=null;PR118.padDone=false;return PR118.base.padBegin.apply(this,arguments);};
-/* All authored art: the fight's own chain lightning from the coils, the lightning-wrap swirl, then his real shield. */
-function pr118PadSwirl(b,bank){const P=b._pr118Pad,A=sa14State(b),u=clamp((P.t-2.2)/1,0,1);if(u<=0)return;
- const alpha=u*(P.t>=P.shieldAt?Math.max(.45,1-(P.t-P.shieldAt)/1.4):1)*(bank==='wrap_back'?.6:1);l21Wrap(bank,P.t,b,b.w*A.scale*(1.2+u*.5),0,alpha);}
+PR118.base.padBegin=beginStage;beginStage=function(){PR118.padGuy=null;PR118.padLine=null;PR118.padDone=false;PR118.pursuitT=0;return PR118.base.padBegin.apply(this,arguments);};
+/* All authored art: multi-strand chain lightning from all 6 coils, EMP surge ring, blazing launch plumes & pursuit speed lines! */
+function pr118PadSwirl(b,bank){const P=b._pr118Pad,A=sa14State(b),u=clamp((P.t-1.9)/1.1,0,1);if(u<=0)return;
+ const alpha=u*(P.t>=P.shieldAt?Math.max(.55,1-(P.t-P.shieldAt)/1.4):1)*(bank==='wrap_back'?.65:1);l21Wrap(bank,P.t,b,b.w*A.scale*(1.25+u*.55),0,alpha);}
 function pr118PadDraw(b){const P=b._pr118Pad,T=LS112.clock.tesla,t=P.t,A=sa14State(b);
- if(T&&t<P.launch)for(let i=0;i<Math.min(P.lit,T.sockets.length);i++){const s=T.sockets[i],d=Math.hypot(b.x-s.x,b.y-s.y);sa14BlueArc(s.x,s.y,Math.atan2(b.y-s.y,b.x-s.x),d,t+i*.13,lerp(.85,.2,clamp((t-2.2)/.7,0,1)));}
+ // Taper coil lightning down cleanly right before takeoff and shut ALL 6 cannons off completely once lifted off!
+ const coilFade=t<P.launch?lerp(1,0,clamp((t-(P.launch-.50))/.50,0,1)):0;
+ if(T&&coilFade>.02){
+  const activeCount=Math.min(P.lit,T.sockets.length);
+  for(let i=0;i<activeCount;i++){
+   const s=T.sockets[i],d=Math.hypot(b.x-s.x,b.y-s.y),ang=Math.atan2(b.y-s.y,b.x-s.x);
+   // Crisp high-voltage branched lightning bolts converging from each of the 6 coils onto Storm Sovereign's hull!
+   sa14BlueArc(s.x,s.y,ang,d,t*1.9+i*.31,lerp(.96,.68,clamp((t-2.6)/1.2,0,1))*coilFade);
+   sa14BlueArc(s.x,s.y,ang+Math.sin(t*28+i*1.7)*.05,d,t*2.7+i*.63,.55*coilFade);
+   // Coil-to-coil perimeter lightning arc linking adjacent lit Tesla towers!
+   if(activeCount>=2&&i>0){
+    const prev=T.sockets[i-1],pd=Math.hypot(s.x-prev.x,s.y-prev.y),pang=Math.atan2(s.y-prev.y,s.x-prev.x);
+    if(pd<220)sa14BlueArc(prev.x,prev.y,pang,pd,t*2.4+i,.48*coilFade);
+   }
+   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=coilFade;
+   const cg=ctx.createRadialGradient(s.x,s.y,2,s.x,s.y,30);
+   cg.addColorStop(0,'rgba(235,255,255,0.95)');cg.addColorStop(0.45,'rgba(65,215,255,0.52)');cg.addColorStop(1,'rgba(30,130,255,0)');
+   ctx.fillStyle=cg;ctx.beginPath();ctx.arc(s.x,s.y,30,0,Math.PI*2);ctx.fill();
+   ctx.restore();
+  }
+  // Wild crackling arc forks shooting off Storm Sovereign's hull capacitors as charge peaks (shuts off on liftoff!)
+  if(activeCount>=3){
+   for(let k=0;k<4;k++){
+    const fa=t*2.8+k*(Math.PI/2)+Math.sin(t*19+k)*.35;
+    sa14BlueArc(b.x,b.y,fa,78+activeCount*14,t*3.1+k*.4,.62*coilFade);
+   }
+  }
+ }
+ // HQ blazing twin electric-blue plasma afterburner plumes when Storm Sovereign blasts NORTH off the Tesla Pad!
+ if(t>=P.launch){
+  const u=clamp((t-P.launch)/P.fly,0,1),sc=A.scale||1;
+  const abKey=(Math.floor(t*28)%2)?'s4hq_storm_ab_1':'s4hq_storm_ab_0';
+  const abIm=(typeof XART!=='undefined'&&XART.rdy(abKey))?XART.get(abKey):null;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const side of [-1,1]){
+   const px=b.x+side*32*sc,py=b.y+54*sc,plen=(120+u*155)*sc,pw=(52+u*26)*sc;
+   if(abIm){
+    ctx.globalAlpha=0.95;
+    ctx.drawImage(abIm,px-pw*.5,py-10*sc,pw,plen);
+   }else{
+    const g=ctx.createLinearGradient(px,py,px,py+plen);
+    g.addColorStop(0,'rgba(255,255,255,0.95)');g.addColorStop(0.35,'rgba(90,235,255,0.85)');g.addColorStop(1,'rgba(30,110,255,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(px-pw*.28,py);ctx.lineTo(px+pw*.28,py);ctx.lineTo(px,py+plen);ctx.closePath();ctx.fill();
+   }
+   // Crackling electric jet-wash bolt trailing each afterburner!
+   sa14BlueArc(px,py+10*sc,Math.PI/2+(Math.random()-.5)*.16,plen*.85,t*3.2+side,.72);
+  }
+  ctx.restore();
+ }
  pr118PadSwirl(b,'wrap_front');
- const u=clamp((t-P.shieldAt)/1.4,0,1),key='s4w_lightning_shield_'+Math.floor(t*12)%12;
- if(u>0&&XART.rdy(key)){const size=b.w*1.34*A.scale*(.7+.3*u);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.40*u;ctx.drawImage(XART.get(key),b.x-size/2,b.y-size/2,size,size);ctx.restore();}}
+ // Proper vivid electric-blue crackling Lightning Shield materializing around Storm Sovereign on the pad!
+ const u=clamp((t-P.shieldAt)/1.1,0,1);
+ if(u>0){
+  const shKey=(Math.floor(t*16)%2)?'s4hq_storm_shield_1':'s4hq_storm_shield_0';
+  const size=b.w*1.46*A.scale*(.76+.24*u);
+  if(typeof XART!=='undefined'&&XART.rdy(shKey)){
+   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.88*u;
+   ctx.translate(b.x,b.y);ctx.rotate(t*1.1);
+   ctx.drawImage(XART.get(shKey),-size/2,-size/2,size,size);
+   ctx.rotate(-t*2.4);ctx.globalAlpha=0.52*u;
+   ctx.drawImage(XART.get(shKey==='s4hq_storm_shield_0'?'s4hq_storm_shield_1':'s4hq_storm_shield_0'),-size*.46,-size*.46,size*.92,size*.92);
+   ctx.restore();
+  }
+ }
+ if(P.empFlash>0){
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  const r=(1-P.empFlash)*260+30;
+  ctx.strokeStyle='rgba(140,248,255,'+(P.empFlash*.85).toFixed(3)+')';ctx.lineWidth=6*P.empFlash+2;
+  ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.stroke();ctx.restore();
+ }}
+/* High-speed highway pursuit speed-lines & HUD banner while chasing Sovereign! */
+function pr118PursuitDraw(){
+ if(!pr118PadOn()||state!==GS.PLAY||PR118.pursuitT<=0)return;
+ const a=clamp(PR118.pursuitT/1.2,0,1),W=worldWidth(),t=efxClock||0;
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ ctx.strokeStyle='rgba(130,240,255,'+(0.28*a).toFixed(3)+')';ctx.lineWidth=2;
+ for(let i=0;i<14;i++){
+  const lx=((i*73+Math.floor(t*40)*19)%W),ly=((t*1200+i*97)%(VH+140))-140;
+  ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx,ly+68);ctx.stroke();
+ }
+ ctx.restore();
+ if(PR118.pursuitT>2.2){
+  const cx=camLeftX()+viewW()*.5,pulse=.6+.4*Math.sin(t*16);
+  ctx.save();ctx.globalAlpha=pulse*a;
+  if(typeof campText==='function'){
+   campText('FULL THROTTLE — INTERCEPT STORM SOVEREIGN!',cx+1,PLAY.y+72,13,'#081020');
+   campText('FULL THROTTLE — INTERCEPT STORM SOVEREIGN!',cx,PLAY.y+71,13,'#7ef8ff');
+  }
+  ctx.restore();
+ }
+}
 /* The line rides the Command HUD radio, so nothing stops for it. */
 PR118.base.ui20Radio=ui20Radio;
 ui20Radio=function(){const L=PR118.padLine;if(state===GS.PLAY&&L)return L;return PR118.base.ui20Radio.apply(this,arguments);};
@@ -218,7 +341,7 @@ mr27Draw=function(b){const on=b?._pr118Pad&&!b._pr118Pad.done;if(on)pr118PadSwir
 /* His shield emitters and glow belong to the fight; the coils are building that shield here. */
 mr27Over=function(b){if(b?._pr118Pad&&!b._pr118Pad.done)return;return PR118.base.mr27Over.apply(this,arguments);};
 PR118.base.drawBulletsPad=drawBullets;
-drawBullets=function(){const g=PR118.padGuy;if(g&&run.stage===4&&state===GS.PLAY)mr27Draw(g);return PR118.base.drawBulletsPad.apply(this,arguments);};
+drawBullets=function(){const g=PR118.padGuy;if(g&&run.stage===4&&state===GS.PLAY)mr27Draw(g);pr118PursuitDraw();return PR118.base.drawBulletsPad.apply(this,arguments);};
 
 /* ---- SPREAD LASER / PLASMA CANNON BOXES ----
    coleforge_fx_1104 painted these two containers as the bare weapon icon, so an unbroken box looked like a

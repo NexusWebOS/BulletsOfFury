@@ -2638,14 +2638,8 @@ const XART=(function(){
   /* STAGE-6 HEAVY TURBULENCE REELS (0829). The approved pack's animated contact carries the
      twelve native storm hulls as one lossless eight-frame strip.  They are recovered at one
      shared 256px pivot, while the separate carrier attack pack supplies its mega-boss arsenal. */
-  /* STAGE-6 CONTINUOUS BLUE SKY (0829). One approved blue plate is extended to a real 680x5000
-     world and exported as five inspectable 1000px sections. Clouds are baked stills: they travel
-     only because the level scrolls, never because an animation or parallax clock moves them. */
-  X._src['stage6_blue_master']='assets/game/levels/stage_06/stage/stage6_blue_master.png';
-  for(let _s6s=1;_s6s<=5;_s6s++){
-    const _sn=String(_s6s).padStart(2,'0');
-    X._src['stage6_blue_'+_sn]='assets/game/levels/stage_06/stage/stage6_blue/stage6_blue_'+_sn+'.png';
-  }
+  /* STAGE-6 STORM DECK SKY (legacy flat-blue stage6_blue_master & stage6_blue_01..05 removed). */
+  X._src['stage6_blue_master']='assets/game/levels/stage_06/storm_1212/storm-deck.png';
   const _S6_ATTACK_UNITS=['cloud_lancer','cyclone_interceptor','four_engine_bomber','lightning_mine',
     'lightning_skimmer','storm_buoy','storm_dart',
     'thunder_fighter','turbine_drone','weather_probe'];
@@ -4055,7 +4049,7 @@ function _levelCfg(stage=run.stage){
     /* One physical 5000px master, built from the same blue plate used by the launch. The five
        1000px exports are QA/editing sections of this exact master, not runtime background swaps. */
     case 6: return {master:'stage6_blue_master', city:'nst6_neoncity', plateW:680, h:5000, liquid:null,
-                    fill:'#062a8e', tile:1.0, wide:true, loopMaster:true, continuousBoss:true};
+                    fill:'#090e1a', tile:1.0, wide:true, loopMaster:true, continuousBoss:true};
     // 7 NOT ANOTHER SEWER LEVEL — dedicated sewer kit (CF_LevelPack-Lvl7): 800x3616 gameplay
     // scroll + 800x1000 boss arena, with the 256px sludge surface animating through the
     // master's keyed channels. WIDE level (800px world, camera scrolls).
@@ -5238,6 +5232,28 @@ function s3BgDarkenDraw(dt){
   if(alpha<=0.002) return;
   ctx.save();
   ctx.fillStyle='rgba(4,10,22,'+alpha.toFixed(3)+')';
+  const W=(typeof worldWidth==='function')?worldWidth():VW;
+  ctx.fillRect(-40,viewFillY(),W+80,viewFillH());
+  ctx.restore();
+}
+let _s4BgDarkLv=0;
+function s4BgDarkenDraw(dt){
+  if(typeof run==='undefined' || !run || run.stage!==4){ _s4BgDarkLv=0; return; }
+  // Stage 4 atmospheric 44% background-layer darken during Iron Warden miniboss & Storm Sovereign boss
+  const miniBoss=!!((typeof warnKind!=='undefined' && warnKind==='sub' && warnT>0) ||
+                    (typeof subBossActive!=='undefined' && subBossActive && subBoss && !subBoss.dead));
+  const mainBoss=!!((typeof warnKind!=='undefined' && warnKind==='boss' && warnT>0) ||
+                    (typeof bossActive!=='undefined' && bossActive && boss && !boss.dead));
+  const want=miniBoss || mainBoss;
+  const d=(typeof dt==='number' && isFinite(dt) && dt>0) ? Math.min(dt,0.1) : 1/60;
+  const fadeT=want ? 0.80 : 1.00;
+  _s4BgDarkLv=clamp(_s4BgDarkLv+(want ? d/fadeT : -d/fadeT),0,1);
+  if(_s4BgDarkLv<=0.001) return;
+  const r=_s4BgDarkLv, ease=r*r*(3-2*r);
+  const alpha=0.44*ease;
+  if(alpha<=0.002) return;
+  ctx.save();
+  ctx.fillStyle='rgba(10,8,16,'+alpha.toFixed(3)+')';
   const W=(typeof worldWidth==='function')?worldWidth():VW;
   ctx.fillRect(-40,viewFillY(),W+80,viewFillH());
   ctx.restore();
@@ -12730,7 +12746,7 @@ function arsenalDronesFor(stage){ return ARSENAL_DRONES[stage] || []; }
    quadlaser it already has — "that dambreaker isnt the same miniboss I have in level 1 currently"
    — so dambreaker moves to 4 and level 1 is left alone.
    ============================================================ */
-const ARSENAL_MINIS = {2:'caldera', 3:'frostbite', 4:'dambreaker'};
+const ARSENAL_MINIS = {2:'caldera', 3:'frostbite'}; // Stage 4 uses pure desert airbase/highway roster + Iron Warden miniboss (no Stage-1 green dambreaker overlap)
 /* at: fraction of the stage clock. Deliberately EARLIER than SUBBOSS[n].at, so the order down a
    level reads mini -> sub-boss -> boss, each heavier than the last. */
 const ARSENAL_MINI_DEF = {
@@ -14103,6 +14119,7 @@ function modularGroundTurretPlan(P,stageNum){
 }
 function modularGroundTurretSpawn(stageNum,weapon,index){
   if(!run||run.stage!==stageNum||bossActive||subBossActive)return null;
+  if(stageNum===4)return null; // Stage 4 uses paved highway armor & missile silos (no floating spider-turrets over desert cliffs)
   if(stageNum===1&&mapScroll<850)return null;
   const W=worldWidth(),left=camLeftX(),right=camRightX();
   let x=null,spawnY=-45;
@@ -14737,14 +14754,14 @@ function buildStagePlan(stageNum){
     /* One native cast only. The old plan mixed Stage-1 jets, generic drones, boats and thirteen
        names that the visibility cull refused. Every event below resolves to one of the twelve
        supplied Level-4 reels and therefore has its own movement, ammunition and hardpoints. */
-    add(3.0, ()=> { spawnEnemy('s4minitank',W4*.30,-62,{}); spawnEnemy('s4minitank',W4*.70,-62,{_stagger:.25}); });
-    add(6.0, ()=> { spawnEnemy('s4interceptor',-70,VH*.18,{_side:1}); spawnEnemy('s4interceptor',W4+70,VH*.32,{_side:-1,_stagger:.22}); });
+    add(3.0, ()=> { spawnEnemy('s4minitank',W4*.30,-62,{}); spawnEnemy('s4minitank',W4*.70,-165,{_stagger:.45}); });
+    add(5.0, ()=> { spawnEnemy('s4interceptor',-70,VH*.18,{_side:1}); spawnEnemy('s4interceptor',W4+70,VH*.30,{_side:-1,_stagger:.72}); });
     add(9.0, ()=> spawnEnemy('s4airfield',W4*.50,-86,{}));
-    add(12.0,()=> { spawnEnemy('s4rocket',W4*.27,-72,{_side:1}); spawnEnemy('s4rocket',W4*.73,-94,{_side:-1,_stagger:.30}); });
-    add(15.0,()=> { spawnEnemy('s4barrel',W4*.38,-54,{}); spawnEnemy('s4barrel',W4*.62,-82,{_stagger:.18}); });
-    add(18.0,()=> spawnEnemy('s4bomber',-90,VH*.22,{_side:1}));
-    add(21.0,()=> { spawnEnemy('s4missile',W4*.30,-90,{}); spawnEnemy('s4missile',W4*.70,-112,{_stagger:.28}); });
-    add(24.0,()=> spawnEnemy('s4command',W4*.50,-82,{}));
+    add(12.5,()=> { spawnEnemy('s4rocket',W4*.25,-72,{_side:1}); spawnEnemy('s4rocket',W4*.75,-155,{_side:-1,_stagger:.72}); });
+    add(13.0,()=> spawnEnemy('s4bomber',W4*.26,-74,{_side:1}));
+    add(15.2,()=> spawnEnemy('s4tanker',358,-86,{}));
+    add(17.4,()=> { spawnEnemy('s4command',W4*.22,-82,{_side:1}); spawnEnemy('s4command',W4*.78,-132,{_side:-1,_stagger:.60}); });
+    add(21.0,()=> { spawnEnemy('s4missile',322,-90,{}); spawnEnemy('s4missile',358,-210,{_stagger:.55}); });
     add(27.0,()=> { spawnEnemy('s4tanker',W4*.35,-102,{}); spawnEnemy('s4tractor',W4*.67,-116,{_stagger:.30}); });
     add(30.0,()=> { spawnEnemy('s4heavyjet',W4*.25,-92,{}); spawnEnemy('s4heavyjet',W4*.75,-116,{_stagger:.34}); });
     add(34.0,()=> spawnEnemy('s4sam',W4*.50,-100,{}));
@@ -17252,10 +17269,10 @@ function stage4HelperExtent(t){
 }
 function stage4CoreDifficulty(){
   const key=typeof diffKey==='undefined'?'normal':diffKey,furious=key==='furious',hard=furious||key==='hard';
-  return {hard:hard,furious:furious,shieldMul:hard?1.5:1,windup:furious?.94:(hard?1.08:1.35),
-    straightBeat:furious?.022:(hard?.026:null),diagBeat:furious?.037:(hard?.043:.055),
-    diagGap:furious?.21:(hard?.25:.32),shotSpeed:furious?8.05:(hard?7.62:7.10),
-    aimGain:furious?9.5:(hard?8:6),hold:furious?3.0:2.55};
+  return {hard:hard,furious:furious,shieldMul:furious?2.1:(hard?1.75:1.35),windup:furious?.76:(hard?.90:1.15),
+    straightBeat:furious?.020:(hard?.024:null),diagBeat:furious?.034:(hard?.040:.050),
+    diagGap:furious?.18:(hard?.22:.28),shotSpeed:furious?8.45:(hard?7.90:7.35),
+    aimGain:furious?11.0:(hard?9.2:7.0),hold:furious?3.2:2.75};
 }
 function stage4CoreFormationTick(b,dt){
   const S=b&&b._s4war;if(!S)return;
@@ -17342,7 +17359,7 @@ function stage4CoreTurretSpawnMissing(b,threshold){
   for(const side of [-1,1]){
     const old=S.coreTurrets.find(q=>q.side===side);
     if(old&&!old.dead)continue;
-    const p=stage4CoreTurretTarget(b,side),hp=difficultyHealthBaseline15(170+S.coreGeneration*20,170+S.coreGeneration*20),shield=Math.ceil((90+S.coreGeneration*12)*D.shieldMul),
+    const p=stage4CoreTurretTarget(b,side),hp=difficultyHealthBaseline15(240+S.coreGeneration*35,240+S.coreGeneration*35),shield=Math.ceil((135+S.coreGeneration*20)*D.shieldMul),
           t={_mrOwner:b._mr27?b:null,side:side,x:p.x,y:p.y,hp:hp,maxhp:hp,shield:shield,maxShield:shield,dead:false,spawnT:0,materialize:0,
              flash:0,deflectFlash:0,deflectSfx:0,ang:Math.PI/2,aimTo:Math.PI/2,mode:'down',burstLeft:0,spin:side<0?0:4,
              /* The right helper is one half-cycle behind the left. Their fire and orange punish
@@ -26510,8 +26527,7 @@ function drawHealthBarV2(kind, frac, cx, cy, w, inWorld, lagKey){
   const _barBoss=(kind==='boss'&&typeof boss!=='undefined')?boss:null;
   if(_barBoss&&typeof bossHealthFraction==='function')frac=bossHealthFraction(_barBoss);
   ctx.save();ctx.globalAlpha*=(_barBoss&&typeof bossHealthAlpha==='function')?bossHealthAlpha(_barBoss):1;
-  const ok = drawHealthBarArt(kind, frac, cx, cy, w, inWorld, lagKey)
-          || drawHealthBarDrawn(kind, frac, cx, cy, w, inWorld, lagKey);
+  const ok = drawHealthBarArt(kind, frac, cx, cy, w, inWorld, lagKey);
   /* ⚠ THE SHIELD BAR HANGS OFF THE GAUGE, NOT OFF A CALL SITE (Mike, 0912e). There are FOUR boss
      bar callers - the HUD strip, the world pass and two stage paths - and the first cut patched
      two of them, neither of which is the one stage 2 actually draws through. Measured:
@@ -26712,65 +26728,8 @@ function drawShieldBarArt(frac, cx, cy, w, b){
   ctx.restore();return true;
 }
 
-/* the 0810n drawn gauge, kept as the fallback for the frames before the sheet decodes */
-function drawHealthBarDrawn(kind, frac, cx, cy, w, inWorld, lagKey){
-  if(typeof ctx==='undefined') return false;
-  const boss = (kind==='boss');
-  frac = clamp(frac||0, 0, 1);
-  const _shift = (inWorld===true && typeof camX==='number') ? camX : 0;
-  const h = boss ? 14 : 11;
-  const x = cx - w/2, y = cy - h/2;
-
-  /* DAMAGE LAG. The ghost only ever falls, and only toward the live value, so a refill (a new
-     boss, or a phase that restores health) snaps rather than crawling up from nowhere. */
-  const key = lagKey || kind || 'boss';
-  const prev = (_gaugeLag[key]==null) ? frac : _gaugeLag[key];
-  const lag = (frac < prev) ? Math.max(frac, prev - 0.012) : frac;
-  _gaugeLag[key] = lag;
-
-  ctx.save();
-  if(_shift) ctx.translate(_shift, 0);
-  ctx.imageSmoothingEnabled = false;
-
-  ctx.fillStyle='rgba(4,6,9,0.90)'; ctx.fillRect(x-4, y-4, w+8, h+8);      // drop
-  ctx.fillStyle='#20242c';          ctx.fillRect(x-2, y-2, w+4, h+4);      // frame
-  ctx.fillStyle='#525b68'; ctx.fillRect(x-2, y-2, w+4, 1); ctx.fillRect(x-2, y-2, 1, h+4);
-  ctx.fillStyle='#0a0c10'; ctx.fillRect(x-2, y+h+1, w+4, 1); ctx.fillRect(x+w+1, y-2, 1, h+4);
-  ctx.fillStyle='#12151a';          ctx.fillRect(x, y, w, h);              // well
-
-  const col  = frac>0.5 ? '#5fd66a' : frac>0.25 ? '#ffc23a' : '#ff4a3a';
-  const col2 = frac>0.5 ? '#a9f0a2' : frac>0.25 ? '#ffe391' : '#ff9d8a';
-
-  if(lag > frac){                                                          // the ghost, behind
-    ctx.fillStyle='rgba(255,255,255,0.50)';
-    ctx.fillRect(x, y, Math.round(w*lag), h);
-  }
-
-  const SEG = boss ? 26 : 16, GAP = 1;
-  const sw = (w - (SEG-1)*GAP) / SEG;
-  const lit = w * frac;
-  for(let i=0; i<SEG; i++){
-    const sx = i*(sw+GAP);
-    if(sx >= lit) break;
-    const cut = Math.min(sw, lit - sx);
-    ctx.fillStyle=col;  ctx.fillRect(x+sx, y, cut, h);
-    ctx.fillStyle=col2; ctx.fillRect(x+sx, y, cut, Math.max(1, Math.round(h*0.26)));
-  }
-
-  if(frac>0 && frac<=0.25){
-    const t=(typeof stateT!=='undefined')?stateT:0;
-    ctx.globalAlpha = 0.16 + 0.16*Math.sin(t*9);
-    ctx.fillStyle='#ffffff'; ctx.fillRect(x, y, Math.round(w*frac), h);
-    ctx.globalAlpha = 1;
-  }
-
-  /* THE MINIBOSS CARRIES ITS OWN NAME. drawSubBossBar only labels the bar in the branch it takes
-     when this function FAILS, so a successful draw used to leave the miniboss anonymous. The boss
-     caller draws its own name after this returns, so labelling both here would double it. */
-
-  ctx.restore();
-  return true;
-}
+/* Legacy 26-segment green fallback bar removed — HUD only draws real boss/miniboss bar art. */
+function drawHealthBarDrawn(){ return false; }
 function drawSubBossBar(b){
   if(!b || b.dead || b.enter) return;
   if(b._rzbPair&&b._rzbPair.actors){const ps=b._rzbPair.actors,w=VW*.43,tab=BMTAB.h*(w/BMBAR.frameW);screenBar(function(){for(let i=0;i<2;i++){const p=ps[i],f=p&&p.maxhp?clamp(p.hp/p.maxhp,0,1):0;drawHealthBarV2('mini',f,VW*(i?0.745:0.255),20+tab+3,w,false,'razorback'+i);}});return;}
@@ -42060,6 +42019,7 @@ function drawBG(dt){
   _drawBGCore(dt);stageSceneryDraw(dt);
   if(typeof s2BgDarkenDraw==='function') s2BgDarkenDraw(dt);
   if(typeof s3BgDarkenDraw==='function') s3BgDarkenDraw(dt);
+  if(typeof s4BgDarkenDraw==='function') s4BgDarkenDraw(dt);
 }
 function _drawBGCore(dt){
   // stage 1 places its tanks and boats off this mask, and the master path below RETURNS —
@@ -43685,18 +43645,13 @@ function _drawPlayerCore(){
 
   if(!_axelAegis && !chargeDashing() && player.invuln>0 && !(player._spawnClearT>0) && (Math.floor(player.invuln/4)%2)) return;
 
-  if(ASSETS.ready && ASSETS.has('player')){
-    const dx=x-(player._lx==null?x:player._lx); player._lx=x;
-    // PIVOT: a turn animates through the ANGLED bank frames (pv0..4) and then ROLLS into the
-    // fully-twisted edge-on pose (br2/br6) at full bank. Reads the hold-ramped player._bank [-1,1]:
-    //   bank 0        -> pv2  (level / neutral)
-    //   soft right    -> pv3  (angled right bank)
-    //   hard right    -> pv4  (steeper right bank)
-    //   full right    -> br6  (edge-on 180 twist, right)      [mirror for left: pv1, pv0, br2]
+  if(typeof XART!=='undefined'){
+    player._lx=x;
     const pk=_pilotKey();
+    const hasPlain=XART.rdy&&XART.rdy('ship_'+pk);
     const hasPv=XART.rdy&&XART.rdy('ship_'+pk+'_pv2');
     const hasBr=XART.rdy&&XART.rdy('ship_'+pk+'_br0');
-    if(typeof XART!=='undefined' && (hasPv||hasBr)){
+    if(hasPlain||hasPv||hasBr){
       /* FIVE PILOTS HAD THEIR BANK ART BACKWARDS (drop 0801dj). Mike: "some pilots
          when I go to move left or right, the directins are inverse."
 
@@ -43780,33 +43735,6 @@ function _drawPlayerCore(){
       ctx.imageSmoothingEnabled=_sm;
       return;
     }
-    const spr=(dx<-0.6&&ASSETS.has('player_l'))?'player_l':(dx>0.6&&ASSETS.has('player_r'))?'player_r':'player';
-    /* legacy player_thrust blit removed (drop 0724cj) — it was a second engine under our own.
-       Its else-branch drew a hand-rolled blue rectangle thruster; that is a drawn primitive too,
-       so it goes with it rather than becoming the new fallback. */
-    { const _d=ASSETS.dims(spr), _sc=60/_d.h; ASSETS.blit(spr,x,y,_d.w*_sc,60); } return;
-  }
-  {
-    ctx.save(); ctx.translate(x,y);
-    // engine flame
-    const f=2+Math.sin(performance.now()/40)*1.5;
-    px(-3,12,6,8+f,'#3aa0ff'); px(-2,14,4,10+f,'#bfe6ff');
-    // fuselage (silver)
-    px(-3,-16,6,30,'#d7dbe2'); px(-2,-18,4,6,'#eef1f6');
-    // red wings
-    ctx.fillStyle='#c81f24';
-    ctx.beginPath(); ctx.moveTo(-3,-4); ctx.lineTo(-16,10); ctx.lineTo(-3,8); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(3,-4); ctx.lineTo(16,10); ctx.lineTo(3,8); ctx.closePath(); ctx.fill();
-    // red nose
-    ctx.fillStyle='#e23a3a'; ctx.beginPath(); ctx.moveTo(0,-22); ctx.lineTo(-4,-10); ctx.lineTo(4,-10); ctx.closePath(); ctx.fill();
-    // cockpit
-    px(-2,-12,4,7,'#1f4e8a'); px(-1,-11,2,3,'#7fc0ff');
-    // wingtip lights
-    px(-15,8,2,2,'#ffb000'); px(13,8,2,2,'#ffb000');
-    // shield bubble
-    if(run.shield>0){ ctx.globalAlpha=0.35+0.2*Math.sin(performance.now()/120); ctx.strokeStyle='#4ea0ff'; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(0,-2,22,0,TAU); ctx.stroke(); ctx.globalAlpha=1; }
-    ctx.restore();
   }
 }
 
@@ -58854,8 +58782,9 @@ function s4ChaseTick(e,dt){
     if(!e._s4Act&&(e._fcd=(e._fcd==null?.9:e._fcd)-dt)<=0){e._fcd=rnd(2.1,2.7)/DIFF.eFire;
       queue(()=>{const p=s4Hardpoint(e,0,.40),a=aim(p);for(const o of [-.08,0,.08])fire(p,a+o,3.05,'s4steel',{silent:o!==0});stage4Muzzle(e,0,.40,1.0,.17);e._kick=.18;shake=Math.max(shake,3);},.76,.40);}
   }else if(K==='s4tractor'){
-    // ARMORED TRACTOR: twin turrets alternate a brass bracket, leaving the middle lane open.
-    e.y+=52*dt;e.x+=Math.sin(e._s4t*.72)*15*dt;
+    // ARMORED TRACTOR: rolls strictly straight down its paved highway lane (zero sideways bobbing!).
+    if(e._lane==null)e._lane=e.x;e.x=e._lane;e.vx=0;
+    e.y+=emplaceStep(e,dt)+18*dt;
     if(!e._s4Act&&(e._fcd=(e._fcd==null?1.1:e._fcd)-dt)<=0){e._fcd=rnd(2.4,3.1)/DIFF.eFire;e._br=(e._br||1)*-1;
       queue(()=>{for(const side of [-1,1]){const p=s4Hardpoint(e,side*.20,.30);for(const d of [.16,.30])fire(p,Math.PI/2+side*d*e._br,2.65,'s4brass',{silent:side>0||d>.16});stage4Muzzle(e,side*.20,.30,.76,.14,MUZZLE_MG);}},.74,.38);}
   }else if(K==='s4interceptor'){
@@ -58865,32 +58794,77 @@ function s4ChaseTick(e,dt){
       queue(()=>{e._modJetFireSide=-(e._modJetFireSide||1);const p=s4Hardpoint(e,0,.36),a=e._modJet?p.aim:aim(p);for(const o of [-.07,0,.07])fire(p,a+o,4.8,'s4brass',{silent:o!==0});stage4Muzzle(e,0,.36,.66,.11,MUZZLE_MG);},.48,.22);}
     if(e.x<-100||e.x>W+100)e.dead=true;
   }else if(K==='s4command'){
-    // COMMAND PLANE: high station, alternating five-needle command fans from outer nacelles.
-    if(e.y<VH*.20)e.y+=72*dt;else{e.y=VH*.20+Math.sin(e._s4t*1.2)*5;e.x+=Math.sin(e._s4t*.55)*24*dt;}
-    if(!e._s4Act&&(e._fcd=(e._fcd==null?1.25:e._fcd)-dt)<=0){e._fcd=rnd(2.5,3.2)/DIFF.eFire;e._fan=(e._fan||1)*-1;
-      queue(()=>{for(const side of [-1,1]){const p=s4Hardpoint(e,side*.30,.21);for(const o of [-.26,-.13,0,.13,.26])if(Math.sign(o||side)===side||o===0)fire(p,(e._modJet?p.aim:Math.PI/2)+o*e._fan,3.0,'s4rail',{silent:true});stage4Muzzle(e,side*.30,.21,.80,.15);}},.82,.45);}
+    // FAST STRIKE JET (black/orange delta): high-speed curving attack run across the battlefield!
+    if(e._dir==null)e._dir=e._side||((e.x<W*.5)?1:-1);
+    const spdY=255+(typeof target17Rank==='function'?target17Rank():2)*16;
+    const vx=e._dir*(135+Math.sin(e._s4t*2.6)*55);
+    e.x+=vx*dt;e.y+=spdY*dt;
+    e.spin=Math.atan2(spdY,vx)-Math.PI/2;
+    if(!e._s4Act&&(e._fcd=(e._fcd==null?.26:e._fcd)-dt)<=0&&e.y>PLAY.y+24&&e.y<VH*.68){
+      e._fcd=.82/DIFF.eFire;
+      queue(()=>{for(const side of [-1,1]){const p=s4Hardpoint(e,side*.24,.28),a=aim(p);fire(p,a+side*.06,5.2,'s4rail',{silent:side>0});stage4Muzzle(e,side*.24,.28,.72,.12);}},.24,.12);
+    }
+    if(e.y>VH+110||e.x<-130||e.x>W+130)e.dead=true;
   }else if(K==='s4barrel'){
     // EXPLOSIVE BARREL: fixed to its placement and carried only by the scrolling highway.
     if(e._lane==null)e._lane=e.x;e.x=e._lane;e.y+=emplaceStep(e,dt);e.vx=0;e.vy=0;e.spin=0;
   }else if(K==='s4tanker'){
-    // FUEL TANKER: convoy target that sheds slow, bright fuel bombs from its rear rack.
-    e.y+=68*dt;e.x+=Math.sin(e._s4t*.50)*9*dt;
-    if(!e._s4Act&&(e._fcd=(e._fcd==null?1.0:e._fcd)-dt)<=0){e._fcd=rnd(2.1,2.8)/DIFF.eFire;
+    // FUEL TANKER: convoy target rolling strictly straight down its paved highway lane (ignites & explodes on fatal damage!).
+    if(e._lane==null)e._lane=e.x;e.x=e._lane;e.vx=0;
+    const blocked=typeof window.s4LaneAheadBlocked==='function'&&window.s4LaneAheadBlocked(e,124);
+    const igniting=!!e._s4TankerIgnite;
+    e.y+=emplaceStep(e,dt)+(igniting?6*dt:(blocked?0:18*dt));
+    if(!igniting&&!e._s4Act&&(e._fcd=(e._fcd==null?1.0:e._fcd)-dt)<=0){e._fcd=rnd(2.1,2.8)/DIFF.eFire;
       queue(()=>{const p=s4Hardpoint(e,0,.43);for(const o of [-.16,.16])fire(p,Math.PI/2+o,1.85,'s4bomb',{silent:o>0,accel:.45,max:3.0});stage4Muzzle(e,0,.43,.74,.14);},.72,.37);}
   }else if(K==='s4bomber'){
-    // GUNSHIP BOMBER: commits to one lateral run and drops a measured three-bomb ladder.
-    if(e._dir==null)e._dir=e._side||1;e.x+=e._dir*132*dt;e.y+=30*dt;e.spin=-e._dir*Math.PI/2;
-    if(!e._s4Act&&(e._fcd=(e._fcd==null?.35:e._fcd)-dt)<=0&&e.x>35&&e.x<W-35){e._fcd=1.45/DIFF.eFire;
-      queue(()=>{for(const ox of [-.25,0,.25]){const p=s4Hardpoint(e,ox,.20);fire(p,Math.PI/2,2.0,'s4bomb',{silent:ox!==-.25,accel:.65,max:3.5});stage4Muzzle(e,ox,.20,.64,.11);}},.62,.30);}
-    if(e.x<-110||e.x>W+110)e.dead=true;
+    // SPINNING FLOATING MACHINE-GUNNER DRONE (4-pod war drone): floats organically around upper-mid arena while spinning & spraying MG rounds!
+    if(e._dir==null)e._dir=e._side||((e.x<W*.5)?1:-1);
+    if(e._floatHomeX==null){e._floatHomeX=clamp(W*.5+e._dir*90,140,W-140);e._floatHomeY=PLAY.y+155;}
+    const leaving=e._s4t>7.2;
+    if(leaving){
+      e.x+=e._dir*115*dt;e.y+=155*dt;
+    }else if(e.y<PLAY.y+80&&e._s4t<1.2){
+      e.y+=125*dt;e.x+=e._dir*42*dt;
+    }else{
+      const wantX=clamp(e._floatHomeX+Math.sin(e._s4t*1.15)*145,84,W-84);
+      const wantY=clamp(e._floatHomeY+Math.sin(e._s4t*1.85)*58,PLAY.y+72,VH*.46);
+      e.x+=clamp((wantX-e.x)*2.4,-140,140)*dt;
+      e.y+=clamp((wantY-e.y)*2.4,-110,110)*dt;
+    }
+    const firingNow=(e._spinFireT||0)>0;
+    if(firingNow)e._spinFireT=Math.max(0,e._spinFireT-dt);
+    e.spin=(e.spin||0)+(firingNow?7.2:2.6)*dt;
+    e._fcd=(e._fcd==null?.65:e._fcd)-dt;
+    if(!leaving&&e._fcd<=0&&e.y>PLAY.y+45&&e.y<VH*.60){
+      e._spinFireT=.85;
+      e._spinBurst=6;
+      e._spinGap=0;
+      e._fcd=rnd(1.55,2.05)/DIFF.eFire;
+    }
+    if((e._spinBurst||0)>0){
+      e._spinGap=(e._spinGap||0)-dt;
+      if(e._spinGap<=0){
+        const baseA=Math.PI/2+(e.spin||0);
+        for(let k=0;k<4;k++){
+          const a=baseA+k*(Math.PI/2);
+          const px=e.x+Math.cos(a)*26,py=e.y+Math.sin(a)*26;
+          fire({x:px,y:py},a,3.7,'s4brass',{silent:k>0});
+          if(k<2)stage4Muzzle(e,Math.cos(a)*.34,Math.sin(a)*.34,.56,.09,MUZZLE_MG);
+        }
+        e._spinBurst--;
+        e._spinGap=.13;
+      }
+    }
+    if(e.y>VH+110||e.x<-130||e.x>W+130)e.dead=true;
   }else if(K==='s4heavyjet'){
     // HEAVY ATTACK JET: slow dive, twin rack salvo, then accelerates out of the chase.
     e.y+=(e._egress?190:62)*dt;e.x+=Math.sin(e._s4t*.8)*18*dt;
     if(!e._s4Act&&!e._egress&&(e._fcd=(e._fcd==null?.72:e._fcd)-dt)<=0){e._fcd=9;
       queue(()=>{for(const side of [-1,1]){const p=s4Hardpoint(e,side*.31,.20),a=e._modJet?p.aim:aim(p);fire(p,a+side*.10,2.15,'s4missile',{silent:side>0,accel:1.55,max:5.4});stage4Muzzle(e,side*.31,.20,.90,.16);}e._egress=1;},.82,.43);}
   }else if(K==='s4missile'){
-    // MISSILE VEHICLE: road-locked hold, two accelerating rockets leave visible parallel racks.
-    if(e.y<VH*.27)e.y+=48*dt;else e.y+=12*dt;
+    // MISSILE VEHICLE: strictly locked to its paved lane, rolling forward with the road then bracing to fire.
+    if(e._lane==null)e._lane=e.x;e.x=e._lane;e.vx=0;
+    e.y+=emplaceStep(e,dt)+(e._s4Act?0:14*dt);
     if(!e._s4Act&&(e._fcd=(e._fcd==null?1.1:e._fcd)-dt)<=0){e._fcd=rnd(2.6,3.4)/DIFF.eFire;
       queue(()=>{for(const side of [-1,1]){const p=s4Hardpoint(e,side*.18,.30),a=aim(p);fire(p,a+side*.07,1.9,'s4rocket',{silent:side>0,accel:1.3,max:5.0});stage4Muzzle(e,side*.18,.30,.86,.16);}},.84,.45);}
   }else if(K==='s4rocket'){
@@ -58899,13 +58873,16 @@ function s4ChaseTick(e,dt){
     if(!e._s4Act&&(e._fcd=(e._fcd==null?.42:e._fcd)-dt)<=0){e._fcd=1.8/DIFF.eFire;
       queue(()=>{const p=s4Hardpoint(e,0,.28),a=aim(p);for(const o of [-.18,0,.18])fire(p,a+o,2.35,'s4rocket',{silent:o!==0,accel:1.1,max:4.8});stage4Muzzle(e,0,.28,.80,.14);},.68,.33);}
   }else if(K==='s4minitank'){
-    // RUNWAY MINI TANK: quick lane changes and a four-shot machine-gun stitch.
-    if(e._lane==null)e._lane=e.x;e.y+=96*dt;e.x=e._lane+Math.sin(e._s4t*1.75+(e.phase||0))*44;
+    // HIGHWAY MINI TANK: rolls strictly straight down its paved highway lane (ZERO side-to-side bobbing or tank stacking!).
+    if(e._lane==null)e._lane=e.x;e.x=e._lane;e.vx=0;
+    const blocked=typeof window.s4LaneAheadBlocked==='function'&&window.s4LaneAheadBlocked(e,120);
+    e.y+=emplaceStep(e,dt)+(blocked?0:26*dt);
     if(!e._s4Act&&(e._fcd=(e._fcd==null?.45:e._fcd)-dt)<=0){e._fcd=rnd(1.15,1.55)/DIFF.eFire;
       queue(()=>{const p=s4Hardpoint(e,0,.41),a=aim(p);for(const o of [-.09,-.03,.03,.09])fire(p,a+o,4.35,'s4brass',{silent:o>-.09});stage4Muzzle(e,0,.41,.60,.10,MUZZLE_MG);},.52,.24);}
   }else if(K==='s4sam'){
-    // SAM CARRIER: long rack-opening tell, then a descending three-lane missile wall.
-    if(e.y<VH*.22)e.y+=42*dt;else e.y+=10*dt;
+    // SAM CARRIER: strictly locked to its paved lane, rolling cleanly with the road and bracing to fire.
+    if(e._lane==null)e._lane=e.x;e.x=e._lane;e.vx=0;
+    e.y+=emplaceStep(e,dt)+(e._s4Act?0:12*dt);
     if(!e._s4Act&&(e._fcd=(e._fcd==null?1.35:e._fcd)-dt)<=0){e._fcd=rnd(3.0,3.8)/DIFF.eFire;
       queue(()=>{for(const ox of [-.22,0,.22]){const p=s4Hardpoint(e,ox,.28);fire(p,Math.PI/2,1.75,'s4missile',{silent:ox!==-.22,accel:1.35,max:5.2});stage4Muzzle(e,ox,.28,.88,.16);}shake=Math.max(shake,3);},.92,.52);}
   }
@@ -58935,7 +58912,7 @@ function drawS4Chase(e){
   e._drawW=dw;e._drawH=dh;const frac=clamp(e.hp/(e._maxhp||e.maxhp||e.hp||1),0,1);
   ctx.save();ctx.translate(e.x,e.y+kick);if(e.spin)ctx.rotate(e.spin);ctx.drawImage(im,-dw/2,-dh/2,dw,dh);
   drawS4DamageOverlay(e,frac,dw,dh);
-  if(e.flash>0&&typeof xartTint==='function'){const q=xartTint(key,hitFlashColor(e,'#ffffff'),.72);if(q)ctx.drawImage(q,-dw/2,-dh/2,dw,dh);}
+  if(e.flash>0&&typeof xartTint==='function'){const fc=hitFlashColor(e,'#ffe4b5');const q=xartTint(key,fc,fc==='#ff3b30'?.66:.38);if(q)ctx.drawImage(q,-dw/2,-dh/2,dw,dh);}
   ctx.restore();return true;
 }
 
@@ -73833,10 +73810,7 @@ function drawShipSprite(x,y,h,suf){
   if(k){
     const im=XART.get(k); const w=h*(im.naturalWidth/im.naturalHeight);
     ctx.drawImage(im,x-w/2,y-h/2,w,h); return; }
-  if(ASSETS.has&&ASSETS.has('player')){ const fr=ASSETS.dims('player'), sc=h/fr.h;
-    // legacy player_thrust blit removed (drop 0724cj) — a second engine under our own
-    ASSETS.blit('player',x,y,fr.w*sc,h); return; }
-  ctx.save(); ctx.translate(x,y); ctx.scale(h/40,h/40); drawStaticPlayer(); ctx.restore();
+  // Legacy red fighter fallback removed — wait cleanly until real pilot ship art decodes.
 }
 /* ============================================================
    runwayKey — Mike's cleaner loopable runway, with the legacy strip behind it (drop 0810v).
@@ -73995,7 +73969,7 @@ const STAGE6_TRANSITION_SKY='stage6_blue_master';
    original authored blue sky directly, with the finite cloud deck owned by
    furyIntroClouds. No city overlay or Stage6 weather grade belongs in this climb. */
 function stage5AscentBackgroundDraw(scroll){
-  ctx.fillStyle='#062a8e';ctx.fillRect(0,0,VW,VH);
+  ctx.fillStyle='#090e1a';ctx.fillRect(0,0,VW,VH);
   if(typeof XART==='undefined'||!XART.rdy(STAGE6_TRANSITION_SKY))return true;
   const im=XART.get(STAGE6_TRANSITION_SKY),H=im.naturalHeight||im.height;
   const travel=Number.isFinite(scroll)?scroll:0;
@@ -74006,10 +73980,9 @@ function stage5AscentBackgroundDraw(scroll){
   return true;
 }
 
-/* Launch and gameplay now read the SAME 680x5000 master. The launch samples upward from its
-   bottom edge, matching the first live level frame; the countdown only changes scroll speed. */
+/* Launch and gameplay now read the SAME storm-deck master. */
 function stage6TransitionBackgroundDraw(scroll){
-  ctx.fillStyle='#062a8e'; ctx.fillRect(0,0,VW,VH);
+  ctx.fillStyle='#090e1a'; ctx.fillRect(0,0,VW,VH);
   if(typeof XART==='undefined' || !XART.rdy(STAGE6_TRANSITION_SKY)) return true;
   const im=XART.get(STAGE6_TRANSITION_SKY);
   /* Use the gameplay sampler itself.  The old transition multiplied scroll by .35 and wrapped

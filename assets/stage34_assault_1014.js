@@ -157,29 +157,35 @@ function sa14IceAngles(b){
 }
 function sa14FanWarning(b,progress){const p=shipBossMount(b,'C');
  for(const angle of sa14IceAngles(b)){
-  sa14Warning(b,p,{x:p.x+Math.cos(angle)*VH,y:p.y+Math.sin(angle)*VH},16,progress);
+  sa14Warning(b,p,{x:p.x+Math.cos(angle)*VH,y:p.y+Math.sin(angle)*VH},7,progress);
  }}
 function sa14Slug(b,slot,target,spread=0){if(!mr27CanFire(b,slot))return;
  const mount=shipBossMount(b,slot);
  const side=slot==='L'?-1:slot==='R'?1:0;
- const baseAngle=b._ship==='cryospear'&&typeof mr27AimRot==='function'
+ const baseAngle=(b._mr27&&typeof mr27AimRot==='function')
   ?Math.PI/2+mr27AimRot(target.x-mount.x,target.y-mount.y,.52,side)
   :Math.atan2(target.y-mount.y,target.x-mount.x);
  const angle=baseAngle+spread;
  mr27Fire(b,slot,baseAngle);
- // Cryo Spear's side cannons are TRUE DUAL-BARREL machine guns (L0+L1 and R0+R1)!
- const barrels=(b._ship==='cryospear'&&(slot==='L'||slot==='R'))?[slot+'0',slot+'1']:[slot];
+ // ALL 3 Iron Warden turrets (L, C, R) & Cryo Spear side cannons are TRUE TWIN-BARREL machine guns (L0+L1, C0+C1, R0+R1)!
+ const isWarden=b._ship==='olivewarden';
+ const barrels=(isWarden&&(slot==='L'||slot==='R'||slot==='C'))?[slot+'0',slot+'1']:((b._ship==='cryospear'&&(slot==='L'||slot==='R'))?[slot+'0',slot+'1']:[slot]);
  const overMG=b._ship==='cryospear'&&b._rd19?.subZeroProfile==='GUNS_OVERCLOCK';
- const spd=(sa14Mini(b)?sa14MiniCfg():sa14Cfg()).speed*(overMG?1.18:1);
+ const spd=(sa14Mini(b)?sa14MiniCfg():sa14Cfg()).speed*(overMG?1.18:isWarden?1.08:1);
  for(const br of barrels){
-  const p=shipBossMount(b,br),q=eShootT(p.x,p.y,angle,spd,'mg',{w:7,h:17,silent:true});
-  Object.assign(q,{_boss:true,_noArsenal:true,_weaponProof:true,_shootable:false,mg:true,_coldTracer1002:true,_er26Source:b._ship,_sa14Slug:true});
+  const p=shipBossMount(b,br),q=eShootT(p.x,p.y,angle+(isWarden?(Math.random()-.5)*.024:0),spd,'mg',{w:isWarden?8:7,h:isWarden?20:17,silent:true});
+  Object.assign(q,{_boss:true,_noArsenal:true,_weaponProof:true,_shootable:false,mg:true,_coldTracer1002:!isWarden,_er26Source:b._ship,_sa14Slug:true,_s4BrassHeavy:isWarden});
   b._er26.shots++;
+  // Heavy MG ejected brass casing & hot muzzle sparks on Iron Warden turrets!
+  if(isWarden&&typeof spark==='function'){
+   spark(p.x+(Math.random()-.5)*8,p.y+2,'#ffd866',1);
+   spark(p.x+(slot==='L'?-12:slot==='R'?12:8),p.y-6,'#ffaa33',1);
+  }
  }
  if(b._ship==='cryospear'){
   const gp=mr27Part(b,slot==='L'?'gunL':'gunR');
   if(gp){gp._mgFlash=[.13,.13];}
- }else shipBossMuzzleStart(b,barrels,{fam:'mg',life:.10,hpx:28});
+ }else shipBossMuzzleStart(b,barrels,{fam:'mg',life:isWarden?.12:.10,hpx:isWarden?36:28});
  Audio.SFX.enemyMachineGunHeavy?.();
  sa14Log('gun-shot',b,{slot,barrels,target:{...target}});
 }
@@ -209,11 +215,14 @@ function sa14Missiles(b,target,lock=false){let count=0;
  for(const slot of ['ROCKET_L','ROCKET_R']){if(!mr27CanFire(b,slot))continue;
   const initial=shipBossMount(b,slot),angle=Math.atan2(target.y-initial.y,target.x-initial.x);mr27Fire(b,slot,angle);
   const p=shipBossMount(b,slot);
-  for(const off of (sa14Mini(b)?(vp12Tier()===0?[0]:[-.045,.045]):lock?[-.10,0,.10]:[-.055,.055])){
-   const q=eShootT(p.x,p.y,angle+off,sa14Mini(b)?2.6+vp12Tier()*.30:3.5+vp12Tier()*.45,'emissile',{w:12,h:24,silent:true});
+  for(const off of (sa14Mini(b)?(vp12Tier()===0?[0]:[-.055,.055]):lock?[-.10,0,.10]:[-.055,.055])){
+   const q=eShootT(p.x,p.y,angle+off,sa14Mini(b)?3.1+vp12Tier()*.34:3.5+vp12Tier()*.45,'emissile',{w:12,h:24,silent:true});
    Object.assign(q,{_boss:true,_noArsenal:true,_shootable:true,_weaponProof:false,hp:2,homing:false,
     _er26Source:b._ship,_sa14Missile:true,_sa14Target:{...target}});count++;
-  }shipBossMuzzleStart(b,[slot],{fam:'missile',life:.18,hpx:34});
+  }shipBossMuzzleStart(b,[slot],{fam:'missile',life:.22,hpx:sa14Mini(b)?46:34});
+  if(sa14Mini(b)&&typeof spark==='function'){
+   for(let k=0;k<6;k++)spark(p.x+(Math.random()-.5)*14,p.y+4,k%2?'#ffbe44':'#ff5a1f',1);
+  }
  }if(count){Audio.SFX.missile?.();sa14Log('missile-volley',b,{count,lock,target:{...target}});}return count;
 }
 function sa14Balls(b,ice,behind=false){const R=b._er26,T=R._sa14,c=sa14Cfg();
@@ -288,7 +297,7 @@ function sa14Attack(b,dt){const R=b._er26,A=sa14State(b),T=R._sa14,c=sa14Cfg(),m
    T.beep-=dt;if(T.beep<=0){T.beep=.22;Audio.SFX.lockon?.();}
   }else for(const slot of slots)if(mr27CanFire(b,slot)){
    const mp=shipBossMount(b,slot);
-   if(b._ship==='cryospear'&&mode==='sa14-mg'&&typeof mr27AimRot==='function'){
+   if(b._mr27&&mode==='sa14-mg'&&typeof mr27AimRot==='function'){
     const side=slot==='L'?-1:slot==='R'?1:0;
     const a=Math.PI/2+mr27AimRot(T.aim.x-mp.x,T.aim.y-mp.y,.52,side);
     sa14Warning(b,mp,{x:mp.x+Math.cos(a)*VH,y:mp.y+Math.sin(a)*VH},28,R.t/R.warm);
@@ -337,10 +346,13 @@ function sa14Overflight(b,dt){const R=b._er26,A=sa14State(b),T=R._sa14,t=R.t,top
  else if(t<2.3){if(!T.released){T.released=true;T.exitX=clamp(T.aim.x,camLeftX()+90,camRightX()-90);sa14Stop(b);Audio.SFX.chargeDash?.();}
   b.x=lerp(T.from.x,T.exitX,ease((t-1.3)));b.y=lerp(T.from.y,bottom,ease(t-1.3));A.depth=b.y>VH+b.h*.3;
  }else if(t<2.8){b.y=bottom;A.depth=true;}
- else if(t<4.8){const u=ease((t-2.8)/2);A.angle=Math.PI;A.scale=lerp(2.05,1,u);A.depth=true;
+ else if(t<4.8){const u=ease((t-2.8)/2);
+  // Fly overhead from bottom -> top, then bank cleanly UPRIGHT (angle -> 0) before descending into weapon engagement!
+  const turnU=ease(clamp((t-3.95)/.85,0,1));
+  A.angle=lerp(Math.PI,0,turnU);A.scale=lerp(2.05,1,u);A.depth=t<4.45;
   b.x=lerp(T.exitX,camLeftX()+viewW()*.5,u);b.y=lerp(bottom,top,u);
   sa14Rumble(b,.38,dt);
- }else{A.angle=Math.PI;A.scale=1;A.depth=false;b.y=top-(t-4.8)*9;
+ }else{A.angle=0;A.scale=1;A.depth=false;b.y=top-(t-4.8)*9;
   b.x+=clamp(camLeftX()+viewW()*.5-b.x,-45*dt,45*dt);T.shot-=dt;
   if(T.shot<=0){sa14Balls(b,false,true);T.shot=sa14Cfg().gap*2.15;}
  }b._drawY=b.y;b._noHit=A.depth;b._s4Airborne=A.depth;
@@ -413,7 +425,10 @@ function sa14MiniAttack(b,dt){
  if(R.t<R.warm){
   const slots=R.mode==='sa14-mg'?['L','R']:['ROCKET_L','ROCKET_R'];
   for(const slot of slots)if(mr27CanFire(b,slot)){
-   const p=shipBossMount(b,slot),a=Math.atan2(T.aim.y-p.y,T.aim.x-p.x);
+   const p=shipBossMount(b,slot),side=slot==='L'?-1:slot==='R'?1:0;
+   const a=(R.mode==='sa14-mg'&&b._mr27&&typeof mr27AimRot==='function')
+    ?Math.PI/2+mr27AimRot(T.aim.x-p.x,T.aim.y-p.y,.52,side)
+    :Math.atan2(T.aim.y-p.y,T.aim.x-p.x);
    for(const off of R.mode==='sa14-rockets'&&vp12Tier()>0?[-.045,.045]:[0])
     sa14Warning(b,p,{x:p.x+Math.cos(a+off)*VH,y:p.y+Math.sin(a+off)*VH},R.mode==='sa14-mg'?34:20,R.t/R.warm);
   }
@@ -508,28 +523,86 @@ mr27Blit=function(skin,cell,p,flash,form,owner){
 };
 mr27Draw=function(b){if(!sa14Storm(b))return SA14.base.draw.apply(this,arguments);mr27Init(b);const M=b._mr27;
  if(!XART.rdy('mr27_'+M.skin))return false;const A=sa14State(b),shape=MR27_ART[M.skin].cells[0],k=Math.min(b.w/shape[2],b.h/shape[3])*A.scale;
- if(A.depth){const im=mr27Cell(M.skin,0,'#050713');if(im){ctx.save();ctx.globalAlpha=.35;ctx.translate(b.x+10,b.y+25);ctx.rotate(A.angle);ctx.drawImage(im,-shape[2]*k*.42,-shape[3]*k*.42,shape[2]*k*.84,shape[3]*k*.84);ctx.restore();}}
- mr27Blit(M.skin,0,{x:b.x,y:b.y,w:shape[2]*k,h:shape[3]*k,rot:A.angle},b.flash,null,b);
+ const cy=b._drawY??b.y;
+ if(A.depth){const im=mr27Cell(M.skin,0,'#050713');if(im){ctx.save();ctx.globalAlpha=.35;ctx.translate(b.x+10,cy+25);ctx.rotate(A.angle);ctx.drawImage(im,-shape[2]*k*.42,-shape[3]*k*.42,shape[2]*k*.84,shape[3]*k*.84);ctx.restore();}}
+ mr27Blit(M.skin,0,{x:b.x,y:cy,w:shape[2]*k,h:shape[3]*k,rot:A.angle},b.flash,null,b);
  for(const part of M.parts)if(!part.dead){const p=mr27Shape(b,part.id);mr27Blit(M.skin,p.cell,p,Math.max(part.flash,b.flash||0),null,b);}
  mr27CoreDraw(b,mr27Shape(b,'core'));mr27Over(b);sa14Draw(b);shipBossMuzzleDraw(b);M.draws++;return true;
 };
 mr27Over=function(b){if(!sa14Storm(b)||!b._sa14)return SA14.base.over.apply(this,arguments);
- const H=b._s4war.shield,A=b._sa14;stage4ShieldSyncNodes(b);
+ const H=b._s4war.shield,A=b._sa14,clk=b._mr27.clock,cy=(b._drawY??b.y);stage4ShieldSyncNodes(b);
+ // CRISP ELECTRIC-BLUE CRACKLING LIGHTNING SHIELD (balanced alpha so it glows electric blue without blowing out pure white!)
  if(H&&(H.active||H.rearming||H.breakT>0)){
-  const key='s4w_lightning_shield_'+Math.floor(b._mr27.clock*12)%12;
-  if(XART.rdy(key)){const size=b.w*1.34*A.scale;
-   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=H.active?.40:H.rearming?.40*clamp(H.rearmT/1.08,0,1):Math.min(.40,H.breakT*.4);
-   ctx.drawImage(XART.get(key),b.x-size/2,(b._drawY??b.y)-size/2,size,size);ctx.restore();}
+  const sh0='s4hq_storm_shield_0',sh1='s4hq_storm_shield_1';
+  const baseA=H.active?.62:H.rearming?.60*clamp(H.rearmT/1.08,0,1):Math.min(.60,H.breakT*.60);
+  const size=b.w*1.36*A.scale;
+  if(XART.rdy(sh0)&&XART.rdy(sh1)){
+   const cur=(Math.floor(clk*16)%2)?sh1:sh0,alt=cur===sh0?sh1:sh0;
+   ctx.save();ctx.globalCompositeOperation='lighter';
+   const halo=ctx.createRadialGradient(b.x,cy,size*.36,b.x,cy,size*.54);
+   halo.addColorStop(0,'rgba(25,140,255,0)');
+   halo.addColorStop(0.58,'rgba(45,185,255,'+(0.16*baseA).toFixed(3)+')');
+   halo.addColorStop(1,'rgba(15,90,255,0)');
+   ctx.fillStyle=halo;ctx.beginPath();ctx.arc(b.x,cy,size*.54,0,Math.PI*2);ctx.fill();
+   ctx.globalAlpha=baseA;
+   ctx.translate(b.x,cy);ctx.rotate(clk*0.85);
+   ctx.drawImage(XART.get(cur),-size/2,-size/2,size,size);
+   ctx.rotate(-clk*1.95);ctx.globalAlpha=baseA*0.36;
+   ctx.drawImage(XART.get(alt),-size*.47,-size*.47,size*.94,size*.94);
+   ctx.restore();
+  }else{
+   const key='s4w_lightning_shield_'+Math.floor(clk*12)%12;
+   if(XART.rdy(key)){
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=baseA*.55;
+    ctx.drawImage(XART.get(key),b.x-size/2,cy-size/2,size,size);ctx.restore();
+   }
+  }
+  const arcN=H.active?4:2;
+  for(let i=0;i<arcN;i++){
+   const a=clk*1.6+i*(TAU/arcN)+Math.sin(clk*14+i*2.1)*.25;
+   const r0=size*.34,len=size*.24+Math.sin(clk*22+i)*12;
+   sa14BlueArc(b.x+Math.cos(a)*r0,cy+Math.sin(a)*r0,a+Math.PI*.36,len,clk*2.6+i*.43,0.62*baseA);
+  }
+ }
+ // Ambient high-voltage storm bolts crackling across Storm Sovereign's hull capacitors & sky even after shield drops!
+ if(!b.dead&&!b.enter){
+  for(let k=0;k<2;k++){
+   const phase=(clk*2.4+k*.5)%1;
+   if(phase<.42){
+    const ang=Math.floor(clk*6+k*3)*1.17+k*2.4;
+    sa14BlueArc(b.x+Math.cos(ang)*32,cy+Math.sin(ang)*28,ang,95+((k*37)%55),clk*3.1+k,.55);
+   }
+  }
  }
  // Keep all four objective plates above the helpers that sit between them.
  for(const d of b._s4war.coreTurrets)if(!d.dead&&(d.materialize>.1||d._sg17?.move==='entry'))mr27HelperDraw(b,d);
- if(H&&(H.active||H.rearming)){for(const n of H.nodes)if(!n.dead){mr27Blit('storm',5,{x:n.x,y:n.y,w:54*A.scale,h:54*A.scale,rot:(n.spin||0)/16*TAU},n.flash,null,b);
-  mr27CoreDraw(b,{x:n.x,y:n.y,w:15*A.scale,h:34*A.scale,rot:(n.spin||0)/16*TAU});
-  av3Beam(ctx,n.x,n.y,Math.atan2(b.y-n.y,b.x-n.x),Math.hypot(b.x-n.x,b.y-n.y),7,'lightning',b._mr27.clock,.65,false);
- }}
+ if(H&&(H.active||H.rearming)){
+  const liveNodes=H.nodes.filter(n=>!n.dead);
+  for(let i=0;i<liveNodes.length;i++){
+   const n=liveNodes[i];
+   mr27Blit('storm',5,{x:n.x,y:n.y,w:54*A.scale,h:54*A.scale,rot:(n.spin||0)/16*TAU},n.flash,null,b);
+   mr27CoreDraw(b,{x:n.x,y:n.y,w:15*A.scale,h:34*A.scale,rot:(n.spin||0)/16*TAU});
+   // Crisp high-voltage branched lightning bolt linking each live generator directly into Storm Sovereign's core!
+   sa14BlueArc(n.x,n.y,Math.atan2(cy-n.y,b.x-n.x),Math.hypot(b.x-n.x,cy-n.y),clk*2.4+i*.37,.86);
+   // Chain lightning jumping between adjacent live generators!
+   if(liveNodes.length>=2){
+    const nxt=liveNodes[(i+1)%liveNodes.length];
+    const nd=Math.hypot(nxt.x-n.x,nxt.y-n.y);
+    if(nd>30&&nd<360)sa14BlueArc(n.x,n.y,Math.atan2(nxt.y-n.y,nxt.x-n.x),nd,clk*2.9+i*.7,.48);
+   }
+  }
+ }
  s4RevivalDraw1006(b);
 };
-function sa14BlueArc(x,y,angle,length,clock,alpha){if(!XART.rdy('cfx_stage4_chain_lightning'))return;
+function sa14BlueArc(x,y,angle,length,clock,alpha){
+ const bk='s4hq_storm_bolt_'+(Math.abs(Math.floor(clock*18))%3);
+ if(typeof XART!=='undefined'&&XART.rdy(bk)){
+  const im=XART.get(bk),w=clamp(length*.42,24,78);
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,y);ctx.rotate(angle-Math.PI/2);
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=clamp(alpha,0,1);
+  ctx.drawImage(im,-w/2,0,w,length);ctx.restore();return;
+ }
+ if(!XART.rdy('cfx_stage4_chain_lightning'))return;
  const im=XART.get('cfx_stage4_chain_lightning'),f=Math.floor(clock*18)%8,w=length*256/384;
  ctx.save();ctx.translate(x,y);ctx.rotate(angle-Math.PI/2);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=alpha;
  ctx.drawImage(im,(f%4)*256,Math.floor(f/4)*384,256,384,-w/2,0,w,length);ctx.restore();
@@ -551,10 +624,11 @@ function sa14Draw(b){const R=b._er26,A=b._sa14;if(!A||b.dead||b.enter)return;
    alertX:b.x,alertY:Math.max(PLAY.y+24,b.y-b.h*.46-22)});
  }
  if(A.glow>.02)sa14ChargeFx(b,shipBossMount(b,'C'),A.glow,R.clock);
- if(R.mode==='sa14-lock'&&R.t<R.warm){const T=R._sa14,k=clamp(R.t/R.warm,0,1),orbit=R.t<R.warm-.4?(1-k)*22:0;
-  const x=T.aim.x+Math.cos(R.t*TAU*1.4)*orbit,y=T.aim.y+Math.sin(R.t*TAU*1.4)*orbit;
-  ph8Icon(ctx,(orbit?'retm_':'retmb_')+Math.floor(R.t*16)%4,x,y,56);
-  for(const id of ['rocketL','rocketR']){const p=mr27Part(b,id);if(p&&!p.dead){const q=mr27Shape(b,id);av3Muzzle(ctx,q.x+Math.sin(R.t*55)*2,q.y,24+k*16,'mg',R.t);}}
+ if((R.mode==='sa14-lock'&&R.t<R.warm)||(sa14Mini(b)&&R.mode==='sa14-rockets'&&R._sa14?.retina)){const T=R._sa14,k=clamp(R.t/Math.max(.05,R.warm),0,1),locked=T.retina?T.retina.locked:(R.t>=R.warm-.4),orbit=locked?0:(1-k)*24;
+  const tx=T.retina?T.retina.x:T.aim.x,ty=T.retina?T.retina.y:T.aim.y;
+  const x=tx+Math.cos(R.t*TAU*1.5)*orbit,y=ty+Math.sin(R.t*TAU*1.5)*orbit;
+  ph8Icon(ctx,(locked?'retmb_':'retm_')+Math.floor(R.t*16)%4,x,y,locked?64:54);
+  for(const id of ['rocketL','rocketR']){const p=mr27Part(b,id);if(p&&!p.dead){const q=mr27Shape(b,id);av3Muzzle(ctx,q.x+Math.sin(R.t*55)*2,q.y+10,28+k*20,'mg',R.t);}}
  }
 }
 const SA14_ER_DRAW=er26Draw;

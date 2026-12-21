@@ -15,32 +15,47 @@ function hm17Log(event,data={}){HM17.events.push({event,...data});if(HM17.events
 function hm17Warm(){let ready=true;for(const a of Object.values(HM17_ART))if(!XART.rdy(a.key))ready=false;
  for(const a of P2_ART.atom)if(!XART.rdy(a.key))ready=false;if(!XART.rdy('s3thermo_nuclear_retina'))ready=false;wm26Warm();return ready;}
 stageLoadBegin=function(n,keys){return HM17.base.load.call(this,n,[...(keys||[]),...(n===4?[...Object.values(HM17_ART).map(a=>a.key),'s3thermo_nuclear_retina']:[])]);};
-beginStage=function(n){const r=HM17.base.begin.apply(this,arguments);HM17.events=[];HM17.empty=[];HM17.serial=0;HM17.next=100;HM17.side=-1;
+beginStage=function(n){const r=HM17.base.begin.apply(this,arguments);HM17.events=[];HM17.empty=[];HM17.serial=0;HM17.next=100;HM17.side=-1;HM17.spawnedPads={};
  if(n===4)hm17Warm();return r;};
 function hm17Blit(name,x,y,flash=0,angle=0,scale){const a=HM17_ART[name];if(!a||!XART.rdy(a.key))return false;
  const k=scale??a.scale,im=XART.get(a.key);ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,y);ctx.rotate(angle);
  ctx.drawImage(im,-a.pivot[0]*k,-a.pivot[1]*k,a.w*k,a.h*k);
- if(flash>0){const tint=xartTint(a.key,'#ffffff',1);if(tint){ctx.globalAlpha*=Math.min(1,flash*8);ctx.drawImage(tint,-a.pivot[0]*k,-a.pivot[1]*k,a.w*k,a.h*k);}}
+ if(flash>0){const tint=xartTint(a.key,'#ffe4b5',1);if(tint){ctx.globalAlpha*=Math.min(.40,flash*3.2);ctx.drawImage(tint,-a.pivot[0]*k,-a.pivot[1]*k,a.w*k,a.h*k);}}
  ctx.restore();HM17.draws[name]=(HM17.draws[name]||0)+1;return true;
 }
-function hm17Shoulder(side){
- // The authored Lost Airbase spine occupies source x334..690 on a1024px
- // master. A66px-wide pad sits immediately OUTSIDE it; tanks retain the road.
- const k=LA1007.worldW/LA1007.sourceW;
- return side<0?334*k-34:690*k+34;
+const HM17_PADS = [
+  { id: 1, side: -1, x: 152, mapY: 5810 },
+  { id: 2, side:  1, x: 528, mapY: 5810 },
+  { id: 3, side: -1, x: 152, mapY: 5580 },
+  { id: 4, side:  1, x: 528, mapY: 5580 },
+  { id: 5, side: -1, x: 158, mapY: 3865 },
+  { id: 6, side: -1, x: 158, mapY: 3715 },
+  { id: 7, side:  1, x: 522, mapY: 3445 },
+  { id: 8, side:  1, x: 522, mapY: 3295 },
+];
+function hm17PadScreenY(mapY){
+  const T=(typeof LS112!=='undefined'&&LS112.clock&&LS112.clock.terrain&&LS112.clock.terrain.stage===4)?LS112.clock.terrain:null;
+  return T?(mapY-T.source+viewTopY()):null;
 }
-function hm17Spawn(side,y=viewTopY()-36){if(run.stage!==4||!hm17Warm())return null;
- const C=hm17Config(),hp=C.hp*(coopActive()?1.5:1),e={type:'highway_missile17',x:hm17Shoulder(side),y:y-46,
-  vx:0,vy:0,w:56,h:136,hp,maxhp:hp,_maxhp:hp,t:0,flash:0,dead:false,score:650,dropOk:true,
-  pattern:'ballistic17',shoots:false,fireCd:999,fireRate:999,amp:0,ground:true,prop:true,_prop:true,
-  _vkind:'tank',_noSep:true,_esw:null,_hm17:{id:++HM17.serial,side,phase:'loaded',t:0,
-   anchor:y-LA1007.scroll,warm:C.warm,return:C.return,radius:C.radius,velocity:24}};
- enemies.push(e);if(typeof stageStats!=='undefined')stageStats.spawned++;
- if(typeof stageScoreOffer==='function')stageScoreOffer(e.score);
- hm17Log('pad-spawn',{id:e._hm17.id,side,x:e.x,y,scroll:LA1007.scroll,hp});return e;
+function hm17Shoulder(side){
+  return side<0?155:525;
+}
+function hm17Spawn(side,y=viewTopY()-36,padSpec=null){if(run.stage!==4||!padSpec||!hm17Warm())return null;
+  const C=hm17Config(),hp=C.hp*(coopActive()?1.5:1);
+  const px=padSpec.x;
+  const py=hm17PadScreenY(padSpec.mapY)??y;
+  if(enemies.some(o=>o&&o._hm17&&!o.dead&&Math.hypot(o.x-px,o.y-(py-46))<110))return null;
+  const e={type:'highway_missile17',x:px,y:py-46,
+   vx:0,vy:0,w:56,h:136,hp,maxhp:hp,_maxhp:hp,t:0,flash:0,dead:false,score:650,dropOk:true,
+   pattern:'ballistic17',shoots:false,fireCd:999,fireRate:999,amp:0,ground:true,prop:true,_prop:true,
+   _vkind:'tank',_noSep:true,_esw:null,_hm17:{id:++HM17.serial,side,padX:px,mapY:padSpec?padSpec.mapY:null,phase:'loaded',t:0,
+    anchor:py-LA1007.scroll,warm:C.warm,return:C.return,radius:C.radius,velocity:24}};
+  enemies.push(e);if(typeof stageStats!=='undefined')stageStats.spawned++;
+  if(typeof stageScoreOffer==='function')stageScoreOffer(e.score);
+  hm17Log('pad-spawn',{id:e._hm17.id,side,x:e.x,y:py,scroll:LA1007.scroll,hp});return e;
 }
 function hm17LeavePad(e){const A=e._hm17;if(A.leftPad)return;A.leftPad=true;
- HM17.empty.push({x:e.x,anchor:A.anchor});
+ HM17.empty.push({x:A.padX??e.x,anchor:A.anchor,mapY:A.mapY});
 }
 function hm17Escape(e){const A=e._hm17;if(A.escaped||e.dead||e.hp<=0)return;
  A.escaped=true;A.phase='escaped';e.dead=true;
@@ -55,7 +70,8 @@ function hm17Escape(e){const A=e._hm17;if(A.escaped||e.dead||e.hp<=0)return;
 }
 function hm17Tick(e,dt){const A=e._hm17;if(e.dead||e._dyingT!=null)return;
  if(A.phase==='loaded'){
-  const base=A.anchor+LA1007.scroll;e.x=hm17Shoulder(A.side);e.y=base-46;
+  const base=(A.mapY!=null?hm17PadScreenY(A.mapY):null)??(A.anchor+LA1007.scroll);
+  e.x=A.padX??hm17Shoulder(A.side);e.y=base-46;
   if(base>VH+85){e.dead=true;return;}
   // Show the entire tall rocket before starting its launch countdown.
   if(base<viewTopY()+126||e.x<camLeftX()+30||e.x>camRightX()-30)return;
@@ -71,11 +87,20 @@ function hm17Tick(e,dt){const A=e._hm17;if(e.dead||e._dyingT!=null)return;
   if(e.y+60<viewTopY()-8)hm17Escape(e);
  }
 }
-function hm17Director(){if(run.stage!==4||!XART.rdy(LA1007.key)||bossActive||subBossActive||bossDefeated||warnT>0||stageEnding||stageTimer<3)return;
+function hm17Director(){if(run.stage!==4||!XART.rdy(LA1007.key)||bossActive||subBossActive||bossDefeated||warnT>0||stageEnding)return;
  if(stageTimer>=curStage.length-14)return; // Let the authored boss crowd gate clear.
- if(LA1007.scroll<HM17.next)return;
- if(enemies.filter(e=>e._hm17&&!e.dead).length>=(target17Rank()===0?2:target17Rank()===1?3:4))return;
- if(hm17Spawn(HM17.side)){HM17.side*=-1;HM17.next=LA1007.scroll+hm17Config().gap;}
+ if(typeof PR118!=='undefined'&&PR118&&PR118.padGuy)return;
+ if(!HM17.spawnedPads)HM17.spawnedPads={};
+ // Spawn Stage 4 missile silos EXCLUSIVELY onto the 8 painted square concrete launch pads on stage-4.png!
+ const topY=viewTopY();
+ for(const pad of HM17_PADS){
+  if(HM17.spawnedPads[pad.id])continue;
+  const sy=hm17PadScreenY(pad.mapY);
+  if(sy!=null&&sy>=topY-60&&sy<=VH-20){
+   HM17.spawnedPads[pad.id]=true;
+   hm17Spawn(pad.side,sy,pad);
+  }
+ }
 }
 updatePlay=function(dt){const r=HM17.base.update.apply(this,arguments);
  if(state!==GS.PLAY||run.stage!==4||story||fb2Talk)return r;
@@ -100,8 +125,14 @@ drawLevelMaster=function(dt){const r=HM17.base.terrain.apply(this,arguments);
  if(run.stage===4){
   // This terrain owner publishes travel during drawing. Register the standing
   // bodies to that SAME publication, including the very first reflected seam.
-  for(const e of enemies)if(e._hm17?.phase==='loaded'&&!e.dead){e.x=hm17Shoulder(e._hm17.side);e.y=e._hm17.anchor+LA1007.scroll-46;}
-  for(const p of HM17.empty)hm17Blit('pad',p.x,p.anchor+LA1007.scroll);
+  for(const e of enemies)if(e._hm17?.phase==='loaded'&&!e.dead){
+   const by=(e._hm17.mapY!=null?hm17PadScreenY(e._hm17.mapY):null)??(e._hm17.anchor+LA1007.scroll);
+   e.x=e._hm17.padX??hm17Shoulder(e._hm17.side);e.y=by-46;
+  }
+  for(const p of HM17.empty){
+   const by=(p.mapY!=null?hm17PadScreenY(p.mapY):null)??(p.anchor+LA1007.scroll);
+   if(by!=null&&by<VH+100)hm17Blit('pad',p.x,by);
+  }
  }return r;};
 drawEnemy=function(e){if(!e?._hm17)return HM17.base.enemy.apply(this,arguments);
  if(e.dead||e._dyingT!=null)return;const A=e._hm17,loaded=A.phase==='loaded',base=e.y+46;

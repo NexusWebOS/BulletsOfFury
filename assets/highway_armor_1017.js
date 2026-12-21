@@ -11,15 +11,15 @@ function armor17Place(e){const W=worldWidth(),c=W*.5;
 }
 spawnEnemy=function(){const start=enemies.length,r=ARMOR17.base.spawn.apply(this,arguments);
  for(const e of enemies.slice(start))if(run.stage===4&&e._modTank===4){
-  delete e._r30;e.w=88;e.h=104;e._drawW=88;e._drawH=104;e._noSep=true;e.ground=true;
-  // The source hull is 194px wide at a 104/228 world scale. Reserve its painted treads.
-  e._groundTrafficSize={w:89,h:112};
+  delete e._r30;e.w=68;e.h=80;e._drawW=68;e._drawH=80;e._noSep=true;e.ground=true;
+  // Compact highway footprint so treads stay 100% inside the paved bridge parapets & highway curbs!
+  e._groundTrafficSize={w:68,h:84};
   e.pattern='armor17';e.shoots=false;e.vx=e.vy=0;e._kick=e._recoil=0;
   const rank=target17Rank(),mul=coopActive()?1.5:1;
   e._armor17={age:0,hull:Math.round(difficultyHealthBaseline15(30,24+rank*6)*mul),hullFlash:0,parts:[
-   {id:'turret',hp:Math.round(difficultyHealthBaseline15(23,18+rank*5)*mul),dx:0,dy:-3,w:40,h:58,phase:'rest',t:0,cool:.9,flash:0},
-   {id:'rackL',hp:Math.round(difficultyHealthBaseline15(15,12+rank*3)*mul),dx:-32,dy:4,w:22,h:40,phase:'rest',t:0,cool:2.2,flash:0},
-   {id:'rackR',hp:Math.round(difficultyHealthBaseline15(15,12+rank*3)*mul),dx:32,dy:4,w:22,h:40,phase:'rest',t:0,cool:2.8,flash:0}]};
+   {id:'turret',hp:Math.round(difficultyHealthBaseline15(23,18+rank*5)*mul),dx:0,dy:-2,w:32,h:46,phase:'rest',t:0,cool:.9,flash:0},
+   {id:'rackL',hp:Math.round(difficultyHealthBaseline15(15,12+rank*3)*mul),dx:-25,dy:3,w:18,h:32,phase:'rest',t:0,cool:2.2,flash:0},
+   {id:'rackR',hp:Math.round(difficultyHealthBaseline15(15,12+rank*3)*mul),dx:25,dy:3,w:18,h:32,phase:'rest',t:0,cool:2.8,flash:0}]};
   for(const p of e._armor17.parts)p.maxhp=p.hp;e.maxhp=e._maxhp=e.hp=e._armor17.hull+e._armor17.parts.reduce((s,p)=>s+p.hp,0);
   e._armor17.maxHull=e._armor17.hull;e._modAngle=Math.PI/2;
   if(typeof groundTrafficBeginEntry==='function')groundTrafficBeginEntry(e);else e._armor17.placed=armor17Place(e);
@@ -27,8 +27,8 @@ spawnEnemy=function(){const start=enemies.length,r=ARMOR17.base.spawn.apply(this
  }return r;
 };
 function armor17Mount(e,p){return {x:e.x+p.dx,y:e.y+p.dy};}
-function armor17TurretPoint(e,side=0){const a=e._modAngle??Math.PI/2,k=104/A17_ART.tankTurret.span,reach=109*k,spread=20*k*side;
- return{x:e.x+Math.cos(a)*reach+Math.cos(a-Math.PI/2)*spread,y:e.y-3+Math.sin(a)*reach+Math.sin(a-Math.PI/2)*spread,aim:a};}
+function armor17TurretPoint(e,side=0){const a=e._modAngle??Math.PI/2,k=80/A17_ART.tankTurret.span,reach=109*k,spread=20*k*side;
+ return{x:e.x+Math.cos(a)*reach+Math.cos(a-Math.PI/2)*spread,y:e.y-2+Math.sin(a)*reach+Math.sin(a-Math.PI/2)*spread,aim:a};}
 function armor17Shape(e,p){if(p.id!=='turret')return {...armor17Mount(e,p),w:p.w,h:p.h,rot:0};
  const a=e._modAngle??Math.PI/2;return{x:e.x+Math.cos(a)*20,y:e.y-3+Math.sin(a)*20,w:44,h:96,rot:a-Math.PI/2};}
 function armor17Touches(e,p,x,y,pad=0){const s=armor17Shape(e,p),dx=x-s.x,dy=y-s.y,c=Math.cos(s.rot),sn=Math.sin(s.rot);
@@ -38,7 +38,7 @@ sandTankTick=function(e){if(e?._armor17)return;return ARMOR17.base.sand.apply(th
 function armor17Tick(e,dt){const A=e._armor17,rank=target17Rank();A.age+=dt;
  if(typeof groundTrafficWaiting==='function'){if(groundTrafficWaiting(e,dt))return;}
  else if(!A.placed){A.placed=armor17Place(e);if(!A.placed)return;}
- const braced=A.parts.some(p=>p.hp>0&&(p.phase==='tell'||p.phase==='fire'));
+ const braced=A.parts.some(p=>p.hp>0&&(p.phase==='tell'||p.phase==='fire'))||(typeof window.s4LaneAheadBlocked==='function'&&window.s4LaneAheadBlocked(e,126));
  const speed=braced?0:e.y<PLAY.y+100?35:14,next=e.y+speed*dt;
  if(typeof groundTrafficTrack==='function')groundTrafficTrack(e,speed,dt);
  else if(armor17Road(e.x,next))e.y=next;
@@ -66,10 +66,14 @@ function armor17Tick(e,dt){const A=e._armor17,rank=target17Rank();A.age+=dt;
 modularTankTick=function(e,dt){return e?._armor17?armor17Tick(e,dt):ARMOR17.base.tick.apply(this,arguments);};
 drawModularTank=function(e){if(!e?._armor17)return ARMOR17.base.draw.apply(this,arguments);
  if(e.dead||e._dyingT!=null)return false;const A=e._armor17;
- a17Blit('tankHull',(e._trackTravel||0)*.48,e.x,e.y,104,A.hullFlash);
+ a17Blit('tankHull',(e._trackTravel||0)*.48,e.x,e.y,80,A.hullFlash);
  for(const p of A.parts){const m=armor17Mount(e,p);if(p.hp<=0){whvPartFx(e,m,0,true,.28,p.dx);continue;}
-  if(p.id==='turret')a17Blit('tankTurret',A.poseAge<1?Math.min(15,Math.floor(A.poseAge*16)):12,m.x,m.y,104,p.flash,e._modAngle-Math.PI/2);
-  else enc30Cell(p.id==='rackL'?'tank_pod_l':'tank_pod_r',0,m.x,m.y,22,40,p.flash>0?'#ffffff':null);
+  if(p.id==='turret')a17Blit('tankTurret',A.poseAge<1?Math.min(15,Math.floor(A.poseAge*16)):12,m.x,m.y,80,p.flash,e._modAngle-Math.PI/2);
+  else{
+   const podKey=p.id==='rackL'?'tank_pod_l':'tank_pod_r';
+   enc30Cell(podKey,0,m.x,m.y,18,32,null);
+   if(p.flash>0){ctx.save();ctx.globalAlpha=Math.min(.42,p.flash*3.4);enc30Cell(podKey,0,m.x,m.y,18,32,'#ffe4b5');ctx.restore();}
+  }
   if(p.phase==='tell'){const q=p.id==='turret'?armor17TurretPoint(e):m;combatWarningDraw(p,{x:q.x,y:q.y,ex:p.aim.x,ey:p.aim.y,progress:clamp(p.t/(p.id==='turret'?[1,.9,.8,.72,.68][target17Rank()]:1.1),0,1),width:p.id==='turret'?14:22});}
  }return true;
 };

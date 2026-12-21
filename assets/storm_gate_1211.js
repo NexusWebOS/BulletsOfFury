@@ -44,7 +44,7 @@ function sg1211Reticle(x,y,size,spin,alpha){
 function sg1211Seen(n){const l=camLeftX()+26,r=camRightX()-26,top=PLAY.y+26,x=clamp(n.x,l,r),y=clamp(n.y,top,VH-26);
  return {x,y,off:x!==n.x||y!==n.y};}
 function sg1211Marks(b){
- if(b.dead||b.enter||b._p4Final||state!==GS.PLAY)return;
+ if(b.dead||b.enter||b._p4Final||b._pr118Pad||state!==GS.PLAY)return;
  const nodes=sg1211Nodes(b),helpers=sg1211Helpers(b),t=efxClock||0;if(!nodes.length&&!helpers.length)return;
  // Helpers: a smaller, fainter reticle - they shoot back but never hold the shield.
  for(const d of helpers)sg1211Reticle(d.x,d.y,70,-t*1.2+d.side,.5);

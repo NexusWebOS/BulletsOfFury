@@ -62,9 +62,9 @@ const CFG={
      squad:['sharddart','s3interceptor'],side:[],file:['sharddart','s3interceptor'],
      kind:'glacial',pal:'blue',w:[3,2,2,2]},
   4:{fly:/^s4(interceptor|rocket|bomber|heavyjet|command|airfield|barrel)$/,
-     swap:{s4interceptor:['s4rocket'],s4rocket:['s4interceptor'],s4heavyjet:['s4command'],s4command:['s4heavyjet']},
-     squad:['s4interceptor','s4rocket','s4command'],side:['s4interceptor','s4bomber'],file:['s4interceptor','s4rocket'],
-     kind:'missile',pal:'orange',w:[3,2,3,2]},
+     swap:{s4interceptor:['s4rocket'],s4rocket:['s4interceptor']},
+     squad:['s4interceptor','s4rocket'],side:['s4interceptor','s4bomber'],file:['s4interceptor','s4rocket'],
+     kind:'missile',pal:'orange',w:[0,3,2,0]},
   5:{fly:/^s5/,
      swap:{s5frigate:['s5satellite'],s5satellite:['s5frigate'],s5gravity:['s5portalmine'],s5portalmine:['s5gravity'],s5leech:['s5rammer'],s5rammer:['s5leech']},
      squad:['s5interceptor','s5skimmer'],side:['s5skimmer','s5repair'],file:['s5interceptor','s5rammer'],
@@ -201,7 +201,7 @@ const rawBegin=beginStage;
 beginStage=function(num){
   WV.over.length=WV.warn.length=WV.chain.length=0;WV.ctx=null;
   const r=rawBegin.apply(this,arguments);
-  try{const n=run&&run.stage;WV.stage=n;WV.t=0;WV.last='';WV.next=R(4.5,8.5);
+  try{const n=run&&run.stage;WV.stage=n;WV.t=0;WV.last='';WV.next=(n===4?R(10.5,13.5):R(4.5,8.5));
     if(on(n))shufflePlan(n);}catch(e){WV.stat.err++;WV.stat.why=String(e);}
   return r;
 };

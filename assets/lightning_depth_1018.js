@@ -43,8 +43,12 @@ mr27Over=function(b){if(!sa14Storm(b))return L21.base.over.apply(this,arguments)
  try{return L21.base.over.apply(this,arguments);}finally{L21.links=prior;}};
 av3Beam=function(g,x,y,angle,length,width,color,t=AV3.clock,alpha=1,muzzle=true){if(L21.links&&color==='lightning')return l21Link(g,x,y,angle,length,width,t,alpha);
  return L21.base.beam.apply(this,arguments);};
-sa14BlueArc=function(x,y,angle,length,clock,alpha){if(L21.hull)return l21Link(ctx,x,y,angle,length,5,clock,alpha);
- return L21.base.arc.apply(this,arguments);};
+sa14BlueArc=function(x,y,angle,length,clock,alpha){
+ // Prefer crisp glowing additive HQ branched lightning bolts (s4hq_storm_bolt_0..2) over dark-edged tether sprites!
+ if(typeof XART!=='undefined'&&XART.rdy('s4hq_storm_bolt_0'))return L21.base.arc.apply(this,arguments);
+ if(L21.hull)return l21Link(ctx,x,y,angle,length,5,clock,alpha);
+ return L21.base.arc.apply(this,arguments);
+};
 sa14ChargeFx=function(b,p,glow,t){if(!sa14Storm(b))return L21.base.charge.apply(this,arguments);
  l21Draw('orb',t,p.x,p.y,(24+glow*42)*L21_ART.banks.orb.renderScale,0,.4+glow*.6);L21.draws.charge=(L21.draws.charge||0)+1;};
 function l21BallPaint(x,y,size,t,alpha=1){const out=l21Draw('orb',t||0,x,y,size*L21_ART.banks.orb.renderScale,0,alpha);if(out)L21.draws.stormOrbs=(L21.draws.stormOrbs||0)+1;return out;}

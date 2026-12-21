@@ -40,20 +40,26 @@ function target17BossContact(b,x,y){
 }
 
 // Native modular desert tanks, placed only on the paved middle of the highway.
+// Disciplined Stage 4 pacing: max 1 active highway armor17 tank at a time (and max 2 total highway tanks across all types),
+// with >=170px vertical separation and clean pause right before Iron Warden / Storm Sovereign so tanks never jam bumper-to-bumper!
 function target17Highway(dt){
- if(run.stage!==4||target17Rank()<2||bossActive||subBossActive||bossDefeated||stageTimer<2)return;
+ if(run.stage!==4||target17Rank()<2||bossActive||subBossActive||bossDefeated||stageTimer<3.2)return;
+ if(!subBossDone&&stageTimer>18.5&&stageTimer<26.0)return; // Clear runway for Iron Warden
+ if(stageTimer>(curStage&&curStage.length?curStage.length-6.5:45.5))return; // Clear runway for Storm Sovereign
  TARGET17.nextTank-=dt;if(TARGET17.nextTank>0)return;
- const rank=target17Rank(),cap=rank===2?5:7;
- if(enemies.filter(e=>e._target17Tank&&!e.dead&&e._dyingT==null).length>=cap){TARGET17.nextTank=.6;return;}
- const y=-48,sourceY=levelSrcY()+y,W=worldWidth(),choices=[.50,.42,.58,.35,.65],start=TARGET17.tanks%choices.length;
+ const rank=target17Rank();
+ const liveTanks=enemies.filter(e=>e&&!e.dead&&e._dyingT==null&&(e._armor17||e._crt14||e.type==='sandtank'||e.type==='camored_mgtank'||e.type==='panzer_tank'));
+ if(liveTanks.filter(e=>e._target17Tank||e._armor17).length>=1||liveTanks.length>=2){TARGET17.nextTank=1.2;return;}
+ if(liveTanks.some(e=>e.y<PLAY.y+185)){TARGET17.nextTank=1.0;return;}
+ const y=-54,sourceY=levelSrcY()+y,W=worldWidth(),choices=[.50,.43,.57],start=TARGET17.tanks%choices.length;
  let x=null;
  for(let i=0;i<choices.length;i++){const xx=W*choices[(start+i)%choices.length];
   if(tankDrivable(xx,sourceY,false)&&tankDrivable(xx-23,sourceY,false)&&tankDrivable(xx+23,sourceY,false)&&
-   (typeof groundTrafficCanPlace!=='function'||groundTrafficCanPlace(xx,y,100,112))){x=xx;break;}}
- if(x==null){TARGET17.nextTank=.5;return;}
+   (typeof groundTrafficCanPlace!=='function'||groundTrafficCanPlace(xx,y,100,148))){x=xx;break;}}
+ if(x==null){TARGET17.nextTank=.8;return;}
  const e=spawnEnemy('sandtank',x,y,{shoots:true});
  if(e){e._target17Tank=true;TARGET17.tanks++;target17Log('highway-tank',{x,y,sourceY});}
- TARGET17.nextTank=rank===2?3.8:rank===3?2.6:2.2;
+ TARGET17.nextTank=rank===2?9.5:rank===3?8.2:7.5;
 }
 
 function target17Kind(b){

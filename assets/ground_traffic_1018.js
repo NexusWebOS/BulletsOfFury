@@ -26,7 +26,7 @@ function groundTrafficJungleFits(x,row,a,b){
 }
 function groundTrafficDamClear(y,h=0){return run.stage!==1||y+h/2<210||y-h/2>420;}
 tankDrivable=function(x,y,open){return groundTrafficDamClear(y)&&GT18.base.drivable.apply(this,arguments);};
-function groundTrafficVehicle(e){return !!e&&!e.dead&&e._dyingT==null&&!e.prop&&!e._prop&&!e._boss&&!e._amini&&!e._modTurret&&
+function groundTrafficVehicle(e){return !!e&&!e.dead&&e._dyingT==null&&!e.prop&&!e._prop&&!e._boss&&!e._amini&&!e._modTurret&&!e._s4ElecTank&&
  !!(e._groundTraffic||e._tank||e._modTank||e._vkind==='tank'||e._s3ice==='s3artillery'||/tank|crawler|halftrack|apc/i.test(e.type||''));}
 function groundTrafficFootprint(e){
  if(e._groundTrafficSize)return {w:e._groundTrafficSize.w,h:e._groundTrafficSize.h};

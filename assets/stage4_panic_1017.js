@@ -73,13 +73,16 @@ wing17JetTick=function(e,dt){
  wls17Sfx('tlvJetThrust');p4Log('wing-return',{id:D.id,slot:A.slot.i,hp:e.hp});
 };
 
-// A complete row includes straight down the centre. Ice retains its authored
-// walking gap. The same electric geometry supplies both FOVs and projectiles.
+// Readable electric fan with a rotating 2-lane weave gap across ALL difficulties (no solid 13-cone yellow wall!).
 function p4BallLanes(b,behind=false){
- const count=7+p4Rank()*2,span=Math.min(b.w*.76,viewW()*.76),out=[];
- for(let i=0;i<count;i++){const u=(i-(count-1)/2)/((count-1)/2);
+ const count=7+(p4Rank()>=2?2:0),span=Math.min(b.w*.74,viewW()*.72),out=[];
+ const wave=b?._er26?._sa14?.wave||0;
+ const gap=1+((wave*2+1)%(count-3));
+ for(let i=0;i<count;i++){
+  if(i===gap||i===gap+1)continue;
+  const u=(i-(count-1)/2)/((count-1)/2);
   out.push({x:b.x+u*span*.5,y:(b._drawY??b.y)+b.h*((behind?.30:.35)-Math.abs(u)*.08),
-   angle:Math.PI/2-u*(behind?.48:.42),width:24});
+   angle:Math.PI/2-u*(behind?.42:.38),width:18});
  }return out;
 }
 function p4EmitBalls(b,lanes,final=false){
@@ -138,7 +141,8 @@ er26Set=function(b,mode){if(sa14Storm(b)&&b._p4Final&&!b.dead&&b.hp>0)return;
 };
 sa14Overflight=function(b,dt){
  const R=b._er26,T=R._sa14;if(!sa14Storm(b)||R.t<4.8)return P4_17.base.overflight.apply(this,arguments);
- const A=sa14State(b);A.angle=Math.PI;A.scale=1;A.depth=false;b._noHit=b._s4Airborne=false;R.warnings=[];
+ // Stay UPRIGHT (angle=0) facing the player after overhead fly-past — never hover upside-down shooting out the rear!
+ const A=sa14State(b);A.angle=0;A.scale=1;A.depth=false;b._noHit=b._s4Airborne=false;R.warnings=[];
  b.y=PLAY.y+135-(R.t-4.8)*9;b.x+=clamp(camLeftX()+viewW()*.5-b.x,-45*dt,45*dt);b._drawY=b.y;
  T.p4BallWarm??=p4FinalCfg().ballWarn;T.shot-=dt;
  if(T.shot>0){const progress=clamp(1-T.shot/T.p4BallWarm,0,1);

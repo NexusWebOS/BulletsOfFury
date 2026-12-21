@@ -39,7 +39,7 @@ spawnEnemy=function(){
 };
 function enc30PartFlash(e,name,f,x,y,w,h,pal){
  const r=enc30Cell(name,f,x,y,w,h,pal);
- if(r&&e.flash>0){ctx.save();ctx.globalAlpha=Math.min(.85,e.flash*7);enc30Cell(name,f,x,y,w,h,hitFlashColor(e));ctx.restore();}return r;
+ if(r&&e.flash>0){const fc=hitFlashColor(e);ctx.save();ctx.globalAlpha=Math.min(fc==='#ff3b30'?.68:.40,e.flash*3.4);enc30Cell(name,f,x,y,w,h,fc);ctx.restore();}return r;
 }
 drawModularTank=function(e){
  if(e._modTank!==4||e.dead||e._dyingT!=null)return ENC30_BASE.tankDraw(e);

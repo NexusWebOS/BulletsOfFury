@@ -60,12 +60,13 @@ const R46_HIGHWAY_PACE={
 function s4HighwayPace(){return R46_HIGHWAY_PACE[diffKey]||R46_HIGHWAY_PACE.normal;}
 function s4HighwayWithdraw(e,A,time,dt,speed){
  A.withdrawSide??=e.x<(camLeftX()+camRightX())/2?-1:1;
- // The turn gains speed as the nose swings away, then becomes a straight climb.
- const progress=clamp(time/.44,0,1),travel=lerp(96,speed,progress);
- A.head=Math.PI/2-A.withdrawSide*Math.PI*progress;
+ // Clean arcade diagonal peel-off facing forward flight vector (never spins 180-deg backwards facing North in mid-screen!).
+ const progress=clamp(time/.55,0,1),travel=lerp(145,speed*1.12,progress);
+ const targetHead=Math.PI/2-A.withdrawSide*.76;
+ A.head+=clamp(s1aAngle(targetHead-A.head),-4.2*dt,4.2*dt);
  e.vx=Math.cos(A.head)*travel/60;e.vy=Math.sin(A.head)*travel/60;
  e.x+=e.vx*60*dt;e.y+=e.vy*60*dt;e.spin=A.head-Math.PI/2;
- if(e.y<viewTopY()-Math.max(e.h,e._drawH||0)*.68-23)e.dead=true;
+ if(e.y>VH+90||e.x<camLeftX()-110||e.x>camRightX()+110)e.dead=true;
 }
 function r46HighwayRocketLock(e,P){
  const A=e._r46,C=air17State(e),count=Math.min(2,air17Ports(e).length);
@@ -100,23 +101,24 @@ s4ChaseTick=function(e,dt){
  }
  if(A.route==='approach'){
   const lane=clamp(A.homeX,camLeftX()+74,camRightX()-74);
-  const dx=clamp(lane-e.x,-P.entry*.63*dt,P.entry*.63*dt);
-  const dy=Math.min((P.entry+(rocket?32:0))*dt,Math.max(0,A.homeY-e.y));
+  const dx=clamp(lane-e.x,-P.entry*.85*dt,P.entry*.85*dt);
+  const dy=Math.max(118*dt,Math.min((P.entry+(rocket?36:14))*dt,Math.max(118*dt,A.homeY-e.y)));
   e.x+=dx;e.y+=dy;
-  const head=rocket?Math.PI/2:Math.PI/2-clamp(dx/Math.max(.001,P.entry*dt),-.34,.34);
-  A.head+=clamp(s1aAngle(head-A.head),-3.4*dt,3.4*dt);
-  if(Math.abs(e.x-lane)<1&&e.y>=A.homeY-.01){
-   A.route=rocket?'release-lane':'strafe';A.hold=0;A.head=Math.PI/2;C.delay=0;
+  const head=Math.atan2(dy,dx);
+  A.head+=clamp(s1aAngle(head-A.head),-4.2*dt,4.2*dt);
+  if(Math.abs(e.x-lane)<14||e.y>=A.homeY){
+   A.route=rocket?'release-lane':'strafe';A.hold=0;C.delay=0;
    r46Log(e,A.route,{x:e.x,y:e.y});
   }
  }else if(A.route==='strafe'){
-  // Each jet rakes its own half of the road, even while it crosses toward the shoulder.
+  // Each jet rakes its own half of the road in continuous forward flight — never stalls!
   const limit=(camLeftX()+camRightX())/2+A.side*74;
-  const dx=-A.side*Math.min(P.bank*dt,Math.max(0,A.side*(e.x-limit)));
-  e.x+=dx;e.y+=P.strafe*dt;
-  A.head=Math.PI/2-clamp(dx/(P.strafe*dt),-.31,.31);
+  const dx=-A.side*Math.min(P.bank*1.15*dt,Math.max(0,A.side*(e.x-limit)));
+  const dy=Math.max(125,P.strafe*1.35)*dt;
+  e.x+=dx;e.y+=dy;
+  A.head+=clamp(s1aAngle(Math.atan2(dy,dx)-A.head),-4.0*dt,4.0*dt);
   A.hold+=dt;air17Tick(e,dt);
-  if(C.phase==='recover'||A.hold>2.85||e.y>VH*.67){
+  if(C.phase==='recover'||A.hold>2.1||e.y>VH*.62){
    A.route='breakaway';C.phase='recover';r46Log(e,'breakaway',{x:e.x,y:e.y});
   }
  }else if(A.route==='breakaway'){
@@ -125,12 +127,16 @@ s4ChaseTick=function(e,dt){
   e.x+=Math.cos(A.head)*P.exit*dt;e.y+=Math.sin(A.head)*P.exit*dt;
   if(e.y>VH+100)e.dead=true;
  }else if(A.route==='release-lane'){
-  e.y+=62*dt;A.hold+=dt;
+  const dx=-A.side*48*dt,dy=132*dt;
+  e.x+=dx;e.y+=dy;A.hold+=dt;
+  A.head+=clamp(s1aAngle(Math.atan2(dy,dx)-A.head),-3.8*dt,3.8*dt);
   if(!air17Blocked(e)&&regularJetAttackRoom(e,38)&&eb11Ready(e)&&r46HighwayRocketLock(e,P))return;
-  if(A.hold>1.02){A.route='withdraw';A.hold=0;}
+  if(A.hold>.68){A.route='withdraw';A.hold=0;}
  }else if(A.route==='lock'){
-  e.y+=56*dt;A.hold+=dt;
-  if(A.hold>=A.lockTime){A.route='withdraw';A.hold=0;r46Log(e,'withdraw',{x:e.x,y:e.y});}
+  const dx=-A.side*36*dt,dy=128*dt;
+  e.x+=dx;e.y+=dy;A.hold+=dt;
+  A.head+=clamp(s1aAngle(Math.atan2(dy,dx)-A.head),-3.8*dt,3.8*dt);
+  if(A.hold>=A.lockTime||e.y>VH*.66){A.route='withdraw';A.hold=0;r46Log(e,'withdraw',{x:e.x,y:e.y});}
  }else{
   A.hold+=dt;s4HighwayWithdraw(e,A,A.hold,dt,P.withdraw);
  }
@@ -142,12 +148,21 @@ ai27End=function(e,old){const r=R46.base.endAI.apply(this,arguments),A=e?._r46;
  if(!A)return r;
  const dx=e.x-A.beforeX,dy=e.y-A.beforeY,dt=Math.max(.001,A.dt||1/60);A.dx=dx/dt;A.dy=dy/dt;
  if(!A.routeAge){let want=Math.PI/2+(e.spin||0);
-  if(e._cp22Dash)want=e._cp22Dash.a;
-  else if(e._fb2Stealth)want=FB2_DIR_ANG[e._fb2Stealth.direction]??want;
-  else if(e._cp22Flight?.mode==='charge'&&e._cp22Flight.phase==='fire')want=e._cp22Flight.angle;
-  else if((/^l6v_|^s6dart$|^s5interceptor$|^s5skimmer$|^s8interceptor$|^s8spread$|^s8crescent$|^s8symbiote$|^s9interceptor$|^s9comet$|^echof$/.test(e.type)||e._vp12)&&Math.hypot(dx,dy)/dt>32)want=Math.atan2(dy,dx);
-  const still=eb11Queue(e)?._eb11?.started||e._cp22Sewer&&['tell','fire'].includes(e._cp22Sewer.phase);
-  if(!still||e._dyingT!=null)A.head+=clamp(s1aAngle(want-A.head),-2.8*dt,2.8*dt);
+  if(run.stage===4&&e.type==='s4bomber'){
+   // Spinning floating machine-gunner drone: follow e.spin directly for smooth 360-deg rotation!
+   A.head=Math.PI/2+(e.spin||0);
+  }else if(run.stage===4&&e.type==='s4command'&&Math.hypot(dx,dy)/dt>20){
+   // Fast strike jet: face live high-speed dive vector crisply!
+   want=Math.atan2(dy,dx);
+   A.head+=clamp(s1aAngle(want-A.head),-8.5*dt,8.5*dt);
+  }else{
+   if(e._cp22Dash)want=e._cp22Dash.a;
+   else if(e._fb2Stealth)want=FB2_DIR_ANG[e._fb2Stealth.direction]??want;
+   else if(e._cp22Flight?.mode==='charge'&&e._cp22Flight.phase==='fire')want=e._cp22Flight.angle;
+   else if((/^l6v_|^s6dart$|^s5interceptor$|^s5skimmer$|^s8interceptor$|^s8spread$|^s8crescent$|^s8symbiote$|^s9interceptor$|^s9comet$|^echof$/.test(e.type)||e._vp12)&&Math.hypot(dx,dy)/dt>32)want=Math.atan2(dy,dx);
+   const still=eb11Queue(e)?._eb11?.started||e._cp22Sewer&&['tell','fire'].includes(e._cp22Sewer.phase);
+   if(!still||e._dyingT!=null)A.head+=clamp(s1aAngle(want-A.head),-2.8*dt,2.8*dt);
+  }
  }
  for(let i=A.first||0;i<eBullets.length;i++){const b=eBullets[i];if(!b||b.dead||b._r46Owner)continue;b._r46Owner=e;r46Log(e,'shot',{kind:b.kind,x:b.x,y:b.y});}
  return r;
@@ -174,12 +189,15 @@ function r46DrawBody(e){const M=r46Model(e),P=r46Pose(e),a=r46Angle(e),size=r46S
  r46Blit(M,P.row,a,e.x+6,e.y+13,size,'#000000',.23);
  if(e._dyingT==null&&!e._r46.noExhaust&&!(M.id.includes('water_undertow')||M.id.includes('horizon'))){
   for(const k of ['exhaustPort','exhaustStarboard']){const p=r46Point(e,k),B=R46_FEEDBACK.banks['exhaust'+run.stage];r46Blit(B,Math.floor(efxClock*24)%B.frames,p.angle,p.x,p.y,42);}}
- r46Blit(M,P.row,a,e.x,e.y,size,e.flash>0?hitFlashColor(e):null);
+ r46Blit(M,P.row,a,e.x,e.y,size,null);
+ if(e.flash>0){const fc=hitFlashColor(e);r46Blit(M,P.row,a,e.x,e.y,size,fc,Math.min(fc==='#ff3b30'?.72:.42,e.flash*3.8));}
  e._r46Rendered={key:M.key,kind:P.kind,frame:P.frame,row:P.row,dir:s1aDir(a,M.dirs),size,angle:a};
 }
 drawModularJet=function(e){if(!r46Model(e)||!e._modJet)return R46.base.jetDraw.apply(this,arguments);
  for(const side of[-1,1]){if(e._r30?.[side<0?'left':'right'].hp<=0)continue;const p=modularJetMount(e,side),a=e._modJetAngles?.[side<0?'left':'right']??Math.PI/2,B=R46_ART.modules['jet_'+(e._modJet==='desert'?'rotary':e._modJet==='black'?'missile':'laser')];
-  r46Blit(B,0,a,p.x,p.y,Math.max(e.w,e.h)*1.28*.32*B.cell/128,e.flash>0?hitFlashColor(e):null);
+  const mSz=Math.max(e.w,e.h)*1.28*.32*B.cell/128;
+  r46Blit(B,0,a,p.x,p.y,mSz,null);
+  if(e.flash>0){const fc=hitFlashColor(e);r46Blit(B,0,a,p.x,p.y,mSz,fc,Math.min(fc==='#ff3b30'?.72:.42,e.flash*3.8));}
  }return true;};
 function r46StaticDraw(im,args,tag,root){const B=R46_STATIC.banks[tag?.key];if(!B||!XART.rdy(B.key))return false;
  const rect=args.length===8?args.slice(0,4):null,row=B.rects.findIndex(r=>r===null&&rect===null||r&&rect&&r.every((v,i)=>v===rect[i]));if(row<0)return false;

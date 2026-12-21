@@ -30,7 +30,7 @@ mr27Init=function(b){const r=WC18.base.init.apply(this,arguments);
  if(wc18Owns(b)&&b._mr27&&!mr27Part(b,'gunC')){const hp=Math.ceil(b.maxhp*.08);
   b._mr27.parts.push({id:'gunC',hp,maxhp:hp,flash:0,rot:0,recoil:0,dead:false,age:0,fireAge:99});wc18Ready();
  }return r;};
-function wc18Center(slot){return ['C','CORE','core','gunC'].includes(slot);}
+function wc18Center(slot){return ['C','C0','C1','CORE','core','gunC'].includes(slot);}
 function wc18Pivot(b){return{x:b.x,y:(b._drawY??b.y)+b.h*.40};}
 function wc18Pose(b){const p=mr27Part(b,'gunC'),R=b._er26;
  if(p.fireAge<.20)return 8+Math.min(3,Math.floor(p.fireAge*20));
@@ -58,16 +58,18 @@ mr27At=function(b,x,y){if(!wc18Owns(b)||!b._mr27)return WC18.base.at.apply(this,
  try{return WC18.base.at.apply(this,arguments);}finally{b._mr27.parts=all;}};
 mr27Mount=function(b,slot){if(!wc18Owns(b)||!wc18Center(slot)||!mr27Part(b,'gunC'))return WC18.base.mount.apply(this,arguments);
  const p=mr27Part(b,'gunC');if(p.dead)return WC18.base.mount.apply(this,arguments);
- const q=mr27Shape(b,'gunC'),a=WC18_ART.frames[q.cell-100],tip=a.muzzles[p.barrel||0],k=q.w/256,c=Math.cos(q.rot),s=Math.sin(q.rot),dx=(tip[0]-128)*k,dy=(tip[1]-104)*k;
+ const bi=slot==='C0'?0:slot==='C1'?1:(p.barrel||0);
+ const q=mr27Shape(b,'gunC'),a=WC18_ART.frames[q.cell-100],tip=a.muzzles[bi]||a.muzzles[0],k=q.w/256,c=Math.cos(q.rot),s=Math.sin(q.rot),dx=(tip[0]-128)*k,dy=(tip[1]-104)*k;
  const m=wc18Pivot(b);return{x:m.x+dx*c-dy*s,y:m.y+dx*s+dy*c};};
 mr27CanFire=function(b,slot){if(wc18Owns(b)&&wc18Center(slot)&&mr27Part(b,'gunC'))return !mr27Part(b,'gunC').dead;
  return WC18.base.can.apply(this,arguments);};
 mr27Fire=function(b,slot,angle){if(!wc18Owns(b)||!wc18Center(slot))return WC18.base.fire.apply(this,arguments);
- const p=mr27Part(b,'gunC');if(p&&!p.dead){p.rot=angle-Math.PI/2;p.recoil=1;p.fireAge=0;p.barrel=1-(p.barrel||0);WC18.shots++;}};
+ const p=mr27Part(b,'gunC');if(p&&!p.dead){p.rot=typeof mr27AimRot==='function'?mr27AimRot(Math.cos(angle),Math.sin(angle),.52,0):clamp(angle-Math.PI/2,-.52,.52);p.recoil=1;p.fireAge=0;p.barrel=1-(p.barrel||0);WC18.shots++;}};
 mr27Tick=function(b,dt){const r=WC18.base.tick.apply(this,arguments);
  if(wc18Owns(b)){const p=mr27Part(b,'gunC');if(p){p.age+=dt;p.fireAge+=dt;
-  const T=b._er26._sa14;if(!p.dead&&p.fireAge>.22){const target=T?.aim||player,m=wc18Pivot(b),rot=Math.atan2(target.y-m.y,target.x-m.x)-Math.PI/2;
-   p.rot+=stage4AngleDelta(p.rot,clamp(rot,-1,1))*Math.min(1,dt*8);}
+  const T=b._er26._sa14;if(!p.dead&&p.fireAge>.22){const target=T?.aim||player,m=wc18Pivot(b);
+   const rot=typeof mr27AimRot==='function'?mr27AimRot(target.x-m.x,target.y-m.y,.52,0):clamp(Math.atan2(target.y-m.y,target.x-m.x)-Math.PI/2,-.52,.52);
+   p.rot+=stage4AngleDelta(p.rot,rot)*Math.min(1,dt*8);}
  }}return r;};
 mr27CoreDraw=function(b){if(wc18Owns(b)&&mr27Part(b,'gunC')&&wc18Ready()&&!wls17Exposed(b))return;
  return WC18.base.core.apply(this,arguments);};
@@ -78,16 +80,60 @@ sa14MiniAttack=function(b,dt){if(!wc18Owns(b))return WC18.base.mini.apply(this,a
  const R=b._er26,T=R._sa14,c=sa14MiniCfg();R.warnings=[];
  if(!['sa14-mg','sa14-rockets'].includes(R.mode))return WC18.base.mini.apply(this,arguments);
  const slots=R.mode==='sa14-mg'?['L','C','R']:['ROCKET_L','ROCKET_R'];
- if(R.t<R.warm){for(const slot of slots)if(mr27CanFire(b,slot)){
-   const p=shipBossMount(b,slot),a=Math.atan2(T.aim.y-p.y,T.aim.x-p.x);
-   for(const off of R.mode==='sa14-rockets'&&vp12Tier()>0?[-.045,.045]:[0])
-    sa14Warning(b,p,{x:p.x+Math.cos(a+off)*VH,y:p.y+Math.sin(a+off)*VH},R.mode==='sa14-mg'?34:20,R.t/R.warm);
+ const rank=typeof target17Rank==='function'?target17Rank():2;
+ // Live player orbit-tracking during MG barrage (attempts to strafe & orbit-shoot where the player is!)
+ if(R.mode==='sa14-mg'&&typeof player!=='undefined'&&player&&!player.dead){
+  const aimRate=[2.6,3.4,4.4,5.6,6.4][rank]||4.4;
+  T.aim.x+=(player.x-T.aim.x)*Math.min(1,dt*aimRate);
+  T.aim.y+=(player.y-T.aim.y)*Math.min(1,dt*aimRate);
+  // Subtle orbit strafing toward player's flank while respecting arena bounds (and yielding cleanly to opposite flank while Warship Harrier is deploying!)
+  const har=window.__BOF_STAGE4_OVERHAUL_1220?.harrier;
+  const harBusy=har&&!har.dead&&har._s4Harrier&&['descend_deploy','open_deploy','cover'].includes(har._s4Harrier.phase);
+  const wantX=harBusy
+   ?(har._s4Harrier.stationX<340?Math.min(camRightX()-108,520):Math.max(camLeftX()+108,160))
+   :clamp(player.x+Math.sin(R.t*1.8)*52,camLeftX()+b.w*.44,camRightX()-b.w*.44);
+  const strafeSpd=harBusy?165:([55,75,98,122,138][rank]||98);
+  b.x+=clamp(wantX-b.x,-strafeSpd*dt,strafeSpd*dt);
+  b._drawY=b.y;
+ }
+ if(R.t<R.warm){
+  if(R.mode==='sa14-rockets'){
+   // RETINA LOCK-ON targeting for Iron Warden's missile launchers (no flat yellow FOV cones!)
+   if(R.t<R.warm-.35&&typeof player!=='undefined'&&player&&!player.dead){T.aim.x=player.x;T.aim.y=player.y;}
+   T.retina={x:T.aim.x,y:T.aim.y,p:clamp(R.t/Math.max(.05,R.warm),0,1),locked:R.t>=R.warm-.35};
+   T.beep=(T.beep||0)-dt;if(T.beep<=0){T.beep=.20;Audio.SFX.lockon?.();}
+   if(typeof sa14Rumble==='function')sa14Rumble(b,.28,dt);
+   combatWarningTick(b,'warden-ret-'+R.serial,R.t,R.warm);
+   return true;
+  }
+  for(const slot of slots)if(mr27CanFire(b,slot)){
+   const p=shipBossMount(b,slot),side=slot==='L'?-1:slot==='R'?1:0;
+   const a=typeof mr27AimRot==='function'
+    ?Math.PI/2+mr27AimRot(T.aim.x-p.x,T.aim.y-p.y,.52,side)
+    :Math.PI/2;
+   sa14Warning(b,p,{x:p.x+Math.cos(a)*VH,y:p.y+Math.sin(a)*VH},26,R.t/R.warm);
   }combatWarningTick(b,'warden-'+R.serial,R.t,R.warm);return true;
+ }
+ if(R.mode==='sa14-rockets'&&T.retina){
+  if(T.wave<c.waves){T.retina.p=1;T.retina.locked=true;}
+  else T.retina=null;
  }
  T.shot-=dt;if(T.shot<=0){
   if(R.mode==='sa14-mg'&&T.wave<c.rounds){const live=slots.filter(s=>mr27CanFire(b,s));
-   if(live.length)sa14Slug(b,live[T.wave%live.length],T.aim);T.wave++;T.shot=c.mg;}
-  else if(R.mode==='sa14-rockets'&&T.wave<c.waves){sa14Missiles(b,T.aim);T.wave++;T.shot=c.gap;}
- }if(R.t>=R.dur)er26Set(b,'recover');return true;
+   if(!live.length){er26Set(b,'sa14-corefan');return true;}
+   if(live.length){
+    // ALL 3 twin-barrel heavy machine guns (L, C, R) orbit-shoot at the player in fierce synchronized bursts!
+    const pickSlot=live[T.wave%live.length];
+    const jitter=((T.wave%3)-1)*.024;
+    sa14Slug(b,pickSlot,T.aim,jitter);
+    // On Hard/Furious, fire center twin gun alongside wing gun on every 3rd beat for intense heavy-MG firepower!
+    if(rank>=2&&pickSlot!=='C'&&live.includes('C')&&T.wave%3===0)sa14Slug(b,'C',T.aim,-jitter);
+    if(T.wave%2===0)shake=Math.max(shake,1.8);
+   }
+   T.wave++;
+   T.shot=(T.wave%6===0)?(c.mg*2.4):(c.mg*.84);
+  }
+  else if(R.mode==='sa14-rockets'&&T.wave<c.waves){sa14Missiles(b,T.aim,true);T.wave++;T.shot=c.gap;}
+ }if(R.t>=R.dur){T.retina=null;er26Set(b,'recover');}return true;
 };
 window.BOF_WARDEN_CENTER={ready:wc18Ready,solid:wc18Solid,state:WC18};
