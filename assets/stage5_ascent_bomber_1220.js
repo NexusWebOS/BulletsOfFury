@@ -45,6 +45,9 @@
     s5ab_chevron:    'warn_chevron_16.png',
     s5ab_smoke:      'smoke_puff_16.png',
     s5ab_seeker:     'seeker_missile_16.png',
+    s5ab_cannon:     'bomber_cannon_turret.png',
+    s5ab_cannon_chg: 'bomber_cannon_charged.png',
+    s5ab_cannon_wrk: 'bomber_cannon_wreck.png',
   };
   const HQ_KEYS = Object.keys(HQ_MAP);
 
@@ -71,6 +74,7 @@
       smokePuffs: 0,
       blockedSpacePickups: 0,
       partFlashes: 0,
+      turretVolleys: 0,
     },
     base: {
       load: typeof stageLoadBegin === 'function' ? stageLoadBegin : null,
@@ -911,8 +915,17 @@
         t: 0,
         dur: 1,
         beams: [],
-        cannonRot: 0,         // cannon_cruise: 0 = pointing SOUTH down at us; 8 = rotated 180 deg pointing NORTH up at us!
+        cannonRot: 0,         // legacy compat
         wantCannonRot: 0,
+        // Continuous radian aiming per modular circular turret (Math.PI/2 = SOUTH, -Math.PI/2 = NORTH!)
+        ang: { laserL: Math.PI / 2, laserR: Math.PI / 2 },
+        wantAng: { laserL: Math.PI / 2, laserR: Math.PI / 2 },
+        recoil: { laserL: 0, laserR: 0 },
+        charge: { laserL: 0, laserR: 0 },
+        muzzleFlash: { laserL: 0, laserR: 0 },
+        flipDir: { laserL: 0, laserR: 0 },   // +1/-1 forced symmetric 180-deg swivel direction during brake/recover!
+        flipProgress: 0,
+        turretShotCd: 1.05,
         flankSide: 1,
         brakeTargetX: 240,
         brakeTargetY: 425,
@@ -930,16 +943,137 @@
     return b._s5ab;
   }
 
-  // Exact cannon muzzle tip using cannon_cruise frame convention (0 = South +y, 4 = West -x, 8 = North -y, 12 = East +x)!
+  const BOMBER_TURRET_DRAW_SZ = 88;
+  const BOMBER_TURRET_MOUNT_Y_OFFSET = 6;   // Centers circular armored ring flush inside flat inner-wing pad!
+  const BOMBER_TURRET_TIP_REACH = BOMBER_TURRET_DRAW_SZ * (43.7 / 128); // Exact measured pixel distance from gimbal center (64,64) to twin muzzle tips!
+
+  function wrapAngle(a) {
+    while (a > Math.PI) a -= TAU;
+    while (a < -Math.PI) a += TAU;
+    return a;
+  }
+
+  function bomberTurretMount(b, id) {
+    const m = S5B14_ART.mounts[id] || [0, 0];
+    return { x: b.x + m[0], y: b.y + m[1] + (id.startsWith('laser') ? BOMBER_TURRET_MOUNT_Y_OFFSET : 0) };
+  }
+
+  function stepBomberTurretAngles(b, dt, target) {
+    const X = initBomberFX(b);
+    const r = rankIdx();
+    const slewRate = [3.6, 4.4, 5.2, 6.2, 7.0][r];
+    for (const id of ['laserL', 'laserR']) {
+      X.recoil[id] = Math.max(0, (X.recoil[id] || 0) - dt * 4.5);
+      X.muzzleFlash[id] = Math.max(0, (X.muzzleFlash[id] || 0) - dt);
+      if (!s5b14Live(b, id)) {
+        X.charge[id] = 0;
+        continue;
+      }
+      const bm = X.beams.find(q => q.id === id);
+      if (bm) {
+        // 1:1 laser-beam angle lock! Barrel ALWAYS points directly down the live laser beam!
+        X.ang[id] = bm.angle;
+        X.wantAng[id] = bm.angle;
+        X.charge[id] = 1.0;
+        X.flipDir[id] = 0;
+        continue;
+      }
+      const mp = bomberTurretMount(b, id);
+      if (X.mode === 'brake_drop') {
+        // Mirrored symmetric 180-deg flip-over! Left cannon sweeps CW through West, Right sweeps CCW through East!
+        const want = target ? Math.atan2(target.y - mp.y, target.x - mp.x) : (-Math.PI / 2);
+        const clampedRear = clamp(wrapAngle(want - (-Math.PI / 2)), -0.95, 0.95) - Math.PI / 2;
+        X.wantAng[id] = clampedRear;
+        const diff = wrapAngle(X.wantAng[id] - X.ang[id]);
+        if (Math.abs(diff) > 0.28 && X.flipDir[id]) {
+          X.ang[id] = wrapAngle(X.ang[id] + X.flipDir[id] * Math.min(Math.abs(diff), (slewRate * 1.18) * dt));
+        } else {
+          X.flipDir[id] = 0;
+          X.ang[id] = wrapAngle(X.ang[id] + clamp(diff, -slewRate * dt, slewRate * dt));
+        }
+        X.charge[id] = Math.max(0.28, (X.charge[id] || 0) * 0.96);
+      } else if (X.mode === 'rear_lock') {
+        const L0 = X.rearLocked.find(q => q.id === id);
+        if (L0) X.wantAng[id] = L0.angle;
+        const diff = wrapAngle(X.wantAng[id] - X.ang[id]);
+        X.ang[id] = wrapAngle(X.ang[id] + clamp(diff, -slewRate * 1.3 * dt, slewRate * 1.3 * dt));
+        X.charge[id] = clamp(X.t / Math.max(0.1, X.dur), 0.25, 1.0);
+      } else if (X.mode === 'super_charge') {
+        X.wantAng[id] = (X.superAim ?? Math.PI / 2) + (id === 'laserL' ? 0.03 : -0.03);
+        const diff = wrapAngle(X.wantAng[id] - X.ang[id]);
+        X.ang[id] = wrapAngle(X.ang[id] + clamp(diff, -slewRate * 1.2 * dt, slewRate * 1.2 * dt));
+        X.charge[id] = clamp(X.t / Math.max(0.1, X.dur), 0.25, 1.0);
+      } else if (X.mode === 'brake_recover') {
+        X.wantAng[id] = Math.PI / 2;
+        const diff = wrapAngle(X.wantAng[id] - X.ang[id]);
+        if (Math.abs(diff) > 0.28 && X.flipDir[id]) {
+          X.ang[id] = wrapAngle(X.ang[id] + X.flipDir[id] * Math.min(Math.abs(diff), (slewRate * 1.18) * dt));
+        } else {
+          X.flipDir[id] = 0;
+          X.ang[id] = wrapAngle(X.ang[id] + clamp(diff, -slewRate * dt, slewRate * dt));
+        }
+        X.charge[id] = Math.max(0, (X.charge[id] || 0) - dt * 2.2);
+      } else {
+        // Default active continuous degree-tracking of player!
+        const aim = target ? Math.atan2(target.y - mp.y, target.x - mp.x) : (Math.PI / 2);
+        const rel = clamp(wrapAngle(aim - Math.PI / 2), -1.05, 1.05);
+        X.wantAng[id] = Math.PI / 2 + rel;
+        const diff = wrapAngle(X.wantAng[id] - X.ang[id]);
+        X.ang[id] = wrapAngle(X.ang[id] + clamp(diff, -slewRate * dt, slewRate * dt));
+        const locking = !!(b._s5b14 && b._s5b14.phase === 'lock' && !X.mode);
+        X.charge[id] = locking
+          ? clamp((b._s5b14.t || 0) / Math.max(0.1, b._s5b14.warn || 0.8), 0.25, 1.0)
+          : Math.max(0, (X.charge[id] || 0) - dt * 1.8);
+      }
+    }
+    // Keep legacy cannonRot roughly synced for any fallback consumers
+    const avg = (X.ang.laserL + X.ang.laserR) * 0.5;
+    X.cannonRot = (((Math.PI / 2 - avg) / TAU) * 16 + 16) % 16;
+  }
+
+  // Exact cannon muzzle tip using the turret's real continuous radian angle + barrel recoil kickback!
   function bomberCannonTip(b, id) {
     const X = initBomberFX(b);
-    const m = S5B14_ART.mounts[id] || [0, 0];
-    const rotRad = (X.cannonRot / 16) * TAU;
-    const tipDist = 42;
+    const mp = bomberTurretMount(b, id);
+    const ang = Number.isFinite(X.ang?.[id]) ? X.ang[id] : (Math.PI / 2);
+    const kick = (X.recoil?.[id] || 0) * 6.5;
+    const reach = Math.max(12, BOMBER_TURRET_TIP_REACH - kick);
     return {
-      x: b.x + m[0] - Math.sin(rotRad) * tipDist,
-      y: b.y + m[1] + Math.cos(rotRad) * tipDist,
+      x: mp.x + Math.cos(ang) * reach,
+      y: mp.y + Math.sin(ang) * reach,
+      ang,
     };
+  }
+
+  function fireBomberTurretSnapVolley(b, target) {
+    const X = initBomberFX(b), guns = s5b14Guns(b);
+    if (!guns.length || !target) return;
+    const r = rankIdx();
+    const spd = 4.5 + r * 0.35;
+    for (const id of guns) {
+      const tip = bomberCannonTip(b, id);
+      const aim = Math.atan2(target.y - tip.y, target.x - tip.x);
+      // Only fire along the barrel's true facing angle so bullets NEVER fly sideways out of a turret!
+      const err = Math.abs(wrapAngle(aim - tip.ang));
+      if (err > 0.52) continue;
+      X.recoil[id] = 1.0;
+      X.muzzleFlash[id] = 0.14;
+      const perp = tip.ang + Math.PI / 2;
+      for (const side of [-4.5, 4.5]) {
+        const q = eShootT(tip.x + Math.cos(perp) * side, tip.y + Math.sin(perp) * side, tip.ang, spd, 's5fracture', {
+          owner: b, noMuzzle: true, silent: true, w: 9, h: 24
+        });
+        if (q && !q.dead) {
+          q._s511Kind = 'slug';
+          q._s5b14Owner = b;
+          q._noArsenal = true;
+          q._weaponProof = true;
+          q._shootable = false;
+        }
+      }
+    }
+    S5AB.stat.turretVolleys++;
+    try { Audio.SFX.enemyPulseLaserAlien?.(); } catch (_e) {}
   }
 
   function spawnBomberSmoke(x, y, big, fiery) {
@@ -1016,14 +1150,20 @@
     b._s4MiniSafe = false;
 
     if (mode === 'wing_beam') {
-      X.wantCannonRot = 0; // cannon_cruise 0 = barrels pointing SOUTH downward at us!
-      X.cannonRot = 0;
+      X.wantCannonRot = 0;
       X.dur = [0.95, 1.05, 1.15, 1.25, 1.35][r];
-      const sharedAim = Math.PI / 2 + clamp(Math.atan2(T.y - b.y, T.x - b.x) - Math.PI / 2, -0.32, 0.32);
+      const oneGun = guns.length === 1;
       X.beams = guns.map(id => {
-        const p = bomberCannonTip(b, id);
+        const mp = bomberTurretMount(b, id);
+        const aim = Math.PI / 2 + clamp(wrapAngle(Math.atan2(T.y - mp.y, T.x - mp.x) - Math.PI / 2), -0.58, 0.58);
         const sideSign = id === 'laserL' ? 1 : -1;
-        return { id, x: p.x, y: p.y, angle: sharedAim + sideSign * 0.04, sweep: sideSign * [0.09, 0.13, 0.17, 0.21, 0.25][r], width: 24, isSuper: false, t: 0, life: X.dur };
+        const startA = aim + sideSign * (oneGun ? 0 : 0.10);
+        X.ang[id] = startA;
+        X.recoil[id] = 1.0;
+        X.muzzleFlash[id] = 0.22;
+        const p = bomberCannonTip(b, id);
+        const sweepBase = [0.16, 0.22, 0.28, 0.34, 0.40][r] * (oneGun ? 1.35 : 1.0);
+        return { id, x: p.x, y: p.y, angle: startA, sweep: -sideSign * sweepBase, width: oneGun ? 30 : 24, isSuper: false, t: 0, life: X.dur };
       });
       S5AB.stat.wingBeamsFired++;
       shake = Math.max(shake || 0, 5);
@@ -1032,18 +1172,22 @@
       X.wantCannonRot = 0;
       X.dur = [1.15, 1.02, 0.90, 0.80, 0.72][r];
       X.beams = [];
-      X.superAim = Math.PI / 2 + clamp(Math.atan2(T.y - b.y, T.x - b.x) - Math.PI / 2, -0.22, 0.22);
+      X.superAim = Math.PI / 2 + clamp(wrapAngle(Math.atan2(T.y - b.y, T.x - b.x) - Math.PI / 2), -0.44, 0.44);
       if (typeof floatText === 'function') floatText(b.x, b.y - 42, 'OVERCHARGED LASER!', '#ff4438');
       try { Audio.SFX.bossWeaponCharge?.(); } catch (_e) {}
     } else if (mode === 'super_fire') {
       X.wantCannonRot = 0;
       X.dur = [1.20, 1.32, 1.44, 1.54, 1.64][r];
-      const sw = (T.x >= b.x ? 1 : -1) * [0.06, 0.11, 0.16, 0.21, 0.25][r];
+      const sw = (T.x >= b.x ? 1 : -1) * [0.12, 0.18, 0.24, 0.30, 0.36][r];
       // Fires ONLY from the surviving modular laser cannon(s) — NEVER out of flat belly!
       X.beams = guns.map(id => {
-        const p = bomberCannonTip(b, id);
         const sideSign = id === 'laserL' ? 1 : -1;
-        return { id, x: p.x, y: p.y, angle: X.superAim + sideSign * 0.03, sweep: sw, width: guns.length === 1 ? 42 : 34, isSuper: true, t: 0, life: X.dur };
+        const startA = X.superAim + sideSign * 0.04;
+        X.ang[id] = startA;
+        X.recoil[id] = 1.0;
+        X.muzzleFlash[id] = 0.26;
+        const p = bomberCannonTip(b, id);
+        return { id, x: p.x, y: p.y, angle: startA, sweep: sw, width: guns.length === 1 ? 42 : 34, isSuper: true, t: 0, life: X.dur };
       });
       S5AB.stat.wingBeamsFired++;
       shake = Math.max(shake || 0, 9);
@@ -1060,16 +1204,20 @@
       try { Audio.SFX.dangerAlert?.(); Audio.SFX.jetDash?.(); } catch (_e) {}
     } else if (mode === 'brake_drop') {
       X.dur = [1.02, 0.94, 0.86, 0.78, 0.72][r];
-      X.wantCannonRot = 8; // Modular cannons visibly swivel 180 deg (0 -> 8) so barrels face NORTH up at Axel's tail!
+      X.wantCannonRot = 8; // Modular turrets visibly flip 180 deg in mirrored arcs to aim NORTH at Axel's tail!
+      X.flipDir.laserL = 1;   // CW through West (+90 -> 180 -> -90)
+      X.flipDir.laserR = -1;  // CCW through East (+90 -> 0 -> -90)
       S5AB.stat.cannonSwivels++;
       try { Audio.SFX.chargeDash?.(); } catch (_e) {}
     } else if (mode === 'rear_lock') {
       X.wantCannonRot = 8;
-      X.cannonRot = 8;
       X.dur = [0.82, 0.72, 0.64, 0.56, 0.50][r];
       if (guns.length) {
-        const sharedUp = Math.atan2(T.y - b.y, T.x - b.x);
-        X.rearLocked = guns.map(id => ({ id, angle: sharedUp + (id === 'laserL' ? -0.045 : 0.045) }));
+        X.rearLocked = guns.map(id => {
+          const mp = bomberTurretMount(b, id);
+          const aimUp = Math.atan2(T.y - mp.y, T.x - mp.x);
+          return { id, angle: aimUp };
+        });
         try { Audio.SFX.bossWeaponCharge?.(); } catch (_e) {}
       } else {
         // Cannons destroyed -> lock on 16-bit Seeker Missiles from dorsal bay instead of magic lasers!
@@ -1081,13 +1229,15 @@
       }
     } else if (mode === 'rear_beam') {
       X.wantCannonRot = 8;
-      X.cannonRot = 8;
       if (guns.length && X.rearLocked.length) {
         X.dur = [1.05, 1.15, 1.25, 1.35, 1.45][r];
-        const sw = (Math.sin(Math.atan2(T.y - b.y, T.x - b.x) - X.rearLocked[0].angle) >= 0 ? 1 : -1) * [0.10, 0.14, 0.18, 0.22, 0.26][r];
-        X.beams = X.rearLocked.map(L0 => {
+        const sw = (Math.sin(Math.atan2(T.y - b.y, T.x - b.x) - X.rearLocked[0].angle) >= 0 ? 1 : -1) * [0.16, 0.22, 0.28, 0.34, 0.40][r];
+        X.beams = X.rearLocked.filter(L0 => s5b14Live(b, L0.id)).map(L0 => {
+          X.ang[L0.id] = L0.angle;
+          X.recoil[L0.id] = 1.0;
+          X.muzzleFlash[L0.id] = 0.24;
           const p = bomberCannonTip(b, L0.id);
-          return { id: L0.id, x: p.x, y: p.y, angle: L0.angle, sweep: sw, width: 24, isSuper: false, t: 0, life: X.dur };
+          return { id: L0.id, x: p.x, y: p.y, angle: L0.angle, sweep: sw, width: guns.length === 1 ? 30 : 24, isSuper: false, t: 0, life: X.dur };
         });
         S5AB.stat.rearBeamsFired++;
         shake = Math.max(shake || 0, 7);
@@ -1101,7 +1251,9 @@
     } else if (mode === 'brake_recover') {
       X.dur = 0.85;
       X.beams = [];
-      X.wantCannonRot = 0; // Rotate cannons cleanly back 180 deg (8 -> 0) facing SOUTH as he climbs back ahead!
+      X.wantCannonRot = 0; // Rotate turrets cleanly back 180 deg in mirrored arcs as he climbs back ahead!
+      X.flipDir.laserL = -1;  // CCW back through West (-90 -> 180 -> +90)
+      X.flipDir.laserR = 1;   // CW back through East (-90 -> 0 -> +90)
       try { Audio.SFX.jetDash?.(); } catch (_e) {}
     } else if (mode === 'burn_ram_warn') {
       // Cannon-less Desperation Move: Smoking Afterburner Dive-Ram + Trail Plasma Mines!
@@ -1141,9 +1293,9 @@
     const damagedSockets = (b._bomber.parts || []).filter(p => p.hp <= 0 || (p.maxhp && p.hp / p.maxhp < 0.55));
     if (damagedSockets.length) {
       const p = damagedSockets[Math.floor(Math.random() * damagedSockets.length)];
-      const m = S5B14_ART.mounts[p.id];
-      if (m) {
-        const mx = b.x + m[0], my = b.y + m[1];
+      const mp = bomberTurretMount(b, p.id);
+      if (mp) {
+        const mx = mp.x, my = mp.y;
         spawnBomberSmoke(mx, my, p.hp <= 0, p.hp <= 0 && Math.random() < 0.45);
         if (p.hp <= 0 && Math.random() < 0.45 && typeof spark === 'function') spark(mx, my, '#ff6622', 1);
       }
@@ -1163,18 +1315,11 @@
     for (const p of B.parts) p.flash = Math.max(0, p.flash - dt);
     M.head = 0; // Always keep Eclipse Bomber facing NORTH cleanly!
 
-    // Smoothly swivel modular wing laser cannons toward wantCannonRot (8 <-> 0 = visible 180 deg rotation!)
-    if (Math.abs(X.wantCannonRot - X.cannonRot) > 0.05) {
-      const stepRot = 13.5 * dt;
-      X.cannonRot += clamp(X.wantCannonRot - X.cannonRot, -stepRot, stepRot);
-    } else {
-      X.cannonRot = X.wantCannonRot;
-    }
-
     // Tick active 16-bit crimson laser beams (drop immediately if that cannon gets blown off mid-beam!)
     for (const bm of X.beams) {
       bm.t += dt;
       bm.angle += bm.sweep * dt;
+      X.ang[bm.id] = bm.angle; // Turret barrel stays 1:1 locked to sweeping beam!
       const p = bomberCannonTip(b, bm.id);
       bm.x = p.x; bm.y = p.y;
       if (bm.t > 0.08 && bm.t < bm.life - 0.10 && typeof seatList === 'function' && typeof withSeat === 'function') {
@@ -1187,6 +1332,9 @@
       }
     }
     X.beams = X.beams.filter(bm => bm.t < bm.life && s5b14Live(b, bm.id));
+
+    // Smooth continuous degree-rotation + recoil + charge update for both modular turrets!
+    stepBomberTurretAngles(b, dt, T);
 
     if (X.mode === 'wing_beam' || X.mode === 'super_fire') {
       b.y = X.fromY - Math.sin(clamp(X.t / X.dur, 0, 1) * Math.PI) * 9;
@@ -1219,9 +1367,11 @@
       if (u >= 1) enterBomberMode(b, 'rear_lock');
     } else if (X.mode === 'rear_lock') {
       b.x = clamp(X.fromX + Math.sin(X.t * 28) * 1.5, L + 128, R - 128);
-      if (X.rearLocked.length && X.t < X.dur * 0.65) {
-        const sharedUp = Math.atan2(T.y - b.y, T.x - b.x);
-        for (const L0 of X.rearLocked) L0.angle = sharedUp + (L0.id === 'laserL' ? -0.045 : 0.045);
+      if (X.rearLocked.length && X.t < X.dur * 0.68) {
+        for (const L0 of X.rearLocked) {
+          const mp = bomberTurretMount(b, L0.id);
+          L0.angle = Math.atan2(T.y - mp.y, T.x - mp.x);
+        }
       }
       if (typeof combatWarningTick === 'function') combatWarningTick(b, 's5ab-rear', X.t, X.dur);
       if (X.t >= X.dur) enterBomberMode(b, 'rear_beam');
@@ -1307,39 +1457,177 @@
     const M = b._s5b14, X = initBomberFX(b);
     if (!M || M.air || b.dead || typeof s5b14Blit !== 'function') return false;
     const hullHead = 0; // Always NORTH!
-    const cannonFrame = ((Math.round(X.cannonRot) % 16) + 16) % 16;
 
     // 1. Always-on animated 16-bit engine thrusters behind engine nozzles!
     drawBomberAnimatedThrusters(b);
 
-    // 2. Core hull + crisp per-module hit flash if core was struck!
+    // 2. Core hull + crisp translucent per-module hit flash if core was struck!
     s5b14Blit('core_cruise', hullHead, b.x, b.y, false);
     if (X.partFlash.core > 0 || b.flash > 0) {
       ctx.save();
-      ctx.globalAlpha = clamp(Math.max(X.partFlash.core, b.flash) * 4.5, 0.28, 0.68);
+      ctx.globalAlpha = clamp(Math.max(X.partFlash.core, b.flash) * 3.2, 0.18, 0.42);
       s5b14Blit('core_cruise', hullHead, b.x, b.y, true);
       ctx.restore();
     }
 
-    // 3. Engines & Modular Rotating 180-deg Wing Laser Cannons + crisp per-module hit flashes!
-    for (const id of ['engineL', 'engineR', 'laserL', 'laserR']) {
+    // 2B. Subtle crimson reactor/cockpit idle glow pulse on Eclipse Bomber core!
+    {
+      const gPulse = 0.42 + 0.32 * Math.sin(S5AB.clock * 6.5);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const cg = ctx.createRadialGradient(b.x, b.y - 34, 1, b.x, b.y - 34, 24);
+      cg.addColorStop(0, `rgba(255, 72, 92, ${(0.34 * gPulse).toFixed(3)})`);
+      cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(Math.round(b.x), Math.round(b.y - 34), 24, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+
+    // 3. Wing Engines + crisp per-module translucent hit flashes!
+    for (const id of ['engineL', 'engineR']) {
       if (!s5b14Live(b, id)) continue;
       const m = S5B14_ART.mounts[id];
       const px = b.x + m[0], py = b.y + m[1];
-      const gun = id.startsWith('laser');
-      const bank = gun ? 'cannon_cruise' : 'engine_cruise';
-      const fr = gun ? cannonFrame : hullHead;
-      s5b14Blit(bank, fr, px, py, false);
+      s5b14Blit('engine_cruise', hullHead, px, py, false);
       const partObj = b._bomber?.parts?.find(q => q.id === id);
       const fl = Math.max(X.partFlash[id] || 0, partObj?.flash || 0);
       if (fl > 0) {
         ctx.save();
-        ctx.globalAlpha = clamp(fl * 4.5, 0.30, 0.72);
-        s5b14Blit(bank, fr, px, py, true);
+        ctx.globalAlpha = clamp(fl * 3.4, 0.20, 0.46);
+        s5b14Blit('engine_cruise', hullHead, px, py, true);
+        ctx.restore();
+      }
+    }
+
+    // 4. TRULY MODULAR CONTINUOUS DEGREE-ROTATING & 180-FLIPPING LASER CANNON TURRETS!
+    const useHQTurret = typeof XART !== 'undefined' && XART.rdy('s5ab_cannon');
+    const imBase = useHQTurret ? XART.get('s5ab_cannon') : null;
+    const imChg = (typeof XART !== 'undefined' && XART.rdy('s5ab_cannon_chg')) ? XART.get('s5ab_cannon_chg') : null;
+    const imWrk = (typeof XART !== 'undefined' && XART.rdy('s5ab_cannon_wrk')) ? XART.get('s5ab_cannon_wrk') : null;
+    const sz = BOMBER_TURRET_DRAW_SZ;
+
+    for (const id of ['laserL', 'laserR']) {
+      const mp = bomberTurretMount(b, id);
+      const live = s5b14Live(b, id);
+
+      if (!live) {
+        // Destroyed modular cannon -> scorched circular crater socket wreck with sparking conduits!
+        if (imWrk) {
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.translate(Math.round(mp.x), Math.round(mp.y));
+          if (id === 'laserR') ctx.scale(-1, 1);
+          ctx.drawImage(imWrk, Math.round(-sz / 2), Math.round(-sz / 2), sz, sz);
+          // Occasional orange-red electrical short-circuit glow inside crater!
+          const spk = Math.sin(S5AB.clock * 23 + (id === 'laserL' ? 0 : 2.1));
+          if (spk > 0.65) {
+            ctx.globalCompositeOperation = 'lighter';
+            const sg = ctx.createRadialGradient(0, 0, 1, 0, 0, 18);
+            sg.addColorStop(0, 'rgba(255, 130, 52, 0.55)');
+            sg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = sg;
+            ctx.beginPath(); ctx.arc(0, 0, 18, 0, TAU); ctx.fill();
+          }
+          ctx.restore();
+        }
+        continue;
+      }
+
+      if (!useHQTurret) {
+        const cannonFrame = ((Math.round(X.cannonRot) % 16) + 16) % 16;
+        s5b14Blit('cannon_cruise', cannonFrame, mp.x, mp.y - BOMBER_TURRET_MOUNT_Y_OFFSET, false);
+        continue;
+      }
+
+      const ang = Number.isFinite(X.ang?.[id]) ? X.ang[id] : (Math.PI / 2);
+      const chg = clamp(X.charge?.[id] || 0, 0, 1);
+      const kick = (X.recoil?.[id] || 0) * 6.5;
+      const flipping = (X.mode === 'brake_drop' || X.mode === 'brake_recover') && Math.abs(Math.cos(ang)) > 0.25;
+      // Subtle mechanical servo pitch foreshortening as barrel flips past 0/180 deg!
+      const flipPitch = flipping ? (1 - 0.14 * Math.abs(Math.cos(ang))) : 1;
+      const partObj = b._bomber?.parts?.find(q => q.id === id);
+      const fl = Math.max(X.partFlash[id] || 0, partObj?.flash || 0);
+
+      // Recoil kicks barrel backward opposite its true aiming angle while circular mount ring stays anchored!
+      const rx = mp.x - Math.cos(ang) * (kick * 0.42);
+      const ry = mp.y - Math.sin(ang) * (kick * 0.42);
+
+      ctx.save();
+      ctx.translate(Math.round(rx), Math.round(ry));
+      ctx.rotate(ang - Math.PI / 2);
+      if (flipPitch < 0.995) ctx.scale(1, flipPitch);
+      ctx.imageSmoothingEnabled = false;
+
+      // Subtle glowing rotary servo ring pulse while turret is actively slewing/flipping!
+      if (flipping || chg > 0.15) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = flipping
+          ? `rgba(110, 235, 255, ${(0.35 + 0.25 * Math.sin(S5AB.clock * 26)).toFixed(3)})`
+          : `rgba(255, 68, 72, ${(0.22 + chg * 0.45).toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.round(sz * 0.23), 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Base dark-gunmetal circular rotary laser cannon turret
+      ctx.drawImage(imBase, Math.round(-sz / 2), Math.round(-sz / 2), sz, sz);
+
+      // Smoothly cross-fade in the blazing white-hot OVERCHARGED turret frame as charge ramps 0 -> 1!
+      if (imChg && chg > 0.04) {
+        ctx.save();
+        ctx.globalAlpha = clamp(chg * (0.78 + 0.22 * Math.sin(S5AB.clock * 32)), 0, 1);
+        ctx.drawImage(imChg, Math.round(-sz / 2), Math.round(-sz / 2), sz, sz);
+        ctx.restore();
+      }
+
+      // Crisp translucent additive hit flash strictly matching the rotated turret (NEVER solid white!)
+      if (fl > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = clamp(fl * 3.2, 0.18, 0.46);
+        ctx.drawImage(imChg || imBase, Math.round(-sz / 2), Math.round(-sz / 2), sz, sz);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Quick crisp muzzle starburst flash on barrel tip when firing snap plasma volleys!
+      if ((X.muzzleFlash?.[id] || 0) > 0 && XART.rdy('s5ab_red_muzzle')) {
+        const tip = bomberCannonTip(b, id);
+        const mf = clamp(X.muzzleFlash[id] / 0.20, 0, 1);
+        const msz = Math.round(28 + mf * 26);
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = mf;
+        ctx.translate(Math.round(tip.x), Math.round(tip.y));
+        ctx.rotate(S5AB.clock * 16);
+        ctx.drawImage(XART.get('s5ab_red_muzzle'), Math.round(-msz / 2), Math.round(-msz / 2), msz, msz);
         ctx.restore();
       }
     }
     return true;
+  }
+
+  function drawBomberSightline(x, y, ang, u, isSuper) {
+    const k = clamp(u, 0, 1);
+    const len = 980;
+    const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
+    const pulse = 0.55 + 0.45 * Math.sin(S5AB.clock * (24 + k * 22));
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    // Soft outer crimson lock glow
+    ctx.strokeStyle = `rgba(255, 42, 68, ${((0.18 + k * 0.34) * pulse).toFixed(3)})`;
+    ctx.lineWidth = (isSuper ? 10 : 6) * (0.45 + k * 0.55);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+    // Crisp needle-sharp targeting laser sightline!
+    ctx.strokeStyle = `rgba(255, 195, 205, ${(0.45 + k * 0.52).toFixed(3)})`;
+    ctx.lineWidth = isSuper ? 2.4 : 1.6;
+    ctx.setLineDash(k > 0.72 ? [] : [12, 8]);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.restore();
   }
 
   function drawBomber16BitFX(b) {
@@ -1363,17 +1651,15 @@
       }
     }
 
-    // 2. Wing Cannon Lock-On 16-bit Muzzle Starbursts during 'lock' or 'super_charge'
+    // 2. Wing Cannon Lock-On Barrel-Aligned Sightlines + 16-bit Muzzle Starbursts during 'lock' or 'super_charge'
     if (((M.phase === 'lock' && !X.mode) || X.mode === 'super_charge') && XART.rdy('s5ab_red_muzzle')) {
       const u = X.mode === 'super_charge' ? clamp(X.t / X.dur, 0, 1) : clamp(M.t / Math.max(0.1, M.warn || 1), 0, 1);
-      const im = XART.get(X.mode === 'super_charge' ? 's5ab_red_core' : 's5ab_red_muzzle');
+      const isSup = X.mode === 'super_charge';
+      const im = XART.get(isSup ? 's5ab_red_core' : 's5ab_red_muzzle');
       for (const id of s5b14Guns(b)) {
         const p = bomberCannonTip(b, id);
-        if (X.mode === 'super_charge' && typeof combatWarningDraw === 'function') {
-          const ang = X.superAim + (id === 'laserL' ? 0.03 : -0.03);
-          combatWarningDraw(b, { x: p.x, y: p.y, ex: p.x + Math.cos(ang) * 1000, ey: p.y + Math.sin(ang) * 1000, width: 36, progress: u, fieldOnly: true });
-        }
-        const sz = Math.round((X.mode === 'super_charge' ? 32 : 22) + u * 48);
+        drawBomberSightline(p.x, p.y, p.ang, u, isSup);
+        const sz = Math.round((isSup ? 32 : 22) + u * 48);
         ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalCompositeOperation = 'lighter';
         ctx.translate(Math.round(p.x), Math.round(p.y)); ctx.rotate(S5AB.clock * 11);
         ctx.drawImage(im, Math.round(-sz / 2), Math.round(-sz / 2), sz, sz);
@@ -1423,14 +1709,13 @@
       }
     }
 
-    // 5. Upward Red FOV Laser Corridors & 16-Bit Tip Charge Orbs during 'rear_lock'
+    // 5. Upward Barrel-Aligned Crimson Sightlines & 16-Bit Tip Charge Orbs during 'rear_lock'
     if (X.mode === 'rear_lock' && X.rearLocked.length) {
       const u = clamp(X.t / X.dur, 0, 1);
       for (const L0 of X.rearLocked) {
+        if (!s5b14Live(b, L0.id)) continue;
         const p = bomberCannonTip(b, L0.id);
-        if (typeof combatWarningDraw === 'function') {
-          combatWarningDraw(b, { x: p.x, y: p.y, ex: p.x + Math.cos(L0.angle) * 950, ey: p.y + Math.sin(L0.angle) * 950, width: 24, progress: u, fieldOnly: true });
-        }
+        drawBomberSightline(p.x, p.y, p.ang, u, false);
         if (XART.rdy('s5ab_red_muzzle')) {
           const im = XART.get('s5ab_red_muzzle'), sz = Math.round(24 + u * 44);
           ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalCompositeOperation = 'lighter';
@@ -1473,9 +1758,16 @@
       const M = b._s5b14;
       if (!M || b.dead) return out;
 
-      // Ensure cannons stay oriented SOUTH (0) when in regular stalk/lock north of us!
-      X.wantCannonRot = 0;
-      X.cannonRot += clamp(X.wantCannonRot - X.cannonRot, -13 * step, 13 * step);
+      // Continuous real-degree turret tracking & occasional barrel-aligned snap plasma volleys during stalk!
+      const T = typeof targetShip === 'function' ? targetShip(b.x, b.y) : { x: 240, y: VH - 80 };
+      stepBomberTurretAngles(b, step, T);
+      if (M.phase === 'stalk' && s5b14Guns(b).length) {
+        X.turretShotCd -= step;
+        if (X.turretShotCd <= 0) {
+          fireBomberTurretSnapVolley(b, T);
+          X.turretShotCd = [1.45, 1.25, 1.05, 0.88, 0.74][rankIdx()];
+        }
+      }
 
       if (M.phase === 'burst') {
         enterBomberMode(b, 'wing_beam');
@@ -1506,7 +1798,7 @@
       }
       // Draw warnings/bombs from base, then render our upgraded modular hull (always NORTH, animated blue thrusters,
       // 180-deg rotating laser cannons, crisp per-module hit flashes) + 16-bit crimson beams & smoke!
-      if (typeof s5b14Warnings === 'function') s5b14Warnings(b);
+      if (typeof s5b14Warnings === 'function' && M.phase !== 'lock') s5b14Warnings(b);
       drawBomberModularHullAndFlashes(b);
       drawBomber16BitFX(b);
       return true;

@@ -38,6 +38,27 @@
   const COMET_TYPES = new Set(['cometsm', 'cometbig', 'cometmega']);
   const REPAIRABLE = new Set(['s5station', 's5frigate', 's5gravity', 's5satellite', 's5minelayer', 's5portalmine', 's5leech']);
 
+  const S5O_SHIELD_KEYS = [
+    's5hq_cosmic_shield_0',
+    's5hq_cosmic_shield_1',
+    's5hq_cosmic_shield_2',
+    's5hq_cosmic_shield_3',
+  ];
+  if (typeof XART !== 'undefined' && XART._src) {
+    for (let i = 0; i < S5O_SHIELD_KEYS.length; i++) {
+      XART._src[S5O_SHIELD_KEYS[i]] = 'assets/game/levels/stage_05/hq_overhaul/cosmic_shield_' + i + '.png';
+    }
+  }
+  function warmS5Shields() {
+    if (typeof XART === 'undefined') return false;
+    let ok = true;
+    for (const k of S5O_SHIELD_KEYS) {
+      try { XART._touch?.(k); } catch (_e) {}
+      if (!XART.rdy || !XART.rdy(k)) ok = false;
+    }
+    return ok;
+  }
+
   const S5O = {
     clock: 0,
     dimAlpha: 0,
@@ -72,6 +93,7 @@
       formationsSpawned: 0,
       formationScatters: 0,
       formationLasers: 0,
+      cosmicShieldDraws: 0,
     },
     base: {
       begin: typeof beginStage === 'function' ? beginStage : null,
@@ -83,6 +105,9 @@
       drawBullets: typeof drawBullets === 'function' ? drawBullets : null,
       killEnemy: typeof killEnemy === 'function' ? killEnemy : null,
       intercept: typeof enemyOrdnanceCanIntercept === 'function' ? enemyOrdnanceCanIntercept : null,
+      shieldLayer: typeof drawEnemyShieldLayer === 'function' ? drawEnemyShieldLayer : null,
+      shieldBack: typeof drawEnemyShieldBack === 'function' ? drawEnemyShieldBack : null,
+      shieldFront: typeof drawEnemyShieldFront === 'function' ? drawEnemyShieldFront : null,
     }
   };
 
@@ -147,15 +172,15 @@
         const r = d[i], gr = d[i + 1], b = d[i + 2];
         const maxC = Math.max(r, gr, b), minC = Math.min(r, gr, b);
         const sat = maxC - minC;
-        const isRedEye = r > 185 && r > gr * 1.45 && r > b * 1.25;
-        const isMagentaGlow = r > 155 && b > 175 && gr < 165 && sat > 45;
-        const isCyanGlow = b > 175 && gr > 145 && r < 140 && sat > 45;
-        const isHotCore = maxC > 228 && sat > 32 && (isCyan ? (b > r) : (r > gr || b > gr));
+        const isRedEye = r > 170 && r > gr * 1.38 && r > b * 1.20;
+        const isMagentaGlow = r > 140 && b > 160 && gr < 165 && sat > 38;
+        const isCyanGlow = b > 160 && gr > 135 && r < 145 && sat > 38;
+        const isHotCore = maxC > 215 && sat > 26 && (isCyan ? (b > r) : (r > gr || b > gr));
         if (isRedEye || isMagentaGlow || isCyanGlow || isHotCore) {
-          d[i]     = Math.min(255, Math.round(r * 1.18 + 24));
-          d[i + 1] = Math.min(255, Math.round(gr * 1.10 + (isCyanGlow ? 30 : 8)));
-          d[i + 2] = Math.min(255, Math.round(b * 1.18 + 26));
-          d[i + 3] = Math.min(255, Math.round(a * 0.96));
+          d[i]     = Math.min(255, Math.round(r * 1.22 + 28));
+          d[i + 1] = Math.min(255, Math.round(gr * 1.14 + (isCyanGlow ? 34 : 12)));
+          d[i + 2] = Math.min(255, Math.round(b * 1.24 + 32));
+          d[i + 3] = Math.min(255, Math.round(a * 0.98));
           lit++;
         } else {
           d[i + 3] = 0;
@@ -956,6 +981,10 @@
       S.head = Math.PI / 2;
       S.phase = 'form-hold';
       S.thrustBoost = 1.25;
+      // Equip Squadron Leaders & Ace Anchor slots with our Stage 5 Cosmic Plasma Bubble Shield!
+      if ((s.slot === 0 || (shape === 'hexagon' && s.slot === 3)) && typeof enemyShieldEquip === 'function' && !e._esh) {
+        enemyShieldEquip(e, 'bubble_volt', Math.max(8, Math.round(baseHp * 0.42)), { once: 1, drawScale: 2.35 });
+      }
       squad.members.push(e);
     }
 
@@ -1620,6 +1649,7 @@
   if (S5O.base.begin) {
     beginStage = function (n) {
       if (n === 5) {
+        warmS5Shields();
         S5O.clock = 0;
         S5O.dimAlpha = 0;
         S5O.clearedForMini = false;
@@ -1681,6 +1711,11 @@
         spawned.hp = Math.round(spawned.hp * mul);
         spawned.maxhp = spawned._maxhp = spawned.hp;
       }
+      // Equip standalone elite Space Interceptors / Rammers with crackling Cosmic Plasma Bubble Shields on Normal+!
+      if (spawned && (spawned.type === 's5interceptor' || spawned.type === 's5rammer') && !spawned._esh &&
+          typeof enemyShieldEquip === 'function' && rankIdx() >= 1 && ((S5O.serial++) % 2 === 0)) {
+        enemyShieldEquip(spawned, 'bubble_void', Math.max(10, Math.round((spawned.hp || 24) * 0.36)), { once: 1, drawScale: 2.38 });
+      }
       return spawned;
     };
   }
@@ -1724,7 +1759,7 @@
         for (const o of (enemies || [])) {
           if (o !== e && isLive(o) && !isBossOrSpecial(o) && Math.hypot(o.x - e.x, o.y - e.y) < 175) {
             o._stagger = Math.max(o._stagger || 0, 0.65);
-            if (o._esh && o._esh.hp > 0) o._esh.hp = Math.max(0, o._esh.hp - Math.round(o._esh.max * 0.6));
+            if (o._esh && o._esh.energy > 0) o._esh.energy = Math.max(0, o._esh.energy - Math.round(o._esh.max * 0.6));
             o.hp -= 18;
             o.flash = 0.16;
           }
@@ -1821,13 +1856,40 @@
 
   function drawS5PixelGlow(e) {
     if (!isLive(e) || COMET_TYPES.has(e.type) || isBossOrSpecial(e)) return;
-    const isCyan = e.type === 's5repair';
+    const isCyan = e.type === 's5repair' || e.type === 's5gravity';
+    const sh = e._esh;
+    const shActive = !!(sh && sh.phase !== 'broken' && sh.energy > 0);
+    const shHit = shActive && sh.hitT > 0 ? clamp(sh.hitT / 0.18, 0, 1) : 0;
     const telling = !!(
       (e._s511 && ['tell', 'spread-tell', 'lock', 'beam', 'open', 'pounce'].includes(e._s511.phase)) ||
       (e._s5r14 && ['beam-tell', 'beam-fire', 'ram-tell', 'ram', 'lance-tell', 'lance-fire', 'warp-charge', 'dive-burst'].includes(e._s5r14.phase))
     );
-    const freq = telling ? 28 : 5.6;
-    const pulse = telling ? (0.58 + 0.42 * Math.sin(S5O.clock * freq)) : (0.36 + 0.28 * Math.sin(S5O.clock * freq + e.x * 0.05) + 0.10 * Math.sin(S5O.clock * 13.5));
+    const freq = (telling || shHit > 0.1) ? 28 : (shActive ? 8.2 : 5.6);
+    const basePulse = telling
+      ? (0.62 + 0.38 * Math.sin(S5O.clock * freq))
+      : (0.44 + 0.32 * Math.sin(S5O.clock * freq + e.x * 0.05) + 0.12 * Math.sin(S5O.clock * 13.5));
+    const pulse = clamp(basePulse * (shActive ? 1.26 : 1.0) + shHit * 0.48, 0.28, 1.0);
+
+    // Subtle glowing unit reactor aura beneath/around shielded or charging units so EVERY Stage 5 unit feels alive!
+    if (shActive || telling) {
+      const auraR = Math.max(22, Math.max(e._drawW || e.w || 42, e._drawH || e.h || 42) * (shActive ? 0.54 : 0.44));
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const gr = ctx.createRadialGradient(e.x, e.y, 2, e.x, e.y, auraR);
+      if (isCyan || shHit > 0.25) {
+        gr.addColorStop(0, `rgba(140, 252, 255, ${(0.24 * pulse + shHit * 0.22).toFixed(3)})`);
+        gr.addColorStop(0.55, `rgba(92, 185, 255, ${(0.12 * pulse).toFixed(3)})`);
+      } else {
+        gr.addColorStop(0, `rgba(218, 128, 255, ${(0.22 * pulse).toFixed(3)})`);
+        gr.addColorStop(0.55, `rgba(96, 224, 255, ${(0.11 * pulse).toFixed(3)})`);
+      }
+      gr.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(Math.round(e.x), Math.round(e.y), Math.round(auraR), 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
 
     if (e._s5r14 && fighterSkin(e.type)) {
       const sk = fighterSkin(e.type);
@@ -1836,15 +1898,19 @@
       const bankRow = e._s5r14Rendered ? e._s5r14Rendered.bankRow : 2;
       const f = e._s5r14Rendered ? e._s5r14Rendered.frame : 0;
       const sy = im && im.height >= sk.h * 5 ? bankRow * sk.h : 0;
-      const mask = getEmissiveMask(sk.key + '_' + bankRow + '_' + f, im, f * sk.w, sy, sk.w, sk.h, false);
+      const mask = getEmissiveMask(sk.key + '_' + bankRow + '_' + f, im, f * sk.w, sy, sk.w, sk.h, isCyan);
       if (!mask) return;
       const rot = (typeof e._s5r14.head === 'number') ? e._s5r14.head - Math.PI / 2 : 0;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = clamp(pulse, 0.22, 0.95);
+      ctx.globalAlpha = clamp(pulse, 0.28, 0.98);
       ctx.translate(Math.round(e.x), Math.round(e.y));
       if (Math.abs(rot) > 0.005) ctx.rotate(rot);
       ctx.drawImage(mask, -sk.w / 2, -sk.h / 2, sk.w, sk.h);
+      if (shActive) {
+        ctx.globalAlpha = clamp(0.35 + shHit * 0.45, 0.25, 0.82);
+        ctx.drawImage(mask, -sk.w * 0.52, -sk.h * 0.52, sk.w * 1.04, sk.h * 1.04);
+      }
       ctx.restore();
       return;
     }
@@ -1873,15 +1939,198 @@
       const sz = e._s511Rendered.size || m.spanWorld || 96;
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = clamp(pulse * (telling ? 1.15 : 0.88), 0.22, 0.98);
+      ctx.globalAlpha = clamp(pulse * (telling || shActive ? 1.18 : 0.92), 0.28, 1.0);
       ctx.drawImage(mask, Math.round(e.x - sz / 2), Math.round(e.y - sz / 2), sz, sz);
+      if (shActive) {
+        ctx.globalAlpha = clamp(0.32 + shHit * 0.48, 0.22, 0.85);
+        ctx.drawImage(mask, Math.round(e.x - sz * 0.52), Math.round(e.y - sz * 0.52), sz * 1.04, sz * 1.04);
+      }
       ctx.restore();
     }
   }
 
+  // =========================================================================
+  // 7B. STAGE 5 16-BIT CRACKLING COSMIC PLASMA LIGHTNING BUBBLE SHIELD!
+  //     Inspired by Stage 4's electric lightning shield, tuned for Deep Space:
+  //     - 4-frame animated 16-bit cyan/violet crackling lightning bubble
+  //     - Translucent spherical Fresnel dome sheen (ship stays crystal-clear!)
+  //     - Bright impact ripple + fractal electric sparks on hit
+  //     - Dramatic expanding plasma-shatter arc burst on SHIELD BREAK!
+  // =========================================================================
+  function drawS5CosmicBubbleShield(e, front) {
+    const s = e && e._esh;
+    if (!s || e.dead || e._dyingT != null) return true;
+    warmS5Shields();
+    const t = s.animT || 0;
+    const frac = clamp((s.energy || 0) / Math.max(1, s.max || 1), 0, 1);
+    const broken = s.phase === 'broken';
+    if (broken && t > 0.38) return true;
+
+    const formScale = (e._s5Form && e._s5FormScale) ? e._s5FormScale : 1;
+    const rawSpan = Math.max(
+      (e._s511Rendered && e._s511Rendered.size) ? e._s511Rendered.size * 0.80 : 0,
+      (e._drawW || e.w || 42),
+      (e._drawH || e.h || 42)
+    ) * formScale;
+    const baseDiam = clamp(rawSpan * (e.type === 's5station' ? 1.24 : 1.32), 62, 168);
+    const hitK = s.hitT > 0 ? clamp(s.hitT / 0.18, 0, 1) : 0;
+    const low = !broken && frac < 0.35;
+    const seedBase = ((e._s5r14 && e._s5r14.id) || Math.round((e._order || 0) * 7 + e.x * 0.1));
+
+    let sc = 1 + Math.sin(S5O.clock * (low ? 11.5 : 4.6) + seedBase) * (low ? 0.042 : 0.026) + hitK * 0.085;
+    let al = 0.68 + 0.30 * frac;
+    if (s.phase === 'deploy') {
+      const dp = clamp(t / 0.34, 0, 1);
+      sc *= (0.35 + 0.65 * (1 - Math.pow(1 - dp, 3)));
+      al *= dp;
+    } else if (broken) {
+      const bp = clamp(t / 0.36, 0, 1);
+      sc *= (1.0 + bp * 0.52);
+      al = (1 - bp) * 0.95;
+    }
+    const diam = baseDiam * sc;
+    const rad = diam * 0.5;
+
+    if (!front) {
+      // Back pass: translucent deep-space spherical glow halo behind the enemy hull!
+      if (broken) return true;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const bg = ctx.createRadialGradient(e.x, e.y, rad * 0.18, e.x, e.y, rad * 1.06);
+      bg.addColorStop(0, `rgba(48, 128, 255, ${(0.08 * al).toFixed(3)})`);
+      bg.addColorStop(0.72, low
+        ? `rgba(255, 64, 185, ${(0.16 * al).toFixed(3)})`
+        : `rgba(148, 74, 255, ${(0.15 * al).toFixed(3)})`);
+      bg.addColorStop(0.92, `rgba(92, 244, 255, ${(0.22 * al + hitK * 0.18).toFixed(3)})`);
+      bg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(Math.round(e.x), Math.round(e.y), Math.round(rad * 1.06), 0, TAU);
+      ctx.fill();
+      ctx.restore();
+      return true;
+    }
+
+    // Front pass: translucent Fresnel plasma dome + 4-frame crackling 16-bit lightning bubble!
+    S5O.stat.cosmicShieldDraws++;
+    const fps = hitK > 0.1 ? 22 : (low ? 16 : 11);
+    const fi = Math.abs(Math.floor(S5O.clock * fps + seedBase)) & 3;
+    const key = S5O_SHIELD_KEYS[fi];
+    const rotDir = (seedBase & 1) ? -1 : 1;
+    const rot = S5O.clock * (low ? 1.75 : 0.78) * rotDir + (seedBase * 0.45);
+
+    ctx.save();
+    // 1. Crisp translucent Fresnel energy bubble dome (hollow center, glowing cosmic rim!)
+    ctx.globalCompositeOperation = 'lighter';
+    const dome = ctx.createRadialGradient(e.x, e.y, rad * 0.46, e.x, e.y, rad * 0.92);
+    dome.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    dome.addColorStop(0.68, low
+      ? `rgba(255, 76, 175, ${(0.14 * al).toFixed(3)})`
+      : `rgba(128, 72, 255, ${(0.13 * al).toFixed(3)})`);
+    dome.addColorStop(0.90, hitK > 0.1
+      ? `rgba(215, 252, 255, ${(0.44 * al + hitK * 0.25).toFixed(3)})`
+      : `rgba(92, 244, 255, ${(0.28 * al).toFixed(3)})`);
+    dome.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = dome;
+    ctx.beginPath();
+    ctx.arc(Math.round(e.x), Math.round(e.y), Math.round(rad * 0.94), 0, TAU);
+    ctx.fill();
+
+    // 2. Animated 4-frame 16-bit Crackling Cosmic Plasma Lightning Bubble sprite!
+    if (typeof XART !== 'undefined' && XART.rdy(key)) {
+      const im = XART.get(key);
+      ctx.save();
+      ctx.translate(Math.round(e.x), Math.round(e.y));
+      ctx.rotate(rot);
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = clamp(al * (low ? (0.72 + 0.28 * Math.sin(S5O.clock * 28)) : 0.94), 0.15, 1.0);
+      ctx.drawImage(im, Math.round(-rad), Math.round(-rad), Math.round(diam), Math.round(diam));
+
+      // Counter-rotated impact electric surge when absorbing player fire!
+      if (hitK > 0.05) {
+        const fi2 = (fi + 2) & 3;
+        const im2 = XART.rdy(S5O_SHIELD_KEYS[fi2]) ? XART.get(S5O_SHIELD_KEYS[fi2]) : im;
+        ctx.rotate(-rot * 1.9 + 0.9);
+        ctx.globalAlpha = clamp(0.45 + hitK * 0.55, 0, 1);
+        const hr = rad * (1.03 + hitK * 0.06);
+        ctx.drawImage(im2, Math.round(-hr), Math.round(-hr), Math.round(hr * 2), Math.round(hr * 2));
+      }
+      ctx.restore();
+    }
+
+    // 3. Electric impact arcs (on hit) OR 6-way Plasma Shatter Lightning Burst (on SHIELD BREAK!)
+    if (broken && t < 0.32) {
+      const bp = clamp(t / 0.32, 0, 1);
+      const r0 = rad * (0.45 + bp * 0.35), r1 = rad * (1.05 + bp * 0.55);
+      for (let k = 0; k < 6; k++) {
+        const a = (k * TAU / 6) + seedBase * 0.3 + bp * 0.6;
+        drawPixelFractalLightning(
+          e.x + Math.cos(a) * r0, e.y + Math.sin(a) * r0,
+          e.x + Math.cos(a) * r1, e.y + Math.sin(a) * r1,
+          'rgba(195, 76, 255, 0.72)', '#e6ffff', 2.0 * (1 - bp) + 0.8, Math.floor(S5O.clock * 30) + k * 13, true
+        );
+      }
+    } else if (hitK > 0.15) {
+      const a = S5O.clock * 14 + seedBase;
+      const rEdge = rad * 0.88;
+      drawPixelFractalLightning(
+        e.x + Math.cos(a) * rEdge, e.y + Math.sin(a) * rEdge,
+        e.x + Math.cos(a + 1.05) * rEdge, e.y + Math.sin(a + 1.05) * rEdge,
+        'rgba(86, 240, 255, 0.78)', '#ffffff', 1.8, Math.floor(S5O.clock * 36) + seedBase, false
+      );
+    }
+    ctx.restore();
+
+    // 4. Sleek micro Shield-Charge Bar tucked above the bubble (only while active & on-screen!)
+    if (!broken && e.y > topY() + 14 && e.y < viewHVal() - 14) {
+      const bw = e.type === 's5station' ? 78 : (HEAVY_TYPES.has(e.type) ? 48 : 34);
+      const bh = 4;
+      const bx = Math.round(e.x - bw * 0.5);
+      const by = Math.max(topY() + 6, Math.round(e.y - rad - 6));
+      ctx.save();
+      ctx.fillStyle = 'rgba(6, 10, 24, 0.86)';
+      ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+      ctx.strokeStyle = low ? 'rgba(255, 92, 188, 0.85)' : 'rgba(92, 245, 255, 0.82)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
+      const fw = Math.max(1, Math.round(bw * frac));
+      ctx.fillStyle = low ? '#ff58b8' : (hitK > 0.2 ? '#ffffff' : '#4cf4ff');
+      ctx.fillRect(bx, by, fw, bh);
+      ctx.fillStyle = '#e8ffff';
+      ctx.fillRect(bx, by, fw, 1);
+      ctx.restore();
+    }
+    return true;
+  }
+
+  if (S5O.base.shieldLayer) {
+    drawEnemyShieldLayer = function (e, front) {
+      if (isS5() && e && e._esh && !isBossOrSpecial(e)) {
+        return drawS5CosmicBubbleShield(e, front);
+      }
+      return S5O.base.shieldLayer.apply(this, arguments);
+    };
+  }
+  if (S5O.base.shieldBack) {
+    drawEnemyShieldBack = function (e) {
+      if (isS5() && e && e._esh && !isBossOrSpecial(e)) {
+        return drawS5CosmicBubbleShield(e, false);
+      }
+      return S5O.base.shieldBack.apply(this, arguments);
+    };
+  }
+  if (S5O.base.shieldFront) {
+    drawEnemyShieldFront = function (e) {
+      if (isS5() && e && e._esh && !isBossOrSpecial(e)) {
+        return drawS5CosmicBubbleShield(e, true);
+      }
+      return S5O.base.shieldFront.apply(this, arguments);
+    };
+  }
+
   function drawS5EliteHealthBar(e) {
     if (!isLive(e) || !HEAVY_TYPES.has(e.type) || isBossOrSpecial(e)) return;
-    if (e._esh && e._esh.hp > 0) return; // Clean: never double-bar while shield bar is active!
+    if (e._esh && e._esh.phase !== 'broken' && e._esh.energy > 0) return; // Clean: never double-bar while shield bar is active!
     if (e.y < topY() + 10 || e.y > viewHVal() - 10) return;
     const maxhp = Math.max(1, e._maxhp || e.maxhp || e.hp || 1);
     const ratio = clamp(e.hp / maxhp, 0, 1);
