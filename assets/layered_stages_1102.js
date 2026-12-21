@@ -56,7 +56,14 @@ function ls112Window(a,source,top=viewTopY(),height=viewH(),repeat=false){
 }
 function ls112Power(source,top=viewTopY()){
  const a=LS112_ART.tesla,y=Math.round(a.y-source+top);if(y+a.h<viewTopY()||y>VH)return;
- const f=Math.floor(Math.max(0,efxClock)*a.fps)%a.frames;if(ls112Frame(a,f,a.x,y)){LS112.clock.tesla={frame:f,y,source,sockets:a.sockets.map(([x,Y])=>({x,y:Math.round(Y-source+top)}))};ls112Count('tesla');}
+ const f=Math.floor(Math.max(0,efxClock)*a.fps)%a.frames;
+ // Publish socket positions while pad is visible, but ONLY draw active Tesla coil lightning while Storm Sovereign
+ // is actively charging on the pad — once charged and lifted off, the 6 Tesla cannons cleanly power down!
+ const pad=typeof PR118!=='undefined'&&PR118?PR118.padGuy:null;
+ const padCharging=!!(pad&&pad._pr118Pad&&pad._pr118Pad.t<pad._pr118Pad.launch);
+ const padDone=typeof PR118!=='undefined'&&PR118&&PR118.padDone&&!padCharging;
+ LS112.clock.tesla={frame:f,y,source,sockets:a.sockets.map(([x,Y])=>({x,y:Math.round(Y-source+top)}))};
+ if(!padDone&&ls112Frame(a,f,a.x,y)){ls112Count('tesla');}
 }
 function ls112Road(dt){
  const a=LS112_ART.levels['4'];if(!ls112Keys(4).every(k=>XART.rdy(k)))return false;
@@ -110,7 +117,8 @@ hm17Director=function(){if(!ls112Live(4)||run.stage!==4)return LS112.base.highwa
   for(const e of enemies)if(e._hm17&&e._hm17.id>serial)e._hm17.anchor+=logical-visual;
   LA1007.scroll=visual;
  }};
-hm17Shoulder=function(side){return ls112Live(4)&&run.stage===4?(side<0?248:432):LS112.base.shoulder.apply(this,arguments);};
+// Mount missile silos strictly on the flat concrete base aprons (x=178 left / x=508 right), NEVER on the highway road spine!
+hm17Shoulder=function(side){return ls112Live(4)&&run.stage===4?(side<0?178:508):LS112.base.shoulder.apply(this,arguments);};
 // Retired scenery overlays cannot re-cover approved transparent terrain.
 drawLiquidFalls=function(){if(ls112Live())return;return LS112.base.falls.apply(this,arguments);};
 drawRoadSigns=function(){if(ls112Live())return;return LS112.base.signs.apply(this,arguments);};
