@@ -734,8 +734,8 @@
         hullHp, hullMax: hullHp, hullFlash: 0, flashCd: 0,
         mgCd: 0.82, mgTell: 0, flakCd: 1.75, misCd: 3.0, smokeCd: 0,
         turrets: [
-          { id: 'turL', side: -1, dx: -0.288 * 158, dy: -0.031 * 158, hp: turHp, maxhp: turHp, dead: false, flash: 0, angle: Math.PI / 2, recoil: 0, muz: 0 },
-          { id: 'turR', side:  1, dx:  0.288 * 158, dy: -0.031 * 158, hp: turHp, maxhp: turHp, dead: false, flash: 0, angle: Math.PI / 2, recoil: 0, muz: 0 },
+          { id: 'turL', side: -1, dx: -0.263 * 158, dy: -0.045 * 158, hp: turHp, maxhp: turHp, dead: false, flash: 0, angle: Math.PI / 2, recoil: 0, muz: 0 },
+          { id: 'turR', side:  1, dx:  0.263 * 158, dy: -0.045 * 158, hp: turHp, maxhp: turHp, dead: false, flash: 0, angle: Math.PI / 2, recoil: 0, muz: 0 },
         ]
       }
     };
@@ -909,7 +909,7 @@
       const tk = tur.side < 0 ? 's6hq_gunship_tur_l' : 's6hq_gunship_tur_r';
       if (!XART.rdy(tk)) continue;
       const tIm = XART.get(tk);
-      const tw = 44, th = 58;
+      const tw = 40, th = 54;
       const kick = tur.recoil > 0 ? -4 : 0;
       ctx.save();
       ctx.translate(Math.round(tur.dx), Math.round(tur.dy));
@@ -1412,6 +1412,35 @@
         drawS6EliteBar(e);
       }
       return r;
+    };
+  }
+
+  // Replace giant muddy yellow FOV wedges on Stage 6 regular fighters with sleek storm-cyan laser sightlines!
+  if (typeof combatWarningDraw === 'function') {
+    const _origS6Warn = combatWarningDraw;
+    combatWarningDraw = function (owner, q) {
+      if (isS6() && owner && q && q.progress != null && !owner._boss && !owner._mini) {
+        const k = clamp(q.progress, 0, 1);
+        const ang = Math.atan2((q.ey ?? q.y + 100) - q.y, (q.ex ?? q.x) - q.x);
+        const len = Number.isFinite(q.len) ? q.len : 560;
+        const ex = q.x + Math.cos(ang) * len, ey = q.y + Math.sin(ang) * len;
+        const pulse = 0.5 + 0.5 * Math.sin(S6O.clock * 28);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = 'rgba(110, 238, 255,' + (0.28 + k * 0.55 * pulse).toFixed(3) + ')';
+        ctx.lineWidth = 1.4 + k * 2.1;
+        ctx.beginPath();
+        ctx.moveTo(q.x, q.y);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(220, 252, 255,' + (0.45 + k * 0.50).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, 3.2 + k * 4.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+      return _origS6Warn.apply(this, arguments);
     };
   }
 
