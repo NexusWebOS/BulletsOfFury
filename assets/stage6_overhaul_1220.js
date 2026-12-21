@@ -734,8 +734,8 @@
         hullHp, hullMax: hullHp, hullFlash: 0, flashCd: 0,
         mgCd: 0.82, mgTell: 0, flakCd: 1.75, misCd: 3.0, smokeCd: 0,
         turrets: [
-          { id: 'turL', side: -1, dx: -0.263 * 158, dy: -0.045 * 158, hp: turHp, maxhp: turHp, dead: false, flash: 0, angle: Math.PI / 2, recoil: 0, muz: 0 },
-          { id: 'turR', side:  1, dx:  0.263 * 158, dy: -0.045 * 158, hp: turHp, maxhp: turHp, dead: false, flash: 0, angle: Math.PI / 2, recoil: 0, muz: 0 },
+          { id: 'turL', side: -1, dx: -0.266 * 158, dy: -0.071 * 158, hp: turHp, maxhp: turHp, dead: false, flash: 0, angle: Math.PI / 2, recoil: 0, muz: 0 },
+          { id: 'turR', side:  1, dx:  0.266 * 158, dy: -0.071 * 158, hp: turHp, maxhp: turHp, dead: false, flash: 0, angle: Math.PI / 2, recoil: 0, muz: 0 },
         ]
       }
     };
@@ -909,7 +909,7 @@
       const tk = tur.side < 0 ? 's6hq_gunship_tur_l' : 's6hq_gunship_tur_r';
       if (!XART.rdy(tk)) continue;
       const tIm = XART.get(tk);
-      const tw = 40, th = 54;
+      const tw = 42, th = 56;
       const kick = tur.recoil > 0 ? -4 : 0;
       ctx.save();
       ctx.translate(Math.round(tur.dx), Math.round(tur.dy));
