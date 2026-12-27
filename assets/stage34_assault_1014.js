@@ -289,7 +289,7 @@ function sa14Attack(b,dt){const R=b._er26,A=sa14State(b),T=R._sa14,c=sa14Cfg(),m
  const charged=mode==='sa14-ice'||mode==='sa14-storm';
  if(!charged){b.x+=clamp(er26Station(b,0)-b.x,-55*dt,55*dt);b.y+=clamp(R.home-b.y,-65*dt,65*dt);}
  if(R.t<R.warm){if(R.t<R.warm-.4)T.aim={x:player.x,y:player.y};
-  const slots=mode==='sa14-rockets'?['ROCKET_L','ROCKET_R']:mode==='sa14-mg'?['L','R']:['C'];
+  const slots=mode==='sa14-rockets'?['ROCKET_L','ROCKET_R']:mode==='sa14-mg'?(b._ship==='cryospear'?['L0','L1','R0','R1']:['L','R']):['C'];
   if(charged)sa14FanWarning(b,R.t/R.warm);
   else if(b._ship==='cryospear'&&mode==='sa14-rockets'){
    // Cryo Spear uses targeting RETINAS (no FOV cones!) for wing missile launches!
@@ -298,9 +298,9 @@ function sa14Attack(b,dt){const R=b._er26,A=sa14State(b),T=R._sa14,c=sa14Cfg(),m
   }else for(const slot of slots)if(mr27CanFire(b,slot)){
    const mp=shipBossMount(b,slot);
    if(b._mr27&&mode==='sa14-mg'&&typeof mr27AimRot==='function'){
-    const side=slot==='L'?-1:slot==='R'?1:0;
+    const side=slot[0]==='L'?-1:slot[0]==='R'?1:0;
     const a=Math.PI/2+mr27AimRot(T.aim.x-mp.x,T.aim.y-mp.y,.52,side);
-    sa14Warning(b,mp,{x:mp.x+Math.cos(a)*VH,y:mp.y+Math.sin(a)*VH},28,R.t/R.warm);
+    sa14Warning(b,mp,{x:mp.x+Math.cos(a)*VH,y:mp.y+Math.sin(a)*VH},b._ship==='cryospear'?12:28,R.t/R.warm);
    }else sa14Warning(b,mp,T.aim,28,R.t/R.warm);
   }
   combatWarningTick(b,'sa14-'+R.serial,R.t,R.warm);
